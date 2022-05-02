@@ -13,6 +13,7 @@ export default defineNuxtConfig({
     transpile: [
       'vuetify',
       '@apollo/client',
+      "@vue/apollo-composable",
       'ts-invariant/process',
     ]
   },

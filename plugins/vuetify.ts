@@ -10,6 +10,7 @@ import {
 // import * as components from 'vuetify/components'
 
 export default defineNuxtPlugin((nuxtApp) => {
+  console.log('vuetify')
   const vuetify = createVuetify({
     components: {
       VApp,
