@@ -1,7 +1,6 @@
 <template>
-  <div>
-    <NuxtLayout>
-      <NuxtPage/>
-    </NuxtLayout>
-  </div>
+  <v-app>
+    <Navbar />
+    <NuxtPage/>
+  </v-app>
 </template>

@@ -12,10 +12,5 @@
     "sass": "^1.51.0",
     "vuetify": "^3.0.0-beta.1"
   },
-  "dependencies": {
-    "@apollo/client": "^3.6.1",
-    "@vue/apollo-composable": "^4.0.0-alpha.16",
-    "graphql": "^16.4.0",
-    "vue-apollo": "^3.1.0"
-  }
+  "dependencies": {}
 }
