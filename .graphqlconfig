@@ -1,6 +1,6 @@
 {
   "name": "Untitled GraphQL Schema",
-  "schemaPath": "schema/schema.graphql",
+  "schemaPath": "schema/squeak.graphql",
   "extensions": {
     "endpoints": {
       "Default GraphQL Endpoint": {

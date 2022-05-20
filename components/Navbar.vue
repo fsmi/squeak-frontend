@@ -1,5 +1,5 @@
 <template>
-  <v-app-bar
+  <v-app-bar id="navbar"
     prominent
    >
     <v-app-bar-title>Squeak</v-app-bar-title>
@@ -10,11 +10,14 @@
   </v-app-bar>
 </template>
 
-<script lang="ts">
-  export default defineComponent({
-    name: 'Navbar',
-  });
+<script setup lang="ts">
+
 </script>
 
 <style scoped>
+#navbar{
+  /* v-app-bar position is fixed by default. Seems like a bug. Check if fixed later */
+  position: static !important;
+}
 </style>
+
