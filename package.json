@@ -7,6 +7,7 @@
     "preview": "nuxt preview"
   },
   "devDependencies": {
+    "@mdi/js": "^6.7.96",
     "@nuxt3/apollo-module": "^0.1.0",
     "@vuetify/vite-plugin": "^1.0.0-alpha.11",
     "graphql": "^16.5.0",

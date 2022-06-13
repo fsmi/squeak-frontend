@@ -1,5 +1,6 @@
 <template>
-  <documentfilterDocumantfilter/>
+  <Documentfilter />
+  <Documenttable />
 </template>
 
 <script setup>
