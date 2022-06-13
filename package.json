@@ -7,11 +7,11 @@
     "preview": "nuxt preview"
   },
   "devDependencies": {
-    "@nuxt3/apollo-module": "^0.0.9",
-    "@vuetify/vite-plugin": "^1.0.0-alpha.10",
+    "@nuxt3/apollo-module": "^0.1.0",
+    "@vuetify/vite-plugin": "^1.0.0-alpha.11",
     "graphql": "^16.5.0",
-    "nuxt": "3.0.0-rc.1",
-    "sass": "^1.51.0",
-    "vuetify": "^3.0.0-beta.2"
+    "nuxt": "3.0.0-rc.3",
+    "sass": "^1.52.3",
+    "vuetify": "^3.0.0-beta.3"
   }
 }
