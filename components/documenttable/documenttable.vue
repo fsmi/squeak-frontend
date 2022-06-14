@@ -31,25 +31,30 @@
     >
       <td>{{ index + 1 }}</td>
       <td>
-        {{item.rating}}
         <v-icon
           v-if="item.commonType === DocumentType.ORAL_EXAM"
-          large
-          color="green darken-2"
           :icon="mdiMessage"
         />
         <v-icon
           v-else-if="item.commonType === DocumentType.WRITTEN_EXAM"
-          large
-          color="green darken-2"
-          :icon="mdiLeadPencil"
+           :icon="mdiLeadPencil"
         />
         <v-icon
-        v-else
-        large
-        color="green darken-2"
-        :icon="mdiBatteryUnknown"
-      />
+          v-else
+          :icon="mdiBatteryUnknown"
+        />
+        <v-icon
+            v-if="item.rating === Rating.EXCELLENT"
+            large
+            color="green darken-2"
+            :icon="mdiSeal"
+        />
+        <v-icon
+            v-else-if="item.rating === Rating.NEEDS_IMPROVEMENT"
+            large
+            color="green darken-2"
+            :icon="mdiThumbDown"
+        />
       </td>
       <td>{{ item.lectures?.map(x => x.displayName).join(', ') }}</td>
       <td>{{ item.examiners?.map(x => x.displayName).join(', ') }}</td>
@@ -64,8 +69,9 @@
 
   import {useQuery} from '@vue/apollo-composable'
   import gql from "graphql-tag";
-  import { mdiMessage, mdiLeadPencil, mdiBatteryUnknown } from '@mdi/js'
+  import { mdiMessage, mdiLeadPencil, mdiBatteryUnknown, mdiSeal, mdiThumbDown  } from '@mdi/js'
   import { DocumentType } from '~/models/DocumentType';
+  import { Rating} from "~/models/Rating";
 
   const TagQuery = gql`
   query documentData {
