@@ -1,4 +1,5 @@
 <template>
+  {{tagIds}}
   <br>
 
   <v-table>
@@ -72,7 +73,9 @@
   import { mdiMessage, mdiLeadPencil, mdiBatteryUnknown, mdiSeal, mdiThumbDown  } from '@mdi/js'
   import { DocumentType } from '~/models/DocumentType';
   import { Rating} from "~/models/Rating";
-
+  const props = defineProps({
+    tagIds: []
+  })
   const TagQuery = gql`
   query documentData {
     documents(cursor: null , filters: []){
@@ -103,6 +106,7 @@
     //prefetch: false, // prefetch: false will fetch on client
   })
   const documents = computed(() =>  result.value.documents.results||[])
+
 </script>
 
 <style scoped></style>

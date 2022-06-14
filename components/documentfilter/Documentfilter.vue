@@ -8,6 +8,7 @@
     chips
     closable-chips
     v-model="selectedTags"
+    @update:modelValue="$emit('inputTags',$event)"
   >
     <template v-slot:chip="props">
       <v-chip
@@ -20,7 +21,6 @@
       </v-chip>
     </template>
   </v-autocomplete>
-  {{selectedTags}}
 </template>
 
 <script setup lang="ts">
@@ -35,8 +35,7 @@ import {computed} from "@vue/reactivity";
 import { ref } from 'vue'
 import { mdiAccount, mdiFileDocument } from '@mdi/js';
 
-//const props = defineProps<{ value: any }>()
-
+const emit = defineEmits(['inputTags'])
 const TagQuery = gql`
   query tagData {
     examiners {

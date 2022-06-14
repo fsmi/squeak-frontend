@@ -1,8 +1,9 @@
 <template>
-  <Documentfilter />
-  <Documenttable />
+  <Documentfilter @inputTags="tagIds = $event"/>
+  <Documenttable :tagIds="tagIds"/>
 </template>
 
-<script setup>
+<script setup lang="ts">
 
+const tagIds = ref([])
 </script>
