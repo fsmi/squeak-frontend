@@ -3,16 +3,20 @@
     v-if="!loading"
     item-value="id"
     item-title="name"
-    v-model="selectedTags"
     :items="tags"
     multiple
     chips
     closable-chips
+    v-model="selectedTags"
   >
     <template v-slot:chip="props">
       <v-chip
+          :model-value="props.props.modelValue"
+          @click:close="props.props['onClick:close']"
+          :color="getColor(props.item)"
         >
-        {{ props }}
+        <v-icon :icon="getIcon(props.item)"/>
+        {{ props.item.name }}
       </v-chip>
     </template>
   </v-autocomplete>
@@ -28,6 +32,8 @@ import {
 } from '~/services/tagService';
 import gql from 'graphql-tag';
 import {computed} from "@vue/reactivity";
+import { ref } from 'vue'
+import { mdiAccount, mdiFileDocument } from '@mdi/js';
 
 //const props = defineProps<{ value: any }>()
 
@@ -53,30 +59,24 @@ const {
 })
 const tags = computed(() =>  result.value?getTagsFromData(result.value):{lectures:[], examiners:[]})
 
-let selectedTags: string[] = [];
+const selectedTags = ref([]);
 
 function getIdsFromTags(tags: Tag[]): string[] {
   return Array.from(new Set(tags.map((value) => value.id)));
 }
 
-function getSelected(tags:any){
-  console.log('tags: ',tags)
-  selectedTags = tags
-}
-
-
 function getIcon(tag: Tag) {
   const iconFromTag: { [tagtype in TagType]: string } = {
-    [TagType.Lecture]: 'document',
-    [TagType.Examiner]: 'person',
+    [TagType.Lecture]: mdiAccount,
+    [TagType.Examiner]: mdiFileDocument,
   };
   return iconFromTag[tag.type];
 }
 
-function getType(tag: Tag) {
+function getColor(tag: Tag) {
   const colorFromTag: { [tagtype in TagType]: string } = {
-    [TagType.Lecture]: 'is-primary',
-    [TagType.Examiner]: 'is-success',
+    [TagType.Lecture]: 'primary',
+    [TagType.Examiner]: 'secondary',
   };
   return colorFromTag[tag.type];
 }
