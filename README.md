@@ -34,14 +34,14 @@ npm run preview
 
 Checkout the [deployment documentation](https://v3.nuxtjs.org/docs/deployment) for more information.
 
-# Integarations TODO
+# Integrations TODO
 ## Apollo
 Still no [official support](https://github.com/nuxt-community/apollo-module/issues/413) in development.
 
 Use [substitute](https://github.com/newbeea/nuxt3-apollo-module) instead
 
 ## i18n
-[official package](https://github.com/nuxt-community/i18n-module/issues/1410) alredz in developement.
+[official package](https://github.com/nuxt-community/i18n-module/issues/1410) already in development.
 Wait with localization until official support is there.
 
 ## Vuetify

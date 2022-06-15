@@ -1,8 +1,8 @@
 <template>
-  {{tagIds}}
+  {{ filterData }}
   <br>
 
-  <v-table>
+  <v-table v-if="!loading">
     <thead>
     <tr>
       <th class="text-left">
@@ -27,33 +27,41 @@
     </thead>
     <tbody>
     <tr
-      v-for="(item, index) in documents"
-      :key="item.id"
+        v-for="(item, index) in documents"
+        :key="item.id"
     >
       <td>{{ index + 1 }}</td>
       <td>
         <v-icon
-          v-if="item.commonType === DocumentType.ORAL_EXAM"
-          :icon="mdiMessage"
+            v-if="item.commonType === DocumentType.ORAL_EXAM"
+            :icon="mdiMessage"
         />
         <v-icon
-          v-else-if="item.commonType === DocumentType.WRITTEN_EXAM"
-           :icon="mdiLeadPencil"
+            v-else-if="item.commonType === DocumentType.WRITTEN_EXAM"
+            :icon="mdiPencil"
         />
         <v-icon
-          v-else
-          :icon="mdiBatteryUnknown"
+            v-else-if="item.commonType === DocumentType.ORAL_REEXAM"
+            :icon="mdiMessagePlus"
+        />
+        <v-icon
+            v-else-if="item.commonType === DocumentType.WRITTEN_MOCK"
+            :icon="mdiPencilPlus"
+        />
+        <v-icon
+            v-else
+            :icon="mdiBatteryUnknown"
         />
         <v-icon
             v-if="item.rating === Rating.EXCELLENT"
             large
-            color="green darken-2"
+            color="yellow darken-2"
             :icon="mdiSeal"
         />
         <v-icon
             v-else-if="item.rating === Rating.NEEDS_IMPROVEMENT"
             large
-            color="green darken-2"
+            color="red darken-2"
             :icon="mdiThumbDown"
         />
       </td>
@@ -68,45 +76,69 @@
 
 <script setup lang="ts">
 
-  import {useQuery} from '@vue/apollo-composable'
-  import gql from "graphql-tag";
-  import { mdiMessage, mdiLeadPencil, mdiBatteryUnknown, mdiSeal, mdiThumbDown  } from '@mdi/js'
-  import { DocumentType } from '~/models/DocumentType';
-  import { Rating} from "~/models/Rating";
-  const props = defineProps({
-    tagIds: []
-  })
-  const TagQuery = gql`
-  query documentData {
-    documents(cursor: null , filters: []){
-        results {
-            __typename
-            id
-            commonType
-            lectures {
-                displayName
-            }
-            examiners {
-                displayName
-            }
-            numPages
-            semester
-            rating
+import {useQuery} from '@vue/apollo-composable'
+import gql from "graphql-tag";
+import {mdiMessage, mdiBatteryUnknown, mdiSeal, mdiThumbDown, mdiPencil, mdiPencilPlus, mdiMessagePlus} from '@mdi/js'
+import {DocumentType} from '~/models/DocumentType';
+import {Rating} from "~/models/Rating";
+import {watch} from "@vue/runtime-core";
 
-        }
-    }
+const props = defineProps({
+  filterData: Object as () => {
+    lectureIds?: string[],
+    examinerIds?: string[],
+    documentTypes?: string[]
+  }
+})
+const createFilter = (props: {
+  lectureIds?: string[],
+  examinerIds?: string[],
+  documentTypes?: string[]
+}) => {
+  const result = []
+  if (props.lectureIds) {
+    result.push({lectures: props.lectureIds})
+  }
+  if (props.examinerIds) {
+    result.push({examiners: props.examinerIds})
+  }
+  if (props.documentTypes) {
+    result.push({documentType: props.documentTypes})
+  }
+  return result
 }
-`
-  const DocType = DocumentType
-
-  const {
-    result,
-    loading,
-  } = useQuery<any, any>(TagQuery, {}, {
-    //prefetch: false, // prefetch: false will fetch on client
-  })
-  const documents = computed(() =>  result.value.documents.results||[])
-
+const {
+  result,
+  loading,
+  refetch
+} = useQuery<any, any>(gql`
+  query documentData($filters:[DocumentFilter!]!) {
+    documents(cursor: null , filters: $filters){
+      results {
+        __typename
+        id
+        commonType
+        lectures {
+            displayName
+        }
+        examiners {
+            displayName
+        }
+        numPages
+        semester
+        rating
+      }
+    }
+  }
+  `, {
+  filters: createFilter(props.filterData)
+}, {
+  prefetch: false
+})
+watch(() => props.filterData, (current, old) => {
+  refetch({filters: createFilter(props.filterData)})
+})
+const documents = computed(() => result.value?.documents.results || [])
 </script>
 
 <style scoped></style>
