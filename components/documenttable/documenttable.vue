@@ -20,6 +20,7 @@
       <th class="text-left">
         Pages
       </th>
+      <th>Buttons</th>
     </tr>
     </thead>
     <tbody>
@@ -66,6 +67,7 @@
       <td>{{ item.examiners?.map(x => x.displayName).join(', ') }}</td>
       <td>{{ item.semester }}</td>
       <td>{{ item.numPages }}</td>
+      <td><document-table-button-group :document="item"/></td>
     </tr>
     </tbody>
   </v-table>
@@ -79,6 +81,7 @@ import {mdiMessage, mdiBatteryUnknown, mdiSeal, mdiThumbDown, mdiPencil, mdiPenc
 import {DocumentType} from '~/models/DocumentType';
 import {Rating} from "~/models/Rating";
 import {watch} from "@vue/runtime-core";
+import DocumentTableButtonGroup from "~/components/documenttable/documentTableButtonGroup.vue";
 
 const props = defineProps({
   filterData: Object as () => {
@@ -112,7 +115,6 @@ const {
   query documentData($filters:[DocumentFilter!]!) {
     documents(cursor: null , filters: $filters){
       results {
-        __typename
         id
         commonType
         lectures {
@@ -124,6 +126,8 @@ const {
         numPages
         semester
         rating
+        downloadable
+        file
       }
     }
   }
