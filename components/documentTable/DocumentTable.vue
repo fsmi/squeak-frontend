@@ -1,5 +1,5 @@
 <template>
-  <v-table v-if="!loading">
+  <v-table>
     <thead>
     <tr>
       <th class="text-left">
