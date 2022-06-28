@@ -22,11 +22,6 @@
 <script setup lang="ts">
 import {mdiCart, mdiDownload, mdiSquareEditOutline, mdiEye} from "@mdi/js";
 
-const props = defineProps({
-  document:Object
-})
+//TODO create index objects for props, which fits the need of this component
+const props = defineProps<{document: Document}>()
 </script>
-
-<style scoped>
-
-</style>

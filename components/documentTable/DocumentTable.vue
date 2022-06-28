@@ -12,7 +12,7 @@
         Lectures
       </th>
       <th class="text-left">
-        Examiors
+        Examiners
       </th>
       <th class="text-left">
         Semester
@@ -81,7 +81,7 @@ import {mdiMessage, mdiBatteryUnknown, mdiSeal, mdiThumbDown, mdiPencil, mdiPenc
 import {DocumentType} from '~/models/DocumentType';
 import {Rating} from "~/models/Rating";
 import {watch} from "@vue/runtime-core";
-import DocumentTableButtonGroup from "~/components/documenttable/documentTableButtonGroup.vue";
+import DocumentTableButtonGroup from "~/components/documentTable/DocumentTableButtonGroup.vue";
 
 const props = defineProps({
   filterData: Object as () => {
@@ -142,5 +142,3 @@ watch(() => props.filterData, () => {
 })
 const documents = computed(() => result.value?.documents.results || [])
 </script>
-
-<style scoped></style>

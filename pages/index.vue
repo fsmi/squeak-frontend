@@ -1,6 +1,6 @@
 <template>
-  <Documentfilter @filterOptions="filterData = $event"/>
-  <Documenttable :filterData="filterData"/>
+  <DocumentFilter @filterOptions="filterData = $event"/>
+  <DocumentTable :filterData="filterData"/>
 </template>
 
 <script setup lang="ts">

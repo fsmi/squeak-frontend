@@ -122,5 +122,3 @@ const getColor = (tag: Tag) => {
   return colorFromTag[tag.type];
 }
 </script>
-
-<style scoped></style>
