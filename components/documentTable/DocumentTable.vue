@@ -137,7 +137,6 @@ const {
   prefetch: false
 })
 watch(() => props.filterData, () => {
-  console.log(JSON.stringify({filters: createFilter(props.filterData)}))
   refetch({filters: createFilter(props.filterData)})
 })
 const documents = computed(() => result.value?.documents.results || [])
