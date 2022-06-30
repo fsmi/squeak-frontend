@@ -31,19 +31,19 @@
       <td>{{ index + 1 }}</td>
       <td>
         <v-icon
-            v-if="item.commonType === DocumentType.ORAL_EXAM"
+            v-if="item.type === DocumentType.ORAL_EXAM"
             :icon="mdiMessage"
         />
         <v-icon
-            v-else-if="item.commonType === DocumentType.WRITTEN_EXAM"
+            v-else-if="item.type === DocumentType.WRITTEN_EXAM"
             :icon="mdiPencil"
         />
         <v-icon
-            v-else-if="item.commonType === DocumentType.ORAL_REEXAM"
+            v-else-if="item.type === DocumentType.ORAL_REEXAM"
             :icon="mdiMessagePlus"
         />
         <v-icon
-            v-else-if="item.commonType === DocumentType.WRITTEN_MOCK"
+            v-else-if="item.type === DocumentType.WRITTEN_MOCK"
             :icon="mdiPencilPlus"
         />
         <v-icon
@@ -116,7 +116,7 @@ const {
     documents(cursor: null , filters: $filters){
       results {
         id
-        commonType
+        type
         lectures {
             displayName
         }
