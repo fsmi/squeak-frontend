@@ -32,6 +32,12 @@ Locally preview production build:
 npm run preview
 ```
 
+Auto-format the project using Prettier:
+
+```bash
+npm run format
+```
+
 Checkout the [deployment documentation](https://v3.nuxtjs.org/docs/deployment) for more information.
 
 # Integrations TODO
