@@ -1,7 +1,7 @@
-import { Rating } from './Rating';
-import { Faculty } from './Faculty';
-import { DocumentType } from './DocumentType';
-import { SolutionType } from './SolutionType';
+import { Rating } from "./Rating";
+import { Faculty } from "./Faculty";
+import { DocumentType } from "./DocumentType";
+import { SolutionType } from "./SolutionType";
 
 export interface Document {
   id: string;

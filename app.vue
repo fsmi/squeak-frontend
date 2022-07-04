@@ -1,6 +1,6 @@
 <template>
   <v-app>
-    <Navbar/>
-    <NuxtPage/>
+    <Navbar />
+    <NuxtPage />
   </v-app>
 </template>

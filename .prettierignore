@@ -1,0 +1,12 @@
+.output
+*.log*
+.nuxt
+.nitro
+.cache
+.output
+.env
+.idea
+
+node_modules
+dist
+schema

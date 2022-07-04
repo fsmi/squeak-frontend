@@ -1,6 +1,6 @@
 export enum TagType {
-  Examiner = 'Prüfer',
-  Lecture = 'Vorlesung',
+  Examiner = "Prüfer",
+  Lecture = "Vorlesung",
 }
 
 export class Tag {
@@ -32,15 +32,15 @@ export const getTagsFromLecture = (lecture: LectureTagData): Tag[] => {
   const tagArray: Tag[] = new Array(lecture.aliases.length + 1);
   tagArray[0] = new Tag(
     lecture.displayName,
-    '',
-    lecture.id + '',
+    "",
+    lecture.id + "",
     TagType.Lecture
   );
   lecture.aliases.forEach((value, index) => {
     tagArray[index + 1] = new Tag(
       value,
       lecture.displayName,
-      lecture.id + '',
+      lecture.id + "",
       TagType.Lecture
     );
   });
@@ -56,7 +56,7 @@ export const getTagsFromLectures = (lectures: LectureTagData[]): Tag[] => {
 };
 
 export const getTagFromExaminer = (examiner: ExaminerTagData): Tag => {
-  return new Tag(examiner.displayName, '', examiner.id + '', TagType.Examiner);
+  return new Tag(examiner.displayName, "", examiner.id + "", TagType.Examiner);
 };
 
 export const getTagsFromExaminers = (examiners: ExaminerTagData[]): Tag[] => {

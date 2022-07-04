@@ -1,17 +1,14 @@
 <template>
   <v-btn color="error">Submit</v-btn>
- </template>
+</template>
 
 <script lang="ts">
-  import { defineComponent } from 'vue'
+import { defineComponent } from "vue";
 
-  export default defineComponent({
-    name: "vuetifytest",
-    components: {
-    }
-  });
+export default defineComponent({
+  name: "vuetifytest",
+  components: {},
+});
 </script>
 
-<style scoped>
-
-</style>
+<style scoped></style>

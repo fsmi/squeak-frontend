@@ -1,5 +1,5 @@
 export enum PreselectionState {
-  PAID = 'PAID',
-  PENDING = 'PENDING',
-  PRINTED = 'PRINTED',
+  PAID = "PAID",
+  PENDING = "PENDING",
+  PRINTED = "PRINTED",
 }
