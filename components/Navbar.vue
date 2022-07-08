@@ -1,10 +1,15 @@
 <template>
   <v-app-bar id="navbar" prominent>
-    <v-app-bar-title>Squeak</v-app-bar-title>
+    <v-img
+      class="mx-2"
+      src="/img/logo-no-text.svg"
+      max-height="40"
+      max-width="40"
+      contain
+    ></v-img>
+    <v-app-bar-title>Klausurenverkauf</v-app-bar-title>
     <v-spacer></v-spacer>
-    <v-btn flat>Vorauswahl</v-btn>
-    <v-btn flat>Protokoll einreichen</v-btn>
-    <v-btn flat>Admin</v-btn>
+    <v-btn flat>Suche</v-btn>
   </v-app-bar>
 </template>
 
