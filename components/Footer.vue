@@ -7,6 +7,7 @@
         variant="plain"
         class="mx-2"
         rounded="xl"
+        target="_blank"
       >
         Datenschutz
       </v-btn>
@@ -16,6 +17,7 @@
         variant="plain"
         class="mx-2"
         rounded="xl"
+        target="_blank"
       >
         Impressum
       </v-btn>
