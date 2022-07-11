@@ -1,5 +1,5 @@
 import { defineNuxtPlugin } from "#app";
-import { createVuetify } from "vuetify";
+import { createVuetify, ThemeDefinition } from "vuetify";
 
 import * as components from "vuetify/components";
 import * as directives from "vuetify/directives";
@@ -14,6 +14,38 @@ export default defineNuxtPlugin((nuxtApp) => {
       aliases,
       sets: {
         mdi,
+      },
+    },
+    theme: {
+      // https://next.vuetifyjs.com/en/features/theme/
+      defaultTheme: "light",
+      themes: {
+        light: {
+          dark: false,
+          colors: {
+            background: "#F1F1F1",
+            surface: "#FFFFFF",
+            primary: "#000056",
+            secondary: "#03339B",
+            error: "#931010",
+            info: "#7CBAEE",
+            success: "#4CAF50",
+            warning: "#FF5D00",
+          },
+        },
+        dark: {
+          dark: true,
+          colors: {
+            background: "#111111",
+            surface: "#3A3A3A",
+            primary: "#000056",
+            secondary: "#03339B",
+            error: "#931010",
+            info: "#7CBAEE",
+            success: "#4CAF50",
+            warning: "#FF5D00",
+          },
+        },
       },
     },
   });
