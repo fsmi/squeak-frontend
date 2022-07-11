@@ -10,7 +10,6 @@
       item-title="name"
       :items="tags"
       multiple
-      chips
       closable-chips
       v-model="selectedTags"
       @update:modelValue="emitFilterValues()"
@@ -26,39 +25,71 @@
         </v-chip>
       </template>
     </v-autocomplete>
-    <div style="margin-right: auto">
-      <v-checkbox
-        hide-details
-        density="compact"
-        :prepend-icon="mdiPencil"
-        v-model="selectedDocTypes"
-        :value="DocumentType.WRITTEN_EXAM"
-        @update:modelValue="emitFilterValues()"
-      ></v-checkbox>
-      <v-checkbox
-        hide-details
-        density="compact"
-        :prepend-icon="mdiPencilPlus"
-        v-model="selectedDocTypes"
-        :value="DocumentType.WRITTEN_MOCK"
-        @update:modelValue="emitFilterValues()"
-      />
-      <v-checkbox
-        hide-details
-        density="compact"
-        :prepend-icon="mdiMessage"
-        v-model="selectedDocTypes"
-        :value="DocumentType.ORAL_EXAM"
-        @update:modelValue="emitFilterValues()"
-      />
-      <v-checkbox
-        hide-details
-        density="compact"
-        :prepend-icon="mdiMessagePlus"
-        v-model="selectedDocTypes"
-        :value="DocumentType.ORAL_REEXAM"
-        @update:modelValue="emitFilterValues()"
-      />
+    <div style="display:flex; column-gap: 24px;">
+      <div>
+        <v-checkbox
+          hide-details
+          label="Schriftlich"
+          density="compact"
+          :prepend-icon="mdiPencil"
+          v-model="selectedDocTypes"
+          :value="DocumentType.WRITTEN_EXAM"
+          @update:modelValue="emitFilterValues()"
+        />
+         <v-checkbox
+          hide-details
+          label="Probeklausur"
+          density="compact"
+          :prepend-icon="mdiPencilPlus"
+          v-model="selectedDocTypes"
+          :value="DocumentType.WRITTEN_MOCK"
+          @update:modelValue="emitFilterValues()"
+        />
+        <v-checkbox
+          hide-details
+          label="Mündlich"
+          density="compact"
+          :prepend-icon="mdiMessage"
+          v-model="selectedDocTypes"
+          :value="DocumentType.ORAL_EXAM"
+          @update:modelValue="emitFilterValues()"
+        />
+        <v-checkbox
+          hide-details
+          label="Nachprüfung"
+          density="compact"
+          :prepend-icon="mdiMessagePlus"
+          v-model="selectedDocTypes"
+          :value="DocumentType.ORAL_REEXAM"
+          @update:modelValue="emitFilterValues()"
+        />
+      </div>
+      <div>
+        <v-checkbox
+          hide-details
+          density="compact"
+          :prepend-icon="mdiEyeOff"
+          label="Versteckte zeigen"
+          v-model="otherFilters.showHidden"
+          @update:modelValue="emitFilterValues()"
+        />
+        <v-checkbox
+          hide-details
+          density="compact"
+          :prepend-icon="mdiDownload"
+          label="Nur downloadbar"
+          v-model="otherFilters.onlyDownloadable"
+          @update:modelValue="emitFilterValues()"
+        />
+        <v-checkbox
+          hide-details
+          density="compact"
+          :prepend-icon="mdiSeal"
+          label="Nur gute"
+          v-model="otherFilters.onlyExcellent"
+          @update:modelValue="emitFilterValues()"
+        />
+      </div>
     </div>
   </v-form>
 </template>
@@ -76,6 +107,9 @@ import {
   mdiPencil,
   mdiPencilPlus,
   mdiMessagePlus,
+  mdiSeal,
+  mdiEyeOff,
+  mdiDownload,
 } from "@mdi/js";
 import { DocumentType } from "~/models/DocumentType";
 
@@ -102,11 +136,14 @@ const emitFilterValues = () => {
     .map((x) => x.split("_")[0]);
   const docTypes =
     selectedDocTypes.value.length === 0 ? undefined : selectedDocTypes.value;
-  emit("filterOptions", {
+  const returns = {
     lectureIds: lectureIds.length === 0 ? undefined : lectureIds,
     examinerIds: examinerIds.length === 0 ? undefined : examinerIds,
     documentTypes: docTypes,
-  });
+    ...otherFilters.value,
+  };
+  console.log(returns);
+  emit("filterOptions", returns);
 };
 
 const { result, loading } = useQuery<any, any>(TagQuery);
@@ -115,6 +152,11 @@ const tags = computed(() =>
 );
 const selectedDocTypes: Ref<DocumentType[]> = ref([]);
 const selectedTags: Ref<string[]> = ref([]);
+const otherFilters: Ref<{
+  showHidden: boolean;
+  onlyDownloadable: boolean;
+  onlyExcellent: boolean;
+}> = ref({ showHidden: false, onlyDownloadable: false, onlyExcellent: false });
 
 const getIcon = (tag: Tag) => {
   const iconFromTag: { [tagType in TagType]: string } = {
