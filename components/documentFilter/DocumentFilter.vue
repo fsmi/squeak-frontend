@@ -25,7 +25,7 @@
         </v-chip>
       </template>
     </v-autocomplete>
-    <div style="display:flex; column-gap: 24px;">
+    <div style="display: flex; column-gap: 24px">
       <div>
         <v-checkbox
           hide-details
@@ -36,7 +36,7 @@
           :value="DocumentType.WRITTEN_EXAM"
           @update:modelValue="emitFilterValues()"
         />
-         <v-checkbox
+        <v-checkbox
           hide-details
           label="Probeklausur"
           density="compact"

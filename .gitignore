@@ -8,3 +8,5 @@ node_modules
 .idea
 dist
 schema
+.vscode
+.DS_Store
