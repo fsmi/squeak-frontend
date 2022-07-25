@@ -1,5 +1,5 @@
 <template>
-  <v-footer color="background">
+  <v-footer color="background" class="align-end">
     <v-row justify="center" no-gutters>
       <v-btn
         href="https://www.fsmi.uni-karlsruhe.de/Datenschutz.html"

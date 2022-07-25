@@ -1,17 +1,17 @@
 <template>
-  <v-container id="container" fluid ma-0 pa-0 fill-height>
+  <v-container id="container" fluid>
     <v-row>
       <v-col cols="8">
         <v-sheet class="pa-1 ma-1">
           <DocumentFilter @filterOptions="filterData = $event" />
-          <DocumentTable :filterData="filterData" />;
+          <DocumentTable :filterData="filterData" />
         </v-sheet>
       </v-col>
 
       <v-col cols="4">
         <v-sheet class="pa-1 ma-1">
           <cart></cart>
-	</v-sheet>
+        </v-sheet>
       </v-col>
     </v-row>
   </v-container>
