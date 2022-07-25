@@ -12,7 +12,11 @@
       </tr>
     </thead>
     <tbody>
-      <tr v-for="(item, index) in documents" :key="item.id">
+      <tr
+        v-for="(item, index) in documents"
+        :key="item.id"
+        :class="{ 'public-doc': !item.public }"
+      >
         <td>{{ index + 1 }}</td>
         <td>
           <v-icon
@@ -66,6 +70,7 @@ import {
   mdiPencil,
   mdiPencilPlus,
   mdiMessagePlus,
+  mdiEye,
 } from "@mdi/js";
 import { DocumentType } from "~/models/DocumentType";
 import { Rating } from "~/models/Rating";
@@ -77,12 +82,19 @@ const props = defineProps({
     lectureIds?: string[];
     examinerIds?: string[];
     documentTypes?: string[];
+    showHidden: boolean;
+    onlyDownloadable: boolean;
+    onlyExcellent: boolean;
   },
 });
+
 const createFilter = (props: {
   lectureIds?: string[];
   examinerIds?: string[];
   documentTypes?: string[];
+  showHidden: boolean;
+  onlyDownloadable: boolean;
+  onlyExcellent: boolean;
 }) => {
   const result = [];
   if (props.lectureIds) {
@@ -94,9 +106,18 @@ const createFilter = (props: {
   if (props.documentTypes) {
     result.push({ documentType: props.documentTypes });
   }
+  if (!props.showHidden) {
+    result.push({ public: true });
+  }
+  if (props.onlyDownloadable) {
+    result.push({ downloadable: true });
+  }
+  if (props.onlyExcellent) {
+    result.push({ rating: [Rating.EXCELLENT] });
+  }
   return result;
 };
-const { result, loading, refetch } = useQuery<any, any>(
+const { result, refetch } = useQuery<any, any>(
   gql`
     query documentData($filters: [DocumentFilter!]!) {
       documents(cursor: null, filters: $filters) {
@@ -114,6 +135,7 @@ const { result, loading, refetch } = useQuery<any, any>(
           rating
           downloadable
           file
+          public
         }
       }
     }
@@ -133,3 +155,11 @@ watch(
 );
 const documents = computed(() => result.value?.documents.results || []);
 </script>
+<style scoped>
+.public-doc {
+  background-color: #fcf8e3;
+}
+.public-doc:hover {
+  background-color: #faf2cc !important;
+}
+</style>
