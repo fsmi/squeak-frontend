@@ -44,15 +44,25 @@ Checkout the [deployment documentation](https://v3.nuxtjs.org/docs/deployment) f
 
 ## Apollo
 
-Still no [official support](https://github.com/nuxt-community/apollo-module/issues/413) in development.
+[Official support](https://github.com/nuxt-community/apollo-module/issues/413) almost finished. (Open PR)
 
-Use [substitute](https://github.com/newbeea/nuxt3-apollo-module) instead
+Replace [substitute](https://github.com/newbeea/nuxt3-apollo-module) soon
 
 ## i18n
 
-[official package](https://github.com/nuxt-community/i18n-module/issues/1410) already in development.
+[Official package](https://github.com/nuxt-community/i18n-module/issues/1410) already in development.
 Wait with localization until official support is there.
+Possible [more official package](https://v3.nuxtjs.org/community/roadmap/#%EF%B8%8F-roadmap) coming. Check nuxt roadmap before implementaion.
+
+## Auth
+
+[Planned integration](https://v3.nuxtjs.org/community/roadmap/#%EF%B8%8F-roadmap) into nuxt, but no progress yet. Nuxt 2 module has also no support yet. 
+Mock authentication and add backend connection later on.
+
+## SSG 
+
+[Official package](https://github.com/nuxt/framework/discussions/560) will probaby finish development soon. Wait for official support.
 
 ## Vuetify
 
-Almost stable [release](https://github.com/vuetifyjs/vuetify/issues/14984). Use already in beta phase
+Almost stable [release](https://github.com/vuetifyjs/vuetify/issues/14984). Use already in beta phase.
