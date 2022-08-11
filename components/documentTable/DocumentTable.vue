@@ -3,12 +3,13 @@
     <thead>
       <tr>
         <th class="text-left">#</th>
-        <th class="text-left">Icons</th>
-        <th class="text-left">Lectures</th>
-        <th class="text-left">Examiners</th>
+        <th></th>
+        <th class="text-left">Vorlesung(en)</th>
+        <th class="text-left">Prüfer</th>
         <th class="text-left">Semester</th>
-        <th class="text-left">Pages</th>
-        <th>Buttons</th>
+        <th class="text-left">Seitenzahl</th>
+        <th>Aktionen</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
@@ -53,6 +54,35 @@
         <td>{{ item.examiners?.map((x) => x.displayName).join(", ") }}</td>
         <td>{{ item.semester }}</td>
         <td>{{ item.numPages }}</td>
+        <td>
+          <div style="display: flex">
+            <v-btn
+              v-if="!documentSelection.includes(item.id)"
+              :icon="mdiCart"
+              @click="addToCart(item.id)"
+              variant="flat"
+              color="#ddd"
+              rounded="lg"
+            />
+            <v-btn
+              v-if="documentSelection.includes(item.id)"
+              :icon="mdiCartRemove"
+              @click="removeFromCart(item.id)"
+              variant="flat"
+              color="#ddd"
+              rounded="lg"
+            />
+            <v-btn
+              v-if="item.downloadable && item.file"
+              :icon="mdiDownload"
+              :href="item.file"
+              variant="flat"
+              color="#ddd"
+              rounded="lg"
+              target="_blank"
+            />
+          </div>
+        </td>
         <td><document-table-button-group :document="item" /></td>
       </tr>
     </tbody>
@@ -63,6 +93,9 @@
 import { useQuery } from "@vue/apollo-composable";
 import gql from "graphql-tag";
 import {
+  mdiCart,
+  mdiCartRemove,
+  mdiDownload,
   mdiMessage,
   mdiBatteryUnknown,
   mdiSeal,
@@ -70,12 +103,13 @@ import {
   mdiPencil,
   mdiPencilPlus,
   mdiMessagePlus,
-  mdiEye,
 } from "@mdi/js";
 import { DocumentType } from "~/models/DocumentType";
 import { Rating } from "~/models/Rating";
 import { watch } from "@vue/runtime-core";
-import DocumentTableButtonGroup from "~/components/documentTable/DocumentTableButtonGroup.vue";
+import { useDocumentSelection } from "~/services/globalStateService";
+
+const documentSelection = useDocumentSelection();
 
 const props = defineProps({
   filterData: Object as () => {
@@ -117,6 +151,17 @@ const createFilter = (props: {
   }
   return result;
 };
+
+function addToCart(id: string) {
+  if (!documentSelection.value.includes(id)) {
+    documentSelection.value.push(id);
+  }
+}
+
+function removeFromCart(id: string) {
+  documentSelection.value = documentSelection.value.filter(elem => elem !== id);
+}
+
 const { result, refetch } = useQuery<any, any>(
   gql`
     query documentData($filters: [DocumentFilter!]!) {
@@ -155,6 +200,7 @@ watch(
 );
 const documents = computed(() => result.value?.documents.results || []);
 </script>
+
 <style scoped>
 .public-doc {
   background-color: #fcf8e3;
