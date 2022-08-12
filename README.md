@@ -56,10 +56,10 @@ Possible [more official package](https://v3.nuxtjs.org/community/roadmap/#%EF%B8
 
 ## Auth
 
-[Planned integration](https://v3.nuxtjs.org/community/roadmap/#%EF%B8%8F-roadmap) into nuxt, but no progress yet. Nuxt 2 module has also no support yet. 
+[Planned integration](https://v3.nuxtjs.org/community/roadmap/#%EF%B8%8F-roadmap) into nuxt, but no progress yet. Nuxt 2 module has also no support yet.
 Mock authentication and add backend connection later on.
 
-## SSG 
+## SSG
 
 [Official package](https://github.com/nuxt/framework/discussions/560) will probaby finish development soon. Wait for official support.
 
