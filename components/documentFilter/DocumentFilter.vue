@@ -10,18 +10,18 @@
       item-title="name"
       :items="tags"
       multiple
-      closable-chips
+      :menu-props="{closeOnContentClick: true}"
       v-model="selectedTags"
       @update:modelValue="emitFilterValues()"
     >
       <template v-slot:chip="props">
         <v-chip
-          :model-value="props.props.modelValue"
+          closable
+          :color="getColor(props.item.raw)"
           @click:close="props.props['onClick:close']"
-          :color="getColor(props.item)"
         >
-          <v-icon :icon="getIcon(props.item)" />
-          {{ props.item.name }}
+          <v-icon :icon="getIcon(props.item.raw)"/>
+          {{ props.item.title }}
         </v-chip>
       </template>
     </v-autocomplete>
@@ -95,11 +95,11 @@
 </template>
 
 <script setup lang="ts">
-import { useQuery } from "@vue/apollo-composable";
-import { Tag, TagType, getTagsFromData } from "~/services/tagService";
+import {useQuery} from "@vue/apollo-composable";
+import {Tag, TagType, getTagsFromData} from "~/services/tagService";
 import gql from "graphql-tag";
-import { computed, Ref } from "@vue/reactivity";
-import { ref } from "vue";
+import {computed, Ref} from "@vue/reactivity";
+import {ref} from "vue";
 import {
   mdiAccount,
   mdiFileDocument,
@@ -111,7 +111,7 @@ import {
   mdiEyeOff,
   mdiDownload,
 } from "@mdi/js";
-import { DocumentType } from "~/models/DocumentType";
+import {DocumentType} from "~/models/DocumentType";
 
 const emit = defineEmits(["filterOptions"]);
 const TagQuery = gql`
@@ -146,7 +146,7 @@ const emitFilterValues = () => {
   emit("filterOptions", returns);
 };
 
-const { result, loading } = useQuery<any, any>(TagQuery);
+const {result, loading} = useQuery<any, any>(TagQuery);
 const tags = computed(() =>
   result.value ? getTagsFromData(result.value) : []
 );
@@ -156,7 +156,7 @@ const otherFilters: Ref<{
   showHidden: boolean;
   onlyDownloadable: boolean;
   onlyExcellent: boolean;
-}> = ref({ showHidden: false, onlyDownloadable: false, onlyExcellent: false });
+}> = ref({showHidden: false, onlyDownloadable: false, onlyExcellent: false});
 
 const getIcon = (tag: Tag) => {
   const iconFromTag: { [tagType in TagType]: string } = {
