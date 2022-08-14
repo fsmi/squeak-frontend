@@ -12,9 +12,10 @@
     <v-spacer></v-spacer>
     <v-btn :prepend-icon="mdiFileDocumentOutline">Prüfungsauswahl</v-btn>
     <v-btn v-if="!userData" href="login" variant="outlined">Login</v-btn>
-    <v-btn v-if="!!userData" @click="logout" variant="outlined">{{userData.displayName}} - Logout</v-btn>
+    <v-btn v-if="!!userData" @click="logout" variant="outlined"
+      >{{ userData.displayName }} - Logout</v-btn
+    >
   </v-app-bar>
-
 </template>
 
 <script setup lang="ts">
@@ -23,5 +24,5 @@ import { useNuxtApp } from "#app";
 
 const { $auth } = useNuxtApp();
 const { logout, user } = $auth;
-const userData = user()
+const userData = user();
 </script>
