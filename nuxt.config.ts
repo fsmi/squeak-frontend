@@ -1,8 +1,8 @@
-import { defineNuxtConfig } from "nuxt";
 import "@nuxt3/apollo-module";
 
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
+  ssr: false,
   buildModules: ["@nuxt3/apollo-module"],
   nitro: {},
   css: ["vuetify/lib/styles/main.sass"],
@@ -12,12 +12,20 @@ export default defineNuxtConfig({
   vite: {
     define: {
       "process.env.DEBUG": "false",
+      // bugfix for apollo https://github.com/apollographql/apollo-client/issues/8674
+      "__DEV__": false,
     },
   },
   apollo: {
-    //multiple clients possible
-    default: {
-      uri: "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
+    clientConfigs: {
+      default: {
+        uri: "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
+        authenticationType: 'Bearer',
+      },
+    },
+    cookieAttributes: {
+      expires: 7, //in days
+      secure: true, //requires https
     },
   },
   meta: {
