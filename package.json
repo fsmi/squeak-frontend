@@ -7,13 +7,13 @@
     "format": "prettier --write ."
   },
   "devDependencies": {
-    "@mdi/js": "^6.7.96",
-    "@nuxt3/apollo-module": "^0.1.0",
-    "@vuetify/vite-plugin": "^1.0.0-alpha.11",
-    "graphql": "^16.5.0",
-    "nuxt": "3.0.0-rc.8",
+    "@mdi/js": "^7.0.96",
+    "@nuxt3/apollo-module": "^0.1.1",
+    "graphql": "^16.6.0",
+    "nuxt": "3.0.0-rc.10",
     "prettier": "2.7.1",
-    "sass": "^1.52.3",
-    "vuetify": "3.0.0-beta.7"
+    "sass": "^1.54.9",
+    "vite-plugin-vuetify": "^1.0.0-alpha.17",
+    "vuetify": "3.0.0-beta.11"
   }
 }

@@ -27,19 +27,6 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     const data = res.data.login;
 
-    //TODO remove mock after backend connection
-    useUser().value = {
-      permissions: [],
-      username: "mockUser",
-      displayName: "Mock User",
-    };
-    if (useUser().value) {
-      nuxtApp.$toast.success("Eingeloggt");
-      navigateTo({ path: "/" });
-      return;
-    }
-    //remove end
-
     if (instanceOfCredentials(data)) {
       const token = data.token;
       $apolloHelpers.onLogin(token);
