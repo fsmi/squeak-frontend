@@ -42,7 +42,7 @@ const executeLogin = () => {
   });
 };
 
-if ($auth.user().value) {
+if ($auth.user.value) {
   await navigateTo({ path: "/" });
 }
 </script>

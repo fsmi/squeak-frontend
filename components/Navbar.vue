@@ -24,5 +24,5 @@ import { useNuxtApp } from "#app";
 
 const { $auth } = useNuxtApp();
 const { logout, user } = $auth;
-const userData = user();
+const userData = user;
 </script>

@@ -71,6 +71,7 @@
           :prepend-icon="mdiEyeOff"
           label="Versteckte zeigen"
           v-model="otherFilters.showHidden"
+          v-if="$auth.hasPermission('query-non-public-documents')"
           @update:modelValue="emitFilterValues()"
         />
         <v-checkbox

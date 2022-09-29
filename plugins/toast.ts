@@ -19,9 +19,8 @@ export interface Visualizer {
 export default defineNuxtPlugin(() => {
   const useToasts = () => useState<ToastVars[]>("toastVars", () => []);
 
-
   const show = (data: ToastProps) => {
-    const visibleTime = data.timer || 3000
+    const visibleTime = data.timer || 3000;
     useToasts().value.push({
       message: data.message || 'missing "message".',
       color: data.color || "error",
