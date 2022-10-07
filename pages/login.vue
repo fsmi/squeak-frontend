@@ -16,6 +16,7 @@
         required
       />
       <v-btn
+        type="submit"
         :disabled="!formData.valid"
         color="success"
         @click="executeLogin"
@@ -33,7 +34,7 @@ import { navigateTo, useNuxtApp } from "#app";
 const formData = ref({ username: "", password: "", valid: false });
 const { $auth, $toast } = useNuxtApp();
 const { loading, mutate } = $auth.login();
-const formRules = [(v) => !!v || "Name is required"];
+const formRules = [(v) => !!v || "Der Benutzername wird benötigt"];
 
 const executeLogin = () => {
   mutate({

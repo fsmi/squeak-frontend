@@ -1,15 +1,19 @@
 // TODO use nuxt auth module when available
 
-import { navigateTo } from "#app";
+import { navigateTo, useRuntimeConfig } from "#app";
 import { Credentials, Permission, User } from "~/models/User";
 import { useMutation } from "@vue/apollo-composable";
 import gql from "graphql-tag";
 import { GeneralError } from "~/models/Error";
 import { FetchResult } from "@apollo/client/core";
+import { secondsInADay } from "~/config/constants";
 
 export default defineNuxtPlugin((nuxtApp) => {
   const { $apolloHelpers } = useNuxtApp();
-  const user = useCookie<User | null>("userData", { maxAge: 60 * 60 * 24 * 7 }); //same max age as apollo auth cookie in nuxt config
+
+  const user = useCookie<User | null>("userData", {
+    maxAge: secondsInADay * useRuntimeConfig().daysAuthCookieValid,
+  });
 
   const hasPermission = (permission: Permission) =>
     user.value?.permissions?.includes(permission);
@@ -31,7 +35,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       const token = data.token;
       $apolloHelpers.onLogin(token);
       user.value = data.user;
-      nuxtApp.$toast.success("Eingeloggt");
+      nuxtApp.$toast.success("Angemeldet");
       navigateTo({ path: "/" });
       return;
     }
@@ -41,7 +45,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const logout = () => {
     $apolloHelpers.onLogout();
     user.value = null;
-    nuxtApp.$toast.success("Ausgeloggt");
+    nuxtApp.$toast.success("Abgemeldet");
   };
 
   type loginQueryReturnType = {

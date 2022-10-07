@@ -1,9 +1,10 @@
 import { defineNuxtPlugin, useState } from "#app";
 import { mdiAlert, mdiAlertCircle, mdiCheck, mdiInformation } from "@mdi/js";
+import { vuetifyColors } from "~/plugins/vuetify";
 
 export interface ToastProps {
   message: string;
-  color: string;
+  color: vuetifyColors;
   icon: string;
   timer?: number;
 }

@@ -1,7 +1,14 @@
 import "@nuxt3/apollo-module";
 
+const runtimeConfig = {
+  public: {
+    daysAuthCookieValid: 7,
+  },
+};
+
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
+  runtimeConfig,
   buildModules: ["@nuxt3/apollo-module"],
   nitro: {},
   css: ["vuetify/lib/styles/main.sass"],
@@ -23,8 +30,8 @@ export default defineNuxtConfig({
       },
     },
     cookieAttributes: {
-      expires: 7, //in days
-      secure: true, //requires https
+      expires: runtimeConfig.public.daysAuthCookieValid,
+      secure: true,
     },
   },
   meta: {

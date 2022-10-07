@@ -11,9 +11,9 @@
     <v-app-bar-title>Klausurenverkauf</v-app-bar-title>
     <v-spacer></v-spacer>
     <v-btn :prepend-icon="mdiFileDocumentOutline">Prüfungsauswahl</v-btn>
-    <v-btn v-if="!userData" href="login" variant="outlined">Login</v-btn>
+    <v-btn v-if="!userData" href="login" variant="outlined">Anmelden</v-btn>
     <v-btn v-if="!!userData" @click="logout" variant="outlined"
-      >{{ userData.displayName }} - Logout</v-btn
+      >{{ userData.displayName }} - Abmelden</v-btn
     >
   </v-app-bar>
 </template>
