@@ -55,30 +55,27 @@
         <td>{{ item.semester }}</td>
         <td>{{ item.numPages }}</td>
         <td>
-          <div style="display: flex">
+          <div style="display: flex; gap: 0.25em">
             <v-btn
               v-if="!documentSelection.includes(item.id)"
               :icon="mdiCart"
               @click="addToCart(item.id)"
               variant="flat"
-              color="#ddd"
-              rounded="lg"
+              rounded="pill"
             />
             <v-btn
-              v-if="documentSelection.includes(item.id)"
+              v-else
               :icon="mdiCartRemove"
               @click="removeFromCart(item.id)"
               variant="flat"
-              color="#ddd"
-              rounded="lg"
+              rounded="pill"
             />
             <v-btn
               v-if="item.downloadable && item.file"
               :icon="mdiDownload"
               :href="item.file"
               variant="flat"
-              color="#ddd"
-              rounded="lg"
+              rounded="pill"
               target="_blank"
             />
           </div>
@@ -159,7 +156,9 @@ function addToCart(id: string) {
 }
 
 function removeFromCart(id: string) {
-  documentSelection.value = documentSelection.value.filter(elem => elem !== id);
+  documentSelection.value = documentSelection.value.filter(
+    (elem) => elem !== id
+  );
 }
 
 const { result, refetch } = useQuery<any, any>(

@@ -1,18 +1,12 @@
 <template>
   <div style="display: flex">
-    <v-btn
-      :icon="mdiSquareEditOutline"
-      variant="flat"
-      color="#ddd"
-      rounded="lg"
-    />
+    <v-btn :icon="mdiSquareEditOutline" variant="flat" rounded="pill" />
     <v-btn
       v-if="document.file"
       :icon="mdiEye"
       :href="document.file"
       variant="flat"
-      color="#ddd"
-      rounded="lg"
+      rounded="pill"
       target="_blank"
     />
   </div>
