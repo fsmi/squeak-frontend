@@ -2,26 +2,23 @@
   <v-form>
     <v-autocomplete
       v-if="!loading"
-      :item-value="
-        function (text) {
-          return text.id + '_' + text.type;
-        }
-      "
+      :item-value="id"
       item-title="name"
+      return-object
       :items="tags"
       multiple
-      closable-chips
+      :menu-props="{ closeOnContentClick: true }"
       v-model="selectedTags"
       @update:modelValue="emitFilterValues()"
     >
       <template v-slot:chip="props">
         <v-chip
-          :model-value="props.props.modelValue"
+          closable
+          :color="getColor(props.item.raw)"
           @click:close="props.props['onClick:close']"
-          :color="getColor(props.item)"
         >
-          <v-icon :icon="getIcon(props.item)" />
-          {{ props.item.name }}
+          <v-icon :icon="getIcon(props.item.raw)" />
+          {{ props.item.title }}
         </v-chip>
       </template>
     </v-autocomplete>
@@ -71,6 +68,7 @@
           :prepend-icon="mdiEyeOff"
           label="Versteckte zeigen"
           v-model="otherFilters.showHidden"
+          v-if="$auth.hasPermission(Permission.QUERY_NON_PUBLIC_DOCUMENTS)"
           @update:modelValue="emitFilterValues()"
         />
         <v-checkbox
@@ -112,6 +110,7 @@ import {
   mdiDownload,
 } from "@mdi/js";
 import { DocumentType } from "~/models/DocumentType";
+import { Permission } from "~/models/User";
 
 const emit = defineEmits(["filterOptions"]);
 const TagQuery = gql`
@@ -129,11 +128,11 @@ const TagQuery = gql`
 `;
 const emitFilterValues = () => {
   const lectureIds = selectedTags.value
-    .filter((x) => x.endsWith(TagType.Lecture))
-    .map((x) => x.split("_")[0]);
+    .filter((x) => x.type === TagType.Lecture)
+    .map((x) => x.id);
   const examinerIds = selectedTags.value
-    .filter((x) => x.endsWith(TagType.Examiner))
-    .map((x) => x.split("_")[0]);
+    .filter((x) => x.type === TagType.Examiner)
+    .map((x) => x.id);
   const docTypes =
     selectedDocTypes.value.length === 0 ? undefined : selectedDocTypes.value;
   const returns = {
@@ -142,7 +141,6 @@ const emitFilterValues = () => {
     documentTypes: docTypes,
     ...otherFilters.value,
   };
-  console.log(returns);
   emit("filterOptions", returns);
 };
 
@@ -151,7 +149,7 @@ const tags = computed(() =>
   result.value ? getTagsFromData(result.value) : []
 );
 const selectedDocTypes: Ref<DocumentType[]> = ref([]);
-const selectedTags: Ref<string[]> = ref([]);
+const selectedTags: Ref<any[]> = ref([]);
 const otherFilters: Ref<{
   showHidden: boolean;
   onlyDownloadable: boolean;

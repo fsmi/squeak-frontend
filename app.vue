@@ -1,5 +1,6 @@
 <template>
   <v-app>
+    <Toast />
     <Navbar />
     <NuxtPage />
     <Footer />
