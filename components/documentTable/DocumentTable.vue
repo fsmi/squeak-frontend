@@ -18,25 +18,9 @@
         :key="item.id"
         :class="{ 'public-doc': !item.public }"
       >
-        <td>{{ index + 1 }}</td>
+        <td>{{ ++index }}</td>
         <td>
-          <v-icon
-            v-if="item.type === DocumentType.ORAL_EXAM"
-            :icon="mdiMessage"
-          />
-          <v-icon
-            v-else-if="item.type === DocumentType.WRITTEN_EXAM"
-            :icon="mdiPencil"
-          />
-          <v-icon
-            v-else-if="item.type === DocumentType.ORAL_REEXAM"
-            :icon="mdiMessagePlus"
-          />
-          <v-icon
-            v-else-if="item.type === DocumentType.WRITTEN_MOCK"
-            :icon="mdiPencilPlus"
-          />
-          <v-icon v-else :icon="mdiBatteryUnknown" />
+          <v-icon :icon="DocumentTypeToIcon[item.type]" />
           <v-icon
             v-if="item.rating === Rating.EXCELLENT"
             large
@@ -89,19 +73,14 @@
 <script setup lang="ts">
 import { useQuery } from "@vue/apollo-composable";
 import gql from "graphql-tag";
+import { DocumentTypeToIcon } from "~/models/DocumentType";
 import {
   mdiCart,
   mdiCartRemove,
   mdiDownload,
-  mdiMessage,
-  mdiBatteryUnknown,
   mdiSeal,
   mdiThumbDown,
-  mdiPencil,
-  mdiPencilPlus,
-  mdiMessagePlus,
 } from "@mdi/js";
-import { DocumentType } from "~/models/DocumentType";
 import { Rating } from "~/models/Rating";
 import { watch } from "@vue/runtime-core";
 import { useDocumentSelection } from "~/services/globalStateService";
