@@ -1,4 +1,4 @@
-<template>Current selection: {{ docSelection }}</template>
+<template>Current selection: {{ docSelection.get() }}</template>
 
 <script setup lang="ts">
 import { useDocumentSelection } from "~/services/globalStateService";
