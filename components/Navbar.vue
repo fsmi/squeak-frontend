@@ -10,6 +10,7 @@
     />
     <v-app-bar-title>Klausurenverkauf</v-app-bar-title>
     <v-spacer></v-spacer>
+    <v-btn href="return-deposit">Protokollrückgabe</v-btn>
     <v-btn :prepend-icon="mdiFileDocumentOutline">Prüfungsauswahl</v-btn>
     <v-btn v-if="!userData" href="login" variant="outlined">Anmelden</v-btn>
     <v-btn v-if="!!userData" @click="logout" variant="outlined"

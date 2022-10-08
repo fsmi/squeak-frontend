@@ -1,72 +1,73 @@
 <template>
   <div>
-    <v-text-field v-model="tagFilter" label="Deposit Filter" clearable  />
+    <v-text-field v-model="tagFilter" label="Bezeichner Filter" clearable />
     <v-table>
       <thead>
-      <tr>
-        <th class="text-left">
-          Tag
-        </th>
-        <th class="text-left">
-          Lectures
-        </th>
-        <th class="text-left">
-          value
-        </th>
-        <th class="text-left">
-          createdAt
-        </th>
-      </tr>
+        <tr>
+          <th class="text-left">Bezeichner</th>
+          <th class="text-left">Vorlesung</th>
+          <th class="text-left">Geldbetrag</th>
+          <th class="text-left">Datum</th>
+        </tr>
       </thead>
       <tbody>
-      <tr
-        v-for="deposit in result?.deposits.results"
-        :key="deposit.id"
-        @click="emit('select', deposit.id)"
-      >
-        <td>{{ deposit.tag }}</td>
-        <td>{{ deposit.lectures.map((lec) => lec.displayName).join(", ") }}</td>
-        <td>{{ deposit.value }}</td>
-        <td>{{ new Date(deposit.created).toLocaleDateString() }}</td>
-      </tr>
+        <tr
+          v-for="deposit in result?.deposits.results"
+          :key="deposit.id"
+          @click="emit('select', deposit.id)"
+        >
+          <td>{{ deposit.tag }}</td>
+          <td>
+            {{ deposit.lectures.map((lec) => lec.displayName).join(", ") }}
+          </td>
+          <td>
+            <v-chip> {{ (deposit.value / 100000).toLocaleString() }}€ </v-chip>
+          </td>
+          <td>{{ new Date(deposit.created).toLocaleDateString() }}</td>
+        </tr>
       </tbody>
     </v-table>
   </div>
 </template>
 
 <script setup lang="ts">
-import {useQuery} from "@vue/apollo-composable";
+import { useQuery } from "@vue/apollo-composable";
 import gql from "graphql-tag";
-import {ref} from "vue";
-import {watch} from "@vue/runtime-core";
+import { ref } from "vue";
+import { watch } from "@vue/runtime-core";
 
 const props = defineProps({
   initialTagFilter: String,
-  lectureIds: Array
-})
+  lectureIds: Array,
+});
 
-const emit = defineEmits(["select"])
+const emit = defineEmits(["select"]);
 
-const tagFilter = ref(props.initialTagFilter)
+const tagFilter = ref(props.initialTagFilter);
 
-const { result, refetch} = useQuery(gql`
-  query getDeposits($tagString: String, $lectureIds: [LectureId!]!) {
-    deposits(filters: [{tag: $tagString}, {lectures: $lectureIds}]){
-      results{
-        id
-        tag
-        created
-        value
-        lectures {
-          displayName
+const { result, refetch } = useQuery(
+  gql`
+    query getDeposits($tagString: String, $lectureIds: [LectureId!]!) {
+      deposits(filters: [{ tag: $tagString }, { lectures: $lectureIds }]) {
+        results {
+          id
+          tag
+          created
+          value
+          lectures {
+            displayName
+          }
         }
       }
     }
-  }`, {
+  `,
+  {
     tagString: tagFilter.value,
-    lectureIds: props.lectureIds
+    lectureIds: props.lectureIds,
   }
-)
+);
 
-watch(tagFilter, () => refetch({ tagString: tagFilter.value, lectureIds:props.lectureIds }));
+watch(tagFilter, () =>
+  refetch({ tagString: tagFilter.value, lectureIds: props.lectureIds })
+);
 </script>

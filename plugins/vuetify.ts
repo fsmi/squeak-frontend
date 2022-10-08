@@ -15,6 +15,7 @@ export type vuetifyColors =
 
 export default defineNuxtPlugin((nuxtApp) => {
   const vuetify = createVuetify({
+    ssr: true,
     components,
     directives,
     icons: {
