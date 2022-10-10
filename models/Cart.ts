@@ -8,9 +8,9 @@ const CART_KEY = "documentSelection";
  * It automatically shares the selection across all modules and saves and loads its content from the localstorage of the browser,
  * therefore survives refreshes.
  * It may savely be used during SSR, however the selection does not get saved due to the lack of a localstorage on the server.
- * 
+ *
  * As the cart is unique among all pages, it is a Singleton.
- * 
+ *
  * @author Patrick Schneider
  */
 export class Cart extends StoredObservable<Ref<string[]>> {
@@ -18,19 +18,19 @@ export class Cart extends StoredObservable<Ref<string[]>> {
 
   /**
    * Retreive the instance of the cart.
-   * @param init A possible start selection to be used if no instance already exists.
    * @returns the one and only instance
    */
-  public static instance(init?: string[]): Cart {
-      return Cart.#instance!! ? Cart.#instance : new Cart(init);
+  public static instance(): Cart {
+    return Cart.#instance || new Cart();
   }
 
-  private constructor(init: string[]) {
+  private constructor() {
     super(
-      CART_KEY, 
-      () => !process.server ? window.localStorage : undefined, 
-      state => JSON.stringify(state.value),
-      data => useState<string[]>(CART_KEY, () => data!! ? JSON.parse(data) : init!! ? init : [])
+      CART_KEY,
+      () => (!process.server ? window.localStorage : undefined),
+      (state) => JSON.stringify(state.value),
+      (data) =>
+        useState<string[]>(CART_KEY, () => (data!! ? JSON.parse(data) : []))
     );
     Cart.#instance = this;
   }
@@ -41,15 +41,15 @@ export class Cart extends StoredObservable<Ref<string[]>> {
    * @returns `true` iff the document is in the cart.
    */
   public has(entry: string): boolean {
-    return super.get().value.includes(entry);
+    return this.get().value.includes(entry);
   }
 
   /**
    * Add one or multiple documents to the cart.
    * @param entries the documents to be added.
    */
-  public add(...entries: Array<string>) {
-    super.update(state => {
+  public add(...entries: string[]) {
+    this.update((state) => {
       state.value.push(...entries);
       return state;
     });
@@ -60,8 +60,8 @@ export class Cart extends StoredObservable<Ref<string[]>> {
    * @param entry the document to be deleted.
    */
   public delete(entry: string) {
-    super.update(state => {
-      state.value = state.value.filter(e => e != entry);
+    this.update((state) => {
+      state.value = state.value.filter((e) => e != entry);
       return state;
     });
   }
