@@ -29,7 +29,7 @@ export class Cart extends StoredObservable<Ref<string[]>> {
     super(
       CART_KEY, 
       () => !process.server ? window.localStorage : undefined, 
-      value => JSON.stringify(value.get().value),
+      state => JSON.stringify(state.value),
       data => useState<string[]>(CART_KEY, () => data!! ? JSON.parse(data) : init!! ? init : [])
     );
     Cart.#instance = this;
@@ -49,10 +49,10 @@ export class Cart extends StoredObservable<Ref<string[]>> {
    * @param entries the documents to be added.
    */
   public add(...entries: Array<string>) {
-    super.update(opt => opt.update(state => {
+    super.update(state => {
       state.value.push(...entries);
       return state;
-    }));
+    });
   }
 
   /**
@@ -60,9 +60,9 @@ export class Cart extends StoredObservable<Ref<string[]>> {
    * @param entry the document to be deleted.
    */
   public delete(entry: string) {
-    super.update(opt => opt.update(state => {
+    super.update(state => {
       state.value = state.value.filter(e => e != entry);
       return state;
-    }));
+    });
   }
 }

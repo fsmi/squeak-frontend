@@ -1,5 +1,3 @@
-import { Optional } from "./Option";
-
 export type Listener<T> = (value: T) => void;
 
 /**
@@ -28,15 +26,15 @@ export type Listener<T> = (value: T) => void;
  * @author Patrick Schneider
  */
 export class Observable<T> {
-  #value: Optional<T>
-  #listeners: Set<Listener<Optional<T>>>;
+  #value: T
+  #listeners: Set<Listener<T>>;
 
   /**
    * @param init an optional starting value
-   * @param listeners an optional set of listeners to begin with. Those listeners receive an `Optional<T>` to emphasize the possibility of `null` or `undefined`
+   * @param listeners an optional set of listeners to begin with. Those listeners receive an `T` to emphasize the possibility of `null` or `undefined`
    */
-  public constructor(init?: T, listeners?: Set<Listener<Optional<T>>>) {
-    this.#value = new Optional<T>(init);
+  public constructor(init?: T, listeners?: Set<Listener<T>>) {
+    this.#value = init;
     this.#listeners = listeners!! ? listeners : new Set();
   }
 
@@ -50,7 +48,7 @@ export class Observable<T> {
    * @param value The new value to be set. May be null
    */
   public set(value?: T) {
-    this.#value = new Optional<T>(value);
+    this.#value = value;
     this.#notify();
   }
 
@@ -58,14 +56,14 @@ export class Observable<T> {
    * @returns The current value. May be null
    */
   public get(): T | undefined {
-    return this.#value.get()
+    return this.#value
   }
 
   /**
    * @param updater A function which transforms the given value as optional to another value inside an optional
    * @returns this observable for chaining
    */
-  public update(updater: (value: Optional<T>) => Optional<T>): Observable<T> {
+  public update(updater: (value: T) => T): Observable<T> {
     this.#value = updater(this.#value);
     this.#notify();
     return this;
@@ -75,7 +73,7 @@ export class Observable<T> {
    * Register a new listener.
    * @param listener A listener to be notified on changes which receives the optional value
    */
-  public watch(listener: Listener<Optional<T>>) {
+  public watch(listener: Listener<T>) {
     this.#listeners.add(listener);
   }
 
@@ -84,7 +82,7 @@ export class Observable<T> {
    * @param listener The listener to be removed
    * @returns wether the listener was found
    */
-  public stop(listener: Listener<Optional<T>>): boolean {
+  public stop(listener: Listener<T>): boolean {
     return this.#listeners.delete(listener)
   }
 }
@@ -107,7 +105,7 @@ export class StoredObservable<T extends Object> extends Observable<T> {
   public constructor(
     key: string, 
     storage: () => Storage, 
-    extractData: (value: Optional<T>) => string,
+    extractData: (value: T) => string,
     buildFromData: (data: string) => T, 
   ) {
     const st = storage();
