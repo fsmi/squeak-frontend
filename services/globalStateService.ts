@@ -1,4 +1,3 @@
-import { useState } from "#app";
+import { Cart } from "~/models/Cart";
 
-export const useDocumentSelection = () =>
-  useState<string[]>("documentSelection", () => []);
+export const useDocumentSelection = () => Cart.instance();

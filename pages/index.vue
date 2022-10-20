@@ -4,13 +4,17 @@
       <v-col cols="8">
         <v-sheet class="pa-1 ma-1">
           <DocumentFilter @filterOptions="filterData = $event" />
-          <DocumentTable :filterData="filterData" />
+          <ClientOnly>
+            <DocumentTable :filterData="filterData" />
+          </ClientOnly>
         </v-sheet>
       </v-col>
 
       <v-col cols="4">
         <v-sheet class="pa-1 ma-1">
-          <cart></cart>
+          <ClientOnly>
+            <cart></cart>
+          </ClientOnly>
         </v-sheet>
       </v-col>
     </v-row>

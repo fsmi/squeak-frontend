@@ -57,7 +57,7 @@
         <td>
           <div style="display: flex; gap: 0.25em">
             <v-btn
-              v-if="!documentSelection.includes(item.id)"
+              v-if="!documentSelection.has(item.id)"
               :icon="mdiCart"
               @click="addToCart(item.id)"
               variant="flat"
@@ -150,15 +150,13 @@ const createFilter = (props: {
 };
 
 function addToCart(id: string) {
-  if (!documentSelection.value.includes(id)) {
-    documentSelection.value.push(id);
+  if (!documentSelection.has(id)) {
+    documentSelection.add(id);
   }
 }
 
 function removeFromCart(id: string) {
-  documentSelection.value = documentSelection.value.filter(
-    (elem) => elem !== id
-  );
+  documentSelection.delete(id);
 }
 
 const { result, refetch } = useQuery<any, any>(
