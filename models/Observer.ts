@@ -31,7 +31,7 @@ export class Observable<T> {
 
   /**
    * @param init an optional starting value
-   * @param listeners an optional set of listeners to begin with. Those listeners receive an `T` to emphasize the possibility of `null` or `undefined`
+   * @param listeners an optional set of listeners to begin with. Those listeners may receive null or undefined.
    */
   public constructor(init?: T, listeners?: Set<Listener<T>>) {
     this.#value = init;
@@ -60,7 +60,7 @@ export class Observable<T> {
   }
 
   /**
-   * @param updater A function which transforms the given value as optional to another value inside an optional
+   * @param updater A function which transforms the given value to another value
    * @returns this observable for chaining
    */
   public update(updater: (value: T) => T): Observable<T> {
@@ -71,7 +71,7 @@ export class Observable<T> {
 
   /**
    * Attach a new listener.
-   * @param listener A listener to be notified on changes which receives the optional value
+   * @param listener A listener to be notified on changes to the value
    */
   public attach(listener: Listener<T>) {
     this.#listeners.add(listener);
@@ -92,7 +92,7 @@ export class Observable<T> {
  *
  * @inheritdoc
  */
-export class StoredObservable<T extends Object> extends Observable<T> {
+export class StoredObservable<T> extends Observable<T> {
   #key: string;
   #storage: () => Storage;
 
@@ -109,7 +109,7 @@ export class StoredObservable<T extends Object> extends Observable<T> {
     buildFromData: (data: string) => T
   ) {
     const st = storage();
-    const saved = st!! ? st.getItem(key) : undefined;
+    const saved = st?.getItem(key);
     super(buildFromData(saved));
     this.#storage = storage;
     super.attach((value) => {

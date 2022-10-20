@@ -30,7 +30,7 @@ export class Cart extends StoredObservable<Ref<string[]>> {
       () => (!process.server ? window.localStorage : undefined),
       (state) => JSON.stringify(state.value),
       (data) =>
-        useState<string[]>(CART_KEY, () => (data!! ? JSON.parse(data) : []))
+        useState<string[]>(CART_KEY, () => (JSON.parse(data) ?? []))
     );
     Cart.#instance = this;
   }
