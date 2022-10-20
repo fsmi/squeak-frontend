@@ -31,7 +31,7 @@ export class Observable<T> {
 
   /**
    * @param init an optional starting value
-   * @param listeners an optional set of listeners to begin with. Those listeners may receive null or undefined.
+   * @param listeners an optional set of listeners to begin with. Those listeners may receive undefined.
    */
   public constructor(init?: T, listeners?: Set<Listener<T>>) {
     this.#value = init;
