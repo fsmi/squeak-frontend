@@ -2,23 +2,24 @@
   <v-form>
     <v-autocomplete
       v-if="!loading"
-      :item-value="id"
+      v-model="selectedTags"
+      chips
+      closable-chips
       item-title="name"
+      item-value="id"
+      multiple
       return-object
       :items="tags"
-      multiple
       :menu-props="{ closeOnContentClick: true }"
-      v-model="selectedTags"
       @update:modelValue="emitFilterValues()"
     >
-      <template v-slot:chip="props">
+      <template v-slot:chip="{ props, item }">
         <v-chip
-          closable
-          :color="getColor(props.item.raw)"
-          @click:close="props.props['onClick:close']"
+          v-bind="props"
+          :color="getColor(item.raw)"
         >
-          <v-icon :icon="getIcon(props.item.raw)" />
-          {{ props.item.title }}
+          <v-icon :icon="getIcon(item.raw)" />
+          {{ item.title }}
         </v-chip>
       </template>
     </v-autocomplete>
