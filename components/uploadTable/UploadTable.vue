@@ -14,7 +14,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(upload, index) in result.uploads.results" :key="upload.id">
+        <tr v-for="(upload, index) in uploads" :key="upload.id">
           <td>{{ ++index }}</td>
           <td>{{ upload.tag }}</td>
           <td>
@@ -30,29 +30,42 @@
           <td>
             <v-icon :icon="!!upload.deposit ? mdiLink : mdiLinkOff" />
             <v-chip v-if="upload.deposit">
-              {{ (upload.deposit.value / 100000).toLocaleString() }}€
+              {{ moneyValueToString(upload.deposit.value) }}
             </v-chip>
           </td>
           <td>
-            <v-btn :icon="mdiEye" :href="upload.document.file" />
-            <v-btn
-              v-if="!!upload.deposit"
-              :icon="mdiCart"
-              @click="() => addDocToCart(upload.id)"
-              :disabled="depositSelection.includes(upload.id)"
-            />
-            <v-btn
-              v-if="!upload.deposit"
-              :icon="mdiLink"
-              @click="
-                () =>
-                  openDialog(
-                    upload.tag,
-                    upload.document.lectures.map((lec) => lec.id),
-                    upload.id
-                  )
-              "
-            />
+            <div style="display: flex; gap: 0.25em">
+              <v-btn
+                :icon="mdiEye"
+                :href="upload.document.file"
+                variant="flat"
+              />
+              <v-btn
+                v-if="!upload.deposit"
+                :icon="mdiLink"
+                @click="
+                  () =>
+                    openDialog(
+                      upload.tag,
+                      upload.document.lectures.map((lec) => lec.id),
+                      upload.id
+                    )
+                "
+                variant="flat"
+              />
+              <v-btn
+                v-else-if="!cart.hasDeposit(upload.deposit.id)"
+                :icon="mdiCart"
+                @click="() => addDocToCart(upload.deposit.id)"
+                variant="flat"
+              />
+              <v-btn
+                v-else
+                :icon="mdiCartRemove"
+                @click="() => cart.removeDeposit(upload.deposit.id)"
+                variant="flat"
+              />
+            </div>
           </td>
         </tr>
       </tbody>
@@ -75,7 +88,7 @@
 import { useNuxtApp, useState } from "#app";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import gql from "graphql-tag";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { watch } from "@vue/runtime-core";
 import {
   mdiEye,
@@ -85,21 +98,23 @@ import {
   mdiClose,
   mdiCheck,
   mdiCart,
+  mdiCartRemove,
 } from "@mdi/js";
 import { UploadState } from "~/models/UploadState";
 import { DocumentTypeToIcon } from "~/models/DocumentType";
-import { useDepositSelection } from "~/services/globalStateService";
+import { useCart } from "~/services/globalStateService";
 import DepositSelector from "~/components/depositSelector/DepositSelector.vue";
+import { moneyValueToString } from "~/services/moneyService";
 
 const stateToIcon: { [key in UploadState]: string } = {
   [UploadState.PENDING]: mdiUpdate,
   [UploadState.APPROVED]: mdiCheck,
   [UploadState.REJECTED]: mdiClose,
 };
-const depositSelection = useDepositSelection();
-function addDocToCart(uploadId: string) {
-  if (!depositSelection.value.includes(uploadId)) {
-    depositSelection.value.push(uploadId);
+const cart = useCart();
+function addDocToCart(depositId: string) {
+  if (!cart.hasDeposit(depositId)) {
+    cart.addDeposit(depositId);
   }
 }
 const uploadFilter = ref<string>("");
@@ -138,7 +153,7 @@ const { result, refetch } = useQuery(
 );
 
 watch(uploadFilter, () => refetch({ tagString: uploadFilter.value }));
-
+const uploads = computed(() => result.value?.uploads.results || []);
 const { mutate } = useMutation(gql`
   mutation setDocumentDeposit($uploadId: UploadId!, $depositId: DepositId!) {
     updateUploadDeposit(id: $uploadId, deposit: $depositId) {
@@ -150,6 +165,7 @@ const { mutate } = useMutation(gql`
       ... on DocumentUpload {
         tag
         deposit {
+          id
           tag
         }
       }

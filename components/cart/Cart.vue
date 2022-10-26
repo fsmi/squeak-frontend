@@ -1,14 +1,10 @@
 <template>
-  Document selection: {{ docSelection.get() }}
-  Deposit selection: {{ depositSelection }}
+  Document selection: {{ docSelection.get().value.documents }} Deposit
+  selection: {{ docSelection.get().value.deposits }}
 </template>
 
 <script setup lang="ts">
-import {
-  useDocumentSelection,
-  useDepositSelection,
-} from "~/services/globalStateService";
+import { useCart } from "~/services/globalStateService";
 
-const docSelection = useDocumentSelection();
-const depositSelection = useDepositSelection();
+const docSelection = useCart();
 </script>

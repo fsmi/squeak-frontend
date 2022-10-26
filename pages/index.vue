@@ -13,7 +13,7 @@
       <v-col cols="4">
         <v-sheet class="pa-1 ma-1">
           <ClientOnly>
-            <cart/>
+            <cart />
           </ClientOnly>
         </v-sheet>
       </v-col>

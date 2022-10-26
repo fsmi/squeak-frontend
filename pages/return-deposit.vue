@@ -3,13 +3,17 @@
     <v-row>
       <v-col cols="8">
         <v-sheet class="pa-1 ma-1">
-          <UploadTable />
+          <ClientOnly>
+            <UploadTable />
+          </ClientOnly>
         </v-sheet>
       </v-col>
 
       <v-col cols="4">
         <v-sheet class="pa-1 ma-1">
-          <cart />
+          <ClientOnly>
+            <cart />
+          </ClientOnly>
         </v-sheet>
       </v-col>
     </v-row>

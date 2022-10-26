@@ -41,7 +41,7 @@
         <td>
           <div style="display: flex; gap: 0.25em">
             <v-btn
-              v-if="!documentSelection.has(item.id)"
+              v-if="!documentSelection.hasDocument(item.id)"
               :icon="mdiCart"
               @click="addToCart(item.id)"
               variant="flat"
@@ -83,9 +83,9 @@ import {
 } from "@mdi/js";
 import { Rating } from "~/models/Rating";
 import { watch } from "@vue/runtime-core";
-import { useDocumentSelection } from "~/services/globalStateService";
+import { useCart } from "~/services/globalStateService";
 
-const documentSelection = useDocumentSelection();
+const documentSelection = useCart();
 
 const props = defineProps({
   filterData: Object as () => {
@@ -129,13 +129,13 @@ const createFilter = (props: {
 };
 
 function addToCart(id: string) {
-  if (!documentSelection.has(id)) {
-    documentSelection.add(id);
+  if (!documentSelection.hasDocument(id)) {
+    documentSelection.addDocument(id);
   }
 }
 
 function removeFromCart(id: string) {
-  documentSelection.delete(id);
+  documentSelection.removeDocument(id);
 }
 
 const { result, refetch } = useQuery<any, any>(

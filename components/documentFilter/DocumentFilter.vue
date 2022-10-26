@@ -14,10 +14,7 @@
       @update:modelValue="emitFilterValues()"
     >
       <template v-slot:chip="{ props, item }">
-        <v-chip
-          v-bind="props"
-          :color="getColor(item.raw)"
-        >
+        <v-chip v-bind="props" :color="getColor(item.raw)">
           <v-icon :icon="getIcon(item.raw)" />
           {{ item.title }}
         </v-chip>

@@ -1,7 +1,7 @@
 import { Ref } from "nuxt/dist/app/compat/capi";
 import { StoredObservable } from "./Observer";
 
-const CART_KEY = "documentSelection";
+const CART_KEY = "cartSelection";
 
 /**
  * The cart stores the selected documents of a user.
@@ -13,7 +13,13 @@ const CART_KEY = "documentSelection";
  *
  * @author Patrick Schneider
  */
-export class Cart extends StoredObservable<Ref<string[]>> {
+
+interface CartInterior {
+  documents: string[];
+  deposits: string[];
+}
+
+export class Cart extends StoredObservable<Ref<CartInterior>> {
   static #instance: Cart;
 
   /**
@@ -30,27 +36,30 @@ export class Cart extends StoredObservable<Ref<string[]>> {
       () => (!process.server ? window.localStorage : undefined),
       (state) => JSON.stringify(state.value),
       (data) =>
-        useState<string[]>(CART_KEY, () => (JSON.parse(data) ?? []))
+        useState<CartInterior>(
+          CART_KEY,
+          () => JSON.parse(data) ?? { documents: [], deposits: [] }
+        )
     );
     Cart.#instance = this;
   }
 
   /**
-   * Checks wether a given document is stored inside the cart.
+   * Checks whether a given document is stored inside the cart.
    * @param entry the document to be checked.
    * @returns `true` iff the document is in the cart.
    */
-  public has(entry: string): boolean {
-    return this.get().value.includes(entry);
+  public hasDocument(entry: string): boolean {
+    return this.get().value.documents.includes(entry);
   }
 
   /**
    * Add one or multiple documents to the cart.
    * @param entries the documents to be added.
    */
-  public add(...entries: string[]) {
+  public addDocument(...entries: string[]) {
     this.update((state) => {
-      state.value.push(...entries);
+      state.value.documents.push(...entries);
       return state;
     });
   }
@@ -59,9 +68,39 @@ export class Cart extends StoredObservable<Ref<string[]>> {
    * Remove a single document.
    * @param entry the document to be deleted.
    */
-  public delete(entry: string) {
+  public removeDocument(entry: string) {
     this.update((state) => {
-      state.value = state.value.filter((e) => e != entry);
+      state.value.documents = state.value.documents.filter((e) => e != entry);
+      return state;
+    });
+  }
+  /**
+   * Checks whether a given document is stored inside the cart.
+   * @param entry the document to be checked.
+   * @returns `true` iff the document is in the cart.
+   */
+  public hasDeposit(entry: string): boolean {
+    return this.get().value.deposits.includes(entry);
+  }
+
+  /**
+   * Add one or multiple documents to the cart.
+   * @param entries the documents to be added.
+   */
+  public addDeposit(...entries: string[]) {
+    this.update((state) => {
+      state.value.deposits.push(...entries);
+      return state;
+    });
+  }
+
+  /**
+   * Remove a single document.
+   * @param entry the document to be deleted.
+   */
+  public removeDeposit(entry: string) {
+    this.update((state) => {
+      state.value.deposits = state.value.deposits.filter((e) => e != entry);
       return state;
     });
   }
