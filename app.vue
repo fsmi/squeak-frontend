@@ -2,7 +2,9 @@
   <v-app>
     <Toast />
     <Navbar />
-    <NuxtPage />
+    <v-main>
+      <NuxtPage />
+    </v-main>
     <Footer />
   </v-app>
 </template>

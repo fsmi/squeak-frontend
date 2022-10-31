@@ -1,5 +1,5 @@
 <template>
-  <v-container id="container" fluid>
+  <v-container fluid>
     <v-row>
       <v-col cols="8">
         <v-sheet class="pa-1 ma-1">
@@ -21,10 +21,3 @@
 </template>
 
 <script setup lang="ts"></script>
-
-<style scoped>
-#container {
-  /* DEBUG because the Navbar is broken */
-  margin-top: 70px;
-}
-</style>

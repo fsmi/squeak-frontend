@@ -25,10 +25,3 @@
 //default FilterOptions
 const filterData = ref([]);
 </script>
-
-<style scoped>
-#container {
-  /* DEBUG because the Navbar is broken */
-  margin-top: 70px;
-}
-</style>

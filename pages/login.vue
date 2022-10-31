@@ -1,5 +1,5 @@
 <template>
-  <div style="margin-top: 70px">
+  <div>
     <h1>Login Form</h1>
     <v-form v-model="formData.valid">
       <v-text-field

@@ -12,6 +12,7 @@
     <v-spacer></v-spacer>
     <v-btn href="return-deposit">Protokollrückgabe</v-btn>
     <v-btn :prepend-icon="mdiFileDocumentOutline">Prüfungsauswahl</v-btn>
+    <v-btn :icon="mdiCog" href="settings" />
     <v-btn v-if="!userData" href="login" variant="outlined">Anmelden</v-btn>
     <v-btn v-if="!!userData" @click="logout" variant="outlined"
       >{{ userData.displayName }} - Abmelden</v-btn
@@ -20,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiFileDocumentOutline } from "@mdi/js";
+import { mdiFileDocumentOutline, mdiCog } from "@mdi/js";
 import { useNuxtApp } from "#app";
 
 const { $auth } = useNuxtApp();
