@@ -78,7 +78,7 @@ onDone((result) => {
   const data = result.data.updateExaminer;
   if (data.__typename === "Examiner") {
     emit("update:examinerData", data);
-    $toast.success("Prüfer gespeichert");
+    $toast.success('Prüfer "' + data.displayName + '" gespeichert');
   } else {
     $toast.error(data.errorCode + " - " + data.msg);
   }

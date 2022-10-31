@@ -4,7 +4,12 @@
     <v-table>
       <thead>
         <tr>
-          <th class="text-left">#</th>
+          <th class="text-left">
+            <v-btn
+              :icon="mdiPlaylistPlus"
+              @click="() => (isAdding = !isAdding)"
+            />
+          </th>
           <th class="text-left">Verifiziert</th>
           <th class="text-left">Angezeigter Name</th>
           <th class="text-left">Nachname</th>
@@ -13,6 +18,30 @@
         </tr>
       </thead>
       <tbody>
+        <tr v-if="isAdding">
+          <td>
+            <v-btn
+              :icon="mdiPlus"
+              @click="() => addExaminer(newExaminerData)"
+            />
+          </td>
+          <td>
+            <v-checkbox v-model="newExaminerData.validated" />
+          </td>
+          <td />
+          <td>
+            <v-text-field v-model="newExaminerData.data.name" hide-details />
+          </td>
+          <td>
+            <v-text-field v-model="newExaminerData.data.prename" hide-details />
+          </td>
+          <td>
+            <v-text-field
+              v-model="newExaminerData.data.institute"
+              hide-details
+            />
+          </td>
+        </tr>
         <ExaminerLine
           v-for="(examiner, index) in filteredExaminers"
           :examinerData="examiner"
@@ -26,15 +55,18 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useQuery } from "@vue/apollo-composable";
+import { useMutation, useQuery } from "@vue/apollo-composable";
 import gql from "graphql-tag";
 import ExaminerLine from "~/components/examinerOverview/examinerLine.vue";
+import { mdiPlus, mdiPlaylistPlus } from "@mdi/js";
+import { useNuxtApp } from "#app";
 
+const { $toast } = useNuxtApp();
 const examinerFilter = ref<string>("");
 const { result } = useQuery(
   gql`
     query examiners {
-      examiners {
+      examiners(validated: null) {
         displayName
         id
         institute
@@ -47,6 +79,45 @@ const { result } = useQuery(
   { tagString: examinerFilter.value }
 );
 
+const { mutate: addExaminer, onDone } = useMutation(gql`
+  mutation createExaminer($data: ExaminerInput!, $validated: Boolean!) {
+    createExaminer(data: $data, validated: $validated) {
+      __typename
+      ... on Examiner {
+        displayName
+      }
+      ... on Error {
+        errorCode
+        msg
+      }
+    }
+  }
+`);
+onDone((result) => {
+  const data = result.data.createExaminer;
+  if (data.__typename === "Examiner") {
+    examiners.value.push(data);
+    $toast.success('Prüfer "' + data.displayName + '" hinzugefügt');
+  } else {
+    $toast.error(data.errorCode + " - " + data.msg);
+  }
+});
+const isAdding = ref<boolean>(false);
+const newExaminerData = ref<{
+  data: {
+    institute: string;
+    name: string;
+    prename: string;
+  };
+  validated: boolean;
+}>({
+  data: {
+    institute: "",
+    name: "",
+    prename: "",
+  },
+  validated: false,
+});
 const examiners = computed(() => result.value?.examiners || []);
 const filteredExaminers = computed(
   () =>
