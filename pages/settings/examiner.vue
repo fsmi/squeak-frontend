@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-text-field v-model="examinerFilter" label="Upload Filter" clearable />
+    <v-text-field v-model="examinerFilter" label="Prüfer Filter" clearable />
     <v-table>
       <thead>
         <tr>
@@ -85,6 +85,11 @@ const { mutate: addExaminer, onDone } = useMutation(gql`
       __typename
       ... on Examiner {
         displayName
+        id
+        institute
+        name
+        prename
+        validated
       }
       ... on Error {
         errorCode
@@ -97,12 +102,21 @@ onDone((result) => {
   const data = result.data.createExaminer;
   if (data.__typename === "Examiner") {
     examiners.value.push(data);
+    newExaminerData.value = defaultExaminerDate;
     $toast.success('Prüfer "' + data.displayName + '" hinzugefügt');
   } else {
     $toast.error(data.errorCode + " - " + data.msg);
   }
 });
 const isAdding = ref<boolean>(false);
+const defaultExaminerDate = {
+  data: {
+    institute: "",
+    name: "",
+    prename: "",
+  },
+  validated: false,
+};
 const newExaminerData = ref<{
   data: {
     institute: string;
@@ -110,14 +124,7 @@ const newExaminerData = ref<{
     prename: string;
   };
   validated: boolean;
-}>({
-  data: {
-    institute: "",
-    name: "",
-    prename: "",
-  },
-  validated: false,
-});
+}>(defaultExaminerDate);
 const examiners = computed(() => result.value?.examiners || []);
 const filteredExaminers = computed(
   () =>
@@ -126,6 +133,7 @@ const filteredExaminers = computed(
     ) || []
 );
 const updateExaminer = (examiner) => {
-  examiners[examiners.value.map((ex) => ex.id).indexOf(examiner.id)] = examiner;
+  examiners.value[examiners.value.map((ex) => ex.id).indexOf(examiner.id)] =
+    examiner;
 };
 </script>

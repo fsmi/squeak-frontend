@@ -26,6 +26,6 @@ const save = () => {
   if (!isEditing.value) return;
   isEditing.value = false;
   if (newValue.value === props.modelValue) return;
-  emit("update:modelValue", props.modelValue);
+  emit("update:modelValue", newValue.value);
 };
 </script>
