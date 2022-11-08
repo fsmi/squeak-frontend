@@ -2,12 +2,12 @@
   <v-text-field
     v-model="newValue"
     hide-details
-    dense
-    single-line
+    density="compact"
     autofocus
     v-if="isEditing"
     @focusout="save"
     @keyup.enter="save"
+    v-bind="$attrs"
   />
   <span v-else @click="() => (isEditing = true)">
     <v-icon :icon="mdiPencil" />

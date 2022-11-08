@@ -26,19 +26,32 @@
             />
           </td>
           <td>
-            <v-checkbox v-model="newExaminerData.validated" />
+            <v-checkbox
+              v-model="newExaminerData.validated"
+              hide-details
+              density="compact"
+            />
           </td>
           <td />
           <td>
-            <v-text-field v-model="newExaminerData.data.name" hide-details />
+            <v-text-field
+              v-model="newExaminerData.data.name"
+              hide-details
+              density="compact"
+            />
           </td>
           <td>
-            <v-text-field v-model="newExaminerData.data.prename" hide-details />
+            <v-text-field
+              v-model="newExaminerData.data.prename"
+              hide-details
+              density="compact"
+            />
           </td>
           <td>
             <v-text-field
               v-model="newExaminerData.data.institute"
               hide-details
+              density="compact"
             />
           </td>
         </tr>
@@ -75,8 +88,7 @@ const { result } = useQuery(
         validated
       }
     }
-  `,
-  { tagString: examinerFilter.value }
+  `
 );
 
 const { mutate: addExaminer, onDone } = useMutation(gql`
