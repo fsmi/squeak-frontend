@@ -102,7 +102,7 @@ onDone((result) => {
   const data = result.data.createExaminer;
   if (data.__typename === "Examiner") {
     examiners.value.push(data);
-    newExaminerData.value = defaultExaminerDate;
+    newExaminerData.value = JSON.parse(JSON.stringify(defaultExaminerDate));
     $toast.success('Prüfer "' + data.displayName + '" hinzugefügt');
   } else {
     $toast.error(data.errorCode + " - " + data.msg);
@@ -124,7 +124,7 @@ const newExaminerData = ref<{
     prename: string;
   };
   validated: boolean;
-}>(defaultExaminerDate);
+}>(JSON.parse(JSON.stringify(defaultExaminerDate)));
 const examiners = computed(() => result.value?.examiners || []);
 const filteredExaminers = computed(
   () =>
