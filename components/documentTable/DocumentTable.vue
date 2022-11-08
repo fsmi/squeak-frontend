@@ -18,7 +18,7 @@
         :key="item.id"
         :class="{ 'public-doc': !item.public }"
       >
-        <td>{{ ++index }}</td>
+        <td>{{ index + 1 }}</td>
         <td>
           <v-icon :icon="DocumentTypeToIcon[item.type]" />
           <v-icon
