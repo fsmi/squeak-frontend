@@ -10,10 +10,13 @@
     "@mdi/js": "^7.0.96",
     "@nuxt3/apollo-module": "^0.1.1",
     "graphql": "^16.6.0",
-    "nuxt": "3.0.0-rc.12",
+    "nuxt": "3.0.0-rc.13",
     "prettier": "2.7.1",
     "sass": "^1.54.9",
-    "vite-plugin-vuetify": "^1.0.0-alpha.17",
-    "vuetify": "3.0.0-beta.14"
+    "vite-plugin-vuetify": "^1.0.0",
+    "vuetify": "3.0.1"
+  },
+  "resolutions": {
+    "@nuxt/kit": "3.0.0-rc.13"
   }
 }
