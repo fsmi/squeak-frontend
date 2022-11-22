@@ -8,9 +8,10 @@ const runtimeConfig = {
 
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
+  ssr: false,
   runtimeConfig,
-  buildModules: ["@nuxt3/apollo-module"],
   nitro: {},
+  modules: ["@nuxtjs/apollo"],
   css: ["vuetify/lib/styles/main.sass"],
   build: {
     transpile: ["vuetify", "ts-invariant/process", "graphql"],
@@ -23,15 +24,10 @@ export default defineNuxtConfig({
     },
   },
   apollo: {
-    clientConfigs: {
+    clients: {
       default: {
-        uri: "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
-        authenticationType: "Bearer",
+        httpEndpoint: "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
       },
-    },
-    cookieAttributes: {
-      expires: runtimeConfig.public.daysAuthCookieValid,
-      secure: true,
     },
   },
   meta: {

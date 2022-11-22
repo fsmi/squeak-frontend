@@ -12,7 +12,7 @@
     <v-app-bar-title class="pointer" @click="$router.push('/')">
       Klausurenverkauf
     </v-app-bar-title>
-    <v-spacer/>
+    <v-spacer />
     <v-btn href="/return-deposit">Protokollrückgabe</v-btn>
     <v-btn href="/" :prepend-icon="mdiFileDocumentOutline">
       Prüfungsauswahl
