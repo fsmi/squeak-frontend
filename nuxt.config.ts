@@ -1,5 +1,3 @@
-import "@nuxt3/apollo-module";
-
 const runtimeConfig = {
   public: {
     daysAuthCookieValid: 7,
