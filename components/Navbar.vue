@@ -7,18 +7,18 @@
       max-width="40"
       contain
       color="surface"
-      @click="$router.push('/')"
+      @click="() => navigateTo('/')"
     />
-    <v-app-bar-title class="pointer" @click="$router.push('/')">
+    <v-app-bar-title class="pointer" @click="() => navigateTo('/')">
       Klausurenverkauf
     </v-app-bar-title>
     <v-spacer />
-    <v-btn href="/return-deposit">Protokollrückgabe</v-btn>
-    <v-btn href="/" :prepend-icon="mdiFileDocumentOutline">
+    <v-btn to="/return-deposit" nuxt>Protokollrückgabe</v-btn>
+    <v-btn to="/" nuxt :prepend-icon="mdiFileDocumentOutline">
       Prüfungsauswahl
     </v-btn>
-    <v-btn :icon="mdiCog" href="/settings" />
-    <v-btn v-if="!user" href="/login" variant="outlined">Anmelden</v-btn>
+    <v-btn :icon="mdiCog" to="/settings" nuxt />
+    <v-btn v-if="!user" to="/login" nuxt variant="outlined">Anmelden</v-btn>
     <v-btn v-if="!!user" @click="logout" variant="outlined"
       >{{ user.displayName }} - Abmelden</v-btn
     >
@@ -28,6 +28,7 @@
 <script setup lang="ts">
 import { mdiFileDocumentOutline, mdiCog } from "@mdi/js";
 import { useNuxtApp } from "#app";
+import { navigateTo } from "#app";
 
 const { $auth } = useNuxtApp();
 const { logout, user } = $auth;
