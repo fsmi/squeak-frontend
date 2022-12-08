@@ -44,10 +44,7 @@ import { useQuery } from "@vue/apollo-composable";
 import gql from "graphql-tag";
 import { computed, ref } from "vue";
 import { watch } from "@vue/runtime-core";
-import {
-  mdiCart,
-  mdiCartPlus,
-} from "@mdi/js";
+import { mdiCart, mdiCartPlus } from "@mdi/js";
 import { useCart } from "~/services/globalStateService";
 import { Order, Query } from "~/gql/generated/graphql";
 
@@ -87,14 +84,14 @@ function addOrderToCartOrReplace(orderId: string) {
   const order: Order = orders.value.find((order: Order) => order.id == orderId);
   if (order) {
     cart.clearCart();
-    cart.addOrder([orderId, order.documents])
+    cart.addOrder([orderId, order.documents]);
   }
 }
 
 function addOrderToCart(orderId: string) {
   const order: Order = orders.value.find((order: Order) => order.id == orderId);
   if (order) {
-    cart.addOrder([orderId, order.documents])
+    cart.addOrder([orderId, order.documents]);
   }
 }
 </script>

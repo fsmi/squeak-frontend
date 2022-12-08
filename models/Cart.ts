@@ -24,7 +24,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
   static #instance: Cart;
 
   private default(): CartInterior {
-    return { documents: [], deposits: [], orders: []}
+    return { documents: [], deposits: [], orders: [] };
   }
 
   /**
@@ -115,7 +115,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
    */
   public clearCart() {
     this.update((interior) => {
-      interior.value = this.default()
+      interior.value = this.default();
       return interior;
     });
   }
@@ -128,7 +128,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
   public addOrder([id, documents]: [string, string[]]) {
     this.update((interior) => {
       interior.value.orders.push(id);
-      return interior
+      return interior;
     });
     this.addDocument(...documents);
   }
@@ -138,7 +138,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
    * @param id the order to be checked.
    * @returns `true` iff the order is in the cart.
    */
-  public hasOrder(id: string): boolean  {
-    return this.get()?.value.orders.includes(id) ?? false
+  public hasOrder(id: string): boolean {
+    return this.get()?.value.orders.includes(id) ?? false;
   }
 }
