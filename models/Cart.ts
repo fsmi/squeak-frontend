@@ -23,7 +23,7 @@ interface CartInterior {
 export class Cart extends StoredObservable<Ref<CartInterior>> {
   static #instance: Cart;
 
-  private default(): CartInterior {
+  private static default(): CartInterior {
     return { documents: [], deposits: [], orders: [] };
   }
 
@@ -43,7 +43,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
       (data) =>
         useState<CartInterior>(
           CART_KEY,
-          () => JSON.parse(data) ?? this.default()
+          () => JSON.parse(data) ?? Cart.default()
         )
     );
     Cart.#instance = this;
@@ -115,7 +115,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
    */
   public clearCart() {
     this.update((interior) => {
-      interior.value = this.default();
+      interior.value = Cart.default();
       return interior;
     });
   }
