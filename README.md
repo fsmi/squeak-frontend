@@ -10,6 +10,14 @@ Make sure to install the dependencies:
 yarn install
 ```
 
+## Graphql-Types
+
+Generate the Graphql-Types before building the server
+
+```bash
+npm run glp
+```
+
 ## Development Server
 
 Start the development server on http://localhost:3000

@@ -85,6 +85,8 @@ import { Rating } from "~/models/Rating";
 import { watch } from "@vue/runtime-core";
 import { useCart } from "~/services/globalStateService";
 
+import { Document } from "~/gql/generated/graphql";
+
 const documentSelection = useCart();
 
 const props = defineProps({
@@ -138,7 +140,7 @@ function removeFromCart(id: string) {
   documentSelection.removeDocument(id);
 }
 
-const { result, refetch } = useQuery<any, any>(
+const { result, refetch } = useQuery<Document, any>(
   gql`
     query documentData($filters: [DocumentFilter!]!) {
       documents(cursor: null, filters: $filters) {

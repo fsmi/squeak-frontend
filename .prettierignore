@@ -10,3 +10,4 @@
 node_modules
 dist
 schema
+gql/generated
