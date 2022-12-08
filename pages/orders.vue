@@ -4,7 +4,7 @@
       <v-col cols="8">
         <v-sheet class="pa-1 ma-1">
           <ClientOnly>
-            <PreselectionTable />
+            <OrdersTable />
           </ClientOnly>
         </v-sheet>
       </v-col>
