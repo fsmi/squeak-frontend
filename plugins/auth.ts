@@ -2,11 +2,9 @@
 
 import { navigateTo, useRuntimeConfig } from "#app";
 import { Permission, User } from "~/models/User";
-import { useMutation } from "@vue/apollo-composable";
-import gql from "graphql-tag";
 import { FetchResult } from "@apollo/client/core";
 import { secondsInADay } from "~/config/constants";
-import { Mutation } from "~/gql/generated/graphql";
+import { LoginMutation, useLoginMutation } from "~/gql/generated/graphql";
 
 export default defineNuxtPlugin((nuxtApp) => {
   const user = useCookie<User | null>("userData", {
@@ -16,24 +14,29 @@ export default defineNuxtPlugin((nuxtApp) => {
   const hasPermission = (permission: Permission) =>
     user.value?.permissions?.includes(permission);
 
-  const logout = () => {
-    nuxtApp.$apolloHelpers.onLogout();
-    user.value = null;
-    nuxtApp.$toast.success("Abgemeldet");
+  const loginWith = (username: string, password: string) => {
+    const query = useLoginMutation({
+      variables: { password, username }
+    });
+    query.onDone(handleLogin);
+    return query;
   };
 
-  const handleLogin = (res: FetchResult<Mutation>) => {
-    const data = res.data.login;
+  const handleLogin = (res: FetchResult<LoginMutation>) => {
+    const data = res.data?.login;
 
-    if (data.__typename == "Credentials") {
+    if (!data) {
+      nuxtApp.$toast.error("Server could not be reached.");
+    } else if (data.__typename == "Credentials") {
       const token = data.token;
       nuxtApp.$apolloHelpers.onLogin(token);
       user.value = data.user;
       nuxtApp.$toast.success("Angemeldet");
       navigateTo({ path: "/" });
       return;
+    } else {
+      nuxtApp.$toast.error(data.errorCode + " - " + data.msg);
     }
-    nuxtApp.$toast.error(data.errorCode + " - " + data.msg);
   };
 
   const logout = () => {
@@ -41,27 +44,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     user.value = null;
     nuxtApp.$toast.success("Abgemeldet");
   };
-
-  const useLoginMutation = () =>
-    useMutation<Mutation, { username: string; password: string }>(gql`
-      mutation login($username: String!, $password: String!) {
-        login(username: $username, password: $password) {
-          __typename
-          ... on Credentials {
-            token
-            user {
-              displayName
-              permissions
-              username
-            }
-          }
-          ... on GeneralError {
-            errorCode
-            msg
-          }
-        }
-      }
-    `);
 
   return {
     provide: {

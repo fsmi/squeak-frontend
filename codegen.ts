@@ -3,11 +3,11 @@ import type { CodegenConfig } from "@graphql-codegen/cli";
 const config: CodegenConfig = {
   overwrite: true,
   schema: "https://api.squeak-test.fsmi.uni-karlsruhe.de",
-  documents: "components/**/*.vue",
+  documents: "(plugins|components|pages)/**/*.(vue|ts)",
   generates: {
     "gql/generated/": {
       preset: "client",
-      plugins: [],
+      plugins: ["typescript-vue-apollo"],
     },
   },
 };
