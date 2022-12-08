@@ -17,6 +17,7 @@
     <v-btn to="/" nuxt :prepend-icon="mdiFileDocumentOutline">
       Prüfungsauswahl
     </v-btn>
+    <v-btn to="/orders" nuxt>Vorauswahl</v-btn>
     <v-btn :icon="mdiCog" to="/settings" nuxt />
     <v-btn v-if="!user" to="/login" nuxt variant="outlined">Anmelden</v-btn>
     <v-btn v-if="!!user" @click="logout" variant="outlined"

@@ -104,4 +104,16 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
       return state;
     });
   }
+
+  /**
+   * Clear the entire cart.
+   */
+  public clearCart() {
+    this.update((interior) => {
+      interior.value.deposits = [];
+      interior.value.documents = [];
+
+      return interior;
+    });
+  }
 }
