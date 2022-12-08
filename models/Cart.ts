@@ -17,10 +17,15 @@ const CART_KEY = "cartSelection";
 interface CartInterior {
   documents: string[];
   deposits: string[];
+  orders: string[];
 }
 
 export class Cart extends StoredObservable<Ref<CartInterior>> {
   static #instance: Cart;
+
+  private default(): CartInterior {
+    return { documents: [], deposits: [], orders: []}
+  }
 
   /**
    * Retreive the instance of the cart.
@@ -38,7 +43,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
       (data) =>
         useState<CartInterior>(
           CART_KEY,
-          () => JSON.parse(data) ?? { documents: [], deposits: [] }
+          () => JSON.parse(data) ?? this.default()
         )
     );
     Cart.#instance = this;
@@ -110,10 +115,30 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
    */
   public clearCart() {
     this.update((interior) => {
-      interior.value.deposits = [];
-      interior.value.documents = [];
-
+      interior.value = this.default()
       return interior;
     });
+  }
+
+  /**
+   * Add an order to the cart and save the order id.
+   * @param id the id which identifies the order.
+   * @param documents all documents included in this order.
+   */
+  public addOrder([id, documents]: [string, string[]]) {
+    this.update((interior) => {
+      interior.value.orders.push(id);
+      return interior
+    });
+    this.addDocument(...documents);
+  }
+
+  /**
+   * Checks whether an given order is stored inside the cart.
+   * @param id the order to be checked.
+   * @returns `true` iff the order is in the cart.
+   */
+  public hasOrder(id: string): boolean  {
+    return this.get()?.value.orders.includes(id) ?? false
   }
 }

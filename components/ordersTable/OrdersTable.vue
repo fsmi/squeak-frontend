@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-text-field v-model="orderFilter" label="Order Filter" />
+    <v-text-field v-model="orderFilter" label="Vorauswahlfilter" />
     <v-table>
       <thead>
         <tr>
@@ -20,13 +20,15 @@
           <td>
             <div style="display: flex; gap: 0.25em">
               <v-btn
+                :disabled="cart.hasOrder(order.id)"
                 :icon="mdiCart"
-                @click="() => loadOrder(order.id)"
+                @click="() => addOrderToCartOrReplace(order.id)"
                 variant="flat"
               />
               <v-btn
+                :disabled="cart.hasOrder(order.id)"
                 :icon="mdiCartPlus"
-                @click="() => loadOrder(order.id, false)"
+                @click="() => addOrderToCart(order.id)"
                 variant="flat"
               />
             </div>
@@ -62,7 +64,6 @@ const { result, refetch } = useQuery<Query>(
           state
           created
           numPages
-
           documents {
             id
             file
@@ -79,22 +80,21 @@ const { result, refetch } = useQuery<Query>(
   { tagString: orderFilter.value }
 );
 
-const orders = computed(() => result.value?.orders.results || []);
+const orders = computed<Order>(() => result.value?.orders.results || []);
 watch(orderFilter, () => refetch({ tagString: orderFilter.value }));
 
-function loadOrder(orderId: string, replace: boolean = true) {
-  let order = orders.value.find((order: Order) => order.id == orderId);
-  if (order!!) {
-    if (replace) {
-      cart.clearCart();
-    }
-    console.log(order);
-    order.documents.forEach((doc) => {
-      if (!cart.hasDocument(doc.id)) {
-        cart.addDocument(doc.id);
-      }
-    });
+function addOrderToCartOrReplace(orderId: string) {
+  const order: Order = orders.value.find((order: Order) => order.id == orderId);
+  if (order) {
+    cart.clearCart();
+    cart.addOrder([orderId, order.documents])
   }
 }
 
+function addOrderToCart(orderId: string) {
+  const order: Order = orders.value.find((order: Order) => order.id == orderId);
+  if (order) {
+    cart.addOrder([orderId, order.documents])
+  }
+}
 </script>
