@@ -7,7 +7,7 @@ const config: CodegenConfig = {
   generates: {
     "gql/generated/": {
       preset: "client",
-      plugins: ["typescript-vue-apollo"],
+      plugins: [],
     },
   },
 };

@@ -4,7 +4,7 @@ import { navigateTo, useRuntimeConfig } from "#app";
 import { Permission, User } from "~/models/User";
 import { FetchResult } from "@apollo/client/core";
 import { secondsInADay } from "~/config/constants";
-import { LoginMutation, useLoginMutation } from "~/gql/generated/graphql";
+import { LoginMutation } from "~/gql/generated/graphql";
 
 export default defineNuxtPlugin((nuxtApp) => {
   const user = useCookie<User | null>("userData", {
@@ -13,14 +13,6 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const hasPermission = (permission: Permission) =>
     user.value?.permissions?.includes(permission);
-
-  const loginWith = (username: string, password: string) => {
-    const query = useLoginMutation({
-      variables: { password, username }
-    });
-    query.onDone(handleLogin);
-    return query;
-  };
 
   const handleLogin = (res: FetchResult<LoginMutation>) => {
     const data = res.data?.login;
@@ -40,7 +32,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   };
 
   const logout = () => {
-    $apolloHelpers.onLogout();
+    nuxtApp.$apolloHelpers.onLogout();
     user.value = null;
     nuxtApp.$toast.success("Abgemeldet");
   };

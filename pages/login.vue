@@ -34,6 +34,7 @@ import { useMutation } from "@vue/apollo-composable";
 import gql from "graphql-tag";
 import { Credentials } from "~/models/User";
 import { GeneralError } from "~/models/Error";
+import { graphql } from "~/gql/generated";
 
 const formData = ref({ username: "", password: "", valid: false });
 const { $auth, $toast, $nuxtApp, $apolloHelpers } = useNuxtApp();
@@ -43,16 +44,7 @@ if ($auth.user.value) {
   await navigateTo({ path: "/" });
 }
 
-type loginQueryReturnType = {
-  login:
-    | (Credentials & { __typename: string })
-    | (GeneralError & { __typename: string });
-};
-
-const loginMutation = useMutation<
-  loginQueryReturnType,
-  { username: string; password: string }
->(gql`
+const loginMutation = useMutation(graphql(`
   mutation login($username: String!, $password: String!) {
     login(username: $username, password: $password) {
       __typename
@@ -70,7 +62,7 @@ const loginMutation = useMutation<
       }
     }
   }
-`);
+`));
 
 loginMutation.onDone($auth.handleLogin);
 const loading = loginMutation.loading;
