@@ -19,8 +19,3 @@
     </v-row>
   </v-container>
 </template>
-
-<script setup lang="ts">
-//default FilterOptions
-const filterData = ref([]);
-</script>
