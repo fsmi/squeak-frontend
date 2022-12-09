@@ -18,35 +18,35 @@
     <td>{{ examinerData.displayName }}</td>
     <td>
       <inline-edit
-        v-model="examinerData.name"
-        @update:modelValue="saveExaminer"
+        :model-value="examinerData.name"
+        @update:model-value="saveExaminer"
       />
     </td>
     <td>
       <inline-edit
-        v-model="examinerData.prename"
-        @update:modelValue="saveExaminer"
+        :model-value="examinerData.prename"
+        @update:model-value="saveExaminer"
       />
     </td>
     <td>
       <inline-edit
-        v-model="examinerData.institute"
-        @update:modelValue="saveExaminer"
+        :model-value="examinerData.institute"
+        @update:model-value="saveExaminer"
       />
     </td>
   </tr>
 </template>
 
 <script setup lang="ts">
-import gql from "graphql-tag";
 import {
   mdiCheckboxMarkedCircleOutline,
   mdiCloseCircleOutline,
   mdiAccountCheck,
 } from "@mdi/js";
-import InlineEdit from "~/components/core/inlineEdit.vue";
 import { useMutation } from "@vue/apollo-composable";
 import { useNuxtApp } from "#app";
+import InlineEdit from "~/components/core/inlineEdit.vue";
+import { graphql } from "~/gql/generated";
 
 interface Examiner {
   displayName: string;
@@ -63,8 +63,8 @@ const props = defineProps({
   index: Number,
 });
 const { $toast } = useNuxtApp();
-const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } =
-  useMutation(gql`
+const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } = useMutation(
+  graphql(`
     mutation updateExaminer(
       $examinerId: ExaminerId!
       $examinerData: ExaminerInput!
@@ -85,7 +85,8 @@ const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } =
         }
       }
     }
-  `);
+  `)
+);
 
 onDoneMutateExaminer((result) => {
   const data = result.data.updateExaminer;
@@ -109,25 +110,26 @@ const saveExaminer = () => {
 };
 
 const { mutate: mutateValidateExaminer, onDone: onDoneValidateExaminer } =
-  useMutation(gql`
-    mutation validateExaminer($examinerId: ExaminerId!) {
-      validateExaminer(examinerId: $examinerId) {
-        __typename
-        ... on Examiner {
-          displayName
-        }
-        ... on Error {
-          errorCode
-          msg
+  useMutation(
+    graphql(`
+      mutation validateExaminer($examinerId: ExaminerId!) {
+        validateExaminer(examinerId: $examinerId) {
+          __typename
+          ... on Examiner {
+            displayName
+          }
+          ... on Error {
+            errorCode
+            msg
+          }
         }
       }
-    }
-  `);
+    `)
+  );
 onDoneValidateExaminer((result) => {
   const data = result.data.validateExaminer;
   if (data.__typename === "Examiner") {
-    props.examinerData.validated = true;
-    emit("update:examinerData", props.examinerData);
+    emit("update:examinerData", { ...props.examinerData, validated: true });
     $toast.success('Prüfer "' + data.displayName + '" verifiziert');
   } else {
     $toast.error(data.errorCode + " - " + data.msg);

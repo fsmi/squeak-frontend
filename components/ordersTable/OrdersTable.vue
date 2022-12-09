@@ -22,14 +22,14 @@
               <v-btn
                 :disabled="cart.hasOrder(order.id)"
                 :icon="mdiCart"
-                @click="() => addOrderToCartOrReplace(order.id)"
                 variant="flat"
+                @click="() => addOrderToCartOrReplace(order.id)"
               />
               <v-btn
                 :disabled="cart.hasOrder(order.id)"
                 :icon="mdiCartPlus"
-                @click="() => addOrderToCart(order.id)"
                 variant="flat"
+                @click="() => addOrderToCart(order.id)"
               />
             </div>
           </td>
@@ -41,18 +41,17 @@
 
 <script lang="ts" setup>
 import { useQuery } from "@vue/apollo-composable";
-import gql from "graphql-tag";
-import { computed, ref } from "vue";
-import { watch } from "@vue/runtime-core";
+import { computed, ref, watch } from "vue";
 import { mdiCart, mdiCartPlus } from "@mdi/js";
 import { useCart } from "~/services/globalStateService";
-import { Order, Query } from "~/gql/generated/graphql";
+import { Order } from "~/gql/generated/graphql";
+import { graphql } from "~/gql/generated";
 
 const cart = useCart();
 const orderFilter = ref<string>("");
 
-const { result, refetch } = useQuery<Query>(
-  gql`
+const { result, refetch } = useQuery(
+  graphql(`
     query orders($tagString: String) {
       orders(filters: [{ tag: $tagString }]) {
         results {
@@ -73,7 +72,7 @@ const { result, refetch } = useQuery<Query>(
         }
       }
     }
-  `,
+  `),
   { tagString: orderFilter.value }
 );
 

@@ -3,13 +3,13 @@
     <thead>
       <tr>
         <th class="text-left">#</th>
-        <th></th>
+        <th />
         <th class="text-left">Vorlesung(en)</th>
         <th class="text-left">Prüfer</th>
         <th class="text-left">Semester</th>
         <th class="text-left">Seitenzahl</th>
         <th>Aktionen</th>
-        <th></th>
+        <th />
       </tr>
     </thead>
     <tbody>
@@ -43,16 +43,16 @@
             <v-btn
               v-if="!documentSelection.hasDocument(item.id)"
               :icon="mdiCart"
-              @click="addToCart(item.id)"
               variant="flat"
               rounded="pill"
+              @click="addToCart(item.id)"
             />
             <v-btn
               v-else
               :icon="mdiCartRemove"
-              @click="removeFromCart(item.id)"
               variant="flat"
               rounded="pill"
+              @click="removeFromCart(item.id)"
             />
             <v-btn
               v-if="item.downloadable && item.file"
@@ -72,8 +72,6 @@
 
 <script setup lang="ts">
 import { useQuery } from "@vue/apollo-composable";
-import gql from "graphql-tag";
-import { DocumentTypeToIcon } from "~/models/DocumentType";
 import {
   mdiCart,
   mdiCartRemove,
@@ -81,11 +79,11 @@ import {
   mdiSeal,
   mdiThumbDown,
 } from "@mdi/js";
+import { watch } from "vue";
+import { DocumentTypeToIcon } from "~/models/DocumentType";
 import { Rating } from "~/models/Rating";
-import { watch } from "@vue/runtime-core";
 import { useCart } from "~/services/globalStateService";
-
-import { Document } from "~/gql/generated/graphql";
+import { graphql } from "~/gql/generated";
 
 const documentSelection = useCart();
 
@@ -140,8 +138,8 @@ function removeFromCart(id: string) {
   documentSelection.removeDocument(id);
 }
 
-const { result, refetch } = useQuery<Document, any>(
-  gql`
+const { result, refetch } = useQuery(
+  graphql(`
     query documentData($filters: [DocumentFilter!]!) {
       documents(cursor: null, filters: $filters) {
         results {
@@ -162,12 +160,9 @@ const { result, refetch } = useQuery<Document, any>(
         }
       }
     }
-  `,
+  `),
   {
     filters: createFilter(props.filterData),
-  },
-  {
-    prefetch: false,
   }
 );
 watch(

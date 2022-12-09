@@ -32,9 +32,8 @@
 
 <script setup lang="ts">
 import { useQuery } from "@vue/apollo-composable";
-import gql from "graphql-tag";
-import { ref } from "vue";
-import { watch } from "@vue/runtime-core";
+import { ref, watch } from "vue";
+import { graphql } from "~/gql/generated";
 
 const props = defineProps({
   initialTagFilter: String,
@@ -46,7 +45,7 @@ const emit = defineEmits(["select"]);
 const tagFilter = ref(props.initialTagFilter);
 
 const { result, refetch } = useQuery(
-  gql`
+  graphql(`
     query getDeposits($tagString: String, $lectureIds: [LectureId!]!) {
       deposits(filters: [{ tag: $tagString }, { lectures: $lectureIds }]) {
         results {
@@ -60,7 +59,7 @@ const { result, refetch } = useQuery(
         }
       }
     }
-  `,
+  `),
   {
     tagString: tagFilter.value,
     lectureIds: props.lectureIds,

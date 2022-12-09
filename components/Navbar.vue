@@ -13,23 +13,22 @@
       Klausurenverkauf
     </v-app-bar-title>
     <v-spacer />
-    <v-btn to="/return-deposit" nuxt>Protokollrückgabe</v-btn>
+    <v-btn to="/return-deposit" nuxt> Protokollrückgabe </v-btn>
     <v-btn to="/" nuxt :prepend-icon="mdiFileDocumentOutline">
       Prüfungsauswahl
     </v-btn>
-    <v-btn to="/orders" nuxt>Vorauswahl</v-btn>
+    <v-btn to="/orders" nuxt> Vorauswahl </v-btn>
     <v-btn :icon="mdiCog" to="/settings" nuxt />
-    <v-btn v-if="!user" to="/login" nuxt variant="outlined">Anmelden</v-btn>
-    <v-btn v-if="!!user" @click="logout" variant="outlined"
-      >{{ user.displayName }} - Abmelden</v-btn
-    >
+    <v-btn v-if="!user" to="/login" nuxt variant="outlined"> Anmelden </v-btn>
+    <v-btn v-if="!!user" variant="outlined" @click="logout">
+      {{ user.displayName }} - Abmelden
+    </v-btn>
   </v-app-bar>
 </template>
 
 <script setup lang="ts">
 import { mdiFileDocumentOutline, mdiCog } from "@mdi/js";
-import { useNuxtApp } from "#app";
-import { navigateTo } from "#app";
+import { useNuxtApp, navigateTo } from "#app";
 
 const { $auth } = useNuxtApp();
 const { logout, user } = $auth;

@@ -11,9 +11,9 @@
       return-object
       :items="tags"
       :menu-props="{ closeOnContentClick: true }"
-      @update:modelValue="emitFilterValues()"
+      @update:model-value="emitFilterValues()"
     >
-      <template v-slot:chip="{ props, item }">
+      <template #chip="{ props, item }">
         <v-chip v-bind="props" :color="getColor(item.raw)">
           <v-icon :icon="getIcon(item.raw)" />
           {{ item.title }}
@@ -23,67 +23,67 @@
     <div style="display: flex; column-gap: 24px">
       <div>
         <v-checkbox
+          v-model="selectedDocTypes"
           hide-details
           label="Schriftlich"
           density="compact"
           :prepend-icon="mdiPencil"
-          v-model="selectedDocTypes"
           :value="DocumentType.WRITTEN_EXAM"
-          @update:modelValue="emitFilterValues()"
+          @update:model-value="emitFilterValues()"
         />
         <v-checkbox
+          v-model="selectedDocTypes"
           hide-details
           label="Probeklausur"
           density="compact"
           :prepend-icon="mdiPencilPlus"
-          v-model="selectedDocTypes"
           :value="DocumentType.WRITTEN_MOCK"
-          @update:modelValue="emitFilterValues()"
+          @update:model-value="emitFilterValues()"
         />
         <v-checkbox
+          v-model="selectedDocTypes"
           hide-details
           label="Mündlich"
           density="compact"
           :prepend-icon="mdiMessage"
-          v-model="selectedDocTypes"
           :value="DocumentType.ORAL_EXAM"
-          @update:modelValue="emitFilterValues()"
+          @update:model-value="emitFilterValues()"
         />
         <v-checkbox
+          v-model="selectedDocTypes"
           hide-details
           label="Nachprüfung"
           density="compact"
           :prepend-icon="mdiMessagePlus"
-          v-model="selectedDocTypes"
           :value="DocumentType.ORAL_REEXAM"
-          @update:modelValue="emitFilterValues()"
+          @update:model-value="emitFilterValues()"
         />
       </div>
       <div>
         <v-checkbox
+          v-if="$auth.hasPermission(Permission.QUERY_NON_PUBLIC_DOCUMENTS)"
+          v-model="otherFilters.showHidden"
           hide-details
           density="compact"
           :prepend-icon="mdiEyeOff"
           label="Versteckte zeigen"
-          v-model="otherFilters.showHidden"
-          v-if="$auth.hasPermission(Permission.QUERY_NON_PUBLIC_DOCUMENTS)"
-          @update:modelValue="emitFilterValues()"
+          @update:model-value="emitFilterValues()"
         />
         <v-checkbox
+          v-model="otherFilters.onlyDownloadable"
           hide-details
           density="compact"
           :prepend-icon="mdiDownload"
           label="Nur downloadbar"
-          v-model="otherFilters.onlyDownloadable"
-          @update:modelValue="emitFilterValues()"
+          @update:model-value="emitFilterValues()"
         />
         <v-checkbox
+          v-model="otherFilters.onlyExcellent"
           hide-details
           density="compact"
           :prepend-icon="mdiSeal"
           label="Nur gute"
-          v-model="otherFilters.onlyExcellent"
-          @update:modelValue="emitFilterValues()"
+          @update:model-value="emitFilterValues()"
         />
       </div>
     </div>
@@ -92,10 +92,7 @@
 
 <script setup lang="ts">
 import { useQuery } from "@vue/apollo-composable";
-import { Tag, TagType, getTagsFromData } from "~/services/tagService";
-import gql from "graphql-tag";
-import { computed, Ref } from "@vue/reactivity";
-import { ref } from "vue";
+import { computed, Ref, ref } from "vue";
 import {
   mdiAccount,
   mdiFileDocument,
@@ -107,11 +104,13 @@ import {
   mdiEyeOff,
   mdiDownload,
 } from "@mdi/js";
+import { Tag, TagType, getTagsFromData } from "~/services/tagService";
 import { DocumentType } from "~/models/DocumentType";
 import { Permission } from "~/models/User";
+import { graphql } from "~/gql/generated";
 
 const emit = defineEmits(["filterOptions"]);
-const TagQuery = gql`
+const TagQuery = graphql(`
   query tagData {
     examiners {
       id
@@ -123,7 +122,7 @@ const TagQuery = gql`
       aliases
     }
   }
-`;
+`);
 const emitFilterValues = () => {
   const lectureIds = selectedTags.value
     .filter((x) => x.type === TagType.Lecture)
@@ -142,7 +141,7 @@ const emitFilterValues = () => {
   emit("filterOptions", returns);
 };
 
-const { result, loading } = useQuery<any, any>(TagQuery);
+const { result, loading } = useQuery(TagQuery);
 const tags = computed(() =>
   result.value ? getTagsFromData(result.value) : []
 );

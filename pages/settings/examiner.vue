@@ -57,9 +57,10 @@
         </tr>
         <ExaminerLine
           v-for="(examiner, index) in filteredExaminers"
-          :examinerData="examiner"
+          :key="index"
+          :examiner-data="examiner"
           :index="index + 1"
-          @update:examinerData="updateExaminer"
+          @update:examiner-data="updateExaminer"
         />
       </tbody>
     </v-table>
@@ -69,15 +70,15 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useMutation, useQuery } from "@vue/apollo-composable";
-import gql from "graphql-tag";
-import ExaminerLine from "~/components/examinerOverview/examinerLine.vue";
 import { mdiPlus, mdiPlaylistPlus } from "@mdi/js";
 import { useNuxtApp } from "#app";
+import ExaminerLine from "~/components/examinerOverview/examinerLine.vue";
+import { graphql } from "~/gql/generated";
 
 const { $toast } = useNuxtApp();
 const examinerFilter = ref<string>("");
 const { result } = useQuery(
-  gql`
+  graphql(`
     query examiners {
       examiners(validated: null) {
         displayName
@@ -88,28 +89,30 @@ const { result } = useQuery(
         validated
       }
     }
-  `
+  `)
 );
 
-const { mutate: addExaminer, onDone } = useMutation(gql`
-  mutation createExaminer($data: ExaminerInput!, $validated: Boolean!) {
-    createExaminer(data: $data, validated: $validated) {
-      __typename
-      ... on Examiner {
-        displayName
-        id
-        institute
-        name
-        prename
-        validated
-      }
-      ... on Error {
-        errorCode
-        msg
+const { mutate: addExaminer, onDone } = useMutation(
+  graphql(`
+    mutation createExaminer($data: ExaminerInput!, $validated: Boolean!) {
+      createExaminer(data: $data, validated: $validated) {
+        __typename
+        ... on Examiner {
+          displayName
+          id
+          institute
+          name
+          prename
+          validated
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
       }
     }
-  }
-`);
+  `)
+);
 onDone((result) => {
   const data = result.data.createExaminer;
   if (data.__typename === "Examiner") {

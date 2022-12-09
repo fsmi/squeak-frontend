@@ -17,46 +17,46 @@
     </td>
     <td>
       <inline-edit
-        v-model="lectureData.displayName"
-        @update:modelValue="saveLecture"
+        :model-value="lectureData.displayName"
+        @update:model-value="saveLecture"
       />
     </td>
     <td>
       <inline-select
-        v-model="lectureData.faculty.id"
+        :model-value="lectureData.faculty.id"
         :items="faculties"
         item-value="id"
         item-title="displayName"
-        @update:modelValue="saveLecture"
+        @update:model-value="saveLecture"
       />
     </td>
     <td>
       <inline-edit
-        v-model="lectureData.comment"
-        @update:modelValue="saveLecture"
+        :model-value="lectureData.comment"
+        @update:model-value="saveLecture"
       />
     </td>
     <td>
       <inline-combobox
-        v-model="lectureData.aliases"
-        @update:modelValue="saveAliases"
+        :model-value="lectureData.aliases"
+        @update:model-value="saveAliases"
       />
     </td>
   </tr>
 </template>
 
 <script setup lang="ts">
-import gql from "graphql-tag";
 import {
   mdiCheckboxMarkedCircleOutline,
   mdiCloseCircleOutline,
   mdiCalendarCheck,
 } from "@mdi/js";
-import InlineEdit from "~/components/core/inlineEdit.vue";
-import InlineSelect from "~/components/core/inlineSelect.vue";
 import { useMutation } from "@vue/apollo-composable";
 import { useNuxtApp } from "#app";
+import InlineEdit from "~/components/core/inlineEdit.vue";
+import InlineSelect from "~/components/core/inlineSelect.vue";
 import InlineCombobox from "~/components/core/inlineCombobox.vue";
+import { graphql } from "~/gql/generated";
 
 interface Lecture {
   displayName: string;
@@ -76,27 +76,32 @@ const props = defineProps({
   faculties: Object as () => { id: string; displayName: string }[],
 });
 const { $toast } = useNuxtApp();
-const { mutate: mutateLecture, onDone: onDoneMutateLecture } = useMutation(gql`
-  mutation updateLecture($lectureId: LectureId!, $lectureData: LectureInput!) {
-    updateLecture(lectureId: $lectureId, data: $lectureData) {
-      __typename
-      ... on Lecture {
-        displayName
-        id
-        aliases
-        comment
-        faculty {
+const { mutate: mutateLecture, onDone: onDoneMutateLecture } = useMutation(
+  graphql(`
+    mutation updateLecture(
+      $lectureId: LectureId!
+      $lectureData: LectureInput!
+    ) {
+      updateLecture(lectureId: $lectureId, data: $lectureData) {
+        __typename
+        ... on Lecture {
+          displayName
           id
+          aliases
+          comment
+          faculty {
+            id
+          }
+          validated
         }
-        validated
-      }
-      ... on Error {
-        errorCode
-        msg
+        ... on Error {
+          errorCode
+          msg
+        }
       }
     }
-  }
-`);
+  `)
+);
 
 onDoneMutateLecture((result) => {
   const data = result.data.updateLecture;
@@ -107,31 +112,36 @@ onDoneMutateLecture((result) => {
     $toast.error(data.errorCode + " - " + data.msg);
   }
 });
-const { mutate: mutateAliases, onDone: onDoneMutateAliases } = useMutation(gql`
-  mutation updateAliases($lectureId: LectureId!, $lectureAliases: [String!]!) {
-    updateLectureAliases(
-      lectureId: $lectureId
-      aliases: $lectureAliases
-      removeExisting: true
+const { mutate: mutateAliases, onDone: onDoneMutateAliases } = useMutation(
+  graphql(`
+    mutation updateAliases(
+      $lectureId: LectureId!
+      $lectureAliases: [String!]!
     ) {
-      __typename
-      ... on Lecture {
-        displayName
-        id
-        aliases
-        comment
-        faculty {
+      updateLectureAliases(
+        lectureId: $lectureId
+        aliases: $lectureAliases
+        removeExisting: true
+      ) {
+        __typename
+        ... on Lecture {
+          displayName
           id
+          aliases
+          comment
+          faculty {
+            id
+          }
+          validated
         }
-        validated
-      }
-      ... on Error {
-        errorCode
-        msg
+        ... on Error {
+          errorCode
+          msg
+        }
       }
     }
-  }
-`);
+  `)
+);
 
 onDoneMutateAliases((result) => {
   const data = result.data.updateLectureAliases;
@@ -162,25 +172,26 @@ const saveLecture = () => {
 };
 
 const { mutate: mutateValidateLecture, onDone: onDoneValidateLecture } =
-  useMutation(gql`
-    mutation validateLecture($lectureId: LectureId!) {
-      validateLecture(lectureId: $lectureId) {
-        __typename
-        ... on Lecture {
-          displayName
-        }
-        ... on Error {
-          errorCode
-          msg
+  useMutation(
+    graphql(`
+      mutation validateLecture($lectureId: LectureId!) {
+        validateLecture(lectureId: $lectureId) {
+          __typename
+          ... on Lecture {
+            displayName
+          }
+          ... on Error {
+            errorCode
+            msg
+          }
         }
       }
-    }
-  `);
+    `)
+  );
 onDoneValidateLecture((result) => {
   const data = result.data.validateLecture;
   if (data.__typename === "Lecture") {
-    props.lectureData.validated = true;
-    emit("update:lectureData", props.lectureData);
+    emit("update:lectureData", { ...props.lectureData, validated: true });
     $toast.success('Vorlesung "' + data.displayName + '" verifiziert');
   } else {
     $toast.error(data.errorCode + " - " + data.msg);

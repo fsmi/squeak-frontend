@@ -3,9 +3,9 @@
     <v-row>
       <v-col cols="8">
         <v-sheet class="pa-1 ma-1">
-          <DocumentFilter @filterOptions="filterData = $event" />
+          <DocumentFilter @filter-options="filterData = $event" />
           <ClientOnly>
-            <DocumentTable :filterData="filterData" />
+            <DocumentTable :filter-data="filterData" />
           </ClientOnly>
         </v-sheet>
       </v-col>
@@ -22,6 +22,6 @@
 </template>
 
 <script setup lang="ts">
-//default FilterOptions
+// default FilterOptions
 const filterData = ref([]);
 </script>

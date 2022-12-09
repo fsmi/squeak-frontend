@@ -13,9 +13,9 @@
 </template>
 
 <script setup lang="ts">
-import { mdiCart, mdiSquareEditOutline, mdiEye } from "@mdi/js";
+import { mdiSquareEditOutline, mdiEye } from "@mdi/js";
 import { Document } from "~/models/Document";
 
-//TODO create index objects for props, which fits the need of this component
-const props = defineProps<{ document: Document }>();
+// TODO create index objects for props, which fits the need of this component
+defineProps<{ document: Document }>();
 </script>

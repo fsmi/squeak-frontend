@@ -19,8 +19,8 @@
         type="sumbit"
         :disabled="!formData.valid"
         color="success"
-        @click="executeLogin"
         :loading="loading"
+        @click="executeLogin"
       >
         Login
       </v-btn>
@@ -31,13 +31,10 @@
 <script lang="ts" setup>
 import { navigateTo, useNuxtApp } from "#app";
 import { useMutation } from "@vue/apollo-composable";
-import gql from "graphql-tag";
-import { Credentials } from "~/models/User";
-import { GeneralError } from "~/models/Error";
 import { graphql } from "~/gql/generated";
 
 const formData = ref({ username: "", password: "", valid: false });
-const { $auth, $toast, $nuxtApp, $apolloHelpers } = useNuxtApp();
+const { $auth } = useNuxtApp();
 const formRules = [(v) => !!v || "Der Benutzername wird benötigt"];
 
 if ($auth.user.value) {

@@ -43,6 +43,7 @@
               <v-btn
                 v-if="!upload.deposit"
                 :icon="mdiLink"
+                variant="flat"
                 @click="
                   () =>
                     openDialog(
@@ -51,19 +52,18 @@
                       upload.id
                     )
                 "
-                variant="flat"
               />
               <v-btn
                 v-else-if="!cart.hasDeposit(upload.deposit.id)"
                 :icon="mdiCart"
-                @click="() => addDocToCart(upload.deposit.id)"
                 variant="flat"
+                @click="() => addDocToCart(upload.deposit.id)"
               />
               <v-btn
                 v-else
                 :icon="mdiCartRemove"
-                @click="() => cart.removeDeposit(upload.deposit.id)"
                 variant="flat"
+                @click="() => cart.removeDeposit(upload.deposit.id)"
               />
             </div>
           </td>
@@ -87,9 +87,7 @@
 <script lang="ts" setup>
 import { useNuxtApp, useState } from "#app";
 import { useMutation, useQuery } from "@vue/apollo-composable";
-import gql from "graphql-tag";
-import { computed, ref } from "vue";
-import { watch } from "@vue/runtime-core";
+import { computed, ref, watch } from "vue";
 import {
   mdiEye,
   mdiLink,
@@ -105,6 +103,7 @@ import { DocumentTypeToIcon } from "~/models/DocumentType";
 import { useCart } from "~/services/globalStateService";
 import DepositSelector from "~/components/depositSelector/DepositSelector.vue";
 import { moneyValueToString } from "~/services/moneyService";
+import { graphql } from "~/gql/generated";
 
 const stateToIcon: { [key in UploadState]: string } = {
   [UploadState.PENDING]: mdiUpdate,
@@ -119,7 +118,7 @@ function addDocToCart(depositId: string) {
 }
 const uploadFilter = ref<string>("");
 const { result, refetch } = useQuery(
-  gql`
+  graphql(`
     query uploads($tagString: String) {
       uploads(
         filters: [
@@ -148,30 +147,32 @@ const { result, refetch } = useQuery(
         }
       }
     }
-  `,
+  `),
   { tagString: uploadFilter.value }
 );
 
 watch(uploadFilter, () => refetch({ tagString: uploadFilter.value }));
 const uploads = computed(() => result.value?.uploads.results || []);
-const { mutate } = useMutation(gql`
-  mutation setDocumentDeposit($uploadId: UploadId!, $depositId: DepositId!) {
-    updateUploadDeposit(id: $uploadId, deposit: $depositId) {
-      __typename
-      ... on Error {
-        errorCode
-        msg
-      }
-      ... on DocumentUpload {
-        tag
-        deposit {
-          id
+const { mutate } = useMutation(
+  graphql(`
+    mutation setDocumentDeposit($uploadId: UploadId!, $depositId: DepositId!) {
+      updateUploadDeposit(id: $uploadId, deposit: $depositId) {
+        __typename
+        ... on Error {
+          errorCode
+          msg
+        }
+        ... on DocumentUpload {
           tag
+          deposit {
+            id
+            tag
+          }
         }
       }
     }
-  }
-`);
+  `)
+);
 
 const { $toast } = useNuxtApp();
 const dialogProps = useState(() => {
@@ -184,9 +185,9 @@ const openDialog = (
 ) => {
   dialogProps.value = {
     isOpen: true,
-    lectureIds: lectureIds,
+    lectureIds,
     tagFilter: tagString,
-    uploadId: uploadId,
+    uploadId,
   };
 };
 const addDepositToDocument = (uploadId: string, depositId: string) => {

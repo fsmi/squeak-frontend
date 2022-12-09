@@ -64,10 +64,11 @@
         </tr>
         <LectureLine
           v-for="(lecture, index) in filteredLectures"
-          :lectureData="lecture"
+          :key="index"
+          :lecture-data="lecture"
           :faculties="faculties"
           :index="index + 1"
-          @update:lectureData="updateLecture"
+          @update:lecture-data="updateLecture"
         />
       </tbody>
     </v-table>
@@ -77,15 +78,15 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useMutation, useQuery } from "@vue/apollo-composable";
-import gql from "graphql-tag";
 import { mdiPlus, mdiPlaylistPlus } from "@mdi/js";
 import { useNuxtApp } from "#app";
 import LectureLine from "~/components/lectureOverview/lectureLine.vue";
+import { graphql } from "~/gql/generated";
 
 const { $toast } = useNuxtApp();
 const lectureFilter = ref<string>("");
 const { result } = useQuery(
-  gql`
+  graphql(`
     query lectures {
       lectures(validated: null) {
         displayName
@@ -102,7 +103,7 @@ const { result } = useQuery(
         id
       }
     }
-  `
+  `)
 );
 
 const addLecture = () => {
@@ -117,27 +118,29 @@ const addLecture = () => {
   mutate(newLectureData.value);
 };
 
-const { mutate, onDone } = useMutation(gql`
-  mutation createLecture($data: LectureInput!, $validated: Boolean!) {
-    createLecture(data: $data, validated: $validated) {
-      __typename
-      ... on Lecture {
-        displayName
-        id
-        aliases
-        comment
-        faculty {
+const { mutate, onDone } = useMutation(
+  graphql(`
+    mutation createLecture($data: LectureInput!, $validated: Boolean!) {
+      createLecture(data: $data, validated: $validated) {
+        __typename
+        ... on Lecture {
+          displayName
           id
+          aliases
+          comment
+          faculty {
+            id
+          }
+          validated
         }
-        validated
-      }
-      ... on Error {
-        errorCode
-        msg
+        ... on Error {
+          errorCode
+          msg
+        }
       }
     }
-  }
-`);
+  `)
+);
 onDone((result) => {
   const data = result.data.createLecture;
   if (data.__typename === "Lecture") {

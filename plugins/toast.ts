@@ -37,28 +37,28 @@ export default defineNuxtPlugin(() => {
 
   const success = (message: string) => {
     show({
-      message: message,
+      message,
       color: "success",
       icon: mdiCheck,
     });
   };
   const error = (message: string) => {
     show({
-      message: message,
+      message,
       color: "error",
       icon: mdiAlertCircle,
     });
   };
   const warning = (message: string) => {
     show({
-      message: message,
+      message,
       color: "warning",
       icon: mdiAlert,
     });
   };
   const info = (message: string) => {
     show({
-      message: message,
+      message,
       color: "info",
       icon: mdiInformation,
     });

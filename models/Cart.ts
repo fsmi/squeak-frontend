@@ -79,6 +79,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
       return state;
     });
   }
+
   /**
    * Checks whether a given document is stored inside the cart.
    * @param entry the document to be checked.

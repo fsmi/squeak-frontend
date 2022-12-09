@@ -1,12 +1,12 @@
 <template>
   <v-select
+    v-if="isEditing"
     v-model="newValue"
     hide-details
     autofocus
-    v-if="isEditing"
-    @focusout="save"
-    @update:modelValue="save"
     v-bind="$attrs"
+    @focusout="save"
+    @update:model-value="save"
   />
   <span v-else @click="() => (isEditing = true)">
     <v-icon :icon="mdiPencil" />
@@ -22,9 +22,13 @@ const props = defineProps(["modelValue"]);
 const newValue = ref(props.modelValue);
 const emit = defineEmits(["update:modelValue"]);
 const save = () => {
-  if (!isEditing.value) return;
+  if (!isEditing.value) {
+    return;
+  }
   isEditing.value = false;
-  if (newValue.value === props.modelValue) return;
+  if (newValue.value === props.modelValue) {
+    return;
+  }
   emit("update:modelValue", newValue.value);
 };
 </script>

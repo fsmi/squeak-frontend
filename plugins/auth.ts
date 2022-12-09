@@ -1,8 +1,8 @@
 // TODO use nuxt auth module when available
 
 import { navigateTo, useRuntimeConfig } from "#app";
-import { Permission, User } from "~/models/User";
 import { FetchResult } from "@apollo/client/core";
+import { Permission, User } from "~/models/User";
 import { secondsInADay } from "~/config/constants";
 import { LoginMutation } from "~/gql/generated/graphql";
 
@@ -19,13 +19,12 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     if (!data) {
       nuxtApp.$toast.error("Server could not be reached.");
-    } else if (data.__typename == "Credentials") {
+    } else if (data.__typename === "Credentials") {
       const token = data.token;
       nuxtApp.$apolloHelpers.onLogin(token);
-      user.value = data.user;
+      user.value = data.user as User;
       nuxtApp.$toast.success("Angemeldet");
       navigateTo({ path: "/" });
-      return;
     } else {
       nuxtApp.$toast.error(data.errorCode + " - " + data.msg);
     }
