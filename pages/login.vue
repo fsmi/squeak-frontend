@@ -44,25 +44,27 @@ if ($auth.user.value) {
   await navigateTo({ path: "/" });
 }
 
-const loginMutation = useMutation(graphql(`
-  mutation login($username: String!, $password: String!) {
-    login(username: $username, password: $password) {
-      __typename
-      ... on Credentials {
-        token
-        user {
-          displayName
-          permissions
-          username
+const loginMutation = useMutation(
+  graphql(`
+    mutation login($username: String!, $password: String!) {
+      login(username: $username, password: $password) {
+        __typename
+        ... on Credentials {
+          token
+          user {
+            displayName
+            permissions
+            username
+          }
+        }
+        ... on GeneralError {
+          errorCode
+          msg
         }
       }
-      ... on GeneralError {
-        errorCode
-        msg
-      }
     }
-  }
-`));
+  `)
+);
 
 loginMutation.onDone($auth.handleLogin);
 const loading = loginMutation.loading;

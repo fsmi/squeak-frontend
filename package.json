@@ -4,10 +4,11 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "prepare": "nuxt prepare",
     "format": "prettier --write .",
     "gql": "graphql-codegen --config codegen.ts",
     "gql:watch": "graphql-codegen --config codegen.ts --watch",
-    "verify": "yarn gql && yarn prettier -c ."
+    "verify": "yarn prepare && yarn gql && yarn prettier -c ."
   },
   "devDependencies": {
     "@graphql-codegen/cli": "^2.13.12",
