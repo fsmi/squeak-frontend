@@ -36,8 +36,8 @@ import { ref, watch } from "vue";
 import { graphql } from "~/gql/generated";
 
 const props = defineProps({
-  initialTagFilter: String,
-  lectureIds: Array,
+  initialTagFilter: { type: String, default: "" },
+  lectureIds: { type: Array, required: true },
 });
 
 const emit = defineEmits(["select"]);

@@ -71,9 +71,12 @@ interface Lecture {
 
 const emit = defineEmits(["update:lectureData"]);
 const props = defineProps({
-  lectureData: Object as () => Lecture,
-  index: Number,
-  faculties: Object as () => { id: string; displayName: string }[],
+  lectureData: { type: Object as () => Lecture, required: true },
+  index: { type: Number, required: true },
+  faculties: {
+    type: Object as () => { id: string; displayName: string }[],
+    required: true,
+  },
 });
 const { $toast } = useNuxtApp();
 const { mutate: mutateLecture, onDone: onDoneMutateLecture } = useMutation(

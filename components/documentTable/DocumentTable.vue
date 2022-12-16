@@ -88,13 +88,18 @@ import { graphql } from "~/gql/generated";
 const documentSelection = useCart();
 
 const props = defineProps({
-  filterData: Object as () => {
-    lectureIds?: string[];
-    examinerIds?: string[];
-    documentTypes?: string[];
-    showHidden: boolean;
-    onlyDownloadable: boolean;
-    onlyExcellent: boolean;
+  filterData: {
+    type: Object as () => {
+      lectureIds?: string[];
+      examinerIds?: string[];
+      documentTypes?: string[];
+      showHidden: boolean;
+      onlyDownloadable: boolean;
+      onlyExcellent: boolean;
+    },
+    default: () => {
+      return {};
+    },
   },
 });
 

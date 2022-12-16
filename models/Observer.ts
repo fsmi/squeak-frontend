@@ -33,7 +33,7 @@ export class Observable<T> {
    * @param init an optional starting value
    * @param listeners an optional set of listeners to begin with. Those listeners may receive undefined.
    */
-  public constructor(init?: T, listeners?: Set<Listener<T>>) {
+  public constructor(init: T, listeners?: Set<Listener<T>>) {
     this.#value = init;
     this.#listeners = listeners ?? new Set();
   }
@@ -47,7 +47,7 @@ export class Observable<T> {
   /**
    * @param value The new value to be set. May be null
    */
-  public set(value?: T) {
+  public set(value: T) {
     this.#value = value;
     this.#notify();
   }
@@ -55,7 +55,7 @@ export class Observable<T> {
   /**
    * @returns The current value. May be null
    */
-  public get(): T | undefined {
+  public get(): T {
     return this.#value;
   }
 
@@ -106,7 +106,7 @@ export class StoredObservable<T> extends Observable<T> {
     key: string,
     storage: () => Storage,
     extractData: (value: T) => string,
-    buildFromData: (data: string) => T
+    buildFromData: (data: string | null) => T
   ) {
     const st = storage();
     const saved = st?.getItem(key);

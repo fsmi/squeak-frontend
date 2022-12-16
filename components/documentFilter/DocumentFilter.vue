@@ -146,7 +146,7 @@ const tags = computed(() =>
   result.value ? getTagsFromData(result.value) : []
 );
 const selectedDocTypes: Ref<DocumentType[]> = ref([]);
-const selectedTags: Ref<any[]> = ref([]);
+const selectedTags: Ref<Tag[]> = ref([]);
 const otherFilters: Ref<{
   showHidden: boolean;
   onlyDownloadable: boolean;

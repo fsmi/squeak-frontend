@@ -59,8 +59,8 @@ interface Examiner {
 
 const emit = defineEmits(["update:examinerData"]);
 const props = defineProps({
-  examinerData: Object as () => Examiner,
-  index: Number,
+  examinerData: { type: Object as () => Examiner, required: true },
+  index: { type: Number, required: true },
 });
 const { $toast } = useNuxtApp();
 const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } = useMutation(

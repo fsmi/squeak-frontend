@@ -38,12 +38,11 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
   private constructor() {
     super(
       CART_KEY,
-      () => (!process.server ? window.localStorage : undefined),
+      () => window.localStorage,
       (state) => JSON.stringify(state.value),
       (data) =>
-        useState<CartInterior>(
-          CART_KEY,
-          () => JSON.parse(data) ?? Cart.default()
+        useState<CartInterior>(CART_KEY, () =>
+          data ? JSON.parse(data) : Cart.default()
         )
     );
     Cart.#instance = this;
