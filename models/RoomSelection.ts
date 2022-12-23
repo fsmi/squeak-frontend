@@ -6,7 +6,7 @@ import { StoredObservable } from "./Observer";
 export const rooms = <const> ["Info", "Mathe"];
 export type Room = typeof rooms[number];
 export function isRoom(value: any): value is Room {
-    return !!rooms.find(value)
+    return !!rooms.find(i => i === value)
 }
 
 const ROOM_KEY = "selected_room"
