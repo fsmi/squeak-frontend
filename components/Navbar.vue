@@ -19,13 +19,8 @@
     </v-btn>
     <v-btn to="/orders" nuxt> Vorauswahl </v-btn>
     <v-btn :icon="mdiCog" to="/settings" nuxt />
-    <div style="width: 10em;">
-      <v-select
-      label="Raum"
-      :items="rooms"
-      density="compact"
-      :hide-details="true"
-      />
+    <div style="width: 10em">
+      <room-switch />
     </div>
     <v-btn v-if="!user" to="/login" nuxt variant="outlined"> Anmelden </v-btn>
     <v-btn v-if="!!user" variant="outlined" @click="logout">
@@ -40,8 +35,6 @@ import { useNuxtApp, navigateTo } from "#app";
 
 const { $auth } = useNuxtApp();
 const { logout, user } = $auth;
-const userData = user;
-const rooms = ["Info", "Mathe"];
 </script>
 
 <style>
