@@ -4,7 +4,7 @@
     :items="rooms"
     density="compact"
     :hide-details="true"
-    variant="solo"
+    variant="outlined"
     style="padding-right: 1em;"
     v-model="r"
     @update:model-value="(e) => {
