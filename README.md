@@ -15,7 +15,7 @@ yarn install
 Generate the Graphql-Types before building the server
 
 ```bash
-npm run glp
+npm run gql
 ```
 
 ## Development Server
@@ -24,6 +24,12 @@ Start the development server on http://localhost:3000
 
 ```bash
 npm run dev
+```
+
+Optionally start graphql type watching
+
+```bash
+npm run gql:watch
 ```
 
 ## Production
