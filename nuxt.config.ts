@@ -4,7 +4,7 @@ const runtimeConfig = {
   },
 };
 
-// https://v3.nuxtjs.org/api/configuration/nuxt.config
+// https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   ssr: false,
   runtimeConfig,

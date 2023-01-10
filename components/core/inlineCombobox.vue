@@ -1,20 +1,18 @@
 <template>
   <v-combobox
-    v-if="isEditing"
     v-model="newValue"
     hide-details
     density="compact"
-    autofocus
     multiple
     chips
     closable-chips
     v-bind="$attrs"
+    :prepend-inner-icon="modelValue ? mdiPencil : mdiPlus"
+    :variant="isEditing ? undefined : 'plain'"
+    :readonly="!isEditing"
     @focusout="save"
+    @click="() => (isEditing = true)"
   />
-  <span v-else @click="() => (isEditing = true)">
-    <v-icon :icon="mdiPencil" />
-    {{ modelValue.join(", ") }}
-  </span>
 </template>
 
 <script setup lang="ts">
@@ -25,10 +23,6 @@ const props = defineProps({ modelValue: { type: null, required: true } });
 const newValue = ref(props.modelValue);
 const emit = defineEmits(["update:modelValue"]);
 const save = () => {
-  if (!isEditing.value) {
-    return;
-  }
-  isEditing.value = false;
   if (
     JSON.stringify(newValue.value.sort()) ===
     JSON.stringify(Array.of(props.modelValue).sort())

@@ -4,17 +4,17 @@
     <v-table>
       <thead>
         <tr>
-          <th class="text-left">
+          <th>
             <v-btn
               :icon="mdiPlaylistPlus"
               @click="() => (isAdding = !isAdding)"
             />
           </th>
-          <th class="text-left">Verifiziert</th>
-          <th class="text-left">Angezeigter Name</th>
-          <th class="text-left">Nachname</th>
-          <th class="text-left">Vorname</th>
-          <th class="text-left">Institut</th>
+          <th>Verifiziert</th>
+          <th>Angezeigter Name</th>
+          <th>Nachname</th>
+          <th>Vorname</th>
+          <th>Institut</th>
         </tr>
       </thead>
       <tbody>

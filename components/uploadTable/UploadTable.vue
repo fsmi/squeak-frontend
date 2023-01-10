@@ -4,12 +4,12 @@
     <v-table>
       <thead>
         <tr>
-          <th class="text-left">#</th>
-          <th class="text-left">Bezeichner</th>
-          <th class="text-left">Prüfung</th>
-          <th class="text-left">Datum</th>
-          <th class="text-left">Status</th>
-          <th class="text-left">Pfandeintrag</th>
+          <th>#</th>
+          <th>Bezeichner</th>
+          <th>Prüfung</th>
+          <th>Datum</th>
+          <th>Status</th>
+          <th>Pfandeintrag</th>
           <th />
         </tr>
       </thead>
