@@ -5,7 +5,7 @@
     density="compact"
     multiple
     chips
-    closable-chips
+    :closable-chips="isEditing"
     v-bind="$attrs"
     :prepend-inner-icon="modelValue ? mdiPencil : mdiPlus"
     :variant="isEditing ? undefined : 'plain'"
@@ -19,16 +19,16 @@
 import { mdiPencil } from "@mdi/js";
 import { ref } from "vue";
 const isEditing = ref<boolean>(false);
-const props = defineProps({ modelValue: { type: null, required: true } });
+const props = defineProps({ modelValue: { type: Array, required: true } });
 const newValue = ref(props.modelValue);
 const emit = defineEmits(["update:modelValue"]);
 const save = () => {
+  isEditing.value = false
   if (
     JSON.stringify(newValue.value.sort()) ===
-    JSON.stringify(Array.of(props.modelValue).sort())
-  ) {
-    return;
-  }
+    JSON.stringify(Array.of(...props.modelValue).sort())
+  ) return;
+
   emit("update:modelValue", newValue.value);
 };
 </script>

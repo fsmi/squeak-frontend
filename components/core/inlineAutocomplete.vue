@@ -5,7 +5,7 @@
     density="compact"
     multiple
     chips
-    closable-chips
+    :closable-chips="isEditing"
     :prepend-inner-icon="modelValue ? mdiPencil : mdiPlus"
     :variant="isEditing ? undefined : 'plain'"
     :readonly="!isEditing"

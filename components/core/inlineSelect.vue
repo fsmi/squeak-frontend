@@ -5,7 +5,6 @@
     v-bind="$attrs"
     variant="plain"
     :prepend-inner-icon="modelValue ? mdiPencil : mdiPlus"
-    @focusout="save"
     @update:model-value="save"
   />
 </template>

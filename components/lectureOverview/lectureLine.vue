@@ -18,7 +18,7 @@
     <td>
       <inline-edit
         :model-value="lectureData.displayName"
-        @update:model-value="saveLecture"
+        @update:model-value="value => saveLecture({name:value})"
       />
     </td>
     <td>
@@ -27,13 +27,13 @@
         :items="faculties"
         item-value="id"
         item-title="displayName"
-        @update:model-value="saveLecture"
+        @update:model-value="value => saveLecture({faculty:value})"
       />
     </td>
     <td>
       <inline-edit
         :model-value="lectureData.comment"
-        @update:model-value="saveLecture"
+        @update:model-value="value => saveLecture({comment:value})"
       />
     </td>
     <td>
@@ -156,20 +156,21 @@ onDoneMutateAliases((result) => {
   }
 });
 
-const saveAliases = () => {
+const saveAliases = (aliases: string[]) => {
   mutateAliases({
     lectureId: props.lectureData.id,
-    lectureAliases: props.lectureData.aliases,
+    lectureAliases: aliases,
   });
 };
 
-const saveLecture = () => {
+const saveLecture = (updatedData:any) => {
   mutateLecture({
     lectureId: props.lectureData.id,
     lectureData: {
       faculty: props.lectureData.faculty.id,
       name: props.lectureData.displayName,
       comment: props.lectureData.comment,
+      ...updatedData
     },
   });
 };
