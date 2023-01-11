@@ -23,11 +23,12 @@ const props = defineProps({ modelValue: { type: Array, required: true } });
 const newValue = ref(props.modelValue);
 const emit = defineEmits(["update:modelValue"]);
 const save = () => {
-  isEditing.value = false
+  isEditing.value = false;
   if (
     JSON.stringify(newValue.value.sort()) ===
     JSON.stringify(Array.of(...props.modelValue).sort())
-  ) return;
+  )
+    return;
 
   emit("update:modelValue", newValue.value);
 };

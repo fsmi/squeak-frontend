@@ -34,8 +34,8 @@
             :icon="mdiThumbDown"
           />
         </td>
-        <td>{{ item.lectures?.map((x) => x.displayName).join(", ") }}</td>
-        <td>{{ item.examiners?.map((x) => x.displayName).join(", ") }}</td>
+        <td>{{ getCombinedNameString(item.lectures) }}</td>
+        <td>{{ getCombinedNameString(item.examiners) }}</td>
         <td>{{ item.semester }}</td>
         <td>{{ item.numPages }}</td>
         <td>
@@ -84,6 +84,7 @@ import { DocumentTypeToIcon } from "~/models/DocumentType";
 import { Rating } from "~/models/Rating";
 import { useCart } from "~/services/globalStateService";
 import { graphql } from "~/gql/generated";
+import { getCombinedNameString } from "~/util/DataParsingService";
 
 const documentSelection = useCart();
 

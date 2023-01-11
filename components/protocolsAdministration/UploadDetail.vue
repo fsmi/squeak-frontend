@@ -20,17 +20,13 @@
       label="Vorlesungen"
       readonly
       variant="plain"
-      :model-value="
-        uploadData.document.lectures.map((le) => le.displayName).join(', ')
-      "
+      :model-value="getCombinedNameString(uploadData.document.lectures)"
     />
     <v-text-field
       label="Prüfer"
       readonly
       variant="plain"
-      :model-value="
-        uploadData.document.examiners.map((le) => le.displayName).join(', ')
-      "
+      :model-value="getCombinedNameString(uploadData.document.examiners)"
     />
     <inline-edit
       label="Datum"
@@ -112,6 +108,7 @@ import { useNuxtApp } from "#app";
 import InlineSelect from "~/components/core/inlineSelect.vue";
 import { DocumentType, DocumentTypeToDiplayName } from "~/models/DocumentType";
 import { graphql } from "~/gql/generated/gql";
+import { getCombinedNameString } from "~/util/DataParsingService";
 
 const props = defineProps({ uploadId: { type: String, required: true } });
 const { $toast } = useNuxtApp();

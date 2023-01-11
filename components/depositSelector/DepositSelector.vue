@@ -17,9 +17,7 @@
           @click="emit('select', deposit.id)"
         >
           <td>{{ deposit.tag }}</td>
-          <td>
-            {{ deposit.lectures.map((lec) => lec.displayName).join(", ") }}
-          </td>
+          <td>{{ getCombinedNameString(deposit.lectures) }} hi</td>
           <td>
             <v-chip> {{ (deposit.value / 100000).toLocaleString() }}€ </v-chip>
           </td>
@@ -34,6 +32,7 @@
 import { useQuery } from "@vue/apollo-composable";
 import { ref, watch } from "vue";
 import { graphql } from "~/gql/generated";
+import { getCombinedNameString } from "~/util/DataParsingService";
 
 const props = defineProps({
   initialTagFilter: { type: String, default: "" },

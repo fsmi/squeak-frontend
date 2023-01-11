@@ -12,10 +12,10 @@
       <td>{{ upload.tag }}</td>
       <td>{{ upload.state }}</td>
       <td>
-        {{ upload.document.lectures.map((le) => le.displayName).join(", ") }}
+        {{ getCombinedNameString(upload.document.lectures) }}
       </td>
       <td>
-        {{ upload.document.examiners.map((le) => le.displayName).join(", ") }}
+        {{ getCombinedNameString(upload.document.examiners) }}
       </td>
       <td>{{ upload.created }}</td>
     </tr>
@@ -32,6 +32,8 @@ import ProtocolDetail from "~/components/protocolsAdministration/UploadDetail.vu
 import { ref } from "vue";
 import { mdiCurrencyEurOff, mdiCurrencyEur } from "@mdi/js";
 import { DocumentTypeToIcon } from "~/models/DocumentType";
+import { getCombinedNameString } from "~/util/DataParsingService";
+
 defineProps({
   upload: { type: Object, required: true },
   index: { type: Number, required: true },

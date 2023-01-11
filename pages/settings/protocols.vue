@@ -15,7 +15,7 @@
         v-for="(upload, index) in uploads"
         :key="index"
         :upload="upload"
-        :index="++index"
+        :index="index + 1"
       />
     </v-table>
   </div>

@@ -14,7 +14,7 @@
         <tr v-for="order in orders" :key="order.id">
           <td>{{ order.tag }}</td>
           <td>
-            {{ order.lectures.map((lec) => lec.displayName).join(", ") }}
+            {{ getCombinedNameString(order.lectures) }}
           </td>
           <td>{{ new Date(order.created).toLocaleDateString() }}</td>
           <td>
@@ -46,6 +46,7 @@ import { mdiCart, mdiCartPlus } from "@mdi/js";
 import { useCart } from "~/services/globalStateService";
 import { Order } from "~/gql/generated/graphql";
 import { graphql } from "~/gql/generated";
+import { getCombinedNameString } from "~/util/DataParsingService";
 
 const cart = useCart();
 const orderFilter = ref<string>("");

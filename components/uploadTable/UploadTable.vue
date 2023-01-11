@@ -19,9 +19,7 @@
           <td>{{ upload.tag }}</td>
           <td>
             <v-icon :icon="DocumentTypeToIcon[upload.document.type]" />
-            {{
-              upload.document.lectures.map((lec) => lec.displayName).join(", ")
-            }}
+            {{ getCombinedNameString(upload.document.lectures) }}
           </td>
           <td>{{ new Date(upload.created).toLocaleDateString() }}</td>
           <td>
@@ -104,6 +102,7 @@ import { useCart } from "~/services/globalStateService";
 import DepositSelector from "~/components/depositSelector/DepositSelector.vue";
 import { moneyValueToString } from "~/services/moneyService";
 import { graphql } from "~/gql/generated";
+import { getCombinedNameString } from "~/util/DataParsingService";
 
 const stateToIcon: { [key in UploadState]: string } = {
   [UploadState.PENDING]: mdiUpdate,
