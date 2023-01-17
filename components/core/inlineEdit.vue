@@ -16,6 +16,7 @@
 <script setup lang="ts">
 import { mdiPencil, mdiPlus } from "@mdi/js";
 import { ref } from "vue";
+
 const isEditing = ref<boolean>(false);
 const props = defineProps({ modelValue: { type: null, required: true } });
 const newValue = ref(props.modelValue);

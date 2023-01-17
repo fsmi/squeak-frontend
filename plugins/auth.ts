@@ -1,10 +1,8 @@
 // TODO use nuxt auth module when available
-
 import { navigateTo, useRuntimeConfig } from "#app";
 import { FetchResult } from "@apollo/client/core";
 import { secondsInADay } from "~/config/constants";
-import { LoginMutation } from "~/model/generated/graphql";
-import { User, Permission } from "~/model/generated/graphql";
+import { LoginMutation, Permission, User } from "~/model/generated/graphql";
 
 export default defineNuxtPlugin((nuxtApp) => {
   const user = useCookie<User | null>("userData", {

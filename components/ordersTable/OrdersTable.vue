@@ -39,13 +39,15 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
+import { mdiCart, mdiCartPlus } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
-import { mdiCart, mdiCartPlus } from "@mdi/js";
-import { Order } from "~/model/generated/graphql";
 import { graphql } from "~/model/generated";
-import { getCombinedNameString } from "~/utils/DataParsingService";
+import {
+  getCombinedIds,
+  getCombinedNameString,
+} from "~/utils/DataParsingService";
 
 const cart = useCart();
 const orderFilter = ref<string>("");
@@ -76,21 +78,21 @@ const { result, refetch } = useQuery(
   { tagString: orderFilter.value }
 );
 
-const orders = computed<Order>(() => result.value?.orders.results || []);
+const orders = computed(() => result.value?.orders.results || []);
 watch(orderFilter, () => refetch({ tagString: orderFilter.value }));
 
 function addOrderToCartOrReplace(orderId: string) {
-  const order: Order = orders.value.find((order: Order) => order.id == orderId);
+  const order = orders.value.find((order) => order.id == orderId);
   if (order) {
     cart.clearCart();
-    cart.addOrder([orderId, order.documents]);
+    cart.addOrder([orderId, getCombinedIds(order.documents)]);
   }
 }
 
 function addOrderToCart(orderId: string) {
-  const order: Order = orders.value.find((order: Order) => order.id == orderId);
+  const order = orders.value.find((order) => order.id == orderId);
   if (order) {
-    cart.addOrder([orderId, order.documents]);
+    cart.addOrder([orderId, order.documents.map((doc) => doc.id)]);
   }
 }
 </script>

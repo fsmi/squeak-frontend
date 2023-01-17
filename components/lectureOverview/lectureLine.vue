@@ -27,7 +27,7 @@
         :items="faculties"
         item-value="id"
         item-title="displayName"
-        @update:model-value="(value) => saveLecture({ faculty: value })"
+        @update:model-value="(value) => saveLecture({ facultyId: value })"
       />
     </td>
     <td>
@@ -46,32 +46,28 @@
 </template>
 
 <script setup lang="ts">
+import { useNuxtApp } from "#app";
 import {
+  mdiCalendarCheck,
   mdiCheckboxMarkedCircleOutline,
   mdiCloseCircleOutline,
-  mdiCalendarCheck,
 } from "@mdi/js";
 import { useMutation } from "@vue/apollo-composable";
-import { useNuxtApp } from "#app";
+import InlineCombobox from "~/components/core/inlineCombobox.vue";
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import InlineSelect from "~/components/core/inlineSelect.vue";
-import InlineCombobox from "~/components/core/inlineCombobox.vue";
 import { graphql } from "~/model/generated";
-
-interface Lecture {
-  displayName: string;
-  id: string;
-  aliases: string[];
-  comment: string;
-  faculty: {
-    id: string;
-  };
-  validated: boolean;
-}
+import { Faculty, Lecture, LectureInput } from "~/model/generated/graphql";
 
 const emit = defineEmits(["update:lectureData"]);
 const props = defineProps({
-  lectureData: { type: Object as () => Lecture, required: true },
+  lectureData: {
+    type: Object as () => Pick<
+      Lecture,
+      "aliases" | "comment" | "displayName" | "id" | "validated"
+    > & { faculty: Pick<Faculty, "id"> },
+    required: true,
+  },
   index: { type: Number, required: true },
   faculties: {
     type: Object as () => { id: string; displayName: string }[],
@@ -107,13 +103,16 @@ const { mutate: mutateLecture, onDone: onDoneMutateLecture } = useMutation(
 );
 
 onDoneMutateLecture((result) => {
-  const data = result.data.updateLecture;
-  if (data.__typename === "Lecture") {
-    emit("update:lectureData", data);
-    $toast.success('Vorlesung "' + data.displayName + '" gespeichert');
-  } else {
-    $toast.error(data.errorCode + " - " + data.msg);
-  }
+  useCatchError(result, (data) => {
+    const resultData = data.updateLecture;
+
+    if (resultData.__typename === "Lecture") {
+      emit("update:lectureData", resultData);
+      $toast.success('Vorlesung "' + resultData.displayName + '" gespeichert');
+    } else {
+      $toast.error(resultData.errorCode + " - " + resultData.msg);
+    }
+  });
 });
 const { mutate: mutateAliases, onDone: onDoneMutateAliases } = useMutation(
   graphql(`
@@ -147,13 +146,16 @@ const { mutate: mutateAliases, onDone: onDoneMutateAliases } = useMutation(
 );
 
 onDoneMutateAliases((result) => {
-  const data = result.data.updateLectureAliases;
-  if (data.__typename === "Lecture") {
-    emit("update:lectureData", data);
-    $toast.success('Vorlesung "' + data.displayName + '" gespeichert');
-  } else {
-    $toast.error(data.errorCode + " - " + data.msg);
-  }
+  useCatchError(result, (data) => {
+    const resultData = data.updateLectureAliases;
+
+    if (resultData.__typename === "Lecture") {
+      emit("update:lectureData", resultData);
+      $toast.success('Vorlesung "' + resultData.displayName + '" gespeichert');
+    } else {
+      $toast.error(resultData.errorCode + " - " + resultData.msg);
+    }
+  });
 });
 
 const saveAliases = (aliases: string[]) => {
@@ -163,14 +165,13 @@ const saveAliases = (aliases: string[]) => {
   });
 };
 
-const saveLecture = (updatedData: object) => {
+const saveLecture = (updatedData: Partial<LectureInput>) => {
   mutateLecture({
     lectureId: props.lectureData.id,
     lectureData: {
-      faculty: props.lectureData.faculty.id,
-      name: props.lectureData.displayName,
-      comment: props.lectureData.comment,
-      ...updatedData,
+      facultyId: updatedData.facultyId ?? props.lectureData.faculty.id,
+      name: updatedData.name ?? props.lectureData.displayName,
+      comment: updatedData.comment ?? props.lectureData.comment,
     },
   });
 };
@@ -193,13 +194,16 @@ const { mutate: mutateValidateLecture, onDone: onDoneValidateLecture } =
     `)
   );
 onDoneValidateLecture((result) => {
-  const data = result.data.validateLecture;
-  if (data.__typename === "Lecture") {
-    emit("update:lectureData", { ...props.lectureData, validated: true });
-    $toast.success('Vorlesung "' + data.displayName + '" verifiziert');
-  } else {
-    $toast.error(data.errorCode + " - " + data.msg);
-  }
+  useCatchError(result, (data) => {
+    const resultData = data.validateLecture;
+
+    if (resultData.__typename === "Lecture") {
+      emit("update:lectureData", { ...props.lectureData, validated: true });
+      $toast.success('Vorlesung "' + resultData.displayName + '" verifiziert');
+    } else {
+      $toast.error(resultData.errorCode + " - " + resultData.msg);
+    }
+  });
 });
 const validateLecture = () =>
   mutateValidateLecture({ lectureId: props.lectureData.id });

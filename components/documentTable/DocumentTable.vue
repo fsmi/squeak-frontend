@@ -22,13 +22,13 @@
         <td>
           <v-icon :icon="DocumentTypeToIcon[item.type]" />
           <v-icon
-            v-if="item.rating === Rating.EXCELLENT"
+            v-if="item.rating === Rating.Excellent"
             large
             color="yellow darken-2"
             :icon="mdiSeal"
           />
           <v-icon
-            v-else-if="item.rating === Rating.NEEDS_IMPROVEMENT"
+            v-else-if="item.rating === Rating.NeedsImprovement"
             large
             color="red darken-2"
             :icon="mdiThumbDown"
@@ -71,7 +71,6 @@
 </template>
 
 <script setup lang="ts">
-import { useQuery } from "@vue/apollo-composable";
 import {
   mdiCart,
   mdiCartRemove,
@@ -79,11 +78,16 @@ import {
   mdiSeal,
   mdiThumbDown,
 } from "@mdi/js";
+import { useQuery } from "@vue/apollo-composable";
 import { watch } from "vue";
-import { DocumentTypeToIcon } from "~/utils/DocumentType";
-import { Rating } from "~/model/generated/graphql";
 import { graphql } from "~/model/generated";
+import {
+  DocumentFilter,
+  DocumentType,
+  Rating,
+} from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
+import { DocumentTypeToIcon } from "~/utils/DocumentType";
 
 const documentSelection = useCart();
 
@@ -92,7 +96,7 @@ const props = defineProps({
     type: Object as () => {
       lectureIds?: string[];
       examinerIds?: string[];
-      documentTypes?: string[];
+      documentTypes?: DocumentType[];
       showHidden: boolean;
       onlyDownloadable: boolean;
       onlyExcellent: boolean;
@@ -106,12 +110,12 @@ const props = defineProps({
 const createFilter = (props: {
   lectureIds?: string[];
   examinerIds?: string[];
-  documentTypes?: string[];
+  documentTypes?: DocumentType[];
   showHidden: boolean;
   onlyDownloadable: boolean;
   onlyExcellent: boolean;
-}) => {
-  const result = [];
+}): DocumentFilter[] => {
+  const result: DocumentFilter[] = [];
   if (props.lectureIds) {
     result.push({ lectures: props.lectureIds });
   }
@@ -128,7 +132,7 @@ const createFilter = (props: {
     result.push({ downloadable: true });
   }
   if (props.onlyExcellent) {
-    result.push({ rating: [Rating.EXCELLENT] });
+    result.push({ rating: [Rating.Excellent] });
   }
   return result;
 };

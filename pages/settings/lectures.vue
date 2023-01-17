@@ -38,7 +38,7 @@
           </td>
           <td>
             <v-select
-              v-model="newLectureData.data.faculty"
+              v-model="newLectureData.data.facultyId"
               density="compact"
               hide-details
               single-line
@@ -56,7 +56,7 @@
           </td>
           <td>
             <v-text-field
-              v-model="newLectureData.aliases"
+              v-model="newLectureData.data.aliases"
               hide-details
               density="compact"
             />
@@ -76,12 +76,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useMutation, useQuery } from "@vue/apollo-composable";
-import { mdiPlus, mdiPlaylistPlus } from "@mdi/js";
 import { useNuxtApp } from "#app";
+import { mdiPlaylistPlus, mdiPlus } from "@mdi/js";
+import { useMutation, useQuery } from "@vue/apollo-composable";
+import { computed, ref } from "vue";
 import LectureLine from "~/components/lectureOverview/lectureLine.vue";
 import { graphql } from "~/model/generated";
+import { Lecture } from "~/model/generated/graphql";
 
 const { $toast } = useNuxtApp();
 const lectureFilter = ref<string>("");
@@ -107,7 +108,7 @@ const { result } = useQuery(
 );
 
 const addLecture = () => {
-  if (!newLectureData.value.data.faculty) {
+  if (!newLectureData.value.data.facultyId) {
     $toast.error("Gib eine Fakultät an");
     return;
   }
@@ -142,29 +143,34 @@ const { mutate, onDone } = useMutation(
   `)
 );
 onDone((result) => {
-  const data = result.data.createLecture;
-  if (data.__typename === "Lecture") {
-    lectures.value.push(data);
-    newLectureData.value = JSON.parse(JSON.stringify(defaultLectureDate));
-    $toast.success('Vorlesung "' + data.displayName + '" hinzugefügt');
-  } else {
-    $toast.error(data.errorCode + " - " + data.msg);
-  }
+  useCatchError(result, (data) => {
+    const resultData = data.createLecture;
+
+    if (resultData.__typename === "Lecture") {
+      lectures.value.push(resultData);
+      newLectureData.value = JSON.parse(JSON.stringify(defaultLectureDate));
+      $toast.success('Vorlesung "' + resultData.displayName + '" hinzugefügt');
+    } else {
+      $toast.error(resultData.errorCode + " - " + resultData.msg);
+    }
+  });
 });
 const isAdding = ref<boolean>(false);
 const defaultLectureDate = {
   data: {
     comment: "",
-    faculty: "",
+    facultyId: "",
     name: "",
+    aliases: "",
   },
   validated: false,
 };
 const newLectureData = ref<{
   data: {
     comment: string;
-    faculty: string;
+    facultyId: string;
     name: string;
+    aliases: string;
   };
   validated: boolean;
 }>(JSON.parse(JSON.stringify(defaultLectureDate)));
@@ -176,7 +182,7 @@ const filteredLectures = computed(
       le.displayName.toLowerCase().includes(lectureFilter.value.toLowerCase())
     ) || []
 );
-const updateLecture = (lecture) => {
+const updateLecture = (lecture: Lecture) => {
   lectures.value[lectures.value.map((le) => le.id).indexOf(lecture.id)] =
     lecture;
 };

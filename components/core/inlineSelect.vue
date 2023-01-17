@@ -12,6 +12,7 @@
 <script setup lang="ts">
 import { mdiPencil, mdiPlus } from "@mdi/js";
 import { ref } from "vue";
+
 const props = defineProps({ modelValue: { type: null, required: true } });
 const newValue = ref(props.modelValue);
 const emit = defineEmits(["update:modelValue"]);

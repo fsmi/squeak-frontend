@@ -27,8 +27,8 @@
 </template>
 
 <script setup lang="ts">
-import { mdiFileDocumentOutline, mdiCog } from "@mdi/js";
-import { useNuxtApp, navigateTo } from "#app";
+import { navigateTo, useNuxtApp } from "#app";
+import { mdiCog, mdiFileDocumentOutline } from "@mdi/js";
 
 const { $auth } = useNuxtApp();
 const { logout, user } = $auth;

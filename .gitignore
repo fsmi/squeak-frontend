@@ -10,5 +10,3 @@ dist
 schema
 .vscode
 .DS_Store
-
-model/generated

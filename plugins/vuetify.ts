@@ -1,17 +1,10 @@
 import { defineNuxtPlugin } from "#app";
 import { createVuetify } from "vuetify";
-
 import * as components from "vuetify/components";
 import * as directives from "vuetify/directives";
 import { aliases, mdi } from "vuetify/lib/iconsets/mdi-svg";
 
-export type vuetifyColors =
-  | "primary"
-  | "secondary"
-  | "error"
-  | "info"
-  | "success"
-  | "warning";
+export type vuetifyColors = "error" | "info" | "success" | "warning";
 
 export default defineNuxtPlugin((nuxtApp) => {
   const vuetify = createVuetify({

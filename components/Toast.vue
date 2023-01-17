@@ -24,7 +24,7 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 import { useNuxtApp } from "#app";
 
 const { $toast } = useNuxtApp();

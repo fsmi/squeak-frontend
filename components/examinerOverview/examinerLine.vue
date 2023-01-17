@@ -19,47 +19,46 @@
     <td>
       <inline-edit
         :model-value="examinerData.name"
-        @update:model-value="saveExaminer"
+        @update:model-value="(value) => saveExaminer({ name: value })"
       />
     </td>
     <td>
       <inline-edit
         :model-value="examinerData.prename"
-        @update:model-value="saveExaminer"
+        @update:model-value="(value) => saveExaminer({ prename: value })"
       />
     </td>
     <td>
       <inline-edit
         :model-value="examinerData.institute"
-        @update:model-value="saveExaminer"
+        @update:model-value="(value) => saveExaminer({ institute: value })"
       />
     </td>
   </tr>
 </template>
 
 <script setup lang="ts">
+import { useNuxtApp } from "#app";
 import {
+  mdiAccountCheck,
   mdiCheckboxMarkedCircleOutline,
   mdiCloseCircleOutline,
-  mdiAccountCheck,
 } from "@mdi/js";
 import { useMutation } from "@vue/apollo-composable";
-import { useNuxtApp } from "#app";
 import InlineEdit from "~/components/core/inlineEdit.vue";
+import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
-
-interface Examiner {
-  displayName: string;
-  id: string;
-  institute: string;
-  name: string;
-  prename: string;
-  validated: boolean;
-}
+import { Examiner, ExaminerInput } from "~/model/generated/graphql";
 
 const emit = defineEmits(["update:examinerData"]);
 const props = defineProps({
-  examinerData: { type: Object as () => Examiner, required: true },
+  examinerData: {
+    type: Object as () => Pick<
+      Examiner,
+      "id" | "validated" | "displayName" | "name" | "prename" | "institute"
+    >,
+    required: true,
+  },
   index: { type: Number, required: true },
 });
 const { $toast } = useNuxtApp();
@@ -89,22 +88,25 @@ const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } = useMutation(
 );
 
 onDoneMutateExaminer((result) => {
-  const data = result.data.updateExaminer;
-  if (data.__typename === "Examiner") {
-    emit("update:examinerData", data);
-    $toast.success('Prüfer "' + data.displayName + '" gespeichert');
-  } else {
-    $toast.error(data.errorCode + " - " + data.msg);
-  }
+  useCatchError(result, (data) => {
+    const resultData = data.updateExaminer;
+
+    if (resultData.__typename === "Examiner") {
+      emit("update:examinerData", resultData);
+      $toast.success('Prüfer "' + resultData.displayName + '" gespeichert');
+    } else {
+      $toast.error(resultData.errorCode + " - " + resultData.msg);
+    }
+  });
 });
 
-const saveExaminer = () => {
+const saveExaminer = (updatedData: Partial<ExaminerInput>) => {
   mutateExaminer({
     examinerId: props.examinerData.id,
     examinerData: {
-      institute: props.examinerData.institute,
-      name: props.examinerData.name,
-      prename: props.examinerData.prename,
+      institute: updatedData.institute ?? props.examinerData.institute,
+      name: updatedData.name ?? props.examinerData.name,
+      prename: updatedData.prename ?? props.examinerData.prename,
     },
   });
 };
@@ -127,13 +129,16 @@ const { mutate: mutateValidateExaminer, onDone: onDoneValidateExaminer } =
     `)
   );
 onDoneValidateExaminer((result) => {
-  const data = result.data.validateExaminer;
-  if (data.__typename === "Examiner") {
-    emit("update:examinerData", { ...props.examinerData, validated: true });
-    $toast.success('Prüfer "' + data.displayName + '" verifiziert');
-  } else {
-    $toast.error(data.errorCode + " - " + data.msg);
-  }
+  useCatchError(result, (data) => {
+    const resultData = data.validateExaminer;
+
+    if (resultData.__typename === "Examiner") {
+      emit("update:examinerData", { ...props.examinerData, validated: true });
+      $toast.success('Prüfer "' + resultData.displayName + '" verifiziert');
+    } else {
+      $toast.error(resultData.errorCode + " - " + resultData.msg);
+    }
+  });
 });
 const validateExaminer = () =>
   mutateValidateExaminer({ examinerId: props.examinerData.id });

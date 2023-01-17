@@ -22,9 +22,12 @@
         Impressum
       </v-btn>
       <v-col class="text-center mt-4" color="accent" cols="12">
-        &copy; {{ new Date().getFullYear() }} Fachschaft Mathematik/Informatik
-        am KIT
+        &copy; {{ currentYear }} Fachschaft Mathematik/Informatik am KIT
       </v-col>
     </v-row>
   </v-footer>
 </template>
+
+<script setup lang="ts">
+const currentYear = computed(() => new Date().getFullYear());
+</script>

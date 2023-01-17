@@ -28,7 +28,7 @@
           label="Schriftlich"
           density="compact"
           :prepend-icon="mdiPencil"
-          :value="DocumentType.WRITTEN_EXAM"
+          :value="DocumentType.WrittenExam"
           @update:model-value="emitFilterValues()"
         />
         <v-checkbox
@@ -37,7 +37,7 @@
           label="Probeklausur"
           density="compact"
           :prepend-icon="mdiPencilPlus"
-          :value="DocumentType.WRITTEN_MOCK"
+          :value="DocumentType.WrittenMock"
           @update:model-value="emitFilterValues()"
         />
         <v-checkbox
@@ -46,7 +46,7 @@
           label="Mündlich"
           density="compact"
           :prepend-icon="mdiMessage"
-          :value="DocumentType.ORAL_EXAM"
+          :value="DocumentType.OralExam"
           @update:model-value="emitFilterValues()"
         />
         <v-checkbox
@@ -55,13 +55,13 @@
           label="Nachprüfung"
           density="compact"
           :prepend-icon="mdiMessagePlus"
-          :value="DocumentType.ORAL_REEXAM"
+          :value="DocumentType.OralReexam"
           @update:model-value="emitFilterValues()"
         />
       </div>
       <div>
         <v-checkbox
-          v-if="$auth.hasPermission(Permission.QUERY_NON_PUBLIC_DOCUMENTS)"
+          v-if="$auth.hasPermission(Permission.QueryNonPublicDocuments)"
           v-model="otherFilters.showHidden"
           hide-details
           density="compact"
@@ -91,24 +91,37 @@
 </template>
 
 <script setup lang="ts">
-import { useQuery } from "@vue/apollo-composable";
-import { computed, Ref, ref } from "vue";
 import {
   mdiAccount,
+  mdiDownload,
+  mdiEyeOff,
   mdiFileDocument,
   mdiMessage,
+  mdiMessagePlus,
   mdiPencil,
   mdiPencilPlus,
-  mdiMessagePlus,
   mdiSeal,
-  mdiEyeOff,
-  mdiDownload,
 } from "@mdi/js";
-import { Tag, TagType, getTagsFromData } from "~/services/tagService";
-import { DocumentType, Permission } from "~/model/generated/graphql";
+import { useQuery } from "@vue/apollo-composable";
+import { computed, Ref, ref } from "vue";
 import { graphql } from "~/model/generated";
+import { DocumentType, Permission } from "~/model/generated/graphql";
+import { getTagsFromData, Tag, TagType } from "~/services/tagService";
 
-const emit = defineEmits(["filterOptions"]);
+//TODO The typing should be derived from gql when the backend names are updated
+const emit = defineEmits<{
+  (
+    e: "filterOptions",
+    filter: {
+      lectureIds?: string[];
+      examinerIds?: string[];
+      documentTypes?: DocumentType[];
+      showHidden: boolean;
+      onlyDownloadable: boolean;
+      onlyExcellent: boolean;
+    }
+  ): void;
+}>();
 const TagQuery = graphql(`
   query tagData {
     examiners {

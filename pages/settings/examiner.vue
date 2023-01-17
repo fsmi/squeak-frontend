@@ -68,12 +68,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useMutation, useQuery } from "@vue/apollo-composable";
-import { mdiPlus, mdiPlaylistPlus } from "@mdi/js";
 import { useNuxtApp } from "#app";
+import { mdiPlaylistPlus, mdiPlus } from "@mdi/js";
+import { useMutation, useQuery } from "@vue/apollo-composable";
+import { computed, ref } from "vue";
 import ExaminerLine from "~/components/examinerOverview/examinerLine.vue";
 import { graphql } from "~/model/generated";
+import { Examiner } from "~/model/generated/graphql";
 
 const { $toast } = useNuxtApp();
 const examinerFilter = ref<string>("");
@@ -114,14 +115,17 @@ const { mutate: addExaminer, onDone } = useMutation(
   `)
 );
 onDone((result) => {
-  const data = result.data.createExaminer;
-  if (data.__typename === "Examiner") {
-    examiners.value.push(data);
-    newExaminerData.value = JSON.parse(JSON.stringify(defaultExaminerDate));
-    $toast.success('Prüfer "' + data.displayName + '" hinzugefügt');
-  } else {
-    $toast.error(data.errorCode + " - " + data.msg);
-  }
+  useCatchError(result, (data) => {
+    const resultData = data.createExaminer;
+
+    if (resultData.__typename === "Examiner") {
+      examiners.value.push(resultData);
+      newExaminerData.value = JSON.parse(JSON.stringify(defaultExaminerDate));
+      $toast.success('Prüfer "' + resultData.displayName + '" hinzugefügt');
+    } else {
+      $toast.error(resultData.errorCode + " - " + resultData.msg);
+    }
+  });
 });
 const isAdding = ref<boolean>(false);
 const defaultExaminerDate = {
@@ -147,7 +151,7 @@ const filteredExaminers = computed(
       ex.displayName.toLowerCase().includes(examinerFilter.value.toLowerCase())
     ) || []
 );
-const updateExaminer = (examiner) => {
+const updateExaminer = (examiner: Examiner) => {
   examiners.value[examiners.value.map((ex) => ex.id).indexOf(examiner.id)] =
     examiner;
 };

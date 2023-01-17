@@ -28,14 +28,25 @@
 </template>
 
 <script setup lang="ts">
-import ProtocolDetail from "~/components/protocolsAdministration/UploadDetail.vue";
+import { mdiCurrencyEur, mdiCurrencyEurOff } from "@mdi/js";
 import { ref } from "vue";
-import { mdiCurrencyEurOff, mdiCurrencyEur } from "@mdi/js";
-import { DocumentTypeToIcon } from "~/utils/DocumentType";
+import ProtocolDetail from "~/components/protocolsAdministration/UploadDetail.vue";
+import { Document, DocumentUpload, Lecture } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
+import { DocumentTypeToIcon } from "~/utils/DocumentType";
 
 defineProps({
-  upload: { type: Object, required: true },
+  upload: {
+    type: Object as () => Pick<
+      DocumentUpload,
+      "depositAvailable" | "tag" | "state" | "created" | "id"
+    > & {
+      document: Pick<Document, "type"> & {
+        lectures: Pick<Lecture, "displayName">[];
+      } & { examiners: Pick<Lecture, "displayName">[] };
+    },
+    required: true,
+  },
   index: { type: Number, required: true },
 });
 const isExpanded = ref<boolean>(false);

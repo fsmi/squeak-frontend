@@ -36,7 +36,7 @@ import { getCombinedNameString } from "~/utils/DataParsingService";
 
 const props = defineProps({
   initialTagFilter: { type: String, default: "" },
-  lectureIds: { type: Array, required: true },
+  lectureIds: { type: Object as () => string[], required: true },
 });
 
 const emit = defineEmits(["select"]);

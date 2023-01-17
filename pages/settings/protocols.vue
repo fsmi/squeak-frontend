@@ -23,8 +23,8 @@
 
 <script setup lang="ts">
 import { useQuery } from "@vue/apollo-composable";
-import ExpandableUploadBody from "~/components/protocolsAdministration/ExpandableUploadBody.vue";
 import { computed } from "vue";
+import ExpandableUploadBody from "~/components/protocolsAdministration/ExpandableUploadBody.vue";
 import { graphql } from "~/model/generated/gql";
 
 const { result } = useQuery(

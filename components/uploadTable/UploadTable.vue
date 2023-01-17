@@ -15,7 +15,7 @@
       </thead>
       <tbody>
         <tr v-for="(upload, index) in uploads" :key="upload.id">
-          <td>{{ ++index }}</td>
+          <td>{{ index + 1 }}</td>
           <td>{{ upload.tag }}</td>
           <td>
             <v-icon :icon="DocumentTypeToIcon[upload.document.type]" />
@@ -34,6 +34,7 @@
           <td>
             <div style="display: flex; gap: 0.25em">
               <v-btn
+                v-if="upload.document.file"
                 :icon="mdiEye"
                 :href="upload.document.file"
                 variant="flat"
@@ -45,9 +46,9 @@
                 @click="
                   () =>
                     openDialog(
-                      upload.tag,
                       upload.document.lectures.map((lec) => lec.id),
-                      upload.id
+                      upload.id,
+                      upload.tag ?? ''
                     )
                 "
               />
@@ -55,13 +56,13 @@
                 v-else-if="!cart.hasDeposit(upload.deposit.id)"
                 :icon="mdiCart"
                 variant="flat"
-                @click="() => addDocToCart(upload.deposit.id)"
+                @click="() => addDocToCart(upload.deposit?.id)"
               />
               <v-btn
                 v-else
                 :icon="mdiCartRemove"
                 variant="flat"
-                @click="() => cart.removeDeposit(upload.deposit.id)"
+                @click="() => cart.removeDeposit(upload.deposit?.id)"
               />
             </div>
           </td>
@@ -82,21 +83,21 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 import { useNuxtApp, useState } from "#app";
+import { mdiCart, mdiCartRemove, mdiEye, mdiLink, mdiLinkOff } from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
-import { mdiEye, mdiLink, mdiLinkOff, mdiCart, mdiCartRemove } from "@mdi/js";
-import { DocumentTypeToIcon } from "~/utils/DocumentType";
 import DepositSelector from "~/components/depositSelector/DepositSelector.vue";
-import { moneyValueToString } from "~/services/moneyService";
 import { graphql } from "~/model/generated";
+import { moneyValueToString } from "~/services/moneyService";
 import { getCombinedNameString } from "~/utils/DataParsingService";
+import { DocumentTypeToIcon } from "~/utils/DocumentType";
 import { UploadStateToIcon } from "~/utils/UploadState";
 
 const cart = useCart();
-function addDocToCart(depositId: string) {
-  if (!cart.hasDeposit(depositId)) {
+function addDocToCart(depositId?: string) {
+  if (depositId && !cart.hasDeposit(depositId)) {
     cart.addDeposit(depositId);
   }
 }
@@ -140,7 +141,7 @@ const uploads = computed(() => result.value?.uploads.results || []);
 const { mutate } = useMutation(
   graphql(`
     mutation setDocumentDeposit($uploadId: UploadId!, $depositId: DepositId!) {
-      updateUploadDeposit(id: $uploadId, deposit: $depositId) {
+      updateUploadDeposit(uploadId: $uploadId, depositId: $depositId) {
         __typename
         ... on Error {
           errorCode
@@ -159,13 +160,18 @@ const { mutate } = useMutation(
 );
 
 const { $toast } = useNuxtApp();
-const dialogProps = useState(() => {
+const dialogProps = useState<{
+  isOpen: boolean;
+  lectureIds: string[];
+  tagFilter?: string;
+  uploadId: string;
+}>(() => {
   return { isOpen: false, lectureIds: [""], tagFilter: "", uploadId: "" };
 });
 const openDialog = (
-  tagString: string,
   lectureIds: string[],
-  uploadId: string
+  uploadId: string,
+  tagString?: string
 ) => {
   dialogProps.value = {
     isOpen: true,
@@ -178,18 +184,28 @@ const addDepositToDocument = (uploadId: string, depositId: string) => {
   mutate({ uploadId, depositId })
     .then((data) => {
       dialogProps.value.isOpen = false;
-      const mutateReult = data.data.updateUploadDeposit;
-      if (data.data.updateUploadDeposit.__typename !== "DocumentUpload") {
-        throw new Error(mutateReult.errorCode + ": " + mutateReult.msg);
-      }
-      refetch();
-      $toast.success(
-        "Added Deposit" +
-          mutateReult.deposit.tag +
-          " to Upload " +
-          mutateReult.tag
-      );
+
+      useCatchError(data, (updateData) => {
+        const mutateResult = updateData.updateUploadDeposit;
+
+        if (mutateResult.__typename !== "DocumentUpload") {
+          throw new Error(mutateResult.errorCode + ": " + mutateResult.msg);
+        }
+        refetch();
+        $toast.success(
+          "Added Deposit" +
+            mutateResult.deposit?.tag +
+            " to Upload " +
+            mutateResult.tag
+        );
+      });
     })
     .catch((err) => $toast.error(err));
 };
 </script>
+
+useCatchError(result, (data) => { const resultData = data.validateLecture; if
+(resultData.__typename === "Lecture") { emit("update:lectureData", {
+...props.lectureData, validated: true }); $toast.success('Vorlesung "' +
+resultData.displayName + '" verifiziert'); } else {
+$toast.error(resultData.errorCode + " - " + resultData.msg); } });

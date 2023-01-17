@@ -22,6 +22,15 @@
 </template>
 
 <script setup lang="ts">
+import { DocumentType } from "~/model/generated/graphql";
+
 // default FilterOptions
-const filterData = ref([]);
+const filterData = ref<{
+  lectureIds?: string[];
+  examinerIds?: string[];
+  documentTypes?: DocumentType[];
+  showHidden: boolean;
+  onlyDownloadable: boolean;
+  onlyExcellent: boolean;
+}>({ showHidden: false, onlyDownloadable: false, onlyExcellent: false });
 </script>

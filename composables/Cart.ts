@@ -103,9 +103,10 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
    * Remove a single document.
    * @param entry the document to be deleted.
    */
-  public removeDeposit(entry: string) {
+  public removeDeposit(entry?: string) {
     this.update((state) => {
-      state.value.deposits = state.value.deposits.filter((e) => e != entry);
+      if (entry)
+        state.value.deposits = state.value.deposits.filter((e) => e != entry);
       return state;
     });
   }

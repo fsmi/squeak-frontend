@@ -59,55 +59,61 @@
     />
     <inline-edit
       label="Öffentlicher Kommentar"
-      :model-value="uploadData.publicComment"
+      :model-value="uploadData.document.publicComment"
     />
     <inline-edit
       label="Interner Kommentar"
-      :model-value="uploadData.internalComment"
+      :model-value="uploadData.document.internalComment"
     />
     <v-btn
       :disabled="
-        uploadData.state === UploadState.APPROVED &&
-        uploadData.document.rating === Rating.EXCELLENT
+        uploadData.state === UploadState.Approved &&
+        uploadData.document.rating === Rating.Excellent
       "
     >
       Auszeichnen und Veröffentlichen
     </v-btn>
     <v-btn
       :disabled="
-        uploadData.state === UploadState.APPROVED &&
-        uploadData.document.rating === Rating.NEUTRAL
+        uploadData.state === UploadState.Approved &&
+        uploadData.document.rating === Rating.Neutral
       "
     >
       Veröffentlichen
     </v-btn>
     <v-btn
       :disabled="
-        uploadData.state === UploadState.APPROVED &&
-        uploadData.document.rating === Rating.NEEDS_IMPROVEMENT
+        uploadData.state === UploadState.Approved &&
+        uploadData.document.rating === Rating.NeedsImprovement
       "
     >
       Nicht Veröffentlichen und Akzeptieren
     </v-btn>
-    <v-btn :disabled="uploadData.state === UploadState.REJECTED"
+    <v-btn :disabled="uploadData.state === UploadState.Rejected"
       >Ablehnen</v-btn
     >
-    <v-btn :disabled="uploadData.state === UploadState.PENDING"
+    <v-btn :disabled="uploadData.state === UploadState.Pending"
       >Status Zurücksetzen</v-btn
     >
   </div>
 </template>
 
 <script setup lang="ts">
+import { useNuxtApp } from "#app";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed } from "vue";
 import InlineEdit from "~/components/core/inlineEdit.vue";
-import { UploadState, DocumentType, Rating } from "~/model/generated/graphql";
-import { useNuxtApp } from "#app";
 import InlineSelect from "~/components/core/inlineSelect.vue";
-import { DocumentTypeToDiplayName } from "~/utils/DocumentType";
+import { useFragment } from "~/model/generated";
 import { graphql } from "~/model/generated/gql";
+import {
+  DocumentType,
+  Rating,
+  UploadDetailDataFragmentDoc,
+  UploadState,
+} from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
+import { DocumentTypeToDiplayName } from "~/utils/DocumentType";
 
 const props = defineProps({ uploadId: { type: String, required: true } });
 const { $toast } = useNuxtApp();
@@ -127,6 +133,7 @@ graphql(`
       numPages
       type
       publicComment
+      rating
       internalComment
       semester
       examiners {
@@ -151,12 +158,14 @@ const { result, loading } = useQuery(
   `),
   { uploadId: props.uploadId }
 );
-const uploadData = computed(() => result.value.uploadsById[0] ?? {});
+const uploadData = computed(() =>
+  useFragment(UploadDetailDataFragmentDoc, result.value?.uploadsById[0] ?? {})
+);
 
 const { mutate, onDone } = useMutation(
   graphql(`
     mutation updateDocument($id: UploadId!, $data: RestrictedDocumentInput) {
-      updateUploadData(id: $id, data: $data) {
+      updateUploadData(uploadId: $id, data: $data) {
         __typename
         ... on DocumentUpload {
           ...UploadDetailData
@@ -170,22 +179,29 @@ const { mutate, onDone } = useMutation(
   `)
 );
 onDone((result) => {
-  const data = result.data.updateUploadData;
-  if (data.__typename === "DocumentUpload") {
-    //TODO
-    $toast.success('Upload "' + data.tag + '" gespeichert');
-  } else {
-    $toast.error(data.errorCode + " - " + data.msg);
-  }
+  useCatchError(result, (data) => {
+    const resultData = data.updateUploadData;
+
+    if (resultData.__typename === "DocumentUpload") {
+      const detailData = useFragment(UploadDetailDataFragmentDoc, resultData);
+      //TODO visualize change
+      $toast.success('Upload "' + detailData.tag + '" gespeichert');
+    } else {
+      $toast.error(resultData.errorCode + " - " + resultData.msg);
+    }
+  });
 });
-const updateData = (updatedData: unknown) => {
-  console.log(updatedData);
+const updateData = (updatedData: {
+  type?: DocumentType;
+  date?: string;
+  semester?: string;
+}) => {
   mutate({
     id: props.uploadId,
     data: {
       date: uploadData.value.document.date,
-      examiners: uploadData.value.document.examiners.map((ex) => ex.id),
-      lectures: uploadData.value.document.lectures.map((le) => le.id),
+      examiners: getCombinedIds(uploadData.value.document.examiners),
+      lectures: getCombinedIds(uploadData.value.document.lectures),
       semester: uploadData.value.document.semester,
       type: uploadData.value.document.type,
       ...updatedData,

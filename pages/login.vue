@@ -28,14 +28,14 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 import { navigateTo, useNuxtApp } from "#app";
 import { useMutation } from "@vue/apollo-composable";
 import { graphql } from "~/model/generated";
 
 const formData = ref({ username: "", password: "", valid: false });
 const { $auth } = useNuxtApp();
-const formRules = [(v) => !!v || "Der Benutzername wird benötigt"];
+const formRules = [(v: string) => !!v || "Der Benutzername wird benötigt"];
 
 if ($auth.user.value) {
   await navigateTo({ path: "/" });

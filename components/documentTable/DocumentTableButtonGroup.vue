@@ -13,9 +13,8 @@
 </template>
 
 <script setup lang="ts">
-import { mdiSquareEditOutline, mdiEye } from "@mdi/js";
+import { mdiEye, mdiSquareEditOutline } from "@mdi/js";
 import { Document } from "~/model/generated/graphql";
 
-// TODO create index objects for props, which fits the need of this component
-defineProps<{ document: Document }>();
+defineProps<{ document: Pick<Document, "file"> }>();
 </script>
