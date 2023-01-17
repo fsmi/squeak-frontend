@@ -102,13 +102,12 @@
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed } from "vue";
 import InlineEdit from "~/components/core/inlineEdit.vue";
-import { UploadState } from "~/models/UploadState";
-import { Rating } from "~/models/Rating";
+import { UploadState, DocumentType, Rating } from "~/model/generated/graphql";
 import { useNuxtApp } from "#app";
 import InlineSelect from "~/components/core/inlineSelect.vue";
-import { DocumentType, DocumentTypeToDiplayName } from "~/models/DocumentType";
-import { graphql } from "~/gql/generated/gql";
-import { getCombinedNameString } from "~/util/DataParsingService";
+import { DocumentTypeToDiplayName } from "~/utils/DocumentType";
+import { graphql } from "~/model/generated/gql";
+import { getCombinedNameString } from "~/utils/DataParsingService";
 
 const props = defineProps({ uploadId: { type: String, required: true } });
 const { $toast } = useNuxtApp();

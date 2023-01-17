@@ -105,9 +105,8 @@ import {
   mdiDownload,
 } from "@mdi/js";
 import { Tag, TagType, getTagsFromData } from "~/services/tagService";
-import { DocumentType } from "~/models/DocumentType";
-import { Permission } from "~/models/User";
-import { graphql } from "~/gql/generated";
+import { DocumentType, Permission } from "~/model/generated/graphql";
+import { graphql } from "~/model/generated";
 
 const emit = defineEmits(["filterOptions"]);
 const TagQuery = graphql(`

@@ -25,7 +25,7 @@
 import { useQuery } from "@vue/apollo-composable";
 import ExpandableUploadBody from "~/components/protocolsAdministration/ExpandableUploadBody.vue";
 import { computed } from "vue";
-import { graphql } from "~/gql/generated/gql";
+import { graphql } from "~/model/generated/gql";
 
 const { result } = useQuery(
   graphql(`

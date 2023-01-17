@@ -43,10 +43,9 @@
 import { useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
 import { mdiCart, mdiCartPlus } from "@mdi/js";
-import { useCart } from "~/services/globalStateService";
-import { Order } from "~/gql/generated/graphql";
-import { graphql } from "~/gql/generated";
-import { getCombinedNameString } from "~/util/DataParsingService";
+import { Order } from "~/model/generated/graphql";
+import { graphql } from "~/model/generated";
+import { getCombinedNameString } from "~/utils/DataParsingService";
 
 const cart = useCart();
 const orderFilter = ref<string>("");

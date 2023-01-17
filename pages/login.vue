@@ -31,7 +31,7 @@
 <script lang="ts" setup>
 import { navigateTo, useNuxtApp } from "#app";
 import { useMutation } from "@vue/apollo-composable";
-import { graphql } from "~/gql/generated";
+import { graphql } from "~/model/generated";
 
 const formData = ref({ username: "", password: "", valid: false });
 const { $auth } = useNuxtApp();

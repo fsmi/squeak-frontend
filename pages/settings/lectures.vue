@@ -81,7 +81,7 @@ import { useMutation, useQuery } from "@vue/apollo-composable";
 import { mdiPlus, mdiPlaylistPlus } from "@mdi/js";
 import { useNuxtApp } from "#app";
 import LectureLine from "~/components/lectureOverview/lectureLine.vue";
-import { graphql } from "~/gql/generated";
+import { graphql } from "~/model/generated";
 
 const { $toast } = useNuxtApp();
 const lectureFilter = ref<string>("");

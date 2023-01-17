@@ -31,8 +31,8 @@
 <script setup lang="ts">
 import { useQuery } from "@vue/apollo-composable";
 import { ref, watch } from "vue";
-import { graphql } from "~/gql/generated";
-import { getCombinedNameString } from "~/util/DataParsingService";
+import { graphql } from "~/model/generated";
+import { getCombinedNameString } from "~/utils/DataParsingService";
 
 const props = defineProps({
   initialTagFilter: { type: String, default: "" },

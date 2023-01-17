@@ -31,8 +31,8 @@
 import ProtocolDetail from "~/components/protocolsAdministration/UploadDetail.vue";
 import { ref } from "vue";
 import { mdiCurrencyEurOff, mdiCurrencyEur } from "@mdi/js";
-import { DocumentTypeToIcon } from "~/models/DocumentType";
-import { getCombinedNameString } from "~/util/DataParsingService";
+import { DocumentTypeToIcon } from "~/utils/DocumentType";
+import { getCombinedNameString } from "~/utils/DataParsingService";
 
 defineProps({
   upload: { type: Object, required: true },

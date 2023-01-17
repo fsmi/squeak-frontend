@@ -46,7 +46,7 @@ import {
 import { useMutation } from "@vue/apollo-composable";
 import { useNuxtApp } from "#app";
 import InlineEdit from "~/components/core/inlineEdit.vue";
-import { graphql } from "~/gql/generated";
+import { graphql } from "~/model/generated";
 
 interface Examiner {
   displayName: string;

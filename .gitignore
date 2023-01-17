@@ -11,4 +11,4 @@ schema
 .vscode
 .DS_Store
 
-gql/generated
+model/generated

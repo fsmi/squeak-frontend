@@ -56,7 +56,7 @@ import { useNuxtApp } from "#app";
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import InlineSelect from "~/components/core/inlineSelect.vue";
 import InlineCombobox from "~/components/core/inlineCombobox.vue";
-import { graphql } from "~/gql/generated";
+import { graphql } from "~/model/generated";
 
 interface Lecture {
   displayName: string;

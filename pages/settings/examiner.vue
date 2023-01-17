@@ -73,7 +73,7 @@ import { useMutation, useQuery } from "@vue/apollo-composable";
 import { mdiPlus, mdiPlaylistPlus } from "@mdi/js";
 import { useNuxtApp } from "#app";
 import ExaminerLine from "~/components/examinerOverview/examinerLine.vue";
-import { graphql } from "~/gql/generated";
+import { graphql } from "~/model/generated";
 
 const { $toast } = useNuxtApp();
 const examinerFilter = ref<string>("");

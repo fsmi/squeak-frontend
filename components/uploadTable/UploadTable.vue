@@ -23,7 +23,7 @@
           </td>
           <td>{{ new Date(upload.created).toLocaleDateString() }}</td>
           <td>
-            <v-icon :icon="stateToIcon[upload.state]" />
+            <v-icon :icon="UploadStateToIcon[upload.state]" />
           </td>
           <td>
             <v-icon :icon="!!upload.deposit ? mdiLink : mdiLinkOff" />
@@ -86,29 +86,14 @@
 import { useNuxtApp, useState } from "#app";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
-import {
-  mdiEye,
-  mdiLink,
-  mdiLinkOff,
-  mdiUpdate,
-  mdiClose,
-  mdiCheck,
-  mdiCart,
-  mdiCartRemove,
-} from "@mdi/js";
-import { UploadState } from "~/models/UploadState";
-import { DocumentTypeToIcon } from "~/models/DocumentType";
-import { useCart } from "~/services/globalStateService";
+import { mdiEye, mdiLink, mdiLinkOff, mdiCart, mdiCartRemove } from "@mdi/js";
+import { DocumentTypeToIcon } from "~/utils/DocumentType";
 import DepositSelector from "~/components/depositSelector/DepositSelector.vue";
 import { moneyValueToString } from "~/services/moneyService";
-import { graphql } from "~/gql/generated";
-import { getCombinedNameString } from "~/util/DataParsingService";
+import { graphql } from "~/model/generated";
+import { getCombinedNameString } from "~/utils/DataParsingService";
+import { UploadStateToIcon } from "~/utils/UploadState";
 
-const stateToIcon: { [key in UploadState]: string } = {
-  [UploadState.PENDING]: mdiUpdate,
-  [UploadState.APPROVED]: mdiCheck,
-  [UploadState.REJECTED]: mdiClose,
-};
 const cart = useCart();
 function addDocToCart(depositId: string) {
   if (!cart.hasDeposit(depositId)) {

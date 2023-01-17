@@ -80,11 +80,10 @@ import {
   mdiThumbDown,
 } from "@mdi/js";
 import { watch } from "vue";
-import { DocumentTypeToIcon } from "~/models/DocumentType";
-import { Rating } from "~/models/Rating";
-import { useCart } from "~/services/globalStateService";
-import { graphql } from "~/gql/generated";
-import { getCombinedNameString } from "~/util/DataParsingService";
+import { DocumentTypeToIcon } from "~/utils/DocumentType";
+import { Rating } from "~/model/generated/graphql";
+import { graphql } from "~/model/generated";
+import { getCombinedNameString } from "~/utils/DataParsingService";
 
 const documentSelection = useCart();
 

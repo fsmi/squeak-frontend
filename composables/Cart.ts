@@ -20,7 +20,7 @@ interface CartInterior {
   orders: string[];
 }
 
-export class Cart extends StoredObservable<Ref<CartInterior>> {
+class Cart extends StoredObservable<Ref<CartInterior>> {
   static #instance: Cart;
 
   private static default(): CartInterior {
@@ -142,3 +142,5 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
     return this.get()?.value.orders.includes(id) ?? false;
   }
 }
+
+export const useCart = () => Cart.instance();

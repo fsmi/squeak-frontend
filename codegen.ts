@@ -5,7 +5,7 @@ const config: CodegenConfig = {
   schema: "https://api.squeak-test.fsmi.uni-karlsruhe.de",
   documents: "(plugins|components|pages)/**/*.(vue|ts)",
   generates: {
-    "gql/generated/": {
+    "model/generated/": {
       preset: "client",
       plugins: [],
     },

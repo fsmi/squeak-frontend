@@ -2,9 +2,9 @@
 
 import { navigateTo, useRuntimeConfig } from "#app";
 import { FetchResult } from "@apollo/client/core";
-import { Permission, User } from "~/models/User";
 import { secondsInADay } from "~/config/constants";
-import { LoginMutation } from "~/gql/generated/graphql";
+import { LoginMutation } from "~/model/generated/graphql";
+import { User, Permission } from "~/model/generated/graphql";
 
 export default defineNuxtPlugin((nuxtApp) => {
   const user = useCookie<User | null>("userData", {
