@@ -15,3 +15,9 @@
     </v-row>
   </v-container>
 </template>
+
+<script setup lang="ts">
+  import { Permission } from '~/model/generated/graphql';
+
+  await useAuthGuard([Permission.QueryOrders])(useRoute().path)
+</script>

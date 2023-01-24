@@ -36,9 +36,14 @@ import { graphql } from "~/model/generated";
 const formData = ref({ username: "", password: "", valid: false });
 const { $auth } = useNuxtApp();
 const formRules = [(v: string) => !!v || "Der Benutzername wird benötigt"];
+const next = useRoute().query.next as string;
 
 if ($auth.actor.value?.user) {
-  await navigateTo({ path: "/" });
+  if (next) {
+    await navigateTo({ path: next})
+  } else {
+    await navigateTo({ path: "/" });
+  }
 }
 
 const loginMutation = useMutation(
@@ -51,6 +56,7 @@ const loginMutation = useMutation(
           permissions
           user {
             displayName
+            permissions
             username
           }
         }
@@ -63,7 +69,17 @@ const loginMutation = useMutation(
   `)
 );
 
-loginMutation.onDone($auth.handleLogin);
+loginMutation.onDone(async res =>
+  await $auth.handleLogin(res)
+    .then(async () => {
+      if (next) {
+        await navigateTo({ path: next})
+      } else {
+        await navigateTo({ path: "/" });
+      }
+    })
+    .catch()
+);
 const loading = loginMutation.loading;
 
 const executeLogin = () => {

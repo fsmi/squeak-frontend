@@ -14,13 +14,14 @@ export default defineNuxtPlugin((nuxtApp) => {
   const hasPermission = (permission: Permission) =>
     actor.value?.permissions?.includes(permission);
 
-  const handleLogin = (res: FetchResult<LoginMutation>) => {
+  const handleLogin = (res: FetchResult<LoginMutation>): Promise<void> => {
     const data = res.data?.login;
 
     if (!data) {
       nuxtApp.$toast.error(
         nuxtApp.$t("page.loginFlow.serverUnreachableMessage")
       );
+      return Promise.reject()
     } else if (data.__typename === "Credentials") {
       const token = data.token;
       nuxtApp.$apolloHelpers.onLogin(token);
@@ -31,6 +32,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       navigateTo({ path: "/" });
     } else {
       nuxtApp.$toast.error(data.errorCode + " - " + data.msg);
+      return Promise.reject()
     }
   };
 
