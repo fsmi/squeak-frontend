@@ -29,7 +29,6 @@ export default defineNuxtPlugin((nuxtApp) => {
       nuxtApp.$toast.success(
         nuxtApp.$t("page.loginFlow.loginSuccessfulMessage")
       );
-      navigateTo({ path: "/" });
     } else {
       nuxtApp.$toast.error(data.errorCode + " - " + data.msg);
       return Promise.reject()
