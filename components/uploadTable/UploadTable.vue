@@ -1,6 +1,10 @@
 <template>
   <div>
-    <v-text-field v-model="uploadFilter" :label="$t('depositReturn.filterLabel')" :disabled="disableFilter"/>
+    <v-text-field
+      v-model="uploadFilter"
+      :label="$t('depositReturn.filterLabel')"
+      :disabled="disableFilter"
+    />
     <v-table>
       <thead>
         <tr>
@@ -107,8 +111,8 @@ import { UploadStateToIcon } from "~/utils/UploadState";
 
 const props = defineProps({
   disableFilter: Boolean,
-  disableUpdate: Boolean
-})
+  disableUpdate: Boolean,
+});
 
 const { $toast, $t: $translate } = useNuxtApp();
 

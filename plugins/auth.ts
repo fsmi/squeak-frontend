@@ -1,5 +1,5 @@
 // TODO use nuxt auth module when available
-import { navigateTo, useRuntimeConfig } from "#app";
+import { useRuntimeConfig } from "#app";
 import { FetchResult } from "@apollo/client/core";
 import { useApolloClient } from "@vue/apollo-composable";
 import { secondsInADay } from "~/config/constants";
@@ -21,7 +21,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       nuxtApp.$toast.error(
         nuxtApp.$t("page.loginFlow.serverUnreachableMessage")
       );
-      return Promise.reject()
+      return Promise.reject();
     } else if (data.__typename === "Credentials") {
       const token = data.token;
       nuxtApp.$apolloHelpers.onLogin(token);
@@ -29,9 +29,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       nuxtApp.$toast.success(
         nuxtApp.$t("page.loginFlow.loginSuccessfulMessage")
       );
+      return Promise.resolve()
     } else {
       nuxtApp.$toast.error(data.errorCode + " - " + data.msg);
-      return Promise.reject()
+      return Promise.reject();
     }
   };
 

@@ -40,7 +40,7 @@ const next = useRoute().query.next as string;
 
 if ($auth.actor.value?.user) {
   if (next) {
-    await navigateTo({ path: next})
+    await navigateTo({ path: next });
   } else {
     await navigateTo({ path: "/" });
   }
@@ -69,16 +69,18 @@ const loginMutation = useMutation(
   `)
 );
 
-loginMutation.onDone(async res =>
-  await $auth.handleLogin(res)
-    .then(async () => {
-      if (next) {
-        await navigateTo({ path: next})
-      } else {
-        await navigateTo({ path: "/" });
-      }
-    })
-    .catch()
+loginMutation.onDone(
+  async (res) =>
+    await $auth
+      .handleLogin(res)
+      .then(async () => {
+        if (next) {
+          await navigateTo({ path: next });
+        } else {
+          await navigateTo({ path: "/" });
+        }
+      })
+      .catch()
 );
 const loading = loginMutation.loading;
 

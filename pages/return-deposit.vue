@@ -20,20 +20,20 @@
 </template>
 
 <script setup lang="ts">
-  import { Permission } from '~/model/generated/graphql';
-  import type { AuthGuardPageMeta, ACL } from '~/utils/AuthGuard';
+import { Permission } from "~/model/generated/graphql";
+import type { ACL, AuthGuardPageMeta } from "~/utils/AuthGuard";
 
-  let disableUpdate = true;
-  let disableFilter = true;
+let disableUpdate = true;
+let disableFilter = true;
 
-  const acl: ACL = [
-    [[Permission.UpdateDeposits], (permitted) => disableUpdate = !permitted],
-    [[Permission.QueryDepositsById], (permitted) => disableFilter = !permitted]
-  ];
+const acl: ACL = [
+  [[Permission.UpdateDeposits], (permitted) => (disableUpdate = !permitted)],
+  [[Permission.QueryDepositsById], (permitted) => (disableFilter = !permitted)],
+];
 
-  useAuthFeatureGuard()(acl);
+useAuthFeatureGuard()(acl);
 
-  definePageMeta({
-    access: [Permission.QueryDeposits],
-  } as AuthGuardPageMeta)
+definePageMeta({
+  access: [Permission.QueryDeposits],
+} as AuthGuardPageMeta);
 </script>
