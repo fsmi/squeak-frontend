@@ -46,7 +46,7 @@ const tagFilter = ref(props.initialTagFilter);
 const { result, refetch } = useQuery(
   graphql(`
     query getDeposits($tagString: String, $lectureIds: [LectureId!]!) {
-      deposits(filters: [{ tag: $tagString }, { lectures: $lectureIds }]) {
+      deposits(filters: [{ tag: $tagString }, { lectureIds: $lectureIds }]) {
         results {
           id
           tag

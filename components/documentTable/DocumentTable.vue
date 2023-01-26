@@ -117,10 +117,10 @@ const createFilter = (props: {
 }): DocumentFilter[] => {
   const result: DocumentFilter[] = [];
   if (props.lectureIds) {
-    result.push({ lectures: props.lectureIds });
+    result.push({ lectureIds: props.lectureIds });
   }
   if (props.examinerIds) {
-    result.push({ examiners: props.examinerIds });
+    result.push({ examinerIds: props.examinerIds });
   }
   if (props.documentTypes) {
     result.push({ documentType: props.documentTypes });

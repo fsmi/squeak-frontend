@@ -37,7 +37,7 @@ const formData = ref({ username: "", password: "", valid: false });
 const { $auth } = useNuxtApp();
 const formRules = [(v: string) => !!v || "Der Benutzername wird benötigt"];
 
-if ($auth.user.value) {
+if ($auth.actor.value?.user) {
   await navigateTo({ path: "/" });
 }
 
@@ -48,9 +48,9 @@ const loginMutation = useMutation(
         __typename
         ... on Credentials {
           token
+          permissions
           user {
             displayName
-            permissions
             username
           }
         }

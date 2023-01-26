@@ -200,8 +200,8 @@ const updateData = (updatedData: {
     id: props.uploadId,
     data: {
       date: uploadData.value.document.date,
-      examiners: getCombinedIds(uploadData.value.document.examiners),
-      lectures: getCombinedIds(uploadData.value.document.lectures),
+      examinerIds: getCombinedIds(uploadData.value.document.examiners),
+      lectureIds: getCombinedIds(uploadData.value.document.lectures),
       semester: uploadData.value.document.semester,
       type: uploadData.value.document.type,
       ...updatedData,

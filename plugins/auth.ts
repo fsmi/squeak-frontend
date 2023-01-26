@@ -2,15 +2,15 @@
 import { navigateTo, useRuntimeConfig } from "#app";
 import { FetchResult } from "@apollo/client/core";
 import { secondsInADay } from "~/config/constants";
-import { LoginMutation, Permission, User } from "~/model/generated/graphql";
+import { Actor, LoginMutation, Permission } from "~/model/generated/graphql";
 
 export default defineNuxtPlugin((nuxtApp) => {
-  const user = useCookie<User | null>("userData", {
+  const actor = useCookie<Omit<Actor, "__typename"> | null>("userData", {
     maxAge: secondsInADay * useRuntimeConfig().daysAuthCookieValid,
   });
 
   const hasPermission = (permission: Permission) =>
-    user.value?.permissions?.includes(permission);
+    actor.value?.permissions?.includes(permission);
 
   const handleLogin = (res: FetchResult<LoginMutation>) => {
     const data = res.data?.login;
@@ -20,7 +20,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     } else if (data.__typename === "Credentials") {
       const token = data.token;
       nuxtApp.$apolloHelpers.onLogin(token);
-      user.value = data.user as User;
+      actor.value = { user: data.user, permissions: data.permissions };
       nuxtApp.$toast.success("Angemeldet");
       navigateTo({ path: "/" });
     } else {
@@ -30,13 +30,13 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const logout = () => {
     nuxtApp.$apolloHelpers.onLogout();
-    user.value = null;
+    actor.value = null;
     nuxtApp.$toast.success("Abgemeldet");
   };
 
   return {
     provide: {
-      auth: { handleLogin, logout, user, hasPermission },
+      auth: { handleLogin, logout, actor, hasPermission },
     },
   };
 });

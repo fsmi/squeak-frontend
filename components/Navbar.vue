@@ -19,9 +19,11 @@
     </v-btn>
     <v-btn to="/orders" nuxt> Vorauswahl </v-btn>
     <v-btn :icon="mdiCog" to="/settings" nuxt />
-    <v-btn v-if="!user" to="/login" nuxt variant="outlined"> Anmelden </v-btn>
-    <v-btn v-if="!!user" variant="outlined" @click="logout">
-      {{ user.displayName }} - Abmelden
+    <v-btn v-if="!actor?.user" to="/login" nuxt variant="outlined">
+      Anmelden
+    </v-btn>
+    <v-btn v-if="!!actor?.user" variant="outlined" @click="logout">
+      {{ actor.user.displayName }} - Abmelden
     </v-btn>
   </v-app-bar>
 </template>
@@ -31,7 +33,7 @@ import { navigateTo, useNuxtApp } from "#app";
 import { mdiCog, mdiFileDocumentOutline } from "@mdi/js";
 
 const { $auth } = useNuxtApp();
-const { logout, user } = $auth;
+const { logout, actor } = $auth;
 </script>
 
 <style>
