@@ -1,6 +1,10 @@
 <template>
   <div>
-    <v-text-field v-model="examinerFilter" label="Prüfer Filter" clearable />
+    <v-text-field
+      v-model="examinerFilter"
+      :label="$t('settings.examiners.filterLabel')"
+      clearable
+    />
     <v-table>
       <thead>
         <tr>
@@ -10,11 +14,21 @@
               @click="() => (isAdding = !isAdding)"
             />
           </th>
-          <th>Verifiziert</th>
-          <th>Angezeigter Name</th>
-          <th>Nachname</th>
-          <th>Vorname</th>
-          <th>Institut</th>
+          <th>
+            {{ $t("settings.examiners.examinerTable.verifiedColumnLabel") }}
+          </th>
+          <th>
+            {{ $t("settings.examiners.examinerTable.displayNameColumnLabel") }}
+          </th>
+          <th>
+            {{ $t("settings.examiners.examinerTable.lastNameColumnLabel") }}
+          </th>
+          <th>
+            {{ $t("settings.examiners.examinerTable.firstNameColumnLabel") }}
+          </th>
+          <th>
+            {{ $t("settings.examiners.examinerTable.instituteColumnLabel") }}
+          </th>
         </tr>
       </thead>
       <tbody>

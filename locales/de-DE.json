@@ -1,0 +1,47 @@
+{
+  "navbar": {
+    "examSelectionLink": "Prüfungsauswahl",
+    "loginBtn": "Anmelden",
+    "logoutBtn": "Abmelden",
+    "preorderLink": "Vorauswahl",
+    "protocolReturnLink": "Protokollrückgabe",
+    "title": "Klausurenverkauf"
+  },
+  "page": {
+    "title": "Squeak"
+  },
+  "settings": {
+    "examinerPageLink": "Prüfer",
+    "examiners": {
+      "examinerTable": {
+        "displayNameColumnLabel": "Angezeigter Name",
+        "firstNameColumnLabel": "Vorname",
+        "instituteColumnLabel": "Institut",
+        "lastNameColumnLabel": "Nachname",
+        "verifiedColumnLabel": "Verifiziert"
+      },
+      "filterLabel": "Prüfer filtern"
+    },
+    "lecturePageLink": "Vorlesungen",
+    "lectures": {
+      "filterLabel": "Vorlesungen filtern",
+      "lectureTable": {
+        "aliasesColumnLabel": "Aliasse",
+        "commentColumnLabel": "Kommentar",
+        "displayNameColumnLabel": "Angezeigter Name",
+        "facultyColumnLabel": "Fakultät",
+        "verifiedColumnLabel": "Verifiziert"
+      }
+    },
+    "protocolAdministrationLink": "Protokolle",
+    "protocols": {
+      "protocolTable": {
+        "dateColumnLabel": "Datum",
+        "examinersColumnLabel": "Prüfer",
+        "lecturesColumnLabel": "Vorlesungen",
+        "stateColumnLabel": "Status",
+        "tagColumnLabel": "Bezeichner"
+      }
+    }
+  }
+}

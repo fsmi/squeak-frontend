@@ -1,3 +1,6 @@
+import * as translationsDe from "./locales/de-DE.json";
+import * as translationsEn from "./locales/en-US.json";
+
 const runtimeConfig = {
   public: {
     daysAuthCookieValid: 7,
@@ -6,10 +9,9 @@ const runtimeConfig = {
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  ssr: false,
   runtimeConfig,
   nitro: {},
-  modules: ["@nuxtjs/apollo"],
+  modules: ["@nuxtjs/apollo", "@nuxtjs/i18n"],
   css: ["vuetify/lib/styles/main.sass"],
   build: {
     transpile: ["vuetify", "ts-invariant/process", "graphql"],
@@ -21,13 +23,7 @@ export default defineNuxtConfig({
       __DEV__: false,
     },
   },
-  apollo: {
-    clients: {
-      default: {
-        httpEndpoint: "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
-      },
-    },
-  },
+
   app: {
     head: {
       title: "FSMI Klausurenverkauf",
@@ -52,6 +48,25 @@ export default defineNuxtConfig({
         { rel: "manifest", href: "/site.webmanifest" },
       ],
       meta: [{ name: "theme-color", content: "#ffffff" }],
+    },
+  },
+  apollo: {
+    clients: {
+      default: {
+        httpEndpoint: "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
+      },
+    },
+  },
+  i18n: {
+    locales: ["en", "de"],
+    defaultLocale: "en",
+    vueI18n: {
+      legacy: false,
+      locale: "en",
+      messages: {
+        en: translationsEn,
+        de: translationsDe,
+      },
     },
   },
 });

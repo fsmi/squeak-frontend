@@ -7,23 +7,25 @@
       max-width="40"
       contain
       color="surface"
-      @click="() => navigateTo('/')"
+      @click="() => navigateTo(localePath('/'))"
     />
-    <v-app-bar-title class="pointer" @click="() => navigateTo('/')">
-      Klausurenverkauf
+    <v-app-bar-title class="pointer" @click="() => navigateTo(localePath('/'))">
+      {{ $t("navbar.title") }}
     </v-app-bar-title>
     <v-spacer />
-    <v-btn to="/return-deposit" nuxt> Protokollrückgabe </v-btn>
-    <v-btn to="/" nuxt :prepend-icon="mdiFileDocumentOutline">
-      Prüfungsauswahl
+    <v-btn :to="localePath('/return-deposit')">
+      {{ $t("navbar.protocolReturnLink") }}
     </v-btn>
-    <v-btn to="/orders" nuxt> Vorauswahl </v-btn>
-    <v-btn :icon="mdiCog" to="/settings" nuxt />
-    <v-btn v-if="!actor?.user" to="/login" nuxt variant="outlined">
-      Anmelden
+    <v-btn :to="localePath('/')" :prepend-icon="mdiFileDocumentOutline">
+      {{ $t("navbar.examSelectionLink") }}
+    </v-btn>
+    <v-btn :to="localePath('/orders')"> {{ $t("navbar.preorderLink") }} </v-btn>
+    <v-btn :icon="mdiCog" :to="localePath('/settings')" />
+    <v-btn v-if="!actor?.user" :to="localePath('/login')" variant="outlined">
+      {{ $t("navbar.loginBtn") }}
     </v-btn>
     <v-btn v-if="!!actor?.user" variant="outlined" @click="logout">
-      {{ actor.user.displayName }} - Abmelden
+      {{ actor.user.displayName }} - {{ $t("navbar.logoutBtn") }}
     </v-btn>
   </v-app-bar>
 </template>
@@ -34,6 +36,7 @@ import { mdiCog, mdiFileDocumentOutline } from "@mdi/js";
 
 const { $auth } = useNuxtApp();
 const { logout, actor } = $auth;
+const localePath = useLocalePath();
 </script>
 
 <style>

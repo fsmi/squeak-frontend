@@ -1,0 +1,47 @@
+{
+  "navbar": {
+    "examSelectionLink": "Exam Selection",
+    "loginBtn": "Login",
+    "logoutBtn": "Logout",
+    "preorderLink": "Preorders",
+    "protocolReturnLink": "Submit Protocol",
+    "title": "Exam Shop"
+  },
+  "page": {
+    "title": "Squeak"
+  },
+  "settings": {
+    "examinerPageLink": "Examiners",
+    "examiners": {
+      "examinerTable": {
+        "displayNameColumnLabel": "Displayed name",
+        "firstNameColumnLabel": "First name",
+        "instituteColumnLabel": "Institute",
+        "lastNameColumnLabel": "Last name",
+        "verifiedColumnLabel": "Verified"
+      },
+      "filterLabel": "Filter examiners"
+    },
+    "lecturePageLink": "Lectures",
+    "lectures": {
+      "filterLabel": "Filter Lectures",
+      "lectureTable": {
+        "aliasesColumnLabel": "Aliases",
+        "commentColumnLabel": "Comment",
+        "displayNameColumnLabel": "Displayed name",
+        "facultyColumnLabel": "Faculty",
+        "verifiedColumnLabel": "Verified"
+      }
+    },
+    "protocolAdministrationLink": "Protocols",
+    "protocols": {
+      "protocolTable": {
+        "dateColumnLabel": "Date",
+        "examinersColumnLabel": "Examiners",
+        "lecturesColumnLabel": "Lectures",
+        "stateColumnLabel": "State",
+        "tagColumnLabel": "Tag"
+      }
+    }
+  }
+}

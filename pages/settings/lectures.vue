@@ -1,6 +1,10 @@
 <template>
   <div>
-    <v-text-field v-model="lectureFilter" label="Vorlesung Filter" clearable />
+    <v-text-field
+      v-model="lectureFilter"
+      :label="$t('settings.lectures.filterLabel')"
+      clearable
+    />
     <v-table>
       <thead>
         <tr>
@@ -10,11 +14,15 @@
               @click="() => (isAdding = !isAdding)"
             />
           </th>
-          <th>Verifiziert</th>
-          <th>Angezeigter Name</th>
-          <th>Fakultät</th>
-          <th>Kommentar</th>
-          <th>Aliasse</th>
+          <th>
+            {{ $t("settings.lectures.lectureTable.verifiedColumnLabel") }}
+          </th>
+          <th>
+            {{ $t("settings.lectures.lectureTable.displayNameColumnLabel") }}
+          </th>
+          <th>{{ $t("settings.lectures.lectureTable.facultyColumnLabel") }}</th>
+          <th>{{ $t("settings.lectures.lectureTable.commentColumnLabel") }}</th>
+          <th>{{ $t("settings.lectures.lectureTable.aliasesColumnLabel") }}</th>
         </tr>
       </thead>
       <tbody>

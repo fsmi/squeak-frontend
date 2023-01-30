@@ -4,11 +4,15 @@
       <thead>
         <tr>
           <th />
-          <th>Bezeichner</th>
-          <th>Status</th>
-          <th>Prüfungen</th>
-          <th>Prüfer</th>
-          <th>Datum</th>
+          <th>{{ $t("settings.protocols.protocolTable.tagColumnLabel") }}</th>
+          <th>{{ $t("settings.protocols.protocolTable.stateColumnLabel") }}</th>
+          <th>
+            {{ $t("settings.protocols.protocolTable.lecturesColumnLabel") }}
+          </th>
+          <th>
+            {{ $t("settings.protocols.protocolTable.examinersColumnLabel") }}
+          </th>
+          <th>{{ $t("settings.protocols.protocolTable.dateColumnLabel") }}</th>
         </tr>
       </thead>
       <expandable-upload-body
