@@ -1,4 +1,9 @@
 {
+  "footer": {
+    "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
+    "imprintLink": "Imprint",
+    "privacyLink": "Privacy"
+  },
   "navbar": {
     "examSelectionLink": "Exam Selection",
     "loginBtn": "Login",

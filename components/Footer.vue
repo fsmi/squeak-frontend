@@ -9,7 +9,7 @@
         rounded="xl"
         target="_blank"
       >
-        Datenschutz
+        {{ $t("footer.privacyLink") }}
       </v-btn>
       <v-btn
         href="https://www.fsmi.uni-karlsruhe.de/Impressum.html"
@@ -19,10 +19,10 @@
         rounded="xl"
         target="_blank"
       >
-        Impressum
+        {{ $t("footer.imprintLink") }}
       </v-btn>
       <v-col class="text-center mt-4" color="accent" cols="12">
-        &copy; {{ currentYear }} Fachschaft Mathematik/Informatik am KIT
+        &copy; {{ currentYear }} {{ $t("footer.copyrightText") }}
       </v-col>
     </v-row>
   </v-footer>
