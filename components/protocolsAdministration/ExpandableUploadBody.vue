@@ -7,7 +7,9 @@
           :icon="upload.depositAvailable ? mdiCurrencyEur : mdiCurrencyEurOff"
         />
         <v-icon :icon="DocumentTypeToIcon[upload.document.type]" />
-        <v-btn @click="isExpanded = !isExpanded">Ausklappen</v-btn>
+        <v-btn @click="isExpanded = !isExpanded">{{
+          $t("protocolAdministration.protocolTable.expandLabel")
+        }}</v-btn>
       </td>
       <td>{{ upload.tag }}</td>
       <td>{{ upload.state }}</td>

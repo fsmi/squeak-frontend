@@ -17,13 +17,13 @@ export interface Visualizer {
   show(data: ToastProps): void;
 }
 
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin((nuxtApp) => {
   const useToasts = () => useState<ToastVars[]>("toastVars", () => []);
 
   const show = (data: ToastProps) => {
     const visibleTime = data.timer || 3000;
     useToasts().value.push({
-      message: data.message || 'missing "message".',
+      message: data.message || nuxtApp.$t("page.toast.defaultMessage"),
       color: data.color || "error",
       deleteAt: visibleTime + Date.now(),
       icon: data.icon || "mdi-check",

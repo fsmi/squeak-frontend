@@ -3,7 +3,7 @@
     <v-row>
       <v-col cols="8">
         <v-sheet class="pa-1 ma-1">
-          <DocumentFilter @filter-options="filterData = $event" />
+          <DocumentFilterSettings @filter-options="filterData = $event" />
           <ClientOnly>
             <DocumentTable :filter-data="filterData" />
           </ClientOnly>
@@ -22,15 +22,8 @@
 </template>
 
 <script setup lang="ts">
-import { DocumentType } from "~/model/generated/graphql";
+import { DocumentFilter } from "~/model/generated/graphql";
 
 // default FilterOptions
-const filterData = ref<{
-  lectureIds?: string[];
-  examinerIds?: string[];
-  documentTypes?: DocumentType[];
-  showHidden: boolean;
-  onlyDownloadable: boolean;
-  onlyExcellent: boolean;
-}>({ showHidden: false, onlyDownloadable: false, onlyExcellent: false });
+const filterData = useState<DocumentFilter[]>(() => [{ public: true }]);
 </script>

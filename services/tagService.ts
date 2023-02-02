@@ -1,6 +1,6 @@
 export enum TagType {
-  Examiner = "Prüfer",
-  Lecture = "Vorlesung",
+  Examiner = "Examiner",
+  Lecture = "Lecture",
 }
 
 export class Tag {

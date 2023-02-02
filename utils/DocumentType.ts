@@ -8,9 +8,9 @@ export const DocumentTypeToIcon: { [key in DocumentType]: string } = {
   [DocumentType.OralReexam]: mdiMessagePlus,
 };
 
-export const DocumentTypeToDiplayName: { [key in DocumentType]: string } = {
-  [DocumentType.WrittenExam]: "Klausur",
-  [DocumentType.WrittenMock]: "Probeklausur",
-  [DocumentType.OralExam]: "Mündliche Prüfung",
-  [DocumentType.OralReexam]: "Nachprüfung",
+export const DocumentTypeToLocalizationId: { [key in DocumentType]: string } = {
+  [DocumentType.WrittenExam]: "documents.typeLabels.WrittenExam",
+  [DocumentType.WrittenMock]: "documents.typeLabels.WrittenMock",
+  [DocumentType.OralExam]: "documents.typeLabels.OralExam",
+  [DocumentType.OralReexam]: "documents.typeLabels.OralReexam",
 };

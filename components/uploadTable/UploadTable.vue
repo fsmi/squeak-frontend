@@ -1,15 +1,18 @@
 <template>
   <div>
-    <v-text-field v-model="uploadFilter" label="Upload Filter" />
+    <v-text-field
+      v-model="uploadFilter"
+      :label="$t('depositReturn.filterLabel')"
+    />
     <v-table>
       <thead>
         <tr>
-          <th>#</th>
-          <th>Bezeichner</th>
-          <th>Prüfung</th>
-          <th>Datum</th>
-          <th>Status</th>
-          <th>Pfandeintrag</th>
+          <th>{{ $t("depositReturn.uploadTable.enumerationColumnLabel") }}</th>
+          <th>{{ $t("depositReturn.uploadTable.tagColumnLabel") }}</th>
+          <th>{{ $t("depositReturn.uploadTable.lectureColumnLabel") }}</th>
+          <th>{{ $t("depositReturn.uploadTable.uploadDateColumnLabel") }}</th>
+          <th>{{ $t("depositReturn.uploadTable.stateColumnLabel") }}</th>
+          <th>{{ $t("depositReturn.uploadTable.depositColumnLabel") }}</th>
           <th />
         </tr>
       </thead>
@@ -159,7 +162,7 @@ const { mutate } = useMutation(
   `)
 );
 
-const { $toast } = useNuxtApp();
+const { $toast, $t } = useNuxtApp();
 const dialogProps = useState<{
   isOpen: boolean;
   lectureIds: string[];
@@ -193,19 +196,13 @@ const addDepositToDocument = (uploadId: string, depositId: string) => {
         }
         refetch();
         $toast.success(
-          "Added Deposit" +
-            mutateResult.deposit?.tag +
-            " to Upload " +
-            mutateResult.tag
+          $t("depositReturn.addUploadToDepositToastMessage", {
+            uploadTag: mutateResult.tag,
+            depositTag: mutateResult.deposit?.tag,
+          })
         );
       });
     })
     .catch((err) => $toast.error(err));
 };
 </script>
-
-useCatchError(result, (data) => { const resultData = data.validateLecture; if
-(resultData.__typename === "Lecture") { emit("update:lectureData", {
-...props.lectureData, validated: true }); $toast.success('Vorlesung "' +
-resultData.displayName + '" verifiziert'); } else {
-$toast.error(resultData.errorCode + " - " + resultData.msg); } });

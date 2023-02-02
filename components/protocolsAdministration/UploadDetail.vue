@@ -1,68 +1,70 @@
 <template>
   <div v-if="!loading">
     <v-text-field
-      label="Bezeichner"
+      :label="$t('protocolAdministration.protocolOverview.tagLabel')"
       readonly
       variant="plain"
       :model-value="uploadData.tag"
     />
     <inline-select
-      label="Art der Prüfung"
+      :label="$t('protocolAdministration.protocolOverview.examTypeLabel')"
       :items="
         Object.values(DocumentType).map((type) => {
-          return { value: type, title: DocumentTypeToDiplayName[type] };
+          return { value: type, title: $t(DocumentTypeToLocalizationId[type]) };
         })
       "
       :model-value="uploadData.document.type"
       @update:model-value="(e) => updateData({ type: e })"
     />
     <v-text-field
-      label="Vorlesungen"
+      :label="$t('protocolAdministration.protocolOverview.lecturesLabel')"
       readonly
       variant="plain"
       :model-value="getCombinedNameString(uploadData.document.lectures)"
     />
     <v-text-field
-      label="Prüfer"
+      :label="$t('protocolAdministration.protocolOverview.examinerLabel')"
       readonly
       variant="plain"
       :model-value="getCombinedNameString(uploadData.document.examiners)"
     />
     <inline-edit
-      label="Datum"
+      :label="$t('protocolAdministration.protocolOverview.examDateLabel')"
       type="date"
       :model-value="uploadData.document.date"
       @update:model-value="(e) => updateData({ date: e })"
     />
     <v-text-field
-      label="Hochgeladen"
+      :label="$t('protocolAdministration.protocolOverview.uploadDateLabel')"
       readonly
       variant="plain"
       :model-value="uploadData.created"
     />
     <v-text-field
-      label="Seiten"
+      :label="$t('protocolAdministration.protocolOverview.pageCountLabel')"
       readonly
       variant="plain"
       :model-value="uploadData.document.numPages"
     />
     <v-text-field
-      label="Zustand"
+      :label="$t('protocolAdministration.protocolOverview.documentStateLabel')"
       readonly
       variant="plain"
       :model-value="uploadData.state"
     />
     <inline-edit
-      label="Semester"
+      :label="$t('protocolAdministration.protocolOverview.semesterLabel')"
       :model-value="uploadData.document.semester"
       @update:model-value="(e) => updateData({ semester: e })"
     />
     <inline-edit
-      label="Öffentlicher Kommentar"
+      :label="$t('protocolAdministration.protocolOverview.publicCommentLabel')"
       :model-value="uploadData.document.publicComment"
     />
     <inline-edit
-      label="Interner Kommentar"
+      :label="
+        $t('protocolAdministration.protocolOverview.internalCommentLabel')
+      "
       :model-value="uploadData.document.internalComment"
     />
     <v-btn
@@ -71,7 +73,11 @@
         uploadData.document.rating === Rating.Excellent
       "
     >
-      Auszeichnen und Veröffentlichen
+      {{
+        $t(
+          "protocolAdministration.protocolOverview.publishAsExcellentButtonLabel"
+        )
+      }}
     </v-btn>
     <v-btn
       :disabled="
@@ -79,7 +85,11 @@
         uploadData.document.rating === Rating.Neutral
       "
     >
-      Veröffentlichen
+      {{
+        $t(
+          "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel"
+        )
+      }}
     </v-btn>
     <v-btn
       :disabled="
@@ -87,14 +97,22 @@
         uploadData.document.rating === Rating.NeedsImprovement
       "
     >
-      Nicht Veröffentlichen und Akzeptieren
+      {{
+        $t(
+          "protocolAdministration.protocolOverview.acceptAsNeedsImprovementButtonLabel"
+        )
+      }}
     </v-btn>
     <v-btn :disabled="uploadData.state === UploadState.Rejected"
       >Ablehnen</v-btn
     >
-    <v-btn :disabled="uploadData.state === UploadState.Pending"
-      >Status Zurücksetzen</v-btn
-    >
+    <v-btn :disabled="uploadData.state === UploadState.Pending">
+      {{
+        $t(
+          "protocolAdministration.protocolOverview.resetDocumentStateButtonLabel"
+        )
+      }}
+    </v-btn>
   </div>
 </template>
 
@@ -113,10 +131,10 @@ import {
   UploadState,
 } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
-import { DocumentTypeToDiplayName } from "~/utils/DocumentType";
+import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
 
 const props = defineProps({ uploadId: { type: String, required: true } });
-const { $toast } = useNuxtApp();
+const { $toast, $t } = useNuxtApp();
 graphql(`
   fragment UploadDetailData on DocumentUpload {
     tag
@@ -185,7 +203,12 @@ onDone((result) => {
     if (resultData.__typename === "DocumentUpload") {
       const detailData = useFragment(UploadDetailDataFragmentDoc, resultData);
       //TODO visualize change
-      $toast.success('Upload "' + detailData.tag + '" gespeichert');
+      $toast.success(
+        $t(
+          "protocolAdministration.protocolOverview.uploadUpdatedToastMessage",
+          { uploadTag: detailData.tag }
+        )
+      );
     } else {
       $toast.error(resultData.errorCode + " - " + resultData.msg);
     }

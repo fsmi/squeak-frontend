@@ -61,7 +61,7 @@ const props = defineProps({
   },
   index: { type: Number, required: true },
 });
-const { $toast } = useNuxtApp();
+const { $toast, $t } = useNuxtApp();
 const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } = useMutation(
   graphql(`
     mutation updateExaminer(
@@ -93,7 +93,11 @@ onDoneMutateExaminer((result) => {
 
     if (resultData.__typename === "Examiner") {
       emit("update:examinerData", resultData);
-      $toast.success('Prüfer "' + resultData.displayName + '" gespeichert');
+      $toast.success(
+        $t("settings.examiners.examinerUpdateToastMessage", {
+          examinerName: resultData.displayName,
+        })
+      );
     } else {
       $toast.error(resultData.errorCode + " - " + resultData.msg);
     }
@@ -134,7 +138,11 @@ onDoneValidateExaminer((result) => {
 
     if (resultData.__typename === "Examiner") {
       emit("update:examinerData", { ...props.examinerData, validated: true });
-      $toast.success('Prüfer "' + resultData.displayName + '" verifiziert');
+      $toast.success(
+        $t("settings.examiners.examinerValidatedToastMessage", {
+          examinerName: resultData.displayName,
+        })
+      );
     } else {
       $toast.error(resultData.errorCode + " - " + resultData.msg);
     }

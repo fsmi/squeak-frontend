@@ -2,13 +2,19 @@
   <v-table>
     <thead>
       <tr>
-        <th class="text-left">#</th>
+        <th>
+          {{ $t("documentSelection.documentTable.enumerationColumnLabel") }}
+        </th>
         <th />
-        <th class="text-left">Vorlesung(en)</th>
-        <th class="text-left">Prüfer</th>
-        <th class="text-left">Semester</th>
-        <th class="text-left">Seitenzahl</th>
-        <th>Aktionen</th>
+        <th>{{ $t("documentSelection.documentTable.lecturesColumnLabel") }}</th>
+        <th>
+          {{ $t("documentSelection.documentTable.examinersColumnLabel") }}
+        </th>
+        <th>{{ $t("documentSelection.documentTable.semesterColumnLabel") }}</th>
+        <th>
+          {{ $t("documentSelection.documentTable.pageCountColumnLabel") }}
+        </th>
+        <th>{{ $t("documentSelection.documentTable.actionsColumnLabel") }}</th>
         <th />
       </tr>
     </thead>
@@ -64,7 +70,19 @@
             />
           </div>
         </td>
-        <td><document-table-button-group :document="item" /></td>
+        <td>
+          <div style="display: flex">
+            <v-btn :icon="mdiSquareEditOutline" variant="flat" rounded="pill" />
+            <v-btn
+              v-if="item.file"
+              :icon="mdiEye"
+              :href="item.file"
+              variant="flat"
+              rounded="pill"
+              target="_blank"
+            />
+          </div>
+        </td>
       </tr>
     </tbody>
   </v-table>
@@ -75,17 +93,15 @@ import {
   mdiCart,
   mdiCartRemove,
   mdiDownload,
+  mdiEye,
   mdiSeal,
+  mdiSquareEditOutline,
   mdiThumbDown,
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { watch } from "vue";
 import { graphql } from "~/model/generated";
-import {
-  DocumentFilter,
-  DocumentType,
-  Rating,
-} from "~/model/generated/graphql";
+import { DocumentFilter, Rating } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 import { DocumentTypeToIcon } from "~/utils/DocumentType";
 
@@ -93,49 +109,10 @@ const documentSelection = useCart();
 
 const props = defineProps({
   filterData: {
-    type: Object as () => {
-      lectureIds?: string[];
-      examinerIds?: string[];
-      documentTypes?: DocumentType[];
-      showHidden: boolean;
-      onlyDownloadable: boolean;
-      onlyExcellent: boolean;
-    },
-    default: () => {
-      return {};
-    },
+    type: Object as () => DocumentFilter[],
+    required: true,
   },
 });
-
-const createFilter = (props: {
-  lectureIds?: string[];
-  examinerIds?: string[];
-  documentTypes?: DocumentType[];
-  showHidden: boolean;
-  onlyDownloadable: boolean;
-  onlyExcellent: boolean;
-}): DocumentFilter[] => {
-  const result: DocumentFilter[] = [];
-  if (props.lectureIds) {
-    result.push({ lectureIds: props.lectureIds });
-  }
-  if (props.examinerIds) {
-    result.push({ examinerIds: props.examinerIds });
-  }
-  if (props.documentTypes) {
-    result.push({ documentType: props.documentTypes });
-  }
-  if (!props.showHidden) {
-    result.push({ public: true });
-  }
-  if (props.onlyDownloadable) {
-    result.push({ downloadable: true });
-  }
-  if (props.onlyExcellent) {
-    result.push({ rating: [Rating.Excellent] });
-  }
-  return result;
-};
 
 function addToCart(id: string) {
   if (!documentSelection.hasDocument(id)) {
@@ -171,13 +148,13 @@ const { result, refetch } = useQuery(
     }
   `),
   {
-    filters: createFilter(props.filterData),
+    filters: props.filterData,
   }
 );
 watch(
   () => props.filterData,
   () => {
-    refetch({ filters: createFilter(props.filterData) });
+    refetch({ filters: props.filterData });
   }
 );
 const documents = computed(() => result.value?.documents.results || []);

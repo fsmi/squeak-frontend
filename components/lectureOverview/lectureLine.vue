@@ -74,7 +74,8 @@ const props = defineProps({
     required: true,
   },
 });
-const { $toast } = useNuxtApp();
+const { $toast, $t } = useNuxtApp();
+
 const { mutate: mutateLecture, onDone: onDoneMutateLecture } = useMutation(
   graphql(`
     mutation updateLecture(
@@ -108,12 +109,28 @@ onDoneMutateLecture((result) => {
 
     if (resultData.__typename === "Lecture") {
       emit("update:lectureData", resultData);
-      $toast.success('Vorlesung "' + resultData.displayName + '" gespeichert');
+      $toast.success(
+        $t("settings.lectures.lectureUpdateToastMessage", {
+          lectureName: resultData.displayName,
+        })
+      );
     } else {
       $toast.error(resultData.errorCode + " - " + resultData.msg);
     }
   });
 });
+
+const saveLecture = (updatedData: Partial<LectureInput>) => {
+  mutateLecture({
+    lectureId: props.lectureData.id,
+    lectureData: {
+      facultyId: updatedData.facultyId ?? props.lectureData.faculty.id,
+      name: updatedData.name ?? props.lectureData.displayName,
+      comment: updatedData.comment ?? props.lectureData.comment,
+    },
+  });
+};
+
 const { mutate: mutateAliases, onDone: onDoneMutateAliases } = useMutation(
   graphql(`
     mutation updateAliases(
@@ -151,7 +168,11 @@ onDoneMutateAliases((result) => {
 
     if (resultData.__typename === "Lecture") {
       emit("update:lectureData", resultData);
-      $toast.success('Vorlesung "' + resultData.displayName + '" gespeichert');
+      $toast.success(
+        $t("settings.lectures.lectureUpdateToastMessage", {
+          lectureName: resultData.displayName,
+        })
+      );
     } else {
       $toast.error(resultData.errorCode + " - " + resultData.msg);
     }
@@ -162,17 +183,6 @@ const saveAliases = (aliases: string[]) => {
   mutateAliases({
     lectureId: props.lectureData.id,
     lectureAliases: aliases,
-  });
-};
-
-const saveLecture = (updatedData: Partial<LectureInput>) => {
-  mutateLecture({
-    lectureId: props.lectureData.id,
-    lectureData: {
-      facultyId: updatedData.facultyId ?? props.lectureData.faculty.id,
-      name: updatedData.name ?? props.lectureData.displayName,
-      comment: updatedData.comment ?? props.lectureData.comment,
-    },
   });
 };
 
@@ -199,7 +209,11 @@ onDoneValidateLecture((result) => {
 
     if (resultData.__typename === "Lecture") {
       emit("update:lectureData", { ...props.lectureData, validated: true });
-      $toast.success('Vorlesung "' + resultData.displayName + '" verifiziert');
+      $toast.success(
+        $t("settings.lectures.lectureValidatedToastMessage", {
+          lectureName: resultData.displayName,
+        })
+      );
     } else {
       $toast.error(resultData.errorCode + " - " + resultData.msg);
     }

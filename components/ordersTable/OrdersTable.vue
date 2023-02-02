@@ -1,12 +1,18 @@
 <template>
   <div>
-    <v-text-field v-model="orderFilter" label="Vorauswahlfilter" />
+    <v-text-field v-model="orderFilter" :label="$t('orders.filterLabel')" />
     <v-table>
       <thead>
         <tr>
-          <th class="text-left">Bezeichner</th>
-          <th class="text-left">Vorlesungen</th>
-          <th class="text-left">Erstellt</th>
+          <th class="text-left">
+            {{ $t("orders.ordersTable.tagColumnLabel") }}
+          </th>
+          <th class="text-left">
+            {{ $t("orders.ordersTable.lecturesColumnLabel") }}
+          </th>
+          <th class="text-left">
+            {{ $t("orders.ordersTable.tagColumnLabel") }}
+          </th>
           <th />
         </tr>
       </thead>

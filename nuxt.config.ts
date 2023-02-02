@@ -26,6 +26,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      //TODO Translate
       title: "FSMI Klausurenverkauf",
       link: [
         {

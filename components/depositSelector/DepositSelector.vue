@@ -1,13 +1,17 @@
 <template>
   <div>
-    <v-text-field v-model="tagFilter" label="Bezeichner Filter" clearable />
+    <v-text-field
+      v-model="tagFilter"
+      :label="$t('depositSelector.filterLabel')"
+      clearable
+    />
     <v-table>
       <thead>
         <tr>
-          <th class="text-left">Bezeichner</th>
-          <th class="text-left">Vorlesung</th>
-          <th class="text-left">Geldbetrag</th>
-          <th class="text-left">Datum</th>
+          <th class="text-left">$t('depositSelector.tagColumnLabel')</th>
+          <th class="text-left">$t('depositSelector.lecturesColumnLabel')</th>
+          <th class="text-left">$t('depositSelector.moneyValueColumnLabel')</th>
+          <th class="text-left">$t('depositSelector.dateColumnLabel')</th>
         </tr>
       </thead>
       <tbody>

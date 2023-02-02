@@ -1,4 +1,46 @@
 {
+  "depositSelector": {
+    "dateColumnLabel": "Date",
+    "filterLabel": "Bezeichner Filter",
+    "lecturesColumnLabel": "Vorlesung",
+    "moneyValueColumnLabel": "Geldbetrag",
+    "tagColumnLabel": "Bezeichner"
+  },
+  "depositReturn": {
+    "addUploadToDepositToastMessage": "Upload {uploadTag} wurde Pfandeintrag {depositTag} hinzugefügt",
+    "filterLabel": "Upload Filter",
+    "uploadTable": {
+      "depositColumnLabel": "Pfandeintrag",
+      "enumerationColumnLabel": "#",
+      "lectureColumnLabel": "Prüfung",
+      "stateColumnLabel": "Status",
+      "tagColumnLabel": "Bezeichner",
+      "uploadDateColumnLabel": "Datum"
+    }
+  },
+  "documents": {
+    "typeLabels": {
+      "OralExam": "Mündliche Prüfung",
+      "OralReexam": "Nachprüfung",
+      "WrittenExam": "Klausur",
+      "WrittenMock": "Probeklausur"
+    }
+  },
+  "documentSelection": {
+    "documentFilterSettings": {
+      "downloadableDocumentsLabel": "Nur downloadbar",
+      "hiddenDocumentsLabel": "Verstechte Zeigen",
+      "raringExcellentLabel": "Nur gute"
+    },
+    "documentTable": {
+      "actionsColumnLabel": "Aktionen",
+      "enumerationColumnLabel": "#",
+      "examinersColumnLabel": "Prüfer",
+      "lecturesColumnLabel": "Vorlesung(en)",
+      "pageCountColumnLabel": "Seitenzahl",
+      "semesterColumnLabel": "Semester"
+    }
+  },
   "footer": {
     "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
     "imprintLink": "Impressum",
@@ -13,7 +55,46 @@
     "title": "Klausurenverkauf"
   },
   "page": {
+    "loginFlow": {
+      "loginSuccessfulMessage": "Angemeldet",
+      "logoutSuccessfulMessage": "Abgemeldet",
+      "serverUnreachableMessage": "Der Server konnte nicht erreicht werden"
+    },
+    "toast": {
+      "defaultMessage": ""
+    },
     "title": "Squeak"
+  },
+  "protocolAdministration": {
+    "protocolOverview": {
+      "acceptAsNeedsImprovementButtonLabel": "Nicht Veröffentlichen und Akzeptieren",
+      "documentStateLabel": "Zustand",
+      "examDateLabel": "Datum",
+      "examinerLabel": "Prüfer",
+      "examTypeLabel": "Art der Prüfung",
+      "internalCommentLabel": "Interner Kommentar",
+      "lecturesLabel": "Vorlesungen",
+      "pageCountLabel": "Seiten",
+      "publicCommentLabel": "Öffentlicher Kommentar",
+      "publishAsExcellentButtonLabel": "Auszeichnen und Veröffentlichen",
+      "publishAsNeutralButtonLabel": "Veröffentlichen",
+      "resetDocumentStateButtonLabel": "Status Zurücksetzen",
+      "semesterLabel": "Semester",
+      "tagLabel": "Bezeichner",
+      "uploadDateLabel": "Hochgeladen",
+      "uploadUpdatedToastMessage": "Upload {uploadTag} gespeichert"
+    },
+    "protocolTable": {
+      "expandLabel": "Ausklappen"
+    }
+  },
+  "orders": {
+    "filterLabel": "Vorauswahlfilter",
+    "ordersTable": {
+      "createDateColumnLabel": "Erstellt",
+      "lecturesColumnLabel": "Vorlesungen",
+      "tagColumnLabel": "Bezeicher"
+    }
   },
   "settings": {
     "examinerPageLink": "Prüfer",
@@ -25,6 +106,8 @@
         "lastNameColumnLabel": "Nachname",
         "verifiedColumnLabel": "Verifiziert"
       },
+      "examinerUpdateToastMessage": "Prüfer {examinerName} gespeichert",
+      "examinerValidatedToastMessage": "Prüfer {examinerName} verifiziert",
       "filterLabel": "Prüfer filtern"
     },
     "lecturePageLink": "Vorlesungen",
@@ -36,7 +119,9 @@
         "displayNameColumnLabel": "Angezeigter Name",
         "facultyColumnLabel": "Fakultät",
         "verifiedColumnLabel": "Verifiziert"
-      }
+      },
+      "lectureUpdateToastMessage": "Vorlesung {lectureName} gespeichert",
+      "lectureValidatedToastMessage": "Vorlesung {lectureName} verifiziert"
     },
     "protocolAdministrationLink": "Protokolle",
     "protocols": {

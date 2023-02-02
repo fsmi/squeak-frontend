@@ -1,4 +1,46 @@
 {
+  "depositSelector": {
+    "dateColumnLabel": "Date",
+    "filterLabel": "Filter by tag",
+    "lecturesColumnLabel": "Lectures",
+    "moneyValueColumnLabel": "Money",
+    "tagColumnLabel": "Tag"
+  },
+  "depositReturn": {
+    "addUploadToDepositToastMessage": "Upload {uploadTag} was added to Deposit {depositTag}",
+    "filterLabel": "Filter uploads",
+    "uploadTable": {
+      "depositColumnLabel": "Deposit",
+      "enumerationColumnLabel": "#",
+      "lectureColumnLabel": "Lecture",
+      "stateColumnLabel": "State",
+      "tagColumnLabel": "Tag",
+      "uploadDateColumnLabel": "Date"
+    }
+  },
+  "documents": {
+    "typeLabels": {
+      "OralExam": "Oral exam",
+      "OralReexam": "Oral reexam",
+      "WrittenExam": "Written exam",
+      "WrittenMock": "Mock exam"
+    }
+  },
+  "documentSelection": {
+    "documentFilterSettings": {
+      "downloadableDocumentsLabel": "Only downloadable",
+      "hiddenDocumentsLabel": "Show hidden",
+      "raringExcellentLabel": "Only excellent"
+    },
+    "documentTable": {
+      "actionsColumnLabel": "Actions",
+      "enumerationColumnLabel": "#",
+      "examinersColumnLabel": "Examinor",
+      "lecturesColumnLabel": "Lectures",
+      "pageCountColumnLabel": "Page count",
+      "semesterColumnLabel": "Semester"
+    }
+  },
   "footer": {
     "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
     "imprintLink": "Imprint",
@@ -13,7 +55,46 @@
     "title": "Exam Shop"
   },
   "page": {
+    "loginFlow": {
+      "loginSuccessfulMessage": "Logged in",
+      "logoutSuccessfulMessage": "Logged out",
+      "serverUnreachableMessage": "The Server couldn't be reached"
+    },
+    "toast": {
+      "defaultMessage": ""
+    },
     "title": "Squeak"
+  },
+  "protocolAdministration": {
+    "protocolOverview": {
+      "acceptAsNeedsImprovementButtonLabel": "Don't publish but accept",
+      "documentStateLabel": "Stet",
+      "examDateLabel": "Date",
+      "examinerLabel": "Examinor",
+      "examTypeLabel": "Exam type",
+      "internalCommentLabel": "Internal comment",
+      "lecturesLabel": "Lectures",
+      "pageCountLabel": "Page count",
+      "publicCommentLabel": "Public comment",
+      "publishAsExcellentButtonLabel": "Publish as excellent",
+      "publishAsNeutralButtonLabel": "Publish",
+      "resetDocumentStateButtonLabel": "Reset document state",
+      "semesterLabel": "Semester",
+      "tagLabel": "Tag",
+      "uploadDateLabel": "Uploaded",
+      "uploadUpdatedToastMessage": "Upload {uploadTag} saved"
+    },
+    "protocolTable": {
+      "expandLabel": "Expand"
+    }
+  },
+  "orders": {
+    "filterLabel": "Filter preselection",
+    "ordersTable": {
+      "createDateColumnLabel": "Createt at",
+      "lecturesColumnLabel": "Lectures",
+      "tagColumnLabel": "Tag"
+    }
   },
   "settings": {
     "examinerPageLink": "Examiners",
@@ -25,6 +106,8 @@
         "lastNameColumnLabel": "Last name",
         "verifiedColumnLabel": "Verified"
       },
+      "examinerUpdateToastMessage": "Saved examiner {examinerName}",
+      "examinerValidatedToastMessage": "Verified examiner {examinerName}",
       "filterLabel": "Filter examiners"
     },
     "lecturePageLink": "Lectures",
@@ -36,7 +119,9 @@
         "displayNameColumnLabel": "Displayed name",
         "facultyColumnLabel": "Faculty",
         "verifiedColumnLabel": "Verified"
-      }
+      },
+      "lectureUpdateToastMessage": "Saved lecture {lectureName}",
+      "lectureValidatedToastMessage": "Verified lecture {lectureName}"
     },
     "protocolAdministrationLink": "Protocols",
     "protocols": {

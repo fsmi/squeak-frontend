@@ -16,12 +16,16 @@ export default defineNuxtPlugin((nuxtApp) => {
     const data = res.data?.login;
 
     if (!data) {
-      nuxtApp.$toast.error("Server could not be reached.");
+      nuxtApp.$toast.error(
+        nuxtApp.$t("page.loginFlow.serverUnreachableMessage")
+      );
     } else if (data.__typename === "Credentials") {
       const token = data.token;
       nuxtApp.$apolloHelpers.onLogin(token);
       actor.value = { user: data.user, permissions: data.permissions };
-      nuxtApp.$toast.success("Angemeldet");
+      nuxtApp.$toast.success(
+        nuxtApp.$t("page.loginFlow.loginSuccessfulMessage")
+      );
       navigateTo({ path: "/" });
     } else {
       nuxtApp.$toast.error(data.errorCode + " - " + data.msg);
@@ -31,7 +35,9 @@ export default defineNuxtPlugin((nuxtApp) => {
   const logout = () => {
     nuxtApp.$apolloHelpers.onLogout();
     actor.value = null;
-    nuxtApp.$toast.success("Abgemeldet");
+    nuxtApp.$toast.success(
+      nuxtApp.$t("page.loginFlow.logoutSuccessfulMessage")
+    );
   };
 
   return {

@@ -23,39 +23,14 @@
     <div style="display: flex; column-gap: 24px">
       <div>
         <v-checkbox
+          v-for="docType in Object.values(DocumentType)"
+          :key="docType"
           v-model="selectedDocTypes"
           hide-details
-          label="Schriftlich"
+          :label="$t(DocumentTypeToLocalizationId[docType])"
           density="compact"
-          :prepend-icon="mdiPencil"
-          :value="DocumentType.WrittenExam"
-          @update:model-value="emitFilterValues()"
-        />
-        <v-checkbox
-          v-model="selectedDocTypes"
-          hide-details
-          label="Probeklausur"
-          density="compact"
-          :prepend-icon="mdiPencilPlus"
-          :value="DocumentType.WrittenMock"
-          @update:model-value="emitFilterValues()"
-        />
-        <v-checkbox
-          v-model="selectedDocTypes"
-          hide-details
-          label="Mündlich"
-          density="compact"
-          :prepend-icon="mdiMessage"
-          :value="DocumentType.OralExam"
-          @update:model-value="emitFilterValues()"
-        />
-        <v-checkbox
-          v-model="selectedDocTypes"
-          hide-details
-          label="Nachprüfung"
-          density="compact"
-          :prepend-icon="mdiMessagePlus"
-          :value="DocumentType.OralReexam"
+          :prepend-icon="DocumentTypeToIcon[docType]"
+          :value="docType"
           @update:model-value="emitFilterValues()"
         />
       </div>
@@ -66,7 +41,9 @@
           hide-details
           density="compact"
           :prepend-icon="mdiEyeOff"
-          label="Versteckte zeigen"
+          :label="
+            $t('documentSelection.documentFilterSettings.hiddenDocumentsLabel')
+          "
           @update:model-value="emitFilterValues()"
         />
         <v-checkbox
@@ -74,7 +51,11 @@
           hide-details
           density="compact"
           :prepend-icon="mdiDownload"
-          label="Nur downloadbar"
+          :label="
+            $t(
+              'documentSelection.documentFilterSettings.downloadableDocumentsLabel'
+            )
+          "
           @update:model-value="emitFilterValues()"
         />
         <v-checkbox
@@ -82,7 +63,9 @@
           hide-details
           density="compact"
           :prepend-icon="mdiSeal"
-          label="Nur gute"
+          :label="
+            $t('documentSelection.documentFilterSettings.raringExcellentLabel')
+          "
           @update:model-value="emitFilterValues()"
         />
       </div>
@@ -96,31 +79,26 @@ import {
   mdiDownload,
   mdiEyeOff,
   mdiFileDocument,
-  mdiMessage,
-  mdiMessagePlus,
-  mdiPencil,
-  mdiPencilPlus,
   mdiSeal,
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { computed, Ref, ref } from "vue";
 import { graphql } from "~/model/generated";
-import { DocumentType, Permission } from "~/model/generated/graphql";
+import {
+  DocumentFilter,
+  DocumentType,
+  Permission,
+  Rating,
+} from "~/model/generated/graphql";
 import { getTagsFromData, Tag, TagType } from "~/services/tagService";
+import {
+  DocumentTypeToIcon,
+  DocumentTypeToLocalizationId,
+} from "~/utils/DocumentType";
 
 //TODO The typing should be derived from gql when the backend names are updated
 const emit = defineEmits<{
-  (
-    e: "filterOptions",
-    filter: {
-      lectureIds?: string[];
-      examinerIds?: string[];
-      documentTypes?: DocumentType[];
-      showHidden: boolean;
-      onlyDownloadable: boolean;
-      onlyExcellent: boolean;
-    }
-  ): void;
+  (e: "filterOptions", filter: DocumentFilter[]): void;
 }>();
 const TagQuery = graphql(`
   query tagData {
@@ -136,21 +114,33 @@ const TagQuery = graphql(`
   }
 `);
 const emitFilterValues = () => {
+  const result: DocumentFilter[] = [];
   const lectureIds = selectedTags.value
     .filter((x) => x.type === TagType.Lecture)
     .map((x) => x.id);
+  if (lectureIds.length !== 0) {
+    result.push({ lectureIds: lectureIds });
+  }
   const examinerIds = selectedTags.value
     .filter((x) => x.type === TagType.Examiner)
     .map((x) => x.id);
-  const docTypes =
-    selectedDocTypes.value.length === 0 ? undefined : selectedDocTypes.value;
-  const returns = {
-    lectureIds: lectureIds.length === 0 ? undefined : lectureIds,
-    examinerIds: examinerIds.length === 0 ? undefined : examinerIds,
-    documentTypes: docTypes,
-    ...otherFilters.value,
-  };
-  emit("filterOptions", returns);
+  if (examinerIds.length !== 0) {
+    result.push({ examinerIds: examinerIds });
+  }
+  if (selectedDocTypes.value.length !== 0) {
+    result.push({ documentType: selectedDocTypes.value });
+  }
+  if (!otherFilters.value.showHidden) {
+    result.push({ public: true });
+  }
+  if (otherFilters.value.onlyDownloadable) {
+    result.push({ downloadable: true });
+  }
+  if (otherFilters.value.onlyExcellent) {
+    result.push({ rating: [Rating.Excellent] });
+  }
+  console.log(result);
+  emit("filterOptions", result);
 };
 
 const { result, loading } = useQuery(TagQuery);
