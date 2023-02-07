@@ -64,7 +64,7 @@
           density="compact"
           :prepend-icon="mdiSeal"
           :label="
-            $t('documentSelection.documentFilterSettings.raringExcellentLabel')
+            $t('documentSelection.documentFilterSettings.ratingExcellentLabel')
           "
           @update:model-value="emitFilterValues()"
         />

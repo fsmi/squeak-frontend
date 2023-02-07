@@ -30,7 +30,7 @@
     "documentFilterSettings": {
       "downloadableDocumentsLabel": "Nur downloadbar",
       "hiddenDocumentsLabel": "Verstechte Zeigen",
-      "raringExcellentLabel": "Nur gute"
+      "ratingExcellentLabel": "Nur gute"
     },
     "documentTable": {
       "actionsColumnLabel": "Aktionen",

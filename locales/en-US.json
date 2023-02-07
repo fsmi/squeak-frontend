@@ -21,7 +21,7 @@
   "documents": {
     "typeLabels": {
       "OralExam": "Oral exam",
-      "OralReexam": "Oral reexam",
+      "OralReexam": "Oral re-exam",
       "WrittenExam": "Written exam",
       "WrittenMock": "Mock exam"
     }
@@ -30,19 +30,19 @@
     "documentFilterSettings": {
       "downloadableDocumentsLabel": "Only downloadable",
       "hiddenDocumentsLabel": "Show hidden",
-      "raringExcellentLabel": "Only excellent"
+      "ratingExcellentLabel": "Only excellent"
     },
     "documentTable": {
       "actionsColumnLabel": "Actions",
       "enumerationColumnLabel": "#",
-      "examinersColumnLabel": "Examinor",
+      "examinersColumnLabel": "Examiner",
       "lecturesColumnLabel": "Lectures",
       "pageCountColumnLabel": "Page count",
       "semesterColumnLabel": "Semester"
     }
   },
   "footer": {
-    "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
+    "copyrightText": "Fachschaft Mathematik/Informatik at KIT",
     "imprintLink": "Imprint",
     "privacyLink": "Privacy"
   },
@@ -50,7 +50,7 @@
     "examSelectionLink": "Exam Selection",
     "loginBtn": "Login",
     "logoutBtn": "Logout",
-    "preorderLink": "Preorders",
+    "preorderLink": "Pre-orders",
     "protocolReturnLink": "Submit Protocol",
     "title": "Exam Shop"
   },
@@ -70,7 +70,7 @@
       "acceptAsNeedsImprovementButtonLabel": "Don't publish but accept",
       "documentStateLabel": "Stet",
       "examDateLabel": "Date",
-      "examinerLabel": "Examinor",
+      "examinerLabel": "Examiner",
       "examTypeLabel": "Exam type",
       "internalCommentLabel": "Internal comment",
       "lecturesLabel": "Lectures",
@@ -91,7 +91,7 @@
   "orders": {
     "filterLabel": "Filter preselection",
     "ordersTable": {
-      "createDateColumnLabel": "Createt at",
+      "createDateColumnLabel": "Created at",
       "lecturesColumnLabel": "Lectures",
       "tagColumnLabel": "Tag"
     }
