@@ -74,6 +74,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   return {
     provide: {
       auth: { handleLogin, logout, actor, hasPermission },
+      hasPermission
     },
   };
 });

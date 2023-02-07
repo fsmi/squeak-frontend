@@ -3,7 +3,7 @@
     <v-text-field
       v-model="uploadFilter"
       :label="$t('depositReturn.filterLabel')"
-      :disabled="disableFilter"
+      :disabled="$hasPermission(Permission.QueryDocumentsById)"
     />
     <v-table>
       <thead>
@@ -108,6 +108,7 @@ import {
 } from "~/utils/DataParsingService";
 import { DocumentTypeToIcon } from "~/utils/DocumentType";
 import { UploadStateToIcon } from "~/utils/UploadState";
+import { Permission } from "~/model/generated/graphql";
 
 const props = defineProps({
   disableFilter: Boolean,

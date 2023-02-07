@@ -22,6 +22,5 @@ import type { AuthGuardPageMeta } from "~/utils/AuthGuard";
 
 definePageMeta({
   access: [Permission.QueryOrders],
-  acl: [],
 } as AuthGuardPageMeta);
 </script>
