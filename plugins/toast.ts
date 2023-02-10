@@ -13,10 +13,6 @@ interface ToastVars extends Omit<ToastProps, "timer"> {
   deleteAt: number;
 }
 
-export interface Visualizer {
-  show(data: ToastProps): void;
-}
-
 export default defineNuxtPlugin((nuxtApp) => {
   const useToasts = () => useState<ToastVars[]>("toastVars", () => []);
 
