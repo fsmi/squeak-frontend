@@ -1,0 +1,84 @@
+import { defineNuxtPlugin, useState } from "#app";
+import { useMutation } from "@vue/apollo-composable";
+import { useCatchError } from "~/composables/ResultWrapper";
+import { graphql } from "~/model/generated";
+import { Lecture, Maybe, Transaction } from "~/model/generated/graphql";
+import { TransactionTypeToLocalizationId } from "~/utils/TransactionType";
+
+const TRANSACTION_STORAGE_IDENTIFIER = "TransactionVars";
+export type StoredTransaction = Omit<Transaction, "lectures"> & {
+  undone: boolean;
+  lectures?: Maybe<Pick<Lecture, "displayName">[]>;
+};
+export default defineNuxtPlugin((nuxtApp) => {
+  const useTransactions = () =>
+    useState<StoredTransaction[]>(TRANSACTION_STORAGE_IDENTIFIER, () => {
+      return JSON.parse(
+        sessionStorage.getItem(TRANSACTION_STORAGE_IDENTIFIER) || "[]"
+      );
+    });
+
+  const addTransaction = (transaction: Omit<StoredTransaction, "undone">) => {
+    useTransactions().value.push({ ...transaction, undone: false });
+    sessionStorage.setItem(
+      TRANSACTION_STORAGE_IDENTIFIER,
+      JSON.stringify(useTransactions().value)
+    );
+  };
+
+  const { mutate, onDone } = useMutation(
+    graphql(`
+      mutation undoTransaction($transactionId: TransactionId!) {
+        undoTransaction(transactionId: $transactionId) {
+          __typename
+          ... on Transaction {
+            id
+            transactionType
+          }
+          ... on Error {
+            errorCode
+            msg
+          }
+        }
+      }
+    `)
+  );
+
+  const undoTransaction = (transactionId: string) => {
+    //TODO confirmation dialog
+    mutate({ transactionId: transactionId });
+  };
+
+  onDone((result) =>
+    useCatchError(result, (data) => {
+      const resultData = data.undoTransaction;
+      if (resultData.__typename === "Transaction") {
+        const transaction = useTransactions().value.find(
+          (trans) => trans.id === resultData.id
+        );
+        if (transaction !== undefined) {
+          transaction.undone = true;
+        }
+        nuxtApp.$toast.success(
+          nuxtApp.$t("transactions.transactionUndoneToastMessage", {
+            transactionType: nuxtApp.$t(
+              TransactionTypeToLocalizationId[resultData.transactionType]
+            ),
+          })
+        );
+      } else {
+        nuxtApp.$toast.error(resultData.errorCode + " - " + resultData.msg);
+      }
+    })
+  );
+
+  return {
+    provide: {
+      transactions: {
+        getValue: useTransactions(),
+        addTransaction,
+        undoTransaction,
+      },
+    },
+  };
+});

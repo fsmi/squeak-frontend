@@ -4,3 +4,6 @@ export const getCombinedNameString = (
 
 export const getCombinedIds = (array?: { id: string }[]): string[] =>
   array?.map((entry) => entry.id) || [];
+
+export const moneyValueToString = (moneyValue: number) =>
+  (moneyValue / 100000).toLocaleString() + "€";

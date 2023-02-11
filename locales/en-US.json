@@ -133,5 +133,23 @@
         "tagColumnLabel": "Tag"
       }
     }
+  },
+  "transactions": {
+    "typeLabels": {
+      "AccountingCorrection": "Accounting correction",
+      "DepositReturned": "Deposit returned",
+      "DepositTaken": "Deposit taken",
+      "Donation": "Donation",
+      "ExamPrinted": "Exam printed",
+      "Reward": "Reward"
+    },
+    "chip": {
+      "lecturesLabel": "Lectures",
+      "tagLabel": "Tag",
+      "timestampLabel": "Timestamp",
+      "undoButtonLabel": "Undo transaction",
+      "valueLabel": "Value"
+    },
+    "transactionUndoneToastMessage": "{transactionType} transaction undone"
   }
 }

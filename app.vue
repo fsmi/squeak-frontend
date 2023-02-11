@@ -3,6 +3,9 @@
     <Toast />
     <Navbar />
     <v-main>
+      <ClientOnly>
+        <TransactionOverview />
+      </ClientOnly>
       <NuxtPage />
     </v-main>
     <Footer />

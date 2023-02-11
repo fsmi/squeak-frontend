@@ -133,5 +133,23 @@
         "tagColumnLabel": "Bezeichner"
       }
     }
+  },
+  "transactions": {
+    "typeLabels": {
+      "AccountingCorrection": "Abrechnungskorretur",
+      "DepositReturned": "Pfandrückgabe",
+      "DepositTaken": "Pfandeinnahme",
+      "Donation": "Spende",
+      "ExamPrinted": "Druck",
+      "Reward": "Erstprotokollentlohnung"
+    },
+    "chip": {
+      "lecturesLabel": "Vorlesugnen",
+      "tagLabel": "Bezeichner",
+      "timestampLabel": "Zeitpunkt",
+      "undoButtonLabel": "Rückgängig machen",
+      "valueLabel": "Wert"
+    },
+    "transactionUndoneToastMessage": "{transactionType} Transaktion rückgängig gemacht"
   }
 }

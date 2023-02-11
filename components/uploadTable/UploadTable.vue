@@ -101,8 +101,10 @@ import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
 import DepositSelector from "~/components/depositSelector/DepositSelector.vue";
 import { graphql } from "~/model/generated";
-import { moneyValueToString } from "~/services/moneyService";
-import { getCombinedNameString } from "~/utils/DataParsingService";
+import {
+  getCombinedNameString,
+  moneyValueToString,
+} from "~/utils/DataParsingService";
 import { DocumentTypeToIcon } from "~/utils/DocumentType";
 import { UploadStateToIcon } from "~/utils/UploadState";
 
