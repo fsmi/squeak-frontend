@@ -25,18 +25,20 @@
           <td>{{ new Date(order.created).toLocaleDateString() }}</td>
           <td>
             <div style="display: flex; gap: 0.25em">
-              <v-btn
-                :disabled="cart.hasOrder(order.id)"
-                :icon="mdiCart"
-                variant="flat"
-                @click="() => addOrderToCartOrReplace(order.id)"
-              />
-              <v-btn
-                :disabled="cart.hasOrder(order.id)"
-                :icon="mdiCartPlus"
-                variant="flat"
-                @click="() => addOrderToCart(order.id)"
-              />
+              <ClientOnly>
+                <v-btn
+                  :disabled="$useCart.hasOrder(order.id)"
+                  :icon="mdiCart"
+                  variant="flat"
+                  @click="() => addOrderToCartOrReplace(order.id)"
+                />
+                <v-btn
+                  :disabled="$useCart.hasOrder(order.id)"
+                  :icon="mdiCartPlus"
+                  variant="flat"
+                  @click="() => addOrderToCart(order.id)"
+                />
+              </ClientOnly>
             </div>
           </td>
         </tr>
@@ -46,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+import { useNuxtApp } from "#app";
 import { mdiCart, mdiCartPlus } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
@@ -55,7 +58,7 @@ import {
   getCombinedNameString,
 } from "~/utils/DataParsingService";
 
-const cart = useCart();
+const { $useCart } = useNuxtApp();
 const orderFilter = ref<string>("");
 
 const { result, refetch } = useQuery(
@@ -90,15 +93,15 @@ watch(orderFilter, () => refetch({ tagString: orderFilter.value }));
 function addOrderToCartOrReplace(orderId: string) {
   const order = orders.value.find((order) => order.id == orderId);
   if (order) {
-    cart.clearCart();
-    cart.addOrder([orderId, getCombinedIds(order.documents)]);
+    $useCart.clearCart();
+    $useCart.addOrder([orderId, getCombinedIds(order.documents)]);
   }
 }
 
 function addOrderToCart(orderId: string) {
   const order = orders.value.find((order) => order.id == orderId);
   if (order) {
-    cart.addOrder([orderId, order.documents.map((doc) => doc.id)]);
+    $useCart.addOrder([orderId, order.documents.map((doc) => doc.id)]);
   }
 }
 </script>

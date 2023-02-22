@@ -42,31 +42,39 @@
                 :href="upload.document.file"
                 variant="flat"
               />
-              <v-btn
-                v-if="!upload.deposit"
-                :icon="mdiLink"
-                variant="flat"
-                @click="
-                  () =>
-                    openDialog(
-                      upload.document.lectures.map((lec) => lec.id),
-                      upload.id,
-                      upload.tag ?? ''
-                    )
-                "
-              />
-              <v-btn
-                v-else-if="!cart.hasDeposit(upload.deposit.id)"
-                :icon="mdiCart"
-                variant="flat"
-                @click="() => addDocToCart(upload.deposit?.id)"
-              />
-              <v-btn
-                v-else
-                :icon="mdiCartRemove"
-                variant="flat"
-                @click="() => cart.removeDeposit(upload.deposit?.id)"
-              />
+              <ClientOnly>
+                <v-btn
+                  v-if="!upload.deposit"
+                  :icon="mdiLink"
+                  variant="flat"
+                  @click="
+                    () =>
+                      openDialog(
+                        upload.document.lectures.map((lec) => lec.id),
+                        upload.id,
+                        upload.tag ?? ''
+                      )
+                  "
+                />
+                <v-btn
+                  v-else-if="!$useCart.hasDeposit(upload.deposit.id)"
+                  :icon="mdiCart"
+                  variant="flat"
+                  @click="
+                    //@ts-ignore
+                    () => $useCart.addDocument(upload.deposit.id)
+                  "
+                />
+                <v-btn
+                  v-else
+                  :icon="mdiCartRemove"
+                  variant="flat"
+                  @click="
+                    //@ts-ignore
+                    () => $useCart.removeDeposit(upload.deposit.id)
+                  "
+                />
+              </ClientOnly>
             </div>
           </td>
         </tr>
@@ -98,12 +106,8 @@ import { getCombinedNameString } from "~/utils/DataParsingService";
 import { DocumentTypeToIcon } from "~/utils/DocumentType";
 import { UploadStateToIcon } from "~/utils/UploadState";
 
-const cart = useCart();
-function addDocToCart(depositId?: string) {
-  if (depositId && !cart.hasDeposit(depositId)) {
-    cart.addDeposit(depositId);
-  }
-}
+const { $toast, $t: $translate } = useNuxtApp();
+
 const uploadFilter = ref<string>("");
 const { result, refetch } = useQuery(
   graphql(`
@@ -162,7 +166,6 @@ const { mutate } = useMutation(
   `)
 );
 
-const { $toast, $t } = useNuxtApp();
 const dialogProps = useState<{
   isOpen: boolean;
   lectureIds: string[];
@@ -196,7 +199,7 @@ const addDepositToDocument = (uploadId: string, depositId: string) => {
         }
         refetch();
         $toast.success(
-          $t("depositReturn.addUploadToDepositToastMessage", {
+          $translate("depositReturn.addUploadToDepositToastMessage", {
             uploadTag: mutateResult.tag,
             depositTag: mutateResult.deposit?.tag,
           })

@@ -1,8 +1,6 @@
 <template>
-  Document selection: {{ docSelection.get().value.documents }} Deposit
-  selection: {{ docSelection.get().value.deposits }}
+  <ClientOnly>
+    Document selection: {{ $useCart.get().value.documents }} Deposit selection:
+    {{ $useCart.get().value.deposits }}
+  </ClientOnly>
 </template>
-
-<script setup lang="ts">
-const docSelection = useCart();
-</script>

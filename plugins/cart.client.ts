@@ -1,5 +1,6 @@
+import { defineNuxtPlugin, useState } from "#app";
 import { Ref } from "nuxt/dist/app/compat/capi";
-import { StoredObservable } from "./Observer";
+import { StoredObservable } from "~/composables/Observer";
 
 const CART_KEY = "cartSelection";
 
@@ -7,7 +8,7 @@ const CART_KEY = "cartSelection";
  * The cart stores the selected documents of a user.
  * It automatically shares the selection across all modules and saves and loads its content from the localstorage of the browser,
  * therefore survives refreshes.
- * It may savely be used during SSR, however the selection does not get saved due to the lack of a localstorage on the server.
+ * It may safely be used during SSR, however the selection does not get saved due to the lack of a localstorage on the server.
  *
  * As the cart is unique among all pages, it is a Singleton.
  *
@@ -28,7 +29,7 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
   }
 
   /**
-   * Retreive the instance of the cart.
+   * Retrieve the instance of the cart.
    * @returns the one and only instance
    */
   public static instance(): Cart {
@@ -135,7 +136,7 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
   }
 
   /**
-   * Checks whether an given order is stored inside the cart.
+   * Checks whether a given order is stored inside the cart.
    * @param id the order to be checked.
    * @returns `true` iff the order is in the cart.
    */
@@ -144,4 +145,10 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
   }
 }
 
-export const useCart = () => Cart.instance();
+export default defineNuxtPlugin(() => {
+  return {
+    provide: {
+      useCart: Cart.instance(),
+    },
+  };
+});

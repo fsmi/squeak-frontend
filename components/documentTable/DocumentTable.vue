@@ -46,20 +46,22 @@
         <td>{{ item.numPages }}</td>
         <td>
           <div style="display: flex; gap: 0.25em">
-            <v-btn
-              v-if="!documentSelection.hasDocument(item.id)"
-              :icon="mdiCart"
-              variant="flat"
-              rounded="pill"
-              @click="addToCart(item.id)"
-            />
-            <v-btn
-              v-else
-              :icon="mdiCartRemove"
-              variant="flat"
-              rounded="pill"
-              @click="removeFromCart(item.id)"
-            />
+            <ClientOnly>
+              <v-btn
+                v-if="!$useCart.hasDocument(item.id)"
+                :icon="mdiCart"
+                variant="flat"
+                rounded="pill"
+                @click="$useCart.addDocument(item.id)"
+              />
+              <v-btn
+                v-else
+                :icon="mdiCartRemove"
+                variant="flat"
+                rounded="pill"
+                @click="$useCart.removeDocument(item.id)"
+              />
+            </ClientOnly>
             <v-btn
               v-if="item.downloadable && item.file"
               :icon="mdiDownload"
@@ -105,24 +107,12 @@ import { DocumentFilter, Rating } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 import { DocumentTypeToIcon } from "~/utils/DocumentType";
 
-const documentSelection = useCart();
-
 const props = defineProps({
   filterData: {
     type: Object as () => DocumentFilter[],
     required: true,
   },
 });
-
-function addToCart(id: string) {
-  if (!documentSelection.hasDocument(id)) {
-    documentSelection.addDocument(id);
-  }
-}
-
-function removeFromCart(id: string) {
-  documentSelection.removeDocument(id);
-}
 
 const { result, refetch } = useQuery(
   graphql(`
@@ -164,6 +154,7 @@ const documents = computed(() => result.value?.documents.results || []);
 .public-doc {
   background-color: #fcf8e3;
 }
+
 .public-doc:hover {
   background-color: #faf2cc !important;
 }
