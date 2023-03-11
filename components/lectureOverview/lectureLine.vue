@@ -57,15 +57,16 @@ import InlineCombobox from "~/components/core/inlineCombobox.vue";
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import InlineSelect from "~/components/core/inlineSelect.vue";
 import { graphql } from "~/model/generated";
-import { Faculty, Lecture, LectureInput } from "~/model/generated/graphql";
+import { Lecture, LectureInput } from "~/model/generated/graphql";
+import { DeepPick } from "~/utils/DeepPick";
 
 const emit = defineEmits(["update:lectureData"]);
 const props = defineProps({
   lectureData: {
-    type: Object as () => Pick<
+    type: Object as () => DeepPick<
       Lecture,
-      "aliases" | "comment" | "displayName" | "id" | "validated"
-    > & { faculty: Pick<Faculty, "id"> },
+      "aliases" | "comment" | "displayName" | "id" | "validated" | "faculty.id"
+    >,
     required: true,
   },
   index: { type: Number, required: true },

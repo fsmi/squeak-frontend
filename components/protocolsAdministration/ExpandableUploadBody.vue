@@ -7,9 +7,9 @@
           :icon="upload.depositAvailable ? mdiCurrencyEur : mdiCurrencyEurOff"
         />
         <v-icon :icon="DocumentTypeToIcon[upload.document.type]" />
-        <v-btn @click="isExpanded = !isExpanded">{{
-          $t("protocolAdministration.protocolTable.expandLabel")
-        }}</v-btn>
+        <v-btn @click="isExpanded = !isExpanded"
+          >{{ $t("protocolAdministration.protocolTable.expandLabel") }}
+        </v-btn>
       </td>
       <td>{{ upload.tag }}</td>
       <td>{{ upload.state }}</td>
@@ -33,20 +33,24 @@
 import { mdiCurrencyEur, mdiCurrencyEurOff } from "@mdi/js";
 import { ref } from "vue";
 import ProtocolDetail from "~/components/protocolsAdministration/UploadDetail.vue";
-import { Document, DocumentUpload, Lecture } from "~/model/generated/graphql";
+import { DocumentUpload } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
+import { DeepPick } from "~/utils/DeepPick";
 import { DocumentTypeToIcon } from "~/utils/DocumentType";
 
 defineProps({
   upload: {
-    type: Object as () => Pick<
+    type: Object as () => DeepPick<
       DocumentUpload,
-      "depositAvailable" | "tag" | "state" | "created" | "id"
-    > & {
-      document: Pick<Document, "type"> & {
-        lectures: Pick<Lecture, "displayName">[];
-      } & { examiners: Pick<Lecture, "displayName">[] };
-    },
+      | "depositAvailable"
+      | "tag"
+      | "state"
+      | "created"
+      | "id"
+      | "document.examiners.displayName"
+      | "document.lectures.displayName"
+      | "document.type"
+    >,
     required: true,
   },
   index: { type: Number, required: true },

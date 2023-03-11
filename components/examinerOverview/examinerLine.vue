@@ -49,11 +49,12 @@ import InlineEdit from "~/components/core/inlineEdit.vue";
 import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
 import { Examiner, ExaminerInput } from "~/model/generated/graphql";
+import { DeepPick } from "~/utils/DeepPick";
 
 const emit = defineEmits(["update:examinerData"]);
 const props = defineProps({
   examinerData: {
-    type: Object as () => Pick<
+    type: Object as () => DeepPick<
       Examiner,
       "id" | "validated" | "displayName" | "name" | "prename" | "institute"
     >,
