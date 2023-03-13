@@ -1,11 +1,13 @@
 // TODO use nuxt auth module when available
 import { navigateTo, useRuntimeConfig } from "#app";
 import { FetchResult } from "@apollo/client/core";
+import { useApolloClient } from "@vue/apollo-composable";
 import { secondsInADay } from "~/config/constants";
+import { graphql } from "~/model/generated";
 import { Actor, LoginMutation, Permission } from "~/model/generated/graphql";
 
 export default defineNuxtPlugin((nuxtApp) => {
-  const actor = useCookie<Omit<Actor, "__typename"> | null>("userData", {
+  const actor = useCookie<Omit<Actor, "__typename">>("userData", {
     maxAge: secondsInADay * useRuntimeConfig().daysAuthCookieValid,
   });
 
@@ -32,13 +34,40 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
     nuxtApp.$apolloHelpers.onLogout();
-    actor.value = null;
+    actor.value = await fetchDefaultActor();
     nuxtApp.$toast.success(
       nuxtApp.$t("page.loginFlow.logoutSuccessfulMessage")
     );
   };
+
+  const fetchDefaultActor = async () =>
+    (
+      await useApolloClient()
+        .resolveClient()
+        .query({
+          query: graphql(`
+            query getCurrentActor {
+              __typename
+              me {
+                user {
+                  displayName
+                  username
+                }
+                permissions
+              }
+            }
+          `),
+        })
+    ).data.me;
+
+  nuxtApp.hook("app:beforeMount", async () => {
+    if (actor.value !== undefined) {
+      return;
+    }
+    actor.value = await fetchDefaultActor();
+  });
 
   return {
     provide: {

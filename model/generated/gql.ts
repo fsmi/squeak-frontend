@@ -33,6 +33,7 @@ const documents = {
     "\n    query lectures {\n      lectures(validated: null) {\n        displayName\n        id\n        aliases\n        comment\n        faculty {\n          id\n        }\n        validated\n      }\n      faculties {\n        displayName\n        id\n      }\n    }\n  ": types.LecturesDocument,
     "\n    mutation createLecture($data: LectureInput!, $validated: Boolean!) {\n      createLecture(data: $data, validated: $validated) {\n        __typename\n        ... on Lecture {\n          displayName\n          id\n          aliases\n          comment\n          faculty {\n            id\n          }\n          validated\n        }\n        ... on Error {\n          errorCode\n          msg\n        }\n      }\n    }\n  ": types.CreateLectureDocument,
     "\n    query getProtocolsBaseData {\n      uploads(filters: []) {\n        results {\n          id\n          created\n          state\n          tag\n          depositAvailable\n          document {\n            type\n            lectures {\n              displayName\n              validated\n            }\n            examiners {\n              displayName\n              validated\n            }\n          }\n        }\n      }\n    }\n  ": types.GetProtocolsBaseDataDocument,
+    "\n            query getCurrentActor {\n              __typename\n              me {\n                user {\n                  displayName\n                  username\n                }\n                permissions\n              }\n            }\n          ": types.GetCurrentActorDocument,
 };
 
 /**
@@ -129,6 +130,10 @@ export function graphql(source: "\n    mutation createLecture($data: LectureInpu
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n    query getProtocolsBaseData {\n      uploads(filters: []) {\n        results {\n          id\n          created\n          state\n          tag\n          depositAvailable\n          document {\n            type\n            lectures {\n              displayName\n              validated\n            }\n            examiners {\n              displayName\n              validated\n            }\n          }\n        }\n      }\n    }\n  "): (typeof documents)["\n    query getProtocolsBaseData {\n      uploads(filters: []) {\n        results {\n          id\n          created\n          state\n          tag\n          depositAvailable\n          document {\n            type\n            lectures {\n              displayName\n              validated\n            }\n            examiners {\n              displayName\n              validated\n            }\n          }\n        }\n      }\n    }\n  "];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n            query getCurrentActor {\n              __typename\n              me {\n                user {\n                  displayName\n                  username\n                }\n                permissions\n              }\n            }\n          "): (typeof documents)["\n            query getCurrentActor {\n              __typename\n              me {\n                user {\n                  displayName\n                  username\n                }\n                permissions\n              }\n            }\n          "];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};
