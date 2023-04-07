@@ -90,7 +90,11 @@ import {
   Permission,
   Rating,
 } from "~/model/generated/graphql";
-import { getTagsFromData, Tag, TagType } from "~/services/tagService";
+import {
+  getTagsFromData,
+  SearchOptionType,
+  TagSearchOption,
+} from "~/services/tagService";
 import {
   DocumentTypeToIcon,
   DocumentTypeToLocalizationId,
@@ -116,14 +120,14 @@ const TagQuery = graphql(`
 const emitFilterValues = () => {
   const result: DocumentFilter[] = [];
   const lectureIds = selectedTags.value
-    .filter((x) => x.type === TagType.Lecture)
-    .map((x) => x.id);
+    .filter((x) => x.type === SearchOptionType.Lecture)
+    .map((x) => x.value);
   if (lectureIds.length !== 0) {
     result.push({ lectureIds: lectureIds });
   }
   const examinerIds = selectedTags.value
-    .filter((x) => x.type === TagType.Examiner)
-    .map((x) => x.id);
+    .filter((x) => x.type === SearchOptionType.Examiner)
+    .map((x) => x.value);
   if (examinerIds.length !== 0) {
     result.push({ examinerIds: examinerIds });
   }
@@ -148,25 +152,25 @@ const tags = computed(() =>
   result.value ? getTagsFromData(result.value) : []
 );
 const selectedDocTypes: Ref<DocumentType[]> = ref([]);
-const selectedTags: Ref<Tag[]> = ref([]);
+const selectedTags: Ref<TagSearchOption[]> = ref([]);
 const otherFilters: Ref<{
   showHidden: boolean;
   onlyDownloadable: boolean;
   onlyExcellent: boolean;
 }> = ref({ showHidden: false, onlyDownloadable: false, onlyExcellent: false });
 
-const getIcon = (tag: Tag) => {
-  const iconFromTag: { [tagType in TagType]: string } = {
-    [TagType.Lecture]: mdiFileDocument,
-    [TagType.Examiner]: mdiAccount,
+const getIcon = (tag: TagSearchOption) => {
+  const iconFromTag: { [tagType in SearchOptionType]: string } = {
+    [SearchOptionType.Lecture]: mdiFileDocument,
+    [SearchOptionType.Examiner]: mdiAccount,
   };
   return iconFromTag[tag.type];
 };
 
-const getColor = (tag: Tag) => {
-  const colorFromTag: { [tagType in TagType]: string } = {
-    [TagType.Lecture]: "primary",
-    [TagType.Examiner]: "secondary",
+const getColor = (tag: TagSearchOption) => {
+  const colorFromTag: { [tagType in SearchOptionType]: string } = {
+    [SearchOptionType.Lecture]: "primary",
+    [SearchOptionType.Examiner]: "secondary",
   };
   return colorFromTag[tag.type];
 };

@@ -1,16 +1,13 @@
-export enum TagType {
+import { AutocompleteOption } from "~/utils/autocomplete";
+
+export enum SearchOptionType {
   Examiner = "Examiner",
   Lecture = "Lecture",
 }
 
-export class Tag {
-  constructor(
-    public name: string,
-    public alias: string,
-    public id: string,
-    public type: TagType
-  ) {}
-}
+export type TagSearchOption = AutocompleteOption & {
+  type: SearchOptionType;
+};
 
 export interface TagData {
   examiners: ExaminerTagData[];
@@ -28,47 +25,47 @@ interface ExaminerTagData {
   displayName: string;
 }
 
-export const getTagsFromLecture = (lecture: LectureTagData): Tag[] => {
-  const tagArray: Tag[] = new Array(lecture.aliases.length + 1);
-  tagArray[0] = new Tag(
-    lecture.displayName,
-    "",
-    lecture.id + "",
-    TagType.Lecture
-  );
-  lecture.aliases.forEach((value, index) => {
-    tagArray[index + 1] = new Tag(
-      value,
-      lecture.displayName,
-      lecture.id + "",
-      TagType.Lecture
-    );
+export const getTagsFromLecture = (
+  lecture: LectureTagData
+): TagSearchOption[] => {
+  return [
+    {
+      title: lecture.displayName,
+      name: lecture.displayName,
+      value: lecture.id,
+      type: SearchOptionType.Lecture,
+    },
+    ...lecture.aliases.map((alias) => ({
+      title: alias,
+      name: alias,
+      value: lecture.id,
+      type: SearchOptionType.Lecture,
+    })),
+  ];
+};
+
+export const getTagsFromLectures = (
+  lectures: LectureTagData[]
+): TagSearchOption[] => {
+  return lectures.flatMap((lecture) => {
+    return getTagsFromLecture(lecture);
   });
-  return tagArray;
 };
 
-export const getTagsFromLectures = (lectures: LectureTagData[]): Tag[] => {
-  let tags: Tag[] = [];
-  lectures.forEach((value) => {
-    tags = tags.concat(getTagsFromLecture(value));
-  });
-  return tags;
+export const getTagsFromExaminers = (
+  examiners: ExaminerTagData[]
+): TagSearchOption[] => {
+  return examiners.map((examiner) => ({
+    title: examiner.displayName,
+    name: examiner.displayName,
+    value: examiner.id,
+    type: SearchOptionType.Examiner,
+  }));
 };
 
-export const getTagFromExaminer = (examiner: ExaminerTagData): Tag => {
-  return new Tag(examiner.displayName, "", examiner.id + "", TagType.Examiner);
-};
-
-export const getTagsFromExaminers = (examiners: ExaminerTagData[]): Tag[] => {
-  const tags: Tag[] = [];
-  examiners.forEach((value) => {
-    tags.push(getTagFromExaminer(value));
-  });
-  return tags;
-};
-
-export const getTagsFromData = (data: TagData): Tag[] => {
-  return getTagsFromLectures(data.lectures).concat(
-    getTagsFromExaminers(data.examiners)
-  );
+export const getTagsFromData = (data: TagData): TagSearchOption[] => {
+  return [
+    ...getTagsFromLectures(data.lectures),
+    ...getTagsFromExaminers(data.examiners),
+  ];
 };
