@@ -56,7 +56,6 @@ const loginMutation = useMutation(
           permissions
           user {
             displayName
-            permissions
             username
           }
         }

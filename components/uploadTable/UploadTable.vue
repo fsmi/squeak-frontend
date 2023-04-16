@@ -102,18 +102,13 @@ import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
 import DepositSelector from "~/components/depositSelector/DepositSelector.vue";
 import { graphql } from "~/model/generated";
+import { Permission } from "~/model/generated/graphql";
 import {
   getCombinedNameString,
   moneyValueToString,
 } from "~/utils/DataParsingService";
 import { DocumentTypeToIcon } from "~/utils/DocumentType";
 import { UploadStateToIcon } from "~/utils/UploadState";
-import { Permission } from "~/model/generated/graphql";
-
-const props = defineProps({
-  disableFilter: Boolean,
-  disableUpdate: Boolean,
-});
 
 const { $toast, $t: $translate } = useNuxtApp();
 

@@ -29,7 +29,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       nuxtApp.$toast.success(
         nuxtApp.$t("page.loginFlow.loginSuccessfulMessage")
       );
-      return Promise.resolve()
+      return Promise.resolve();
     } else {
       nuxtApp.$toast.error(data.errorCode + " - " + data.msg);
       return Promise.reject();
@@ -74,7 +74,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   return {
     provide: {
       auth: { handleLogin, logout, actor, hasPermission },
-      hasPermission
+      hasPermission,
     },
   };
 });
