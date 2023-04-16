@@ -62,8 +62,7 @@ export default defineNuxtConfig({
     locales: ["en", "de"],
     defaultLocale: "en",
     vueI18n: {
-      legacy: false,
-      locale: "en",
+      fallbackLocale: "en",
       messages: {
         en: translationsEn,
         de: translationsDe,

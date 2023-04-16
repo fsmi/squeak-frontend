@@ -30,6 +30,10 @@ import { useQuery } from "@vue/apollo-composable";
 import { computed } from "vue";
 import ExpandableUploadBody from "~/components/protocolsAdministration/ExpandableUploadBody.vue";
 import { graphql } from "~/model/generated/gql";
+import { Permission } from "~/model/generated/graphql";
+definePageMeta({
+  access: [Permission.ValidateData],
+});
 
 const { result } = useQuery(
   graphql(`

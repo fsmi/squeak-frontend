@@ -18,9 +18,8 @@
 
 <script setup lang="ts">
 import { Permission } from "~/model/generated/graphql";
-import type { AuthGuardPageMeta } from "~/utils/AuthGuard";
 
 definePageMeta({
   access: [Permission.QueryOrders],
-} as AuthGuardPageMeta);
+});
 </script>

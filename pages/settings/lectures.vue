@@ -90,8 +90,10 @@ import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import LectureLine from "~/components/lectureOverview/lectureLine.vue";
 import { graphql } from "~/model/generated";
-import { Lecture } from "~/model/generated/graphql";
-
+import { Lecture, Permission } from "~/model/generated/graphql";
+definePageMeta({
+  access: [Permission.CreateData, Permission.ValidateData],
+});
 const { $toast } = useNuxtApp();
 const lectureFilter = ref<string>("");
 const { result } = useQuery(
