@@ -7,24 +7,42 @@
       max-width="40"
       contain
       color="surface"
-      @click="() => navigateTo(localePath('/'))"
+      @click="
+        () =>
+          navigateTo('https://www.fsmi.uni-karlsruhe.de', { external: true })
+      "
     />
     <v-app-bar-title class="pointer" @click="() => navigateTo(localePath('/'))">
       {{ $t("navbar.title") }}
     </v-app-bar-title>
     <v-spacer />
-    <v-btn :to="localePath('/return-deposit')">
-      {{ $t("navbar.protocolReturnLink") }}
-    </v-btn>
     <v-btn :to="localePath('/')" :prepend-icon="mdiFileDocumentOutline">
       {{ $t("navbar.examSelectionLink") }}
     </v-btn>
-    <v-btn :to="localePath('/orders')"> {{ $t("navbar.preorderLink") }} </v-btn>
+    <v-btn :to="localePath('/orders')" :prepend-icon="mdiBookmarkOutline">
+      {{ $t("navbar.preorderLink") }}
+    </v-btn>
+    <v-btn
+      :to="localePath('/return-deposit')"
+      :prepend-icon="mdiFileUploadOutline"
+    >
+      {{ $t("navbar.protocolReturnLink") }}
+    </v-btn>
     <v-btn :icon="mdiCog" :to="localePath('/settings')" />
-    <v-btn v-if="!actor?.user" :to="localePath('/login')" variant="outlined">
+    <v-btn
+      v-if="!actor?.user"
+      :to="localePath('/login')"
+      variant="outlined"
+      :prepend-icon="mdiLogin"
+    >
       {{ $t("navbar.loginBtn") }}
     </v-btn>
-    <v-btn v-if="!!actor?.user" variant="outlined" @click="logout">
+    <v-btn
+      v-if="!!actor?.user"
+      variant="outlined"
+      @click="logout"
+      :prepend-icon="mdiLogout"
+    >
       {{ actor.user.displayName }} - {{ $t("navbar.logoutBtn") }}
     </v-btn>
   </v-app-bar>
@@ -32,7 +50,14 @@
 
 <script setup lang="ts">
 import { navigateTo, useNuxtApp } from "#app";
-import { mdiCog, mdiFileDocumentOutline } from "@mdi/js";
+import {
+  mdiBookmarkOutline,
+  mdiCog,
+  mdiFileDocumentOutline,
+  mdiFileUploadOutline,
+  mdiLogin,
+  mdiLogout,
+} from "@mdi/js";
 
 const { $auth } = useNuxtApp();
 const { logout, actor } = $auth;
