@@ -2,7 +2,7 @@
   <v-app-bar id="navbar" color="primary">
     <v-img
       class="mx-2 pointer"
-      src="/img/logo-no-text.svg"
+      src="img/logo-no-text.svg"
       max-height="40"
       max-width="40"
       contain
