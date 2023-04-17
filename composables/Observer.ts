@@ -94,7 +94,7 @@ export class Observable<T> {
  */
 export class StoredObservable<T> extends Observable<T> {
   #key: string;
-  #storage: () => Storage;
+  #storage: () => Storage | undefined;
 
   /**
    * @param key The key used to store the observed value in the storage.
@@ -104,16 +104,46 @@ export class StoredObservable<T> extends Observable<T> {
    */
   public constructor(
     key: string,
-    storage: () => Storage,
-    extractData: (value: T) => string,
-    buildFromData: (data: string | null) => T
+    initial: T,
+    storage: () => Storage | undefined,
+    buildFromLoadedData: (loaded: any) => T,
+    extractData: (value: T) => any
   ) {
     const st = storage();
-    const saved = st?.getItem(key);
-    super(buildFromData(saved));
+    const saved = st?.getItem(key) ?? undefined;
+    if (saved == undefined) {
+      super(initial);
+    } else {
+      const init: T = JSON.parse(saved, (key, entry) => {
+        if (typeof entry === "object" && entry !== null) {
+          if (entry.dataType === "Map") {
+            return new Map(entry.value);
+          }
+        }
+        return entry;
+      });
+      super(buildFromLoadedData(init));
+    }
+
     this.#storage = storage;
     super.attach((value) => {
-      this.#storage().setItem(this.#key, extractData(value));
+      const storage = this.#storage();
+      if (storage == undefined) {
+        return;
+      }
+      storage.setItem(
+        this.#key,
+        JSON.stringify(extractData(value), (key, entry) => {
+          if (entry instanceof Map) {
+            return {
+              dataType: "Map",
+              value: [...entry],
+            };
+          } else {
+            return entry;
+          }
+        })
+      );
     });
     this.#key = key;
   }

@@ -41,6 +41,9 @@
       "semesterColumnLabel": "Semester"
     }
   },
+  "cart": {
+    "title": "Cart"
+  },
   "footer": {
     "copyrightText": "Fachschaft Mathematik/Informatik at KIT",
     "imprintLink": "Imprint",

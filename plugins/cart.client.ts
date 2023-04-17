@@ -1,6 +1,7 @@
-import { defineNuxtPlugin, useState } from "#app";
 import { Ref } from "nuxt/dist/app/compat/capi";
 import { StoredObservable } from "~/composables/Observer";
+import { Deposit, Document } from "~/model/generated/graphql";
+import { DeepPick } from "~/utils/DeepPick";
 
 const CART_KEY = "cartSelection";
 
@@ -15,9 +16,25 @@ const CART_KEY = "cartSelection";
  * @author Patrick Schneider
  */
 
+export type PartialDocument = DeepPick<
+  Document,
+  | "id"
+  | "public"
+  | "rating"
+  | "downloadable"
+  | "file"
+  | "semester"
+  | "numPages"
+  | "type"
+  | "examiners.displayName"
+  | "lectures.displayName"
+>;
+
+export type PartialDeposit = Pick<Deposit, "id" | "tag" | "value">;
+
 interface CartInterior {
-  documents: string[];
-  deposits: string[];
+  documents: Map<string, PartialDocument>;
+  deposits: Map<string, PartialDeposit>;
   orders: string[];
 }
 
@@ -25,7 +42,11 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
   static #instance: Cart;
 
   private static default(): CartInterior {
-    return { documents: [], deposits: [], orders: [] };
+    return {
+      documents: new Map<string, PartialDocument>(),
+      deposits: new Map<string, PartialDeposit>(),
+      orders: [],
+    };
   }
 
   /**
@@ -39,63 +60,70 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
   private constructor() {
     super(
       CART_KEY,
-      () => window.localStorage,
-      (state) => JSON.stringify(state.value),
-      (data) =>
-        useState<CartInterior>(CART_KEY, () =>
-          data ? JSON.parse(data) : Cart.default()
-        )
+      ref(Cart.default()),
+      () => window?.localStorage,
+      (loadedValue) => ref(loadedValue),
+      (v) => v.value
     );
+
     Cart.#instance = this;
   }
 
   /**
    * Checks whether a given document is stored inside the cart.
-   * @param entry the document to be checked.
-   * @returns `true` iff the document is in the cart.
+   * @param id the document to be checked.
+   * @returns `true` if the document is in the cart.
    */
-  public hasDocument(entry: string): boolean {
-    return this.get().value.documents.includes(entry);
+  public hasDocument(id: string): boolean {
+    return this.get().value.documents.has(id);
   }
 
   /**
    * Add one or multiple documents to the cart.
    * @param entries the documents to be added.
    */
-  public addDocument(...entries: string[]) {
+  public addDocument(...documents: PartialDocument[]) {
     this.update((state) => {
-      state.value.documents.push(...entries);
+      documents.forEach((document) => {
+        state.value.documents.set(document.id, document);
+      });
+
+      this.set(state);
       return state;
     });
   }
 
   /**
    * Remove a single document.
-   * @param entry the document to be deleted.
+   * @param id the document to be deleted.
    */
-  public removeDocument(entry: string) {
+  public removeDocument(id: string) {
     this.update((state) => {
-      state.value.documents = state.value.documents.filter((e) => e != entry);
+      state.value.documents.delete(id);
+
       return state;
     });
   }
 
   /**
    * Checks whether a given document is stored inside the cart.
-   * @param entry the document to be checked.
-   * @returns `true` iff the document is in the cart.
+   * @param id the document to be checked.
+   * @returns `true` if the document is in the cart.
    */
-  public hasDeposit(entry: string): boolean {
-    return this.get().value.deposits.includes(entry);
+  public hasDeposit(id: string): boolean {
+    return this.get().value.deposits.has(id);
   }
 
   /**
    * Add one or multiple documents to the cart.
    * @param entries the documents to be added.
    */
-  public addDeposit(...entries: string[]) {
+  public addDeposit(...deposits: PartialDeposit[]) {
     this.update((state) => {
-      state.value.deposits.push(...entries);
+      deposits.forEach((deposit) => {
+        state.value.deposits.set(deposit.id, deposit);
+      });
+
       return state;
     });
   }
@@ -104,10 +132,10 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
    * Remove a single document.
    * @param entry the document to be deleted.
    */
-  public removeDeposit(entry?: string) {
+  public removeDeposit(id?: string) {
     this.update((state) => {
-      if (entry)
-        state.value.deposits = state.value.deposits.filter((e) => e != entry);
+      if (id != null) state.value.deposits.delete(id);
+
       return state;
     });
   }
@@ -127,7 +155,7 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
    * @param id the id which identifies the order.
    * @param documents all documents included in this order.
    */
-  public addOrder([id, documents]: [string, string[]]) {
+  public addOrder([id, documents]: [string, PartialDocument[]]) {
     this.update((interior) => {
       interior.value.orders.push(id);
       return interior;
@@ -138,7 +166,7 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
   /**
    * Checks whether a given order is stored inside the cart.
    * @param id the order to be checked.
-   * @returns `true` iff the order is in the cart.
+   * @returns `true` if the order is in the cart.
    */
   public hasOrder(id: string): boolean {
     return this.get()?.value.orders.includes(id) ?? false;

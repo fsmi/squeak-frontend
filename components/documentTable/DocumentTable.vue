@@ -52,7 +52,7 @@
                 :icon="mdiCart"
                 variant="flat"
                 rounded="pill"
-                @click="$useCart.addDocument(item.id)"
+                @click="$useCart.addDocument(item)"
               />
               <v-btn
                 v-else

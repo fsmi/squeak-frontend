@@ -4,13 +4,13 @@
     <v-table>
       <thead>
         <tr>
-          <th class="text-left">
+          <th>
             {{ $t("orders.ordersTable.tagColumnLabel") }}
           </th>
-          <th class="text-left">
+          <th>
             {{ $t("orders.ordersTable.lecturesColumnLabel") }}
           </th>
-          <th class="text-left">
+          <th>
             {{ $t("orders.ordersTable.tagColumnLabel") }}
           </th>
           <th />
@@ -53,10 +53,7 @@ import { mdiCart, mdiCartPlus } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
 import { graphql } from "~/model/generated";
-import {
-  getCombinedIds,
-  getCombinedNameString,
-} from "~/utils/DataParsingService";
+import { getCombinedNameString } from "~/utils/DataParsingService";
 
 const { $useCart } = useNuxtApp();
 const orderFilter = ref<string>("");
@@ -73,8 +70,19 @@ const { result, refetch } = useQuery(
           numPages
           documents {
             id
+            public
+            rating
+            downloadable
             file
             type
+            semester
+            numPages
+            examiners {
+              displayName
+            }
+            lectures {
+              displayName
+            }
           }
           lectures {
             id
@@ -94,14 +102,14 @@ function addOrderToCartOrReplace(orderId: string) {
   const order = orders.value.find((order) => order.id == orderId);
   if (order) {
     $useCart.clearCart();
-    $useCart.addOrder([orderId, getCombinedIds(order.documents)]);
+    $useCart.addOrder([orderId, order.documents]);
   }
 }
 
 function addOrderToCart(orderId: string) {
   const order = orders.value.find((order) => order.id == orderId);
   if (order) {
-    $useCart.addOrder([orderId, order.documents.map((doc) => doc.id)]);
+    $useCart.addOrder([orderId, order.documents]);
   }
 }
 </script>
