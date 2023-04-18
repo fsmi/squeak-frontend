@@ -13,10 +13,18 @@
       :menu-props="{ closeOnContentClick: true }"
       @update:model-value="emitFilterValues()"
     >
+      <template #item="{ props, item }">
+        <v-list-item
+          v-bind="props"
+          :prepend-icon="getIcon(item.raw)"
+          :title="item.raw.name"
+          :subtitle="item.raw.alias"
+        />
+      </template>
       <template #chip="{ props, item }">
         <v-chip v-bind="props" :color="getColor(item.raw)">
           <v-icon :icon="getIcon(item.raw)" />
-          {{ item.title }}
+          {{ item.raw.name }}
         </v-chip>
       </template>
     </v-autocomplete>
@@ -119,15 +127,23 @@ const TagQuery = graphql(`
 `);
 const emitFilterValues = () => {
   const result: DocumentFilter[] = [];
-  const lectureIds = selectedTags.value
-    .filter((x) => x.type === SearchOptionType.Lecture)
-    .map((x) => x.value);
+  const lectureIds = [
+    ...new Set(
+      selectedTags.value
+        .filter((x) => x.type === SearchOptionType.Lecture)
+        .map((x) => x.id)
+    ),
+  ];
   if (lectureIds.length !== 0) {
     result.push({ lectureIds: lectureIds });
   }
-  const examinerIds = selectedTags.value
-    .filter((x) => x.type === SearchOptionType.Examiner)
-    .map((x) => x.value);
+  const examinerIds = [
+    ...new Set(
+      selectedTags.value
+        .filter((x) => x.type === SearchOptionType.Examiner)
+        .map((x) => x.id)
+    ),
+  ];
   if (examinerIds.length !== 0) {
     result.push({ examinerIds: examinerIds });
   }

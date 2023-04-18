@@ -1,11 +1,12 @@
-import { AutocompleteOption } from "~/utils/autocomplete";
-
 export enum SearchOptionType {
   Examiner = "Examiner",
   Lecture = "Lecture",
 }
 
-export type TagSearchOption = AutocompleteOption & {
+export type TagSearchOption = {
+  name: string;
+  id: string;
+  alias?: string;
   type: SearchOptionType;
 };
 
@@ -30,15 +31,14 @@ export const getTagsFromLecture = (
 ): TagSearchOption[] => {
   return [
     {
-      title: lecture.displayName,
       name: lecture.displayName,
-      value: lecture.id,
+      id: lecture.id,
       type: SearchOptionType.Lecture,
     },
     ...lecture.aliases.map((alias) => ({
-      title: alias,
       name: alias,
-      value: lecture.id,
+      alias: lecture.displayName,
+      id: lecture.id,
       type: SearchOptionType.Lecture,
     })),
   ];
@@ -56,9 +56,8 @@ export const getTagsFromExaminers = (
   examiners: ExaminerTagData[]
 ): TagSearchOption[] => {
   return examiners.map((examiner) => ({
-    title: examiner.displayName,
     name: examiner.displayName,
-    value: examiner.id,
+    id: examiner.id,
     type: SearchOptionType.Examiner,
   }));
 };
