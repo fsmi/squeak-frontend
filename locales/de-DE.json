@@ -44,6 +44,12 @@
   "cart": {
     "title": "Warenkorb"
   },
+  "error": {
+    "hint": "Gehe zurück zur {0}.",
+    "homePage": "Startseite",
+    "notFound": "Seite nicht gefunden",
+    "serverError": "Ein Fehler ist aufgetreten"
+  },
   "footer": {
     "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
     "imprintLink": "Impressum",
