@@ -7,6 +7,11 @@ import { graphql } from "~/model/generated";
 import { Actor, LoginMutation, Permission } from "~/model/generated/graphql";
 
 export default defineNuxtPlugin((nuxtApp) => {
+  // $t is not available in this context, so we have to access it through $i18n.
+  // https://stackoverflow.com/a/57749219
+  // https://nuxt.com/docs/guide/directory-structure/plugins#typing-plugins
+  const $t = useNuxtApp().$i18n.t;
+
   const actor = useCookie<Omit<Actor, "__typename">>("userData", {
     maxAge: secondsInADay * useRuntimeConfig().daysAuthCookieValid,
   });
@@ -19,7 +24,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     if (!data) {
       nuxtApp.$toast.error(
-        nuxtApp.$t("page.loginFlow.serverUnreachableMessage")
+        $t("page.loginFlow.serverUnreachableMessage")
       );
       return Promise.reject();
     } else if (data.__typename === "Credentials") {
@@ -27,7 +32,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       nuxtApp.$apolloHelpers.onLogin(token);
       actor.value = { user: data.user, permissions: data.permissions };
       nuxtApp.$toast.success(
-        nuxtApp.$t("page.loginFlow.loginSuccessfulMessage")
+        $t("page.loginFlow.loginSuccessfulMessage")
       );
       return Promise.resolve();
     } else {
@@ -40,7 +45,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     nuxtApp.$apolloHelpers.onLogout();
     actor.value = await fetchDefaultActor();
     nuxtApp.$toast.success(
-      nuxtApp.$t("page.loginFlow.logoutSuccessfulMessage")
+      $t("page.loginFlow.logoutSuccessfulMessage")
     );
   };
 
