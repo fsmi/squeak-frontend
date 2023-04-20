@@ -3,6 +3,7 @@ export const getCombinedNameString = (
 ): string =>
   array
     ?.map((entry) => entry.displayName)
+    .filter((entry, i, self) => i === self.indexOf(entry))
     .sort()
     .join(", ") || "";
 
