@@ -37,7 +37,7 @@
       "enumerationColumnLabel": "#",
       "examinersColumnLabel": "Examiner",
       "lecturesColumnLabel": "Lectures",
-      "pageCountColumnLabel": "Page count",
+      "pageCountColumnLabel": "Pages",
       "semesterColumnLabel": "Semester"
     }
   },

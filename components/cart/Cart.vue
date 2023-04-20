@@ -26,11 +26,6 @@
                 </th>
                 <th>
                   {{
-                    $t("documentSelection.documentTable.semesterColumnLabel")
-                  }}
-                </th>
-                <th>
-                  {{
                     $t("documentSelection.documentTable.pageCountColumnLabel")
                   }}
                 </th>
@@ -47,9 +42,6 @@
                 </td>
                 <td>
                   {{ getCombinedNameString(document.examiners) }}
-                </td>
-                <td>
-                  {{ document.semester }}
                 </td>
                 <td>
                   {{ document.numPages }}
