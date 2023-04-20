@@ -7,12 +7,9 @@
       max-width="40"
       contain
       color="surface"
-      @click="
-        () =>
-          navigateTo('https://www.fsmi.uni-karlsruhe.de', { external: true })
-      "
+      @click="navigateTo(localePath('/'))"
     />
-    <v-app-bar-title class="pointer" @click="() => navigateTo(localePath('/'))">
+    <v-app-bar-title class="pointer" @click="navigateTo(localePath('/'))">
       {{ $t("navbar.title") }}
     </v-app-bar-title>
     <v-spacer />
