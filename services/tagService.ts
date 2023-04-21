@@ -1,3 +1,5 @@
+import { Examiner, Lecture } from "~/model/generated/graphql";
+
 export enum SearchOptionType {
   Examiner = "Examiner",
   Lecture = "Lecture",
@@ -6,7 +8,7 @@ export enum SearchOptionType {
 export type TagSearchOption = {
   name: string;
   id: string;
-  alias?: string;
+  aliases?: string[];
   type: SearchOptionType;
 };
 
@@ -15,41 +17,19 @@ export interface TagData {
   lectures: LectureTagData[];
 }
 
-interface LectureTagData {
-  id: string;
-  displayName: string;
-  aliases: string[];
-}
+type LectureTagData = Pick<Lecture, "id" | "displayName" | "aliases">;
 
-interface ExaminerTagData {
-  id: string;
-  displayName: string;
-}
-
-export const getTagsFromLecture = (
-  lecture: LectureTagData
-): TagSearchOption[] => {
-  return [
-    {
-      name: lecture.displayName,
-      id: lecture.id,
-      type: SearchOptionType.Lecture,
-    },
-    ...lecture.aliases.map((alias) => ({
-      name: alias,
-      alias: lecture.displayName,
-      id: lecture.id,
-      type: SearchOptionType.Lecture,
-    })),
-  ];
-};
+type ExaminerTagData = Pick<Examiner, "id" | "displayName">;
 
 export const getTagsFromLectures = (
   lectures: LectureTagData[]
 ): TagSearchOption[] => {
-  return lectures.flatMap((lecture) => {
-    return getTagsFromLecture(lecture);
-  });
+  return lectures.map((lecture) => ({
+    name: lecture.displayName,
+    id: lecture.id,
+    type: SearchOptionType.Lecture,
+    aliases: lecture.aliases,
+  }));
 };
 
 export const getTagsFromExaminers = (

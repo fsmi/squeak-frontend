@@ -8,6 +8,7 @@
       item-title="name"
       item-value="id"
       multiple
+      :filter-keys="['value.name', 'value.aliases']"
       return-object
       :items="tags"
       :menu-props="{ closeOnContentClick: true }"
@@ -18,7 +19,7 @@
           v-bind="props"
           :prepend-icon="getIcon(item.raw)"
           :title="item.raw.name"
-          :subtitle="item.raw.alias"
+          :subtitle="item.raw.aliases?.join(', ')"
         />
       </template>
       <template #chip="{ props, item }">
