@@ -2,6 +2,7 @@
   <v-form>
     <v-autocomplete
       v-if="!loading"
+      ref="TagFilter"
       v-model="selectedTags"
       chips
       closable-chips
@@ -12,7 +13,13 @@
       return-object
       :items="tags"
       :menu-props="{ closeOnContentClick: true }"
-      @update:model-value="emitFilterValues()"
+      @update:model-value="
+        () => {
+          emitFilterValues();
+          //@ts-ignore
+          $refs.TagFilter.search = '';
+        }
+      "
     >
       <template #item="{ props, item }">
         <v-list-item
