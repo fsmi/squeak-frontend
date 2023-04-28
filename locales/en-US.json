@@ -45,7 +45,7 @@
     "title": "Cart"
   },
   "error": {
-    "hint": "You can go back to the {0}.",
+    "hint": "You can go back to the {link}.",
     "homePage": "Home page",
     "notFound": "Page not found",
     "serverError": "An error occurred"

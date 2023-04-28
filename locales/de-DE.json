@@ -45,7 +45,7 @@
     "title": "Warenkorb"
   },
   "error": {
-    "hint": "Gehe zurück zur {0}.",
+    "hint": "Gehe zurück zur {link}.",
     "homePage": "Startseite",
     "notFound": "Seite nicht gefunden",
     "serverError": "Ein Fehler ist aufgetreten"

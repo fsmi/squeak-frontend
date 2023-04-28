@@ -11,7 +11,9 @@
             </h1>
             <h1 v-else>{{ $t("error.serverError") }}</h1>
             <i18n-t keypath="error.hint" tag="p">
-              <NuxtLink to="/">{{ $t("error.homePage") }}</NuxtLink>
+              <template v-slot:link>
+                <NuxtLink to="/">{{ $t("error.homePage") }}</NuxtLink>
+              </template>
             </i18n-t>
           </v-col>
         </v-row>
