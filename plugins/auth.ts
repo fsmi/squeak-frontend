@@ -23,17 +23,13 @@ export default defineNuxtPlugin((nuxtApp) => {
     const data = res.data?.login;
 
     if (!data) {
-      nuxtApp.$toast.error(
-        $t("page.loginFlow.serverUnreachableMessage")
-      );
+      nuxtApp.$toast.error($t("page.loginFlow.serverUnreachableMessage"));
       return Promise.reject();
     } else if (data.__typename === "Credentials") {
       const token = data.token;
       nuxtApp.$apolloHelpers.onLogin(token);
       actor.value = { user: data.user, permissions: data.permissions };
-      nuxtApp.$toast.success(
-        $t("page.loginFlow.loginSuccessfulMessage")
-      );
+      nuxtApp.$toast.success($t("page.loginFlow.loginSuccessfulMessage"));
       return Promise.resolve();
     } else {
       nuxtApp.$toast.error(data.errorCode + " - " + data.msg);
@@ -44,9 +40,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const logout = async () => {
     nuxtApp.$apolloHelpers.onLogout();
     actor.value = await fetchDefaultActor();
-    nuxtApp.$toast.success(
-      $t("page.loginFlow.logoutSuccessfulMessage")
-    );
+    nuxtApp.$toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
   };
 
   const fetchDefaultActor = async () =>
