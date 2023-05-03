@@ -50,6 +50,9 @@ export default defineNuxtPlugin((nuxtApp) => {
         },
       },
     },
+    display: {
+      mobileBreakpoint: 'md'
+    }
   });
   nuxtApp.vueApp.use(vuetify);
 });
