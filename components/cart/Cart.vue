@@ -1,16 +1,16 @@
 <template>
   <ClientOnly>
     <div>
-      <h2 class="pa-3">{{ $t("cart.title") }}</h2>
       <v-card
         v-for="group in groupedDocuments"
         :key="group.name"
+        variant="outlined"
         :title="group.name"
         :subtitle="$t(DocumentTypeToLocalizationId[group.type])"
-        class="mb-12"
+        class="ma-2 rounded-lg"
       >
         <v-card-text>
-          <v-table>
+          <v-table class="bg-transparent">
             <thead>
               <tr>
                 <th>#</th>
@@ -46,10 +46,11 @@
                 <td>
                   {{ document.numPages }}
                 </td>
-                <td>
+                <td class="d-flex justify-end">
                   <v-btn
                     :icon="mdiCartRemove"
-                    variant="flat"
+                    variant="plain"
+                    class="text-error"
                     @click="$useCart.removeDocument(document.id)"
                   />
                 </td>

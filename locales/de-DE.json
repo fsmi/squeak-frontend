@@ -43,7 +43,10 @@
     }
   },
   "cart": {
-    "title": "Warenkorb"
+    "title": "Warenkorb",
+    "empty": "Du hast keine Prüfungen im Einkaufswagen",
+    "backToSelection": "Einkaufen!",
+    "showCartButtonText": "Warenkorb öffnen"
   },
   "error": {
     "hint": "Gehe zurück zur {link}.",

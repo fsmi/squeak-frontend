@@ -43,7 +43,10 @@
     }
   },
   "cart": {
-    "title": "Cart"
+    "title": "Cart",
+    "empty": "You have no items in your cart yet",
+    "backToSelection": "Go shopping!",
+    "showCartButtonText": "Show cart"
   },
   "error": {
     "hint": "You can go back to the {link}.",

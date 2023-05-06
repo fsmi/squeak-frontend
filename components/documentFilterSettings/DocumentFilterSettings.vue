@@ -4,6 +4,7 @@
       v-if="!loading"
       ref="TagFilter"
       v-model="selectedTags"
+      variant="outlined"
       chips
       closable-chips
       item-title="name"
@@ -36,60 +37,69 @@
         </v-chip>
       </template>
     </v-autocomplete>
-    <div style="display: flex; column-gap: 24px">
-      <div>
-        <v-checkbox
+    <div>
+      <v-chip-group
+        v-model="selectedDocTypes"
+        multiple
+        selected-class="text-primary"
+        @update:model-value="emitFilterValues()"
+      >
+        <v-chip
           v-for="docType in Object.values(DocumentType)"
           :key="docType"
-          v-model="selectedDocTypes"
           hide-details
-          :label="$t(DocumentTypeToLocalizationId[docType])"
-          density="compact"
+          :text="$t(DocumentTypeToLocalizationId[docType])"
           :prepend-icon="DocumentTypeToIcon[docType]"
           :value="docType"
-          @update:model-value="emitFilterValues()"
         />
-      </div>
-      <div>
-        <v-checkbox
+      </v-chip-group>
+      <v-chip-group
+        v-model="selectedOtherFilters"
+        multiple
+        selected-class="text-primary"
+        @update:model-value="emitFilterValues()"
+      >
+        <v-chip
           v-if="$auth.hasPermission(Permission.QueryNonPublicDocuments)"
-          v-model="otherFilters.showHidden"
+          key="hidden"
+          :value="OtherFilters.ShowHidden"
           hide-details
-          density="compact"
           :prepend-icon="mdiEyeOff"
-          :label="
+          :text="
             $t('documentSelection.documentFilterSettings.hiddenDocumentsLabel')
           "
-          @update:model-value="emitFilterValues()"
-        />
-        <v-checkbox
-          v-model="otherFilters.onlyDownloadable"
+        ></v-chip>
+        <v-chip
+          key="downloadable"
+          :value="OtherFilters.OnlyDownloadable"
           hide-details
-          density="compact"
           :prepend-icon="mdiDownload"
-          :label="
+          :text="
             $t(
               'documentSelection.documentFilterSettings.downloadableDocumentsLabel'
             )
           "
-          @update:model-value="emitFilterValues()"
         />
-        <v-checkbox
-          v-model="otherFilters.onlyExcellent"
+        <v-chip
+          key="excellent"
+          :value="OtherFilters.OnlyExcellent"
           hide-details
-          density="compact"
           :prepend-icon="mdiSeal"
-          :label="
+          :text="
             $t('documentSelection.documentFilterSettings.ratingExcellentLabel')
           "
-          @update:model-value="emitFilterValues()"
         />
-      </div>
+      </v-chip-group>
     </div>
   </v-form>
 </template>
 
 <script setup lang="ts">
+enum OtherFilters {
+  OnlyDownloadable = "OnlyDownloadable",
+  OnlyExcellent = "OnlyExcellent",
+  ShowHidden = "ShowHidden",
+}
 import {
   mdiAccount,
   mdiDownload,
@@ -158,13 +168,13 @@ const emitFilterValues = () => {
   if (selectedDocTypes.value.length !== 0) {
     result.push({ documentType: selectedDocTypes.value });
   }
-  if (!otherFilters.value.showHidden) {
+  if (!selectedOtherFilters.value.includes(OtherFilters.ShowHidden)) {
     result.push({ public: true });
   }
-  if (otherFilters.value.onlyDownloadable) {
+  if (selectedOtherFilters.value.includes(OtherFilters.OnlyDownloadable)) {
     result.push({ downloadable: true });
   }
-  if (otherFilters.value.onlyExcellent) {
+  if (selectedOtherFilters.value.includes(OtherFilters.OnlyExcellent)) {
     result.push({ rating: [Rating.Excellent] });
   }
   console.log(result);
@@ -177,11 +187,8 @@ const tags = computed(() =>
 );
 const selectedDocTypes: Ref<DocumentType[]> = ref([]);
 const selectedTags: Ref<TagSearchOption[]> = ref([]);
-const otherFilters: Ref<{
-  showHidden: boolean;
-  onlyDownloadable: boolean;
-  onlyExcellent: boolean;
-}> = ref({ showHidden: false, onlyDownloadable: false, onlyExcellent: false });
+
+const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
 
 const getIcon = (tag: TagSearchOption) => {
   const iconFromTag: { [tagType in SearchOptionType]: string } = {
