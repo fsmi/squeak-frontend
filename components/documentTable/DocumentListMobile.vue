@@ -44,6 +44,7 @@
           :icon="mdiDownload"
           :href="item.file"
           target="_blank"
+          @click.stop
         />
         <v-btn
           v-if="item.file"
@@ -52,11 +53,13 @@
           :icon="mdiEye"
           :href="item.file"
           target="_blank"
+          @click.stop
         />
         <v-btn
           density="compact"
           :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
           :icon="mdiSquareEditOutline"
+          @click.stop
         />
         <v-btn
           v-if="!$useCart.hasDocument(item.id)"
@@ -64,6 +67,7 @@
           density="compact"
           :icon="mdiCart"
           @click="$useCart.addDocument(item)"
+          @click.stop
         />
         <v-btn
           v-else
@@ -72,6 +76,7 @@
           density="compact"
           :icon="mdiCartRemove"
           @click="$useCart.removeDocument(item.id)"
+          @click.stop
         />
       </v-card-actions>
     </v-list-item>
