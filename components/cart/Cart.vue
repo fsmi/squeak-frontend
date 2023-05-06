@@ -5,10 +5,14 @@
         v-for="group in groupedDocuments"
         :key="group.name"
         variant="outlined"
-        :title="group.name"
-        :subtitle="$t(DocumentTypeToLocalizationId[group.type])"
         class="ma-2 rounded-lg"
       >
+        <v-card-title class="text-wrap">
+          {{ group.name }}
+        </v-card-title>
+        <v-card-subtitle>
+          {{ $t(DocumentTypeToLocalizationId[group.type]) }}
+        </v-card-subtitle>
         <v-list class="bg-transparent ma-0">
           <v-list-item
             v-for="(document, index) in group.documents"
