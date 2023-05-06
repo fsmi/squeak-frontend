@@ -1,0 +1,160 @@
+<template>
+  <v-list density="compact">
+    <v-list-item
+      v-for="item in documents"
+      :variant="$useCart.hasDocument(item.id) ? 'tonal' : 'text'"
+      :key="item.id"
+      :class="{
+        'public-doc': !item.public,
+      }"
+      class="rounded-lg mb-1"
+      @click="toggleCartItem(item)"
+    >
+      <v-list-item-title class="text-wrap">
+        {{ getCombinedNameString(item.lectures) }}
+        &centerdot;
+        {{ getCombinedNameString(item.examiners) }}
+      </v-list-item-title>
+      <v-list-item-subtitle class="mb-0 pb-0">
+        <v-icon :icon="DocumentTypeToIcon[item.type]" />
+        <v-icon
+          v-if="item.rating === Rating.Excellent"
+          large
+          color="yellow darken-2"
+          :icon="mdiSeal"
+        />
+        <v-icon
+          v-else-if="item.rating === Rating.NeedsImprovement"
+          large
+          color="red darken-2"
+          :icon="mdiThumbDown"
+        />
+        &centerdot;
+        {{ item.semester }}
+        &centerdot;
+        {{ item.numPages }}
+        {{ $t("documentSelection.documentTable.pageCountColumnLabel") }}
+      </v-list-item-subtitle>
+      <v-card-actions class="mt-1 pt-0">
+        <v-spacer />
+        <v-btn
+          v-if="item.downloadable && item.file"
+          density="compact"
+          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          :icon="mdiDownload"
+          :href="item.file"
+          target="_blank"
+        />
+        <v-btn
+          v-if="item.file"
+          density="compact"
+          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          :icon="mdiEye"
+          :href="item.file"
+          target="_blank"
+        />
+        <v-btn
+          density="compact"
+          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          :icon="mdiSquareEditOutline"
+        />
+        <v-btn
+          v-if="!$useCart.hasDocument(item.id)"
+          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          density="compact"
+          :icon="mdiCart"
+          @click="$useCart.addDocument(item)"
+        />
+        <v-btn
+          v-else
+          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          class="text-error"
+          density="compact"
+          :icon="mdiCartRemove"
+          @click="$useCart.removeDocument(item.id)"
+        />
+      </v-card-actions>
+    </v-list-item>
+  </v-list>
+</template>
+
+<script setup lang="ts">
+import {
+  mdiCart,
+  mdiCartRemove,
+  mdiDownload,
+  mdiEye,
+  mdiSeal,
+  mdiSquareEditOutline,
+  mdiThumbDown,
+} from "@mdi/js";
+import { useQuery } from "@vue/apollo-composable";
+import { watch } from "vue";
+import { graphql } from "~/model/generated";
+import { DocumentFilter, Rating } from "~/model/generated/graphql";
+import { PartialDocument } from "~/plugins/cart.client";
+import { getCombinedNameString } from "~/utils/DataParsingService";
+import { DocumentTypeToIcon } from "~/utils/DocumentType";
+
+const { $useCart } = useNuxtApp();
+
+const props = defineProps({
+  filterData: {
+    type: Object as () => DocumentFilter[],
+    required: true,
+  },
+});
+
+const { result, refetch } = useQuery(
+  graphql(`
+    query documentData($filters: [DocumentFilter!]!) {
+      documents(cursor: null, filters: $filters) {
+        results {
+          id
+          type
+          lectures {
+            displayName
+          }
+          examiners {
+            displayName
+          }
+          numPages
+          semester
+          rating
+          downloadable
+          file
+          public
+        }
+      }
+    }
+  `),
+  {
+    filters: props.filterData,
+  }
+);
+watch(
+  () => props.filterData,
+  () => {
+    refetch({ filters: props.filterData });
+  }
+);
+const documents = computed(() => result.value?.documents.results || []);
+
+function toggleCartItem(item: PartialDocument) {
+  if ($useCart.hasDocument(item.id)) {
+    $useCart.removeDocument(item.id);
+  } else {
+    $useCart.addDocument(item);
+  }
+}
+</script>
+
+<style scoped>
+.public-doc {
+  background-color: #fcf8e3;
+}
+
+.public-doc:hover {
+  background-color: #faf2cc !important;
+}
+</style>
