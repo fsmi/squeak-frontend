@@ -5,6 +5,11 @@
       ref="TagFilter"
       v-model="selectedTags"
       variant="outlined"
+      :placeholder="
+        $t(
+          'documentSelection.documentFilterSettings.documentFilterComboboxPlaceholder'
+        )
+      "
       chips
       closable-chips
       item-title="name"

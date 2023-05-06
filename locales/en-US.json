@@ -29,6 +29,7 @@
   },
   "documentSelection": {
     "documentFilterSettings": {
+      "documentFilterComboboxPlaceholder": "Search Lectures and Examiners",
       "downloadableDocumentsLabel": "Only downloadable",
       "hiddenDocumentsLabel": "Show hidden",
       "ratingExcellentLabel": "Only excellent"

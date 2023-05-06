@@ -29,6 +29,7 @@
   },
   "documentSelection": {
     "documentFilterSettings": {
+      "documentFilterComboboxPlaceholder": "Prüfungen oder PrüferInnen suchen",
       "downloadableDocumentsLabel": "Nur downloadbar",
       "hiddenDocumentsLabel": "Verstechte Zeigen",
       "ratingExcellentLabel": "Nur gute"
