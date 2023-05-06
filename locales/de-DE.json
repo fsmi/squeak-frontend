@@ -44,7 +44,7 @@
   },
   "cart": {
     "title": "Warenkorb",
-    "empty": "Du hast keine Prüfungen im Einkaufswagen",
+    "empty": "Dein Einkaufswagen ist leer.",
     "backToSelection": "Einkaufen!",
     "showCartButtonText": "Warenkorb öffnen"
   },
