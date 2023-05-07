@@ -1,7 +1,7 @@
 <template>
-  <ClientOnly>
-    <v-container id="container" class="ma-0 pa-0" fluid>
-      <v-row justify="space-around" class="ma-0 pa-0">
+  <v-container id="container" class="ma-0 pa-0" fluid>
+    <v-row justify="space-around" class="ma-0 pa-0">
+      <ClientOnly>
         <v-col class="px-0 mx-0" :class="{ 'pt-0': mobile }" sm="12" md="7">
           <DocumentSelectionCard />
         </v-col>
@@ -15,9 +15,9 @@
           class="position-fixed"
           style="z-index: 99; right: 20px; bottom: 40px"
         />
-      </v-row>
-    </v-container>
-  </ClientOnly>
+      </ClientOnly>
+    </v-row>
+  </v-container>
 </template>
 
 <script setup lang="ts">
