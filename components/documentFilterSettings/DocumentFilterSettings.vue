@@ -6,7 +6,7 @@
         ref="TagFilter"
         v-model="selectedTags"
         variant="outlined"
-        :placeholder="
+        :label="
           $t(
             'documentSelection.documentFilterSettings.documentFilterComboboxPlaceholder'
           )
