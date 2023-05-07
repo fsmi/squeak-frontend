@@ -40,7 +40,9 @@
       "examinersColumnLabel": "Examiner",
       "lecturesColumnLabel": "Lectures",
       "pageCountColumnLabel": "Pages",
-      "semesterColumnLabel": "Semester"
+      "semesterColumnLabel": "Semester",
+      "excellent": "Excellent",
+      "needsImprovement": "Needs improvement"
     }
   },
   "cart": {

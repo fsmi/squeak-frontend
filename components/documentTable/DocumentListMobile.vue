@@ -1,88 +1,92 @@
 <template>
-  <ClientOnly>
-    <v-list density="compact">
-      <v-list-item
-        v-for="item in documents"
-        :variant="$useCart?.hasDocument(item.id) ? 'tonal' : 'text'"
-        :key="item.id"
-        :class="{
-          'public-doc': !item.public,
-        }"
-        class="rounded-lg mb-1"
-        @click="toggleCartItem(item)"
-      >
-        <v-list-item-title class="text-wrap">
-          {{ getCombinedNameString(item.lectures) }}
-          &centerdot;
-          {{ getCombinedNameString(item.examiners) }}
-        </v-list-item-title>
-        <v-list-item-subtitle class="mb-0 pb-0">
-          <v-icon :icon="DocumentTypeToIcon[item.type]" />
-          <v-icon
-            v-if="item.rating === Rating.Excellent"
-            large
-            color="yellow darken-2"
-            :icon="mdiSeal"
-          />
-          <v-icon
-            v-else-if="item.rating === Rating.NeedsImprovement"
-            large
-            color="red darken-2"
-            :icon="mdiThumbDown"
-          />
-          &centerdot;
-          {{ item.semester }}
-          &centerdot;
-          {{ item.numPages }}
-          {{ $t("documentSelection.documentTable.pageCountColumnLabel") }}
-        </v-list-item-subtitle>
-        <v-card-actions class="mt-1 pt-0">
-          <v-spacer />
-          <v-btn
-            v-if="item.downloadable && item.file"
-            density="compact"
-            :variant="$useCart?.hasDocument(item.id) ? 'plain' : 'text'"
-            :icon="mdiDownload"
-            :href="item.file"
-            target="_blank"
-            @click.stop
-          />
-          <v-btn
-            v-if="item.file"
-            density="compact"
-            :variant="$useCart?.hasDocument(item.id) ? 'plain' : 'text'"
-            :icon="mdiEye"
-            :href="item.file"
-            target="_blank"
-            @click.stop
-          />
-          <v-btn
-            density="compact"
-            :variant="$useCart?.hasDocument(item.id) ? 'plain' : 'text'"
-            :icon="mdiSquareEditOutline"
-            @click.stop
-          />
-          <v-btn
-            v-if="!$useCart?.hasDocument(item.id)"
-            :variant="$useCart?.hasDocument(item.id) ? 'plain' : 'text'"
-            density="compact"
-            :icon="mdiCart"
-            @click="$useCart.addDocument(item)"
-            @click.stop
-          />
-          <v-btn
-            v-else
-            :variant="$useCart?.hasDocument(item.id) ? 'plain' : 'text'"
-            class="text-error"
-            density="compact"
-            :icon="mdiCartRemove"
-            @click="$useCart.removeDocument(item.id)"
-            @click.stop
-          />
-        </v-card-actions>
-      </v-list-item>
-    </v-list>
-  </ClientOnly>
+  <v-list density="compact">
+    <v-list-item
+      v-for="item in documents"
+      :variant="$useCart.hasDocument(item.id) ? 'tonal' : 'text'"
+      :key="item.id"
+      :class="{
+        'public-doc': !item.public,
+      }"
+      class="rounded-lg mb-1"
+      @click="toggleCartItem(item)"
+    >
+      <v-list-item-title class="text-wrap">
+        {{ getCombinedNameString(item.lectures) }}
+        &centerdot;
+        {{ getCombinedNameString(item.examiners) }}
+      </v-list-item-title>
+      <v-list-item-subtitle class="mb-0 pb-0">
+        <v-icon :icon="DocumentTypeToIcon[item.type]" />
+
+        &centerdot;
+        {{ item.semester }}
+        &centerdot;
+        {{ item.numPages }}
+        {{ $t("documentSelection.documentTable.pageCountColumnLabel") }}
+      </v-list-item-subtitle>
+      <v-card-actions class="mt-1 pl-0 ml-0 pt-0">
+        <v-chip
+          v-if="item.rating === Rating.Excellent"
+          label
+          variant="tonal"
+          large
+          color="yellow-darken-2"
+          :text="$t('documentSelection.documentTable.excellent')"
+          :prepend-icon="mdiSeal"
+        />
+        <v-chip
+          v-else-if="item.rating === Rating.NeedsImprovement"
+          label
+          large
+          color="red darken-2"
+          :prepend-icon="mdiThumbDown"
+          :text="$t('documentSelection.documentTable.needsImprovement')"
+        />
+        <v-spacer />
+        <v-btn
+          v-if="item.downloadable && item.file"
+          density="compact"
+          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          :icon="mdiDownload"
+          :href="item.file"
+          target="_blank"
+          @click.stop
+        />
+        <v-btn
+          v-if="item.file"
+          density="compact"
+          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          :icon="mdiEye"
+          :href="item.file"
+          target="_blank"
+          @click.stop
+        />
+        <v-btn
+          density="compact"
+          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          :icon="mdiSquareEditOutline"
+          @click.stop
+        />
+        <v-btn
+          v-if="!$useCart.hasDocument(item.id)"
+          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          density="compact"
+          :icon="mdiCart"
+          @click="$useCart.addDocument(item)"
+          @click.stop
+        />
+        <v-btn
+          v-else
+          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          class="text-error"
+          density="compact"
+          :icon="mdiCartRemove"
+          @click="$useCart.removeDocument(item.id)"
+          @click.stop
+        />
+      </v-card-actions>
+    </v-list-item>
+  </v-list>
 </template>
 
 <script setup lang="ts">

@@ -40,7 +40,9 @@
       "examinersColumnLabel": "Prüfer",
       "lecturesColumnLabel": "Vorlesung(en)",
       "pageCountColumnLabel": "Seiten",
-      "semesterColumnLabel": "Semester"
+      "semesterColumnLabel": "Semester",
+      "excellent": "Sehr gut",
+      "needsImprovement": "Weniger gut"
     }
   },
   "cart": {
