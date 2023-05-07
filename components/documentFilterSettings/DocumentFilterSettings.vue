@@ -1,102 +1,108 @@
 <template>
-  <v-form>
-    <v-autocomplete
-      v-if="!loading"
-      ref="TagFilter"
-      v-model="selectedTags"
-      variant="outlined"
-      :placeholder="
-        $t(
-          'documentSelection.documentFilterSettings.documentFilterComboboxPlaceholder'
-        )
-      "
-      chips
-      closable-chips
-      item-title="name"
-      item-value="id"
-      multiple
-      :filter-keys="['value.name', 'value.aliases']"
-      return-object
-      :items="tags"
-      :menu-props="{ closeOnContentClick: true }"
-      @update:model-value="
-        () => {
-          emitFilterValues();
-          //@ts-ignore
-          $refs.TagFilter.search = '';
-        }
-      "
-    >
-      <template #item="{ props, item }">
-        <v-list-item
-          v-bind="props"
-          :prepend-icon="getIcon(item.raw)"
-          :title="item.raw.name"
-          :subtitle="item.raw.aliases?.join(', ')"
-        />
-      </template>
-      <template #chip="{ props, item }">
-        <v-chip v-bind="props" :color="getColor(item.raw)">
-          <v-icon :icon="getIcon(item.raw)" />
-          {{ item.raw.name }}
-        </v-chip>
-      </template>
-    </v-autocomplete>
-    <div>
-      <v-chip-group
-        v-model="selectedDocTypes"
+  <ClientOnly>
+    <v-form>
+      <v-autocomplete
+        v-if="!loading"
+        ref="TagFilter"
+        v-model="selectedTags"
+        variant="outlined"
+        :placeholder="
+          $t(
+            'documentSelection.documentFilterSettings.documentFilterComboboxPlaceholder'
+          )
+        "
+        chips
+        closable-chips
+        item-title="name"
+        item-value="id"
         multiple
-        selected-class="text-primary"
-        @update:model-value="emitFilterValues()"
+        :filter-keys="['value.name', 'value.aliases']"
+        return-object
+        :items="tags"
+        :menu-props="{ closeOnContentClick: true }"
+        @update:model-value="
+          () => {
+            emitFilterValues();
+            //@ts-ignore
+            $refs.TagFilter.search = '';
+          }
+        "
       >
-        <v-chip
-          v-for="docType in Object.values(DocumentType)"
-          :key="docType"
-          hide-details
-          :text="$t(DocumentTypeToLocalizationId[docType])"
-          :prepend-icon="DocumentTypeToIcon[docType]"
-          :value="docType"
-        />
-      </v-chip-group>
-      <v-chip-group
-        v-model="selectedOtherFilters"
-        multiple
-        selected-class="text-primary"
-        @update:model-value="emitFilterValues()"
-      >
-        <v-chip
-          v-if="$auth.hasPermission(Permission.QueryNonPublicDocuments)"
-          key="hidden"
-          :value="OtherFilters.ShowHidden"
-          hide-details
-          :prepend-icon="mdiEyeOff"
-          :text="
-            $t('documentSelection.documentFilterSettings.hiddenDocumentsLabel')
-          "
-        ></v-chip>
-        <v-chip
-          key="downloadable"
-          :value="OtherFilters.OnlyDownloadable"
-          hide-details
-          :prepend-icon="mdiDownload"
-          :text="
-            $t(
-              'documentSelection.documentFilterSettings.downloadableDocumentsLabel'
-            )
-          "
-        />
-        <v-chip
-          key="excellent"
-          :value="OtherFilters.OnlyExcellent"
-          hide-details
-          :prepend-icon="mdiSeal"
-          :text="
-            $t('documentSelection.documentFilterSettings.ratingExcellentLabel')
-          "
-        />
-      </v-chip-group>
-    </div>
-  </v-form>
+        <template #item="{ props, item }">
+          <v-list-item
+            v-bind="props"
+            :prepend-icon="getIcon(item.raw)"
+            :title="item.raw.name"
+            :subtitle="item.raw.aliases?.join(', ')"
+          />
+        </template>
+        <template #chip="{ props, item }">
+          <v-chip v-bind="props" :color="getColor(item.raw)">
+            <v-icon :icon="getIcon(item.raw)" />
+            {{ item.raw.name }}
+          </v-chip>
+        </template>
+      </v-autocomplete>
+      <div>
+        <v-chip-group
+          v-model="selectedDocTypes"
+          multiple
+          selected-class="text-primary"
+          @update:model-value="emitFilterValues()"
+        >
+          <v-chip
+            v-for="docType in Object.values(DocumentType)"
+            :key="docType"
+            hide-details
+            :text="$t(DocumentTypeToLocalizationId[docType])"
+            :prepend-icon="DocumentTypeToIcon[docType]"
+            :value="docType"
+          />
+        </v-chip-group>
+        <v-chip-group
+          v-model="selectedOtherFilters"
+          multiple
+          selected-class="text-primary"
+          @update:model-value="emitFilterValues()"
+        >
+          <v-chip
+            v-if="$auth.hasPermission(Permission.QueryNonPublicDocuments)"
+            key="hidden"
+            :value="OtherFilters.ShowHidden"
+            hide-details
+            :prepend-icon="mdiEyeOff"
+            :text="
+              $t(
+                'documentSelection.documentFilterSettings.hiddenDocumentsLabel'
+              )
+            "
+          ></v-chip>
+          <v-chip
+            key="downloadable"
+            :value="OtherFilters.OnlyDownloadable"
+            hide-details
+            :prepend-icon="mdiDownload"
+            :text="
+              $t(
+                'documentSelection.documentFilterSettings.downloadableDocumentsLabel'
+              )
+            "
+          />
+          <v-chip
+            key="excellent"
+            :value="OtherFilters.OnlyExcellent"
+            hide-details
+            :prepend-icon="mdiSeal"
+            :text="
+              $t(
+                'documentSelection.documentFilterSettings.ratingExcellentLabel'
+              )
+            "
+          />
+        </v-chip-group>
+      </div>
+    </v-form>
+  </ClientOnly>
 </template>
 
 <script setup lang="ts">
