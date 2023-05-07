@@ -9,3 +9,8 @@
     <Footer />
   </v-app>
 </template>
+<style>
+html {
+    overflow-y: auto;
+}
+</style>

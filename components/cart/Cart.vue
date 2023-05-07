@@ -1,55 +1,50 @@
 <template>
-  <ClientOnly>
-    <div>
-      <v-card
-        v-for="group in groupedDocuments"
-        :key="group.name"
-        variant="outlined"
-        class="ma-2 rounded-lg"
-      >
-        <v-card-title class="text-wrap">
-          {{ group.name }}
-        </v-card-title>
-        <v-card-subtitle>
-          {{ $t(DocumentTypeToLocalizationId[group.type]) }}
-        </v-card-subtitle>
-        <v-list class="bg-transparent ma-0">
-          <v-list-item
-            v-for="(document, index) in group.documents"
-            :key="index"
-          >
-            <template #prepend>
-              <span class="mr-4">
-                {{ 1 + index }}
-              </span>
-            </template>
-            <v-list-item-title class="text-wrap">
-              {{
-                group.type === DocumentType.WrittenExam
-                  ? getCombinedNameString(document.lectures) + " &centerdot;"
-                  : ""
-              }}
-              {{ getCombinedNameString(document.examiners) }}
-            </v-list-item-title>
-            <v-list-item-subtitle class="mb-0 pb-0">
-              {{
-                document.numPages +
-                $t("documentSelection.documentTable.pageCountColumnLabel")
-              }}
-            </v-list-item-subtitle>
-            <template #append>
-              <v-btn
-                :icon="mdiCartRemove"
-                variant="plain"
-                class="text-error"
-                @click="$useCart.removeDocument(document.id)"
-              />
-            </template>
-          </v-list-item>
-        </v-list>
-      </v-card>
-    </div>
-  </ClientOnly>
+  <div>
+    <v-card
+      v-for="group in groupedDocuments"
+      :key="group.name"
+      variant="outlined"
+      class="ma-2 rounded-lg"
+    >
+      <v-card-title class="text-wrap">
+        {{ group.name }}
+      </v-card-title>
+      <v-card-subtitle>
+        {{ $t(DocumentTypeToLocalizationId[group.type]) }}
+      </v-card-subtitle>
+      <v-list class="bg-transparent ma-0">
+        <v-list-item v-for="(document, index) in group.documents" :key="index">
+          <template #prepend>
+            <span class="mr-4">
+              {{ 1 + index }}
+            </span>
+          </template>
+          <v-list-item-title class="text-wrap">
+            {{
+              group.type === DocumentType.WrittenExam
+                ? getCombinedNameString(document.lectures) + " &centerdot;"
+                : ""
+            }}
+            {{ getCombinedNameString(document.examiners) }}
+          </v-list-item-title>
+          <v-list-item-subtitle class="mb-0 pb-0">
+            {{
+              document.numPages +
+              $t("documentSelection.documentTable.pageCountColumnLabel")
+            }}
+          </v-list-item-subtitle>
+          <template #append>
+            <v-btn
+              :icon="mdiCartRemove"
+              variant="plain"
+              class="text-error"
+              @click="$useCart.removeDocument(document.id)"
+            />
+          </template>
+        </v-list-item>
+      </v-list>
+    </v-card>
+  </div>
 </template>
 
 <script setup lang="ts">
