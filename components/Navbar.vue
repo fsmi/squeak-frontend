@@ -72,7 +72,7 @@
             >
                     {{ $t("navbar.loginBtn") }}
                 </v-btn>
-            <v-list-item
+            <v-btn
                     v-if="!!actor?.user"
                     variant="tonal"
                     :append-icon="mdiLogout"
@@ -81,7 +81,7 @@
                     @click="logout"
             >
                     {{ actor.user.displayName }} - {{ $t("navbar.logoutBtn") }}
-                </v-list-item>
+                </v-btn>
     </v-list>
 
 </v-navigation-drawer>
