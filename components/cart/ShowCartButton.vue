@@ -40,7 +40,10 @@
           <v-btn
             variant="tonal"
             :prepend-icon="mdiCart"
-            @click="showCart = false"
+            @click="
+              showCart = false;
+              navigateTo({ path: '/' });
+            "
           >
             {{ $t("cart.backToSelection") }}
           </v-btn>
@@ -52,6 +55,7 @@
 </template>
 
 <script setup lang="ts">
+import { navigateTo } from "#app";
 import { mdiBee, mdiCart, mdiCartOutline, mdiClose } from "@mdi/js";
 import { ComputedRef } from "vue";
 
