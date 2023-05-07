@@ -60,6 +60,12 @@
     "imprintLink": "Impressum",
     "privacyLink": "Datenschutz"
   },
+  "login": {
+    "loginPageHeading": "Bitte gib deine Fachschaftsanmeldedaten ein.",
+    "usernameLabel": "Benutzername",
+    "passwordLabel": "Passwort",
+    "submitLabel": "Anmelden"
+  },
   "navbar": {
     "examSelectionLink": "Prüfungsauswahl",
     "loginBtn": "Anmelden",

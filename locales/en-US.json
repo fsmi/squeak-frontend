@@ -60,6 +60,12 @@
     "imprintLink": "Imprint",
     "privacyLink": "Privacy"
   },
+  "login": {
+    "loginPageHeading": "Please enter your Fachschaft login credentials.",
+    "usernameLabel": "Username",
+    "passwordLabel": "Password",
+    "submitLabel": "Login"
+  },
   "navbar": {
     "examSelectionLink": "Exam Selection",
     "loginBtn": "Login",
