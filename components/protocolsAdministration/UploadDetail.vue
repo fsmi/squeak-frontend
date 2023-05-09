@@ -182,7 +182,10 @@ const uploadData = computed(() =>
 
 const { mutate, onDone } = useMutation(
   graphql(`
-    mutation updateDocument($id: UploadId!, $data: RestrictedDocumentInput) {
+    mutation updateDocument(
+      $id: UploadId!
+      $data: RestrictedDocumentUpdateInput
+    ) {
       updateUploadData(uploadId: $id, data: $data) {
         __typename
         ... on DocumentUpload {

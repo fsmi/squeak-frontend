@@ -43,75 +43,83 @@
                 :href="upload.document.file"
                 variant="flat"
               />
-              <ClientOnly>
-                <v-btn
-                  v-if="!upload.deposit"
-                  :icon="mdiLink"
-                  variant="flat"
-                  @click="
-                    () =>
-                      openDialog(
-                        upload.document.lectures.map((lec) => lec.id),
-                        upload.id,
-                        upload.tag ?? ''
-                      )
+
+              <v-btn
+                :icon="mdiCashRefund"
+                variant="flat"
+                :disabled="!upload.depositAvailable"
+                @click="
+                    () => {
+                      if (upload.deposit) {
+                        returnDeposit(upload.deposit.id, upload.id);
+                      } else {
+                        dialogProps = {
+                          isOpen: true,
+                          lectureIds: getCombinedIds(upload.document.lectures),
+                          tagFilter: upload.tag ?? '',
+                          uploadId: upload.id,
+                        };
+                        //@ts-ignore
+                        return $refs.selectDepositDialog
+                          .open()
+                          .then((depositId:string) =>
+                            returnDeposit(depositId, upload.id)
+                          );
+                      }
+                    }
                   "
-                />
-                <v-btn
-                  v-else-if="!$useCart.hasDeposit(upload.deposit.id)"
-                  :icon="mdiCart"
-                  variant="flat"
-                  @click="
-                    //@ts-ignore
-                    () => $useCart.addDocument(upload.deposit.id)
-                  "
-                />
-                <v-btn
-                  v-else
-                  :icon="mdiCartRemove"
-                  variant="flat"
-                  @click="
-                    //@ts-ignore
-                    () => $useCart.removeDeposit(upload.deposit.id)
-                  "
-                />
-              </ClientOnly>
+              />
+              <v-btn
+                :icon="mdiCashPlus"
+                variant="flat"
+                :disabled="!upload.rewardAvailable"
+                @click="payoutReward(upload.id)"
+              />
             </div>
           </td>
         </tr>
       </tbody>
     </v-table>
-    <v-dialog v-model="dialogProps.isOpen">
+    <await-dialog
+      ref="selectDepositDialog"
+      v-slot="{ resolve }"
+      v-model="dialogProps.isOpen"
+    >
       <v-card>
         <deposit-selector
           :initial-tag-filter="dialogProps.tagFilter"
           :lecture-ids="dialogProps.lectureIds"
-          @select="
-            (depositId) => addDepositToDocument(dialogProps.uploadId, depositId)
-          "
+          @select="(depositId) => resolve(depositId)"
         />
       </v-card>
-    </v-dialog>
+    </await-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useNuxtApp, useState } from "#app";
-import { mdiCart, mdiCartRemove, mdiEye, mdiLink, mdiLinkOff } from "@mdi/js";
+import {
+  mdiCashPlus,
+  mdiCashRefund,
+  mdiEye,
+  mdiLink,
+  mdiLinkOff,
+} from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
+import AwaitDialog from "~/components/core/awaitDialog.vue";
 import DepositSelector from "~/components/depositSelector/DepositSelector.vue";
 import { graphql } from "~/model/generated";
 import { Permission } from "~/model/generated/graphql";
 import {
+  getCombinedIds,
   getCombinedNameString,
   moneyValueToString,
 } from "~/utils/DataParsingService";
 import { DocumentTypeToIcon } from "~/utils/DocumentType";
 import { UploadStateToIcon } from "~/utils/UploadState";
 
-const { $toast, $t: $translate } = useNuxtApp();
-
+const { $toast, $t: $translate, $transactions } = useNuxtApp();
 const uploadFilter = ref<string>("");
 const { result, refetch } = useQuery(
   graphql(`
@@ -120,6 +128,7 @@ const { result, refetch } = useQuery(
         filters: [
           { tag: $tagString }
           { document: { documentType: [ORAL_EXAM, ORAL_REEXAM] } }
+          { rewardAvailable: true, depositAvailable: true }
         ]
       ) {
         results {
@@ -127,6 +136,8 @@ const { result, refetch } = useQuery(
           tag
           created
           state
+          rewardAvailable
+          depositAvailable
           document {
             lectures {
               id
@@ -149,27 +160,6 @@ const { result, refetch } = useQuery(
 
 watch(uploadFilter, () => refetch({ tagString: uploadFilter.value }));
 const uploads = computed(() => result.value?.uploads.results || []);
-const { mutate } = useMutation(
-  graphql(`
-    mutation setDocumentDeposit($uploadId: UploadId!, $depositId: DepositId!) {
-      updateUploadDeposit(uploadId: $uploadId, depositId: $depositId) {
-        __typename
-        ... on Error {
-          errorCode
-          msg
-        }
-        ... on DocumentUpload {
-          tag
-          deposit {
-            id
-            tag
-          }
-        }
-      }
-    }
-  `)
-);
-
 const dialogProps = useState<{
   isOpen: boolean;
   lectureIds: string[];
@@ -178,38 +168,121 @@ const dialogProps = useState<{
 }>(() => {
   return { isOpen: false, lectureIds: [""], tagFilter: "", uploadId: "" };
 });
-const openDialog = (
-  lectureIds: string[],
-  uploadId: string,
-  tagString?: string
-) => {
-  dialogProps.value = {
-    isOpen: true,
-    lectureIds,
-    tagFilter: tagString,
-    uploadId,
-  };
-};
-const addDepositToDocument = (uploadId: string, depositId: string) => {
-  mutate({ uploadId, depositId })
-    .then((data) => {
-      dialogProps.value.isOpen = false;
 
-      useCatchError(data, (updateData) => {
-        const mutateResult = updateData.updateUploadDeposit;
-
-        if (mutateResult.__typename !== "DocumentUpload") {
-          throw new Error(mutateResult.errorCode + ": " + mutateResult.msg);
+const { mutate: mutateReturnDeposit } = useMutation(
+  graphql(`
+    mutation returnDeposit(
+      $accountingPositionId: AccountingPositionId!
+      $depositId: DepositId!
+      $force: Boolean!
+      $uploadId: UploadId
+    ) {
+      returnDeposit(
+        accountingPositionId: $accountingPositionId
+        depositId: $depositId
+        force: $force
+        uploadId: $uploadId
+      ) {
+        __typename
+        ... on Transaction {
+          associatedTag
+          id
+          lectures {
+            displayName
+          }
+          timestamp
+          transactionType
+          value
         }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+    }
+  `)
+);
+const returnDeposit = (depositId: string, uploadId: string) => {
+  //TODO fetch accountingPositionId from cookie after #14
+  mutateReturnDeposit({
+    depositId,
+    uploadId,
+    force: false,
+    accountingPositionId: "8411a841-4006-493a-a82a-ac4d45564781",
+  }).then((result) =>
+    useCatchError(result, (data) => {
+      if (data.returnDeposit.__typename === "Transaction") {
+        $transactions.addTransaction(data.returnDeposit);
         refetch();
         $toast.success(
-          $translate("depositReturn.addUploadToDepositToastMessage", {
-            uploadTag: mutateResult.tag,
-            depositTag: mutateResult.deposit?.tag,
+          $translate("depositReturn.returnedUploadToastMessage", {
+            lectures: getCombinedNameString(data.returnDeposit.lectures),
+            value: moneyValueToString(data.returnDeposit.value),
           })
         );
-      });
+      } else {
+        $toast.error(
+          data.returnDeposit.errorCode + ": " + data.returnDeposit.msg
+        );
+      }
     })
-    .catch((err) => $toast.error(err));
+  );
+};
+
+const { mutate: mutatePayoutReward } = useMutation(
+  graphql(`
+    mutation payoutReward(
+      $accountingPositionId: AccountingPositionId!
+      $uploadId: UploadId!
+      $force: Boolean!
+    ) {
+      payoutReward(
+        accountingPositionId: $accountingPositionId
+        uploadId: $uploadId
+        force: $force
+      ) {
+        __typename
+        ... on Transaction {
+          associatedTag
+          id
+          lectures {
+            displayName
+          }
+          timestamp
+          transactionType
+          value
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+    }
+  `)
+);
+const payoutReward = (uploadId: string) => {
+  //TODO fetch accountingPositionId from cookie after #14
+  mutatePayoutReward({
+    uploadId,
+    force: false,
+    accountingPositionId: "8411a841-4006-493a-a82a-ac4d45564781",
+  }).then((result) =>
+    useCatchError(result, (data) => {
+      if (data.payoutReward.__typename === "Transaction") {
+        $transactions.addTransaction(data.payoutReward);
+        refetch();
+        $toast.success(
+          $translate("depositReturn.payedOutRewardToastMessage", {
+            lectures: getCombinedNameString(data.payoutReward.lectures),
+            value: moneyValueToString(data.payoutReward.value),
+          })
+        );
+      } else {
+        $toast.error(
+          data.payoutReward.errorCode + ": " + data.payoutReward.msg
+        );
+      }
+    })
+  );
 };
 </script>

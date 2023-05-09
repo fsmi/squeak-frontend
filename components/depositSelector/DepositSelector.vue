@@ -8,10 +8,14 @@
     <v-table>
       <thead>
         <tr>
-          <th class="text-left">$t('depositSelector.tagColumnLabel')</th>
-          <th class="text-left">$t('depositSelector.lecturesColumnLabel')</th>
-          <th class="text-left">$t('depositSelector.moneyValueColumnLabel')</th>
-          <th class="text-left">$t('depositSelector.dateColumnLabel')</th>
+          <th class="text-left">{{ $t("depositSelector.tagColumnLabel") }}</th>
+          <th class="text-left">
+            {{ $t("depositSelector.lecturesColumnLabel") }}
+          </th>
+          <th class="text-left">
+            {{ $t("depositSelector.moneyValueColumnLabel") }}
+          </th>
+          <th class="text-left">{{ $t("depositSelector.dateColumnLabel") }}</th>
         </tr>
       </thead>
       <tbody>
