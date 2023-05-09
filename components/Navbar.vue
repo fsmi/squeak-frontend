@@ -37,8 +37,8 @@
     <v-btn
       v-if="!!actor?.user"
       variant="outlined"
-      @click="logout"
       :prepend-icon="mdiLogout"
+      @click="logout"
     >
       {{ actor.user.displayName }} - {{ $t("navbar.logoutBtn") }}
     </v-btn>

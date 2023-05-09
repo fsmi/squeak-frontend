@@ -1,5 +1,5 @@
 export const getCombinedNameString = (
-  array?: { displayName: string }[]
+  array?: { displayName: string }[] | null
 ): string =>
   array
     ?.map((entry) => entry.displayName)

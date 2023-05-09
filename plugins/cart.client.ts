@@ -34,7 +34,6 @@ export type PartialDeposit = Pick<Deposit, "id" | "tag" | "value">;
 
 interface CartInterior {
   documents: Map<string, PartialDocument>;
-  deposits: Map<string, PartialDeposit>;
   orders: string[];
 }
 
@@ -44,7 +43,6 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
   private static default(): CartInterior {
     return {
       documents: new Map<string, PartialDocument>(),
-      deposits: new Map<string, PartialDeposit>(),
       orders: [],
     };
   }
@@ -100,41 +98,6 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
   public removeDocument(id: string) {
     this.update((state) => {
       state.value.documents.delete(id);
-
-      return state;
-    });
-  }
-
-  /**
-   * Checks whether a given document is stored inside the cart.
-   * @param id the document to be checked.
-   * @returns `true` if the document is in the cart.
-   */
-  public hasDeposit(id: string): boolean {
-    return this.get().value.deposits.has(id);
-  }
-
-  /**
-   * Add one or multiple documents to the cart.
-   * @param entries the documents to be added.
-   */
-  public addDeposit(...deposits: PartialDeposit[]) {
-    this.update((state) => {
-      deposits.forEach((deposit) => {
-        state.value.deposits.set(deposit.id, deposit);
-      });
-
-      return state;
-    });
-  }
-
-  /**
-   * Remove a single document.
-   * @param entry the document to be deleted.
-   */
-  public removeDeposit(id?: string) {
-    this.update((state) => {
-      if (id != null) state.value.deposits.delete(id);
 
       return state;
     });
