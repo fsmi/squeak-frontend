@@ -26,7 +26,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     );
   };
 
-  const { mutate, onDone } = useMutation(
+  const { mutate } = useMutation(
     graphql(`
       mutation undoTransaction($transactionId: TransactionId!) {
         undoTransaction(transactionId: $transactionId) {
@@ -46,31 +46,33 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const undoTransaction = (transactionId: string) => {
     //TODO confirmation dialog
-    mutate({ transactionId: transactionId });
-  };
-
-  onDone((result) =>
-    useCatchError(result, (data) => {
-      const resultData = data.undoTransaction;
-      if (resultData.__typename === "Transaction") {
-        const transaction = useTransactions().value.find(
-          (trans) => trans.id === resultData.id
-        );
-        if (transaction !== undefined) {
-          transaction.undone = true;
+    mutate({ transactionId: transactionId }).then((result) =>
+      useCatchError(result, (data) => {
+        const resultData = data.undoTransaction;
+        if (resultData.__typename === "Transaction") {
+          const transaction = useTransactions().value.find((trans) => {
+            return trans.id === transactionId;
+          });
+          if (transaction !== undefined) {
+            transaction.undone = true;
+            sessionStorage.setItem(
+              TRANSACTION_STORAGE_IDENTIFIER,
+              JSON.stringify(useTransactions().value)
+            );
+          }
+          nuxtApp.$toast.success(
+            nuxtApp.$t("transactions.transactionUndoneToastMessage", {
+              transactionType: nuxtApp.$t(
+                TransactionTypeToLocalizationId[resultData.transactionType]
+              ),
+            })
+          );
+        } else {
+          nuxtApp.$toast.error(resultData.errorCode + " - " + resultData.msg);
         }
-        nuxtApp.$toast.success(
-          nuxtApp.$t("transactions.transactionUndoneToastMessage", {
-            transactionType: nuxtApp.$t(
-              TransactionTypeToLocalizationId[resultData.transactionType]
-            ),
-          })
-        );
-      } else {
-        nuxtApp.$toast.error(resultData.errorCode + " - " + resultData.msg);
-      }
-    })
-  );
+      })
+    );
+  };
 
   return {
     provide: {
