@@ -7,7 +7,6 @@
     "tagColumnLabel": "Bezeichner"
   },
   "depositReturn": {
-    "addUploadToDepositToastMessage": "Upload {uploadTag} wurde Pfandeintrag {depositTag} hinzugefügt",
     "filterLabel": "Upload Filter",
     "uploadTable": {
       "depositColumnLabel": "Pfandeintrag",
@@ -16,7 +15,9 @@
       "stateColumnLabel": "Status",
       "tagColumnLabel": "Bezeichner",
       "uploadDateColumnLabel": "Datum"
-    }
+    },
+    "payedOutRewardToastMessage": "Die Erstprotokollentlohnung für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
+    "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})"
   },
   "documents": {
     "typeLabels": {

@@ -7,7 +7,6 @@
     "tagColumnLabel": "Tag"
   },
   "depositReturn": {
-    "addUploadToDepositToastMessage": "Upload {uploadTag} was added to Deposit {depositTag}",
     "filterLabel": "Filter uploads",
     "uploadTable": {
       "depositColumnLabel": "Deposit",
@@ -16,7 +15,9 @@
       "stateColumnLabel": "State",
       "tagColumnLabel": "Tag",
       "uploadDateColumnLabel": "Date"
-    }
+    },
+    "payedOutRewardToastMessage": "The Reward for the Lecture(s) {lectures} was payed out ({value})",
+    "returnedUploadToastMessage": "The Deposit for the Lecture(s) {lectures} was payed out ({value})"
   },
   "documents": {
     "typeLabels": {

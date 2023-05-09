@@ -25,13 +25,13 @@
     <td>
       <inline-edit
         :model-value="examinerData.prename"
-        @update:model-value="(value) => saveExaminer({ prename: value })"
+        @update:model-value="(value) => saveExaminer({ prename: { value } })"
       />
     </td>
     <td>
       <inline-edit
         :model-value="examinerData.institute"
-        @update:model-value="(value) => saveExaminer({ institute: value })"
+        @update:model-value="(value) => saveExaminer({ institute: { value } })"
       />
     </td>
   </tr>
@@ -48,7 +48,7 @@ import { useMutation } from "@vue/apollo-composable";
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
-import { Examiner, ExaminerInput } from "~/model/generated/graphql";
+import { Examiner, ExaminerUpdateInput } from "~/model/generated/graphql";
 import { DeepPick } from "~/utils/DeepPick";
 
 const emit = defineEmits(["update:examinerData"]);
@@ -67,7 +67,7 @@ const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } = useMutation(
   graphql(`
     mutation updateExaminer(
       $examinerId: ExaminerId!
-      $examinerData: ExaminerInput!
+      $examinerData: ExaminerUpdateInput!
     ) {
       updateExaminer(examinerId: $examinerId, data: $examinerData) {
         __typename
@@ -105,13 +105,11 @@ onDoneMutateExaminer((result) => {
   });
 });
 
-const saveExaminer = (updatedData: Partial<ExaminerInput>) => {
+const saveExaminer = (updatedData: Partial<ExaminerUpdateInput>) => {
   mutateExaminer({
     examinerId: props.examinerData.id,
     examinerData: {
-      institute: updatedData.institute ?? props.examinerData.institute,
-      name: updatedData.name ?? props.examinerData.name,
-      prename: updatedData.prename ?? props.examinerData.prename,
+      ...updatedData,
     },
   });
 };

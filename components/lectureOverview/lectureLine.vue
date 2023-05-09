@@ -33,7 +33,9 @@
     <td>
       <inline-edit
         :model-value="lectureData.comment"
-        @update:model-value="(value) => saveLecture({ comment: value })"
+        @update:model-value="
+          (value) => saveLecture({ comment: value === '' ? null : { value } })
+        "
       />
     </td>
     <td>
@@ -57,7 +59,7 @@ import InlineCombobox from "~/components/core/inlineCombobox.vue";
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import InlineSelect from "~/components/core/inlineSelect.vue";
 import { graphql } from "~/model/generated";
-import { Lecture, LectureInput } from "~/model/generated/graphql";
+import { Lecture, LectureUpdateInput } from "~/model/generated/graphql";
 import { DeepPick } from "~/utils/DeepPick";
 
 const emit = defineEmits(["update:lectureData"]);
@@ -81,7 +83,7 @@ const { mutate: mutateLecture, onDone: onDoneMutateLecture } = useMutation(
   graphql(`
     mutation updateLecture(
       $lectureId: LectureId!
-      $lectureData: LectureInput!
+      $lectureData: LectureUpdateInput!
     ) {
       updateLecture(lectureId: $lectureId, data: $lectureData) {
         __typename
@@ -121,13 +123,11 @@ onDoneMutateLecture((result) => {
   });
 });
 
-const saveLecture = (updatedData: Partial<LectureInput>) => {
+const saveLecture = (updatedData: Partial<LectureUpdateInput>) => {
   mutateLecture({
     lectureId: props.lectureData.id,
     lectureData: {
-      facultyId: updatedData.facultyId ?? props.lectureData.faculty.id,
-      name: updatedData.name ?? props.lectureData.displayName,
-      comment: updatedData.comment ?? props.lectureData.comment,
+      ...updatedData,
     },
   });
 };

@@ -11,7 +11,7 @@
             </h1>
             <h1 v-else>{{ $t("error.serverError") }}</h1>
             <i18n-t keypath="error.hint" tag="p">
-              <template v-slot:link>
+              <template #link>
                 <NuxtLink to="/">{{ $t("error.homePage") }}</NuxtLink>
               </template>
             </i18n-t>
@@ -25,7 +25,7 @@
 <script setup lang="ts">
 import { NuxtError } from "nuxt/dist/app/composables";
 
-const props = defineProps<{
+defineProps<{
   error: NuxtError;
 }>();
 </script>
