@@ -20,7 +20,9 @@ import { mdiPencil, mdiPlus } from "@mdi/js";
 import { ref } from "vue";
 
 const isEditing = ref<boolean>(false);
-const props = defineProps({ modelValue: { type: Array, required: true } });
+const props = defineProps({
+  modelValue: { type: Object as () => string[], required: true },
+});
 const newValue = ref(props.modelValue);
 const emit = defineEmits(["update:modelValue"]);
 const save = () => {

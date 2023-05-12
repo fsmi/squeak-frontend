@@ -118,7 +118,7 @@ import {
   mdiSeal,
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
-import { computed, Ref, ref } from "vue";
+import { Ref, computed, ref } from "vue";
 import { graphql } from "~/model/generated";
 import {
   DocumentFilter,
@@ -127,9 +127,9 @@ import {
   Rating,
 } from "~/model/generated/graphql";
 import {
-  getTagsFromData,
   SearchOptionType,
   TagSearchOption,
+  getTagsFromData,
 } from "~/services/tagService";
 import {
   DocumentTypeToIcon,
