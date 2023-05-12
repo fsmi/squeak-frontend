@@ -36,7 +36,7 @@
         {{ $t("navbar.loginBtn") }}
       </v-btn>
       <v-btn
-        v-if="!!actor?.user"
+        v-else
         variant="tonal"
         :prepend-icon="mdiLogout"
         rounded
@@ -107,7 +107,7 @@
         {{ $t("navbar.loginBtn") }}
       </v-btn>
       <v-btn
-        v-if="!!actor?.user"
+        v-else
         variant="tonal"
         :append-icon="mdiLogout"
         color="primary"
