@@ -1,26 +1,21 @@
 <template>
-  <v-container id="container" fluid :class="mobile ? 'ma-0 pa-0' : ''">
-    <v-row :class="mobile ? 'ma-0 pa-0' : ''">
-      <v-col sm="12" md="8" :class="mobile ? 'ma-0 pa-0' : ''">
+  <v-container id="container" class="ma-0 pa-0" fluid>
+    <v-row justify="space-around" class="ma-0 pa-0">
+      <v-col class="px-0 mx-0" :class="{ 'pt-0': mobile }" sm="12" md="7">
         <v-card
-          :elevation="mobile ? 0 : 5"
-          :variant="mobile ? 'flat' : 'elevated'"
-          :class="mobile ? 'ma-0 pa-0' : 'pa-1 rounded-lg'"
+          :elevation="mobile ? '0' : '5'"
+          class="pa-5 mx-0 mx-md-2 rounded-lg"
         >
           <OrdersTable v-if="!mobile" />
           <OrderListMobile v-else />
         </v-card>
       </v-col>
 
-      <v-col v-if="!mobile" cols="4">
+      <v-col class="d-none d-md-inline" sm="12" md="5">
         <CartCard />
       </v-col>
     </v-row>
-    <ShowCartButton
-      v-if="mobile"
-      class="position-fixed"
-      style="z-index: 99; right: 20px; bottom: 40px"
-    />
+    <ShowCartButton />
   </v-container>
 </template>
 

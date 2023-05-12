@@ -5,7 +5,7 @@
       :key="item.id"
       :variant="$useCart.hasDocument(item.id) ? 'tonal' : 'text'"
       :class="{
-        'public-doc': !item.public,
+        'private-doc': !item.public,
       }"
       class="rounded-lg mb-1"
       @click="toggleCartItem(item)"
@@ -39,7 +39,7 @@
             v-else-if="item.rating === Rating.NeedsImprovement"
             label
             large
-            color="red darken-2"
+            color="red-darken-2"
             :prepend-icon="mdiThumbDown"
             :text="$t('documentSelection.documentTable.needsImprovement')"
           />
@@ -48,16 +48,16 @@
         <v-btn
           v-if="item.downloadable && item.file"
           density="compact"
-          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          :variant="text"
           :icon="mdiDownload"
           :href="item.file"
           target="_blank"
           @click.stop
         />
         <v-btn
-          v-if="item.file"
+          v-else-if="item.file"
           density="compact"
-          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          variant="text"
           :icon="mdiEye"
           :href="item.file"
           target="_blank"
@@ -65,13 +65,13 @@
         />
         <v-btn
           density="compact"
-          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          variant="text"
           :icon="mdiSquareEditOutline"
           @click.stop
         />
         <v-btn
           v-if="!$useCart.hasDocument(item.id)"
-          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          variant="text"
           density="compact"
           :icon="mdiCart"
           @click="$useCart.addDocument(item)"
@@ -79,7 +79,7 @@
         />
         <v-btn
           v-else
-          :variant="$useCart.hasDocument(item.id) ? 'plain' : 'text'"
+          variant="text"
           class="text-error"
           density="compact"
           :icon="mdiCartRemove"
@@ -163,11 +163,11 @@ function toggleCartItem(item: PartialDocument) {
 </script>
 
 <style scoped>
-.public-doc {
+.private-doc {
   background-color: #fcf8e3;
 }
 
-.public-doc:hover {
+.private-doc:hover {
   background-color: #faf2cc !important;
 }
 </style>

@@ -6,15 +6,10 @@
           <DocumentSelectionCard />
         </v-col>
 
-        <v-col v-if="!mobile" sm="12" md="4">
+        <ShowCartButton />
+        <v-col class="d-none d-md-inline" sm="12" md="5">
           <CartCard />
         </v-col>
-
-        <ShowCartButton
-          v-else
-          class="position-fixed"
-          style="z-index: 99; right: 20px; bottom: 40px"
-        />
       </ClientOnly>
     </v-row>
   </v-container>

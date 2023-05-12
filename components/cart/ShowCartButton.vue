@@ -1,5 +1,8 @@
 <template>
-  <div>
+  <div
+    class="d-md-none position-fixed"
+    style="z-index: 99; right: 20px; bottom: 40px"
+  >
     <v-slide-x-transition v-show="!showCart && !cartEmpty">
       <v-badge :content="cartSize" color="indigo">
         <v-btn

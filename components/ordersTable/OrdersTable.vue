@@ -4,7 +4,6 @@
       v-model="orderFilter"
       variant="outlined"
       :label="$t('orders.filterLabel')"
-      class="ma-2"
     />
     <v-table>
       <thead>
