@@ -9,7 +9,7 @@
           color="primary"
           @click="showCart = true"
         >
-          {{ t("cart.showCartButtonText") }}
+          {{ $t("cart.showCartButtonText") }}
         </v-btn>
       </v-badge>
     </v-slide-x-transition>
@@ -21,7 +21,7 @@
       <v-card class="text-indigo-darken-4">
         <v-toolbar color="primary">
           <v-toolbar-title>
-            {{ t("cart.title") }}
+            {{ $t("cart.title") }}
           </v-toolbar-title>
           <v-spacer />
           <v-btn
@@ -30,23 +30,25 @@
             @click="showCart = false"
           ></v-btn>
         </v-toolbar>
-        <div v-if="cartEmpty" class="d-flex justify-center text-h5 mt-12 ma-2">
-          <div><v-icon :icon="mdiBee"></v-icon></div>
-        </div>
-        <div v-if="cartEmpty" class="d-flex justify-center text-h5 ma-2">
-          {{ $t("cart.empty") }}
-        </div>
-        <div v-if="cartEmpty" class="d-flex justify-center mt-12 ma-2">
-          <v-btn
-            variant="tonal"
-            :prepend-icon="mdiCart"
-            @click="
-              showCart = false;
-              navigateTo({ path: '/' });
-            "
-          >
-            {{ $t("cart.backToSelection") }}
-          </v-btn>
+        <div v-if="cartEmpty">
+          <div class="d-flex justify-center text-h5 mt-12 ma-2">
+            <div><v-icon :icon="mdiBee"></v-icon></div>
+          </div>
+          <div class="d-flex justify-center text-h5 ma-2">
+            {{ $t("cart.empty") }}
+          </div>
+          <div class="d-flex justify-center mt-12 ma-2">
+            <v-btn
+              variant="tonal"
+              :prepend-icon="mdiCart"
+              @click="
+                showCart = false;
+                navigateTo(localePath('/'));
+              "
+            >
+              {{ $t("cart.backToSelection") }}
+            </v-btn>
+          </div>
         </div>
         <cart />
       </v-card>
@@ -60,7 +62,6 @@ import { mdiBee, mdiCart, mdiCartOutline, mdiClose } from "@mdi/js";
 import { ComputedRef } from "vue";
 
 const { $useCart } = useNuxtApp();
-const { t } = useI18n();
 const showCart = ref(false);
 
 const cartEmpty: ComputedRef<boolean> = computed(() => {
