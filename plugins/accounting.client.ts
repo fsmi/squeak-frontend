@@ -1,9 +1,10 @@
 import { Ref } from "nuxt/dist/app/compat/capi";
+import { StoredObservable } from "~/composables/Observer";
 
 const ACCOUNTING_KEY = "accounting_selection";
 
-type Printer = String;
-type AccountingPosition = String;
+type Printer = string;
+type AccountingPosition = string;
 
 interface AccountingSelection {
   printer: Printer,
@@ -40,7 +41,7 @@ class Accounting extends StoredObservable<Ref<AccountingSelection>> {
     return super.get().value.printer
   }
 
-  public setPrinter(printer: String) {
+  public setPrinter(printer: string) {
     if (printer != super.get().value.printer) {
       super.update((data) => {
         data.value.printer = printer;
@@ -50,14 +51,14 @@ class Accounting extends StoredObservable<Ref<AccountingSelection>> {
     }
   }
 
-  public setAccountingPosition(accountingPosition: String) {
+  public setAccountingPosition(accountingPosition: string) {
     super.update(data => {
       data.value.accountingPosition = accountingPosition;
       return data;
     })
   }
 
-  public get AccountingPosition() {
+  public getAccountingPosition() {
     return super.get().value.accountingPosition
   }
 

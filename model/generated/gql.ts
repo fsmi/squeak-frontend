@@ -13,6 +13,7 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  * Therefore it is highly recommended to use the babel-plugin for production.
  */
 const documents = {
+    "\n    query printersAndAccoutingPositions {\n      config {\n        printers {\n          id\n          name\n          accountingPositions {\n            id\n            name\n          }\n        }\n      }\n    }\n  ": types.PrintersAndAccoutingPositionsDocument,
     "\n    query getDeposits($tagString: String, $lectureIds: [LectureId!]!) {\n      deposits(filters: [{ tag: $tagString }, { lectureIds: $lectureIds }]) {\n        results {\n          id\n          tag\n          created\n          value\n          lectures {\n            displayName\n          }\n        }\n      }\n    }\n  ": types.GetDepositsDocument,
     "\n  query tagData {\n    examiners {\n      id\n      displayName\n    }\n    lectures {\n      id\n      displayName\n      aliases\n    }\n  }\n": types.TagDataDocument,
     "\n    query documentData($filters: [DocumentFilter!]!) {\n      documents(cursor: null, filters: $filters) {\n        results {\n          id\n          type\n          lectures {\n            displayName\n          }\n          examiners {\n            displayName\n          }\n          numPages\n          semester\n          rating\n          downloadable\n          file\n          public\n        }\n      }\n    }\n  ": types.DocumentDataDocument,
@@ -54,6 +55,10 @@ const documents = {
  */
 export function graphql(source: string): unknown;
 
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query printersAndAccoutingPositions {\n      config {\n        printers {\n          id\n          name\n          accountingPositions {\n            id\n            name\n          }\n        }\n      }\n    }\n  "): (typeof documents)["\n    query printersAndAccoutingPositions {\n      config {\n        printers {\n          id\n          name\n          accountingPositions {\n            id\n            name\n          }\n        }\n      }\n    }\n  "];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
