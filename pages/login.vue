@@ -58,7 +58,6 @@ import { navigateTo, useNuxtApp } from "#app";
 import { mdiAccount, mdiLock, mdiLogin } from "@mdi/js";
 import { useMutation } from "@vue/apollo-composable";
 import { graphql } from "~/model/generated";
-import {localePath} from "vue-i18n-routing";
 
 const formData = ref({ username: "", password: "", valid: false });
 const { $auth } = useNuxtApp();
@@ -73,7 +72,7 @@ if ($auth.actor.value?.user) {
   }
 }
 
-const localePath = useLocalePath()
+const localePath = useLocalePath();
 
 const loginMutation = useMutation(
   graphql(`
@@ -104,7 +103,7 @@ loginMutation.onDone(
         if (next) {
           await navigateTo({ path: next });
         } else {
-          await navigateTo(localePath("/" ));
+          await navigateTo(localePath("/"));
         }
       })
       .catch()
