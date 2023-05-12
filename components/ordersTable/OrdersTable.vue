@@ -1,6 +1,10 @@
 <template>
   <div>
-    <v-text-field v-model="orderFilter" :label="$t('orders.filterLabel')" />
+    <v-text-field
+      v-model="orderFilter"
+      variant="outlined"
+      :label="$t('orders.filterLabel')"
+    />
     <v-table>
       <thead>
         <tr>
@@ -11,7 +15,7 @@
             {{ $t("orders.ordersTable.lecturesColumnLabel") }}
           </th>
           <th>
-            {{ $t("orders.ordersTable.tagColumnLabel") }}
+            {{ $t("orders.ordersTable.createDateColumnLabel") }}
           </th>
           <th />
         </tr>
@@ -29,13 +33,13 @@
                 <v-btn
                   :disabled="$useCart.hasOrder(order.id)"
                   :icon="mdiCart"
-                  variant="flat"
+                  variant="text"
                   @click="() => addOrderToCartOrReplace(order.id)"
                 />
                 <v-btn
                   :disabled="$useCart.hasOrder(order.id)"
                   :icon="mdiCartPlus"
-                  variant="flat"
+                  variant="text"
                   @click="() => addOrderToCart(order.id)"
                 />
               </ClientOnly>

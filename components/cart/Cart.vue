@@ -1,65 +1,51 @@
 <template>
-  <ClientOnly>
-    <div>
-      <h2 class="pa-3">{{ $t("cart.title") }}</h2>
-      <v-card
-        v-for="group in groupedDocuments"
-        :key="group.name"
-        :title="group.name"
-        :subtitle="$t(DocumentTypeToLocalizationId[group.type])"
-        class="mb-12"
-      >
-        <v-card-text>
-          <v-table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th v-if="group.type === DocumentType.WrittenExam">
-                  {{
-                    $t("documentSelection.documentTable.lecturesColumnLabel")
-                  }}
-                </th>
-                <th>
-                  {{
-                    $t("documentSelection.documentTable.examinersColumnLabel")
-                  }}
-                </th>
-                <th>
-                  {{
-                    $t("documentSelection.documentTable.pageCountColumnLabel")
-                  }}
-                </th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(document, index) in group.documents" :key="index">
-                <td>
-                  {{ 1 + index }}
-                </td>
-                <td v-if="group.type === DocumentType.WrittenExam">
-                  {{ getCombinedNameString(document.lectures) }}
-                </td>
-                <td>
-                  {{ getCombinedNameString(document.examiners) }}
-                </td>
-                <td>
-                  {{ document.numPages }}
-                </td>
-                <td>
-                  <v-btn
-                    :icon="mdiCartRemove"
-                    variant="flat"
-                    @click="$useCart.removeDocument(document.id)"
-                  />
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
-        </v-card-text>
-      </v-card>
-    </div>
-  </ClientOnly>
+  <div>
+    <v-card
+      v-for="group in groupedDocuments"
+      :key="group.name"
+      variant="outlined"
+      class="ma-2 rounded-lg"
+    >
+      <v-card-title class="text-wrap">
+        {{ group.name }}
+      </v-card-title>
+      <v-card-subtitle>
+        {{ $t(DocumentTypeToLocalizationId[group.type]) }}
+      </v-card-subtitle>
+      <v-list class="bg-transparent ma-0">
+        <v-list-item v-for="(document, index) in group.documents" :key="index">
+          <template #prepend>
+            <span class="mr-4">
+              {{ 1 + index }}
+            </span>
+          </template>
+          <v-list-item-title class="text-wrap">
+            {{
+              isWrittenExam(group)
+                ? getCombinedNameString(document.lectures) + " &centerdot;"
+                : ""
+            }}
+            {{ getCombinedNameString(document.examiners) }}
+          </v-list-item-title>
+          <v-list-item-subtitle class="mb-0 pb-0">
+            {{
+              document.numPages +
+              " " +
+              $t("documentSelection.documentTable.pageCountColumnLabel")
+            }}
+          </v-list-item-subtitle>
+          <template #append>
+            <v-btn
+              :icon="mdiCartRemove"
+              variant="plain"
+              class="text-error"
+              @click="$useCart.removeDocument(document.id)"
+            />
+          </template>
+        </v-list-item>
+      </v-list>
+    </v-card>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -86,6 +72,10 @@ const countOccurrences = (arr: string[]) => {
   // Sort in descending order
   return new Map([...occurrences.entries()].sort((a, b) => b[1] - a[1]));
 };
+
+function isWrittenExam(group: DocumentGroup): boolean {
+  return group.type === DocumentType.WrittenExam;
+}
 
 const groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
   let groups: DocumentGroup[] = [];

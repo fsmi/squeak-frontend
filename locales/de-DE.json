@@ -29,6 +29,7 @@
   },
   "documentSelection": {
     "documentFilterSettings": {
+      "documentFilterComboboxPlaceholder": "Prüfungen oder PrüferInnen suchen",
       "downloadableDocumentsLabel": "Nur downloadbar",
       "hiddenDocumentsLabel": "Verstechte Zeigen",
       "ratingExcellentLabel": "Nur gute"
@@ -39,11 +40,16 @@
       "examinersColumnLabel": "Prüfer",
       "lecturesColumnLabel": "Vorlesung(en)",
       "pageCountColumnLabel": "Seiten",
-      "semesterColumnLabel": "Semester"
+      "semesterColumnLabel": "Semester",
+      "excellent": "Sehr gut",
+      "needsImprovement": "Weniger gut"
     }
   },
   "cart": {
-    "title": "Warenkorb"
+    "title": "Warenkorb",
+    "empty": "Dein Einkaufswagen ist leer.",
+    "backToSelection": "Einkaufen!",
+    "showCartButtonText": "Warenkorb öffnen"
   },
   "error": {
     "hint": "Gehe zurück zur {link}.",
@@ -55,6 +61,12 @@
     "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
     "imprintLink": "Impressum",
     "privacyLink": "Datenschutz"
+  },
+  "login": {
+    "loginPageHeading": "Bitte gib deine Fachschaftsanmeldedaten ein.",
+    "usernameLabel": "Benutzername",
+    "passwordLabel": "Passwort",
+    "submitLabel": "Anmelden"
   },
   "navbar": {
     "examSelectionLink": "Prüfungsauswahl",

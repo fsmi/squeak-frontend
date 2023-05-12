@@ -29,6 +29,8 @@ export default defineNuxtPlugin((nuxtApp) => {
             surface: "#FFFFFF",
             primary: "#000056",
             secondary: "#03339B",
+            tertiary: "#b8d8f9",
+            quaternary: "#ebf4fe",
             error: "#931010",
             info: "#7CBAEE",
             success: "#4CAF50",
@@ -41,6 +43,8 @@ export default defineNuxtPlugin((nuxtApp) => {
             background: "#111111",
             surface: "#3A3A3A",
             primary: "#000056",
+            tertiary: "#b8d8f9",
+            quaternary: "#ebf4fe",
             secondary: "#03339B",
             error: "#931010",
             info: "#7CBAEE",
@@ -49,6 +53,9 @@ export default defineNuxtPlugin((nuxtApp) => {
           },
         },
       },
+    },
+    display: {
+      mobileBreakpoint: "md",
     },
   });
   nuxtApp.vueApp.use(vuetify);

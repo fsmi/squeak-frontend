@@ -29,6 +29,7 @@
   },
   "documentSelection": {
     "documentFilterSettings": {
+      "documentFilterComboboxPlaceholder": "Search Lectures and Examiners",
       "downloadableDocumentsLabel": "Only downloadable",
       "hiddenDocumentsLabel": "Show hidden",
       "ratingExcellentLabel": "Only excellent"
@@ -39,11 +40,16 @@
       "examinersColumnLabel": "Examiner",
       "lecturesColumnLabel": "Lectures",
       "pageCountColumnLabel": "Pages",
-      "semesterColumnLabel": "Semester"
+      "semesterColumnLabel": "Semester",
+      "excellent": "Excellent",
+      "needsImprovement": "Needs improvement"
     }
   },
   "cart": {
-    "title": "Cart"
+    "title": "Cart",
+    "empty": "Your cart is empty.",
+    "backToSelection": "Go shopping!",
+    "showCartButtonText": "View cart"
   },
   "error": {
     "hint": "You can go back to the {link}.",
@@ -55,6 +61,12 @@
     "copyrightText": "Fachschaft Mathematik/Informatik at KIT",
     "imprintLink": "Imprint",
     "privacyLink": "Privacy"
+  },
+  "login": {
+    "loginPageHeading": "Please enter your Fachschaft login credentials.",
+    "usernameLabel": "Username",
+    "passwordLabel": "Password",
+    "submitLabel": "Login"
   },
   "navbar": {
     "examSelectionLink": "Exam Selection",

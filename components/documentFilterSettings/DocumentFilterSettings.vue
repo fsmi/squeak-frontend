@@ -1,92 +1,112 @@
 <template>
-  <v-form>
-    <v-autocomplete
-      v-if="!loading"
-      ref="TagFilter"
-      v-model="selectedTags"
-      chips
-      closable-chips
-      item-title="name"
-      item-value="id"
-      multiple
-      :filter-keys="['value.name', 'value.aliases']"
-      return-object
-      :items="tags"
-      :menu-props="{ closeOnContentClick: true }"
-      @update:model-value="
-        () => {
-          emitFilterValues();
-          //@ts-ignore
-          $refs.TagFilter.search = '';
-        }
-      "
-    >
-      <template #item="{ props, item }">
-        <v-list-item
-          v-bind="props"
-          :prepend-icon="getIcon(item.raw)"
-          :title="item.raw.name"
-          :subtitle="item.raw.aliases?.join(', ')"
-        />
-      </template>
-      <template #chip="{ props, item }">
-        <v-chip v-bind="props" :color="getColor(item.raw)">
-          <v-icon :icon="getIcon(item.raw)" />
-          {{ item.raw.name }}
-        </v-chip>
-      </template>
-    </v-autocomplete>
-    <div style="display: flex; column-gap: 24px">
+  <ClientOnly>
+    <v-form>
+      <v-autocomplete
+        v-if="!loading"
+        ref="TagFilter"
+        v-model="selectedTags"
+        variant="outlined"
+        :label="
+          $t(
+            'documentSelection.documentFilterSettings.documentFilterComboboxPlaceholder'
+          )
+        "
+        chips
+        closable-chips
+        item-title="name"
+        item-value="id"
+        multiple
+        :filter-keys="['value.name', 'value.aliases']"
+        return-object
+        :items="tags"
+        :menu-props="{ closeOnContentClick: true }"
+        @update:model-value="
+          () => {
+            emitFilterValues();
+            //@ts-ignore
+            $refs.TagFilter.search = '';
+          }
+        "
+      >
+        <template #item="{ props, item }">
+          <v-list-item
+            v-bind="props"
+            :prepend-icon="getIcon(item.raw)"
+            :title="item.raw.name"
+            :subtitle="item.raw.aliases?.join(', ')"
+          />
+        </template>
+        <template #chip="{ props, item }">
+          <v-chip v-bind="props" :color="getColor(item.raw)">
+            <v-icon :icon="getIcon(item.raw)" />
+            {{ item.raw.name }}
+          </v-chip>
+        </template>
+      </v-autocomplete>
       <div>
-        <v-checkbox
-          v-for="docType in Object.values(DocumentType)"
-          :key="docType"
+        <v-chip-group
           v-model="selectedDocTypes"
-          hide-details
-          :label="$t(DocumentTypeToLocalizationId[docType])"
-          density="compact"
-          :prepend-icon="DocumentTypeToIcon[docType]"
-          :value="docType"
+          multiple
+          filter
+          selected-class="text-primary"
+          class="d-inline"
           @update:model-value="emitFilterValues()"
-        />
+        >
+          <v-chip
+            v-for="docType in Object.values(DocumentType)"
+            :key="docType as string"
+            hide-details
+            :text="$t(DocumentTypeToLocalizationId[docType])"
+            :prepend-icon="DocumentTypeToIcon[docType]"
+            :value="docType"
+          />
+        </v-chip-group>
+        <v-chip-group
+          v-model="selectedOtherFilters"
+          multiple
+          filter
+          selected-class="text-primary"
+          class="d-inline"
+          @update:model-value="emitFilterValues()"
+        >
+          <v-chip
+            v-if="$auth.hasPermission(Permission.QueryNonPublicDocuments)"
+            key="hidden"
+            :value="OtherFilters.ShowHidden"
+            hide-details
+            :prepend-icon="mdiEyeOff"
+            :text="
+              $t(
+                'documentSelection.documentFilterSettings.hiddenDocumentsLabel'
+              )
+            "
+          ></v-chip>
+          <v-chip
+            key="downloadable"
+            :value="OtherFilters.OnlyDownloadable"
+            hide-details
+            :prepend-icon="mdiDownload"
+            :text="
+              $t(
+                'documentSelection.documentFilterSettings.downloadableDocumentsLabel'
+              )
+            "
+          />
+          <v-chip
+            key="excellent"
+            :value="OtherFilters.OnlyExcellent"
+            hide-details
+            :prepend-icon="mdiSeal"
+            :text="
+              $t(
+                'documentSelection.documentFilterSettings.ratingExcellentLabel'
+              )
+            "
+          />
+        </v-chip-group>
       </div>
-      <div>
-        <v-checkbox
-          v-if="$auth.hasPermission(Permission.QueryNonPublicDocuments)"
-          v-model="otherFilters.showHidden"
-          hide-details
-          density="compact"
-          :prepend-icon="mdiEyeOff"
-          :label="
-            $t('documentSelection.documentFilterSettings.hiddenDocumentsLabel')
-          "
-          @update:model-value="emitFilterValues()"
-        />
-        <v-checkbox
-          v-model="otherFilters.onlyDownloadable"
-          hide-details
-          density="compact"
-          :prepend-icon="mdiDownload"
-          :label="
-            $t(
-              'documentSelection.documentFilterSettings.downloadableDocumentsLabel'
-            )
-          "
-          @update:model-value="emitFilterValues()"
-        />
-        <v-checkbox
-          v-model="otherFilters.onlyExcellent"
-          hide-details
-          density="compact"
-          :prepend-icon="mdiSeal"
-          :label="
-            $t('documentSelection.documentFilterSettings.ratingExcellentLabel')
-          "
-          @update:model-value="emitFilterValues()"
-        />
-      </div>
-    </div>
-  </v-form>
+    </v-form>
+  </ClientOnly>
 </template>
 
 <script setup lang="ts">
@@ -116,6 +136,11 @@ import {
   DocumentTypeToLocalizationId,
 } from "~/utils/DocumentType";
 
+enum OtherFilters {
+  OnlyDownloadable = "OnlyDownloadable",
+  OnlyExcellent = "OnlyExcellent",
+  ShowHidden = "ShowHidden",
+}
 //TODO The typing should be derived from gql when the backend names are updated
 const emit = defineEmits<{
   (e: "filterOptions", filter: DocumentFilter[]): void;
@@ -158,13 +183,13 @@ const emitFilterValues = () => {
   if (selectedDocTypes.value.length !== 0) {
     result.push({ documentType: selectedDocTypes.value });
   }
-  if (!otherFilters.value.showHidden) {
+  if (!selectedOtherFilters.value.includes(OtherFilters.ShowHidden)) {
     result.push({ public: true });
   }
-  if (otherFilters.value.onlyDownloadable) {
+  if (selectedOtherFilters.value.includes(OtherFilters.OnlyDownloadable)) {
     result.push({ downloadable: true });
   }
-  if (otherFilters.value.onlyExcellent) {
+  if (selectedOtherFilters.value.includes(OtherFilters.OnlyExcellent)) {
     result.push({ rating: [Rating.Excellent] });
   }
   console.log(result);
@@ -177,11 +202,8 @@ const tags = computed(() =>
 );
 const selectedDocTypes: Ref<DocumentType[]> = ref([]);
 const selectedTags: Ref<TagSearchOption[]> = ref([]);
-const otherFilters: Ref<{
-  showHidden: boolean;
-  onlyDownloadable: boolean;
-  onlyExcellent: boolean;
-}> = ref({ showHidden: false, onlyDownloadable: false, onlyExcellent: false });
+
+const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
 
 const getIcon = (tag: TagSearchOption) => {
   const iconFromTag: { [tagType in SearchOptionType]: string } = {
