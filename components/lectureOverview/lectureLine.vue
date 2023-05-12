@@ -81,7 +81,7 @@ const { mutate: mutateLecture, onDone: onDoneMutateLecture } = useMutation(
   graphql(`
     mutation updateLecture(
       $lectureId: LectureId!
-      $lectureData: LectureInput!
+      $lectureData: LectureUpdateInput!
     ) {
       updateLecture(lectureId: $lectureId, data: $lectureData) {
         __typename
@@ -127,7 +127,9 @@ const saveLecture = (updatedData: Partial<LectureInput>) => {
     lectureData: {
       facultyId: updatedData.facultyId ?? props.lectureData.faculty.id,
       name: updatedData.name ?? props.lectureData.displayName,
-      comment: updatedData.comment ?? props.lectureData.comment,
+      comment: {
+        value: updatedData.comment ?? props.lectureData.comment,
+      },
     },
   });
 };

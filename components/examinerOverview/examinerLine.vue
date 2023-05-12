@@ -67,7 +67,7 @@ const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } = useMutation(
   graphql(`
     mutation updateExaminer(
       $examinerId: ExaminerId!
-      $examinerData: ExaminerInput!
+      $examinerData: ExaminerUpdateInput!
     ) {
       updateExaminer(examinerId: $examinerId, data: $examinerData) {
         __typename
@@ -109,9 +109,13 @@ const saveExaminer = (updatedData: Partial<ExaminerInput>) => {
   mutateExaminer({
     examinerId: props.examinerData.id,
     examinerData: {
-      institute: updatedData.institute ?? props.examinerData.institute,
+      institute: {
+        value: updatedData.institute ?? props.examinerData.institute,
+      },
       name: updatedData.name ?? props.examinerData.name,
-      prename: updatedData.prename ?? props.examinerData.prename,
+      prename: {
+        value: updatedData.prename ?? props.examinerData.prename,
+      },
     },
   });
 };
