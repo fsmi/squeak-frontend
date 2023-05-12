@@ -1,5 +1,6 @@
 // TODO use nuxt auth module when available
-import { useRuntimeConfig } from "#app";
+import { navigateTo, useRuntimeConfig } from "#app";
+import { useLocalePath } from "#i18n";
 import { FetchResult } from "@apollo/client/core";
 import { useApolloClient } from "@vue/apollo-composable";
 import { secondsInADay } from "~/config/constants";
@@ -36,11 +37,12 @@ export default defineNuxtPlugin((nuxtApp) => {
       return Promise.reject();
     }
   };
-
+  const localePath = useLocalePath();
   const logout = async () => {
-    nuxtApp.$apolloHelpers.onLogout();
+    await nuxtApp.$apolloHelpers.onLogout();
     actor.value = await fetchDefaultActor();
     nuxtApp.$toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
+    navigateTo(localePath("/"));
   };
 
   const fetchDefaultActor = async () =>
