@@ -1,193 +1,221 @@
 {
-  "accounting": {
-    "title": "Abrechnungsposten"
-  },
-  "cart": {
-    "backToSelection": "Einkaufen!",
-    "createdOrderToastMessage": "Bestellung {tag} gespeichert ({price}) ",
-    "depositCheckbox": "Pfand?",
-    "depositLabel": "Pfand:",
-    "empty": "Dein Einkaufswagen ist leer.",
-    "printButton": "Drucken",
-    "printLabel": "Druck:",
-    "printedOrderToastMessage": "Bestellung {tag} gedruckt ({price})",
-    "saveButton": "Speichern",
-    "showCartButtonText": "Warenkorb öffnen",
-    "tagInputLabel": "Tag",
-    "title": "Warenkorb",
-    "totalLabel": "Gesamt:"
-  },
-  "depositReturn": {
-    "filterLabel": "Upload Filter",
-    "payedOutRewardToastMessage": "Die Erstprotokollentlohnung für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
-    "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
-    "uploadTable": {
-      "depositColumnLabel": "Pfandeintrag",
-      "enumerationColumnLabel": "#",
-      "lectureColumnLabel": "Prüfung",
-      "stateColumnLabel": "Status",
-      "tagColumnLabel": "Bezeichner",
-      "uploadDateColumnLabel": "Datum"
-    }
-  },
-  "depositSelector": {
-    "dateColumnLabel": "Date",
-    "filterLabel": "Bezeichner Filter",
-    "lecturesColumnLabel": "Vorlesung",
-    "moneyValueColumnLabel": "Geldbetrag",
-    "tagColumnLabel": "Bezeichner"
-  },
-  "documentSelection": {
-    "documentFilterSettings": {
-      "documentFilterComboboxPlaceholder": "Prüfungen oder PrüferInnen suchen",
-      "downloadableDocumentsLabel": "Nur downloadbar",
-      "hiddenDocumentsLabel": "Verstechte Zeigen",
-      "ratingExcellentLabel": "Nur gute"
-    },
-    "documentTable": {
-      "actionsColumnLabel": "Aktionen",
-      "enumerationColumnLabel": "#",
-      "examinersColumnLabel": "Prüfer",
-      "excellent": "Sehr gut",
-      "lecturesColumnLabel": "Vorlesung(en)",
-      "needsImprovement": "Weniger gut",
-      "pageCountColumnLabel": "Seiten",
-      "semesterColumnLabel": "Semester"
-    }
-  },
-  "documents": {
-    "typeLabels": {
-      "OralExam": "Mündliche Prüfung",
-      "OralReexam": "Nachprüfung",
-      "WrittenExam": "Klausur",
-      "WrittenMock": "Probeklausur"
-    }
-  },
-  "error": {
-    "hint": "Gehe zurück zur {link}.",
-    "homePage": "Startseite",
-    "notFound": "Seite nicht gefunden",
-    "serverError": "Ein Fehler ist aufgetreten"
-  },
-  "footer": {
-    "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
-    "imprintLink": "Impressum",
-    "privacyLink": "Datenschutz"
-  },
-  "login": {
-    "loginPageHeading": "Bitte gib deine Fachschaftsanmeldedaten ein.",
-    "passwordLabel": "Passwort",
-    "submitLabel": "Anmelden",
-    "usernameLabel": "Benutzername"
-  },
-  "navbar": {
-    "examSelectionLink": "Prüfungsauswahl",
-    "loginBtn": "Anmelden",
-    "logoutBtn": "Abmelden",
-    "preorderLink": "Vorauswahl",
-    "protocolReturnLink": "Protokollrückgabe",
-    "title": "Klausurenverkauf"
-  },
-  "orders": {
-    "deletedOrderToastMessage": "Bestellung '{tag}' gelöscht",
-    "filterLabel": "Vorauswahlfilter",
-    "ordersTable": {
-      "createDateColumnLabel": "Erstellt",
-      "lecturesColumnLabel": "Vorlesungen",
-      "tagColumnLabel": "Bezeicher"
-    }
-  },
-  "page": {
-    "loginFlow": {
-      "loginSuccessfulMessage": "Angemeldet",
-      "logoutSuccessfulMessage": "Abgemeldet",
-      "serverUnreachableMessage": "Der Server konnte nicht erreicht werden"
-    },
-    "title": "Squeak",
-    "toast": {
-      "defaultMessage": ""
-    }
-  },
-  "protocolAdministration": {
-    "protocolOverview": {
-      "acceptAsNeedsImprovementButtonLabel": "Nicht Veröffentlichen und Akzeptieren",
-      "declineButtonLabel": "Ablehnen",
-      "documentStateLabel": "Zustand",
-      "examDateLabel": "Datum",
-      "examTypeLabel": "Art der Prüfung",
-      "examinerLabel": "Prüfer",
-      "internalCommentLabel": "Interner Kommentar",
-      "lecturesLabel": "Vorlesungen",
-      "pageCountLabel": "Seiten",
-      "publicCommentLabel": "Öffentlicher Kommentar",
-      "publishAsExcellentButtonLabel": "Auszeichnen und Veröffentlichen",
-      "publishAsNeutralButtonLabel": "Veröffentlichen",
-      "resetDocumentStateButtonLabel": "Status Zurücksetzen",
-      "semesterLabel": "Semester",
-      "tagLabel": "Bezeichner",
-      "uploadDateLabel": "Hochgeladen",
-      "uploadUpdatedToastMessage": "Upload {uploadTag} gespeichert"
-    },
-    "protocolTable": {
-      "expandLabel": "Ausklappen"
-    }
-  },
-  "settings": {
-    "examinerPageLink": "Prüfer",
-    "examiners": {
-      "examinerDeletedToastMessage": "Prüfer {examinerName} gelöscht",
-      "examinerTable": {
-        "displayNameColumnLabel": "Angezeigter Name",
-        "firstNameColumnLabel": "Vorname",
-        "instituteColumnLabel": "Institut",
-        "lastNameColumnLabel": "Nachname",
-        "verifiedColumnLabel": "Verifiziert"
-      },
-      "examinerUpdateToastMessage": "Prüfer {examinerName} gespeichert",
-      "examinerValidatedToastMessage": "Prüfer {examinerName} verifiziert",
-      "filterLabel": "Prüfer filtern"
-    },
-    "lecturePageLink": "Vorlesungen",
-    "lectures": {
-      "filterLabel": "Vorlesungen filtern",
-      "lectureDeletedToastMessage": "Vorlesung {lectureName} gelöscht",
-      "lectureTable": {
-        "aliasesColumnLabel": "Aliasse",
-        "commentColumnLabel": "Kommentar",
-        "displayNameColumnLabel": "Angezeigter Name",
-        "facultyColumnLabel": "Fakultät",
-        "verifiedColumnLabel": "Verifiziert"
-      },
-      "lectureUpdateToastMessage": "Vorlesung {lectureName} gespeichert",
-      "lectureValidatedToastMessage": "Vorlesung {lectureName} verifiziert"
-    },
-    "protocolAdministrationLink": "Protokolle",
-    "protocols": {
-      "protocolTable": {
-        "dateColumnLabel": "Datum",
-        "examinersColumnLabel": "Prüfer",
-        "lecturesColumnLabel": "Vorlesungen",
-        "stateColumnLabel": "Status",
-        "tagColumnLabel": "Bezeichner"
-      }
-    }
-  },
-  "transactions": {
-    "chip": {
-      "lecturesLabel": "Vorlesugnen",
-      "tagLabel": "Bezeichner",
-      "timestampLabel": "Zeitpunkt",
-      "undoButtonLabel": "Rückgängig machen",
-      "valueLabel": "Wert"
-    },
-    "transactionUndoneToastMessage": "{transactionType} Transaktion rückgängig gemacht",
-    "typeLabels": {
-      "AccountingCorrection": "Abrechnungskorretur",
-      "DepositReturned": "Pfandrückgabe",
-      "DepositTaken": "Pfandeinnahme",
-      "Donation": "Spende",
-      "ExamPrinted": "Druck",
-      "Reward": "Erstprotokollentlohnung"
-    }
-  }
+	"accounting": {
+		"title": "Abrechnungsposten"
+	},
+	"cart": {
+		"backToSelection": "Einkaufen!",
+		"createdOrderToastMessage": "Bestellung {tag} gespeichert ({price}) ",
+		"depositCheckbox": "Pfand?",
+		"depositLabel": "Pfand:",
+		"empty": "Dein Einkaufswagen ist leer.",
+		"printButton": "Drucken",
+		"printLabel": "Druck:",
+		"printedOrderToastMessage": "Bestellung {tag} gedruckt ({price})",
+		"saveButton": "Speichern",
+		"showCartButtonText": "Warenkorb öffnen",
+		"tagInputLabel": "Tag",
+		"title": "Warenkorb",
+		"totalLabel": "Gesamt:"
+	},
+	"depositReturn": {
+		"filterLabel": "Upload Filter",
+		"payedOutRewardToastMessage": "Die Erstprotokollentlohnung für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
+		"returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
+		"uploadTable": {
+			"depositColumnLabel": "Pfandeintrag",
+			"enumerationColumnLabel": "#",
+			"lectureColumnLabel": "Prüfung",
+			"stateColumnLabel": "Status",
+			"tagColumnLabel": "Bezeichner",
+			"uploadDateColumnLabel": "Datum"
+		}
+	},
+	"depositSelector": {
+		"dateColumnLabel": "Date",
+		"filterLabel": "Bezeichner Filter",
+		"lecturesColumnLabel": "Vorlesung",
+		"moneyValueColumnLabel": "Geldbetrag",
+		"tagColumnLabel": "Bezeichner"
+	},
+	"documentSelection": {
+		"documentFilterSettings": {
+			"documentFilterComboboxPlaceholder": "Prüfungen oder PrüferInnen suchen",
+			"downloadableDocumentsLabel": "Nur downloadbar",
+			"hiddenDocumentsLabel": "Verstechte Zeigen",
+			"ratingExcellentLabel": "Nur gute"
+		},
+		"documentTable": {
+			"actionsColumnLabel": "Aktionen",
+			"enumerationColumnLabel": "#",
+			"examinersColumnLabel": "Prüfer",
+			"excellent": "Sehr gut",
+			"lecturesColumnLabel": "Vorlesung(en)",
+			"needsImprovement": "Weniger gut",
+			"pageCountColumnLabel": "Seiten",
+			"semesterColumnLabel": "Semester"
+		}
+	},
+	"documents": {
+		"typeLabels": {
+			"OralExam": "Mündliche Prüfung",
+			"OralReexam": "Nachprüfung",
+			"WrittenExam": "Klausur",
+			"WrittenMock": "Probeklausur"
+		}
+	},
+	"error": {
+		"hint": "Gehe zurück zur {link}.",
+		"homePage": "Startseite",
+		"notFound": "Seite nicht gefunden",
+		"serverError": "Ein Fehler ist aufgetreten"
+	},
+	"footer": {
+		"copyrightText": "Fachschaft Mathematik/Informatik am KIT",
+		"imprintLink": "Impressum",
+		"privacyLink": "Datenschutz"
+	},
+	"login": {
+		"loginPageHeading": "Bitte gib deine Fachschaftsanmeldedaten ein.",
+		"passwordLabel": "Passwort",
+		"submitLabel": "Anmelden",
+		"usernameLabel": "Benutzername"
+	},
+	"navbar": {
+		"examSelectionLink": "Prüfungsauswahl",
+		"loginBtn": "Anmelden",
+		"logoutBtn": "Abmelden",
+		"preorderLink": "Vorauswahl",
+		"protocolReturnLink": "Protokollrückgabe",
+		"title": "Klausurenverkauf"
+	},
+	"orders": {
+		"deletedOrderToastMessage": "Bestellung '{tag}' gelöscht",
+		"filterLabel": "Vorauswahlfilter",
+		"ordersTable": {
+			"createDateColumnLabel": "Erstellt",
+			"lecturesColumnLabel": "Vorlesungen",
+			"tagColumnLabel": "Bezeicher"
+		}
+	},
+	"page": {
+		"loginFlow": {
+			"loginSuccessfulMessage": "Angemeldet",
+			"logoutSuccessfulMessage": "Abgemeldet",
+			"serverUnreachableMessage": "Der Server konnte nicht erreicht werden"
+		},
+		"title": "Squeak",
+		"toast": {
+			"defaultMessage": ""
+		}
+	},
+	"protocolAdministration": {
+		"protocolOverview": {
+			"acceptAsNeedsImprovementButtonLabel": "Nicht Veröffentlichen und Akzeptieren",
+			"declineButtonLabel": "Ablehnen",
+			"documentStateLabel": "Zustand",
+			"examDateLabel": "Datum",
+			"examTypeLabel": "Art der Prüfung",
+			"examinerLabel": "Prüfer",
+			"internalCommentLabel": "Interner Kommentar",
+			"lecturesLabel": "Vorlesungen",
+			"pageCountLabel": "Seiten",
+			"publicCommentLabel": "Öffentlicher Kommentar",
+			"publishAsExcellentButtonLabel": "Auszeichnen und Veröffentlichen",
+			"publishAsNeutralButtonLabel": "Veröffentlichen",
+			"resetDocumentStateButtonLabel": "Status Zurücksetzen",
+			"semesterLabel": "Semester",
+			"tagLabel": "Bezeichner",
+			"uploadDateLabel": "Hochgeladen",
+			"uploadUpdatedToastMessage": "Upload {uploadTag} gespeichert"
+		},
+		"protocolTable": {
+			"expandLabel": "Ausklappen"
+		}
+	},
+	"settings": {
+		"examinerPageLink": "Prüfer",
+		"examiners": {
+			"examinerDeletedToastMessage": "Prüfer {examinerName} gelöscht",
+			"examinerTable": {
+				"displayNameColumnLabel": "Angezeigter Name",
+				"firstNameColumnLabel": "Vorname",
+				"instituteColumnLabel": "Institut",
+				"lastNameColumnLabel": "Nachname",
+				"verifiedColumnLabel": "Verifiziert"
+			},
+			"examinerUpdateToastMessage": "Prüfer {examinerName} gespeichert",
+			"examinerValidatedToastMessage": "Prüfer {examinerName} verifiziert",
+			"filterLabel": "Prüfer filtern"
+		},
+		"lecturePageLink": "Vorlesungen",
+		"lectures": {
+			"filterLabel": "Vorlesungen filtern",
+			"lectureDeletedToastMessage": "Vorlesung {lectureName} gelöscht",
+			"lectureTable": {
+				"aliasesColumnLabel": "Aliasse",
+				"commentColumnLabel": "Kommentar",
+				"displayNameColumnLabel": "Angezeigter Name",
+				"facultyColumnLabel": "Fakultät",
+				"verifiedColumnLabel": "Verifiziert"
+			},
+			"lectureUpdateToastMessage": "Vorlesung {lectureName} gespeichert",
+			"lectureValidatedToastMessage": "Vorlesung {lectureName} verifiziert"
+		},
+		"protocolAdministrationLink": "Protokolle",
+		"protocols": {
+			"protocolTable": {
+				"dateColumnLabel": "Datum",
+				"examinersColumnLabel": "Prüfer",
+				"lecturesColumnLabel": "Vorlesungen",
+				"stateColumnLabel": "Status",
+				"tagColumnLabel": "Bezeichner"
+			}
+		}
+	},
+	"transactions": {
+		"chip": {
+			"lecturesLabel": "Vorlesugnen",
+			"tagLabel": "Bezeichner",
+			"timestampLabel": "Zeitpunkt",
+			"undoButtonLabel": "Rückgängig machen",
+			"valueLabel": "Wert"
+		},
+		"transactionUndoneToastMessage": "{transactionType} Transaktion rückgängig gemacht",
+		"typeLabels": {
+			"AccountingCorrection": "Abrechnungskorretur",
+			"DepositReturned": "Pfandrückgabe",
+			"DepositTaken": "Pfandeinnahme",
+			"Donation": "Spende",
+			"ExamPrinted": "Druck",
+			"Reward": "Erstprotokollentlohnung"
+		},
+		"uploadProtocol": {
+			"uploadProtocolFormHeader": "Bitte füllen Sie das Formular aus, um ein Protokoll einzureichen.",
+			"inputFields": {
+				"examType": "Was für eine Prüfung war es?",
+				"examDate": "Wann fand die Prüfung statt?",
+				"examiners": "Wer waren die Prüfer?",
+				"lectures": "Welche Module wurden geprüft?",
+				"depositIdentifier": "Wähle bitte einen Pfandbezeichner",
+				"semester": "Auf welchem Semester bezog sich die Prüfung?",
+				"upload": "Bitte laden Sie das Protokoll als PDF Datei hoch.",
+				"remainAnonymous": "Ich möchte anonym bleiben (keine Protokollentlohnung möglich)",
+				"agreeToTerms": "Hiermit versichere ich, der Urheber dieses Protokolls zu sein. Weiter räume ich der FSMI das räumlich und zeitlich unbeschränkte Recht zur Vervielfältigung, Verbreitung, öffentlichen Zugänglichmachung und Bearbeitung dieses Protokolls ein. Dies beinhaltet insbesondere (aber nicht ausschließlich) den Verkauf. Außerdem behält sich die FSMI das Recht vor, diese Rechte an Dritte weiterzugeben."
+			},
+			"submit": "Final einreichen",
+			"unknownErrorMessage": "Ein Fehler trat auf. Bitte nochmals versuchen. Sollte der Fehler weiter auftreten, bitte die folgende Fehlernachricht an das Entwicklungsteam übermitteln:",
+			"errorMessages": {
+				"examTypeNotPermitted": "Es ist dir nicht gestattet, Protokolle für diese Prüfungsart einzureichen.",
+				"selectLectures": "Bitte wähle mindestens eine Vorlesung aus.",
+				"selectExamType": "Bitte wähle eine Prüfungsart aus.",
+				"selectExaminers": "Bitte wähle mindestens einen Prüfer aus.",
+				"selectUploadFile": "Bitte wähle eine Datei zum Hochladen aus.",
+				"selectSemester": "Bitte wähle ein Semester aus.",
+				"selectDepositIdentifier": "Bitte wähle einen Pfandbezeichner, damit man dir belohnen kann.",
+				"agreeToTerms": "Du musst unseren Bedingungen zustimmen, um ein Protokoll einzureichen.",
+				"selectExamDate": "Bitte wähle ein Prüfungsdatum aus.",
+				"examDateInFuture": "Das Prüfungsdatum darf nicht in der Zukunft liegen."
+			}
+		}
+	}
 }

@@ -1,193 +1,221 @@
 {
-  "accounting": {
-    "title": "Accounting position"
-  },
-  "cart": {
-    "backToSelection": "Go shopping!",
-    "createdOrderToastMessage": "Created order {tag} ({price})",
-    "depositCheckbox": "Deposit?",
-    "depositLabel": "Deposit:",
-    "empty": "Your cart is empty.",
-    "printButton": "Print",
-    "printLabel": "Print:",
-    "printedOrderToastMessage": "Printed order {tag} ({price})",
-    "saveButton": "Save",
-    "showCartButtonText": "View cart",
-    "tagInputLabel": "Tag",
-    "title": "Cart",
-    "totalLabel": "Total:"
-  },
-  "depositReturn": {
-    "filterLabel": "Filter uploads",
-    "payedOutRewardToastMessage": "The Reward for the Lecture(s) {lectures} was payed out ({value})",
-    "returnedUploadToastMessage": "The Deposit for the Lecture(s) {lectures} was payed out ({value})",
-    "uploadTable": {
-      "depositColumnLabel": "Deposit",
-      "enumerationColumnLabel": "#",
-      "lectureColumnLabel": "Lecture",
-      "stateColumnLabel": "State",
-      "tagColumnLabel": "Tag",
-      "uploadDateColumnLabel": "Date"
-    }
-  },
-  "depositSelector": {
-    "dateColumnLabel": "Date",
-    "filterLabel": "Filter by tag",
-    "lecturesColumnLabel": "Lectures",
-    "moneyValueColumnLabel": "Money",
-    "tagColumnLabel": "Tag"
-  },
-  "documentSelection": {
-    "documentFilterSettings": {
-      "documentFilterComboboxPlaceholder": "Search Lectures and Examiners",
-      "downloadableDocumentsLabel": "Only downloadable",
-      "hiddenDocumentsLabel": "Show hidden",
-      "ratingExcellentLabel": "Only excellent"
-    },
-    "documentTable": {
-      "actionsColumnLabel": "Actions",
-      "enumerationColumnLabel": "#",
-      "examinersColumnLabel": "Examiner",
-      "excellent": "Excellent",
-      "lecturesColumnLabel": "Lectures",
-      "needsImprovement": "Needs improvement",
-      "pageCountColumnLabel": "Pages",
-      "semesterColumnLabel": "Semester"
-    }
-  },
-  "documents": {
-    "typeLabels": {
-      "OralExam": "Oral exam",
-      "OralReexam": "Oral re-exam",
-      "WrittenExam": "Written exam",
-      "WrittenMock": "Mock exam"
-    }
-  },
-  "error": {
-    "hint": "You can go back to the {link}.",
-    "homePage": "Home page",
-    "notFound": "Page not found",
-    "serverError": "An error occurred"
-  },
-  "footer": {
-    "copyrightText": "Fachschaft Mathematik/Informatik at KIT",
-    "imprintLink": "Imprint",
-    "privacyLink": "Privacy"
-  },
-  "login": {
-    "loginPageHeading": "Please enter your Fachschaft login credentials.",
-    "passwordLabel": "Password",
-    "submitLabel": "Login",
-    "usernameLabel": "Username"
-  },
-  "navbar": {
-    "examSelectionLink": "Exam Selection",
-    "loginBtn": "Login",
-    "logoutBtn": "Logout",
-    "preorderLink": "Pre-orders",
-    "protocolReturnLink": "Submit Protocol",
-    "title": "Exam Shop"
-  },
-  "orders": {
-    "deletedOrderToastMessage": "Order '{tag}' deleted",
-    "filterLabel": "Filter preselection",
-    "ordersTable": {
-      "createDateColumnLabel": "Created at",
-      "lecturesColumnLabel": "Lectures",
-      "tagColumnLabel": "Tag"
-    }
-  },
-  "page": {
-    "loginFlow": {
-      "loginSuccessfulMessage": "Logged in",
-      "logoutSuccessfulMessage": "Logged out",
-      "serverUnreachableMessage": "The Server couldn't be reached"
-    },
-    "title": "Squeak",
-    "toast": {
-      "defaultMessage": ""
-    }
-  },
-  "protocolAdministration": {
-    "protocolOverview": {
-      "acceptAsNeedsImprovementButtonLabel": "Don't publish but accept",
-      "declineButtonLabel": "Decline",
-      "documentStateLabel": "State",
-      "examDateLabel": "Date",
-      "examTypeLabel": "Exam type",
-      "examinerLabel": "Examiner",
-      "internalCommentLabel": "Internal comment",
-      "lecturesLabel": "Lectures",
-      "pageCountLabel": "Page count",
-      "publicCommentLabel": "Public comment",
-      "publishAsExcellentButtonLabel": "Publish as excellent",
-      "publishAsNeutralButtonLabel": "Publish",
-      "resetDocumentStateButtonLabel": "Reset document state",
-      "semesterLabel": "Semester",
-      "tagLabel": "Tag",
-      "uploadDateLabel": "Uploaded",
-      "uploadUpdatedToastMessage": "Upload {uploadTag} saved"
-    },
-    "protocolTable": {
-      "expandLabel": "Expand"
-    }
-  },
-  "settings": {
-    "examinerPageLink": "Examiners",
-    "examiners": {
-      "examinerDeletedToastMessage": "Deleted examiner {examinerName}",
-      "examinerTable": {
-        "displayNameColumnLabel": "Displayed name",
-        "firstNameColumnLabel": "First name",
-        "instituteColumnLabel": "Institute",
-        "lastNameColumnLabel": "Last name",
-        "verifiedColumnLabel": "Verified"
-      },
-      "examinerUpdateToastMessage": "Saved examiner {examinerName}",
-      "examinerValidatedToastMessage": "Verified examiner {examinerName}",
-      "filterLabel": "Filter examiners"
-    },
-    "lecturePageLink": "Lectures",
-    "lectures": {
-      "filterLabel": "Filter Lectures",
-      "lectureDeletedToastMessage": "Deleted lecture {lectureName}",
-      "lectureTable": {
-        "aliasesColumnLabel": "Aliases",
-        "commentColumnLabel": "Comment",
-        "displayNameColumnLabel": "Displayed name",
-        "facultyColumnLabel": "Faculty",
-        "verifiedColumnLabel": "Verified"
-      },
-      "lectureUpdateToastMessage": "Saved lecture {lectureName}",
-      "lectureValidatedToastMessage": "Verified lecture {lectureName}"
-    },
-    "protocolAdministrationLink": "Protocols",
-    "protocols": {
-      "protocolTable": {
-        "dateColumnLabel": "Date",
-        "examinersColumnLabel": "Examiners",
-        "lecturesColumnLabel": "Lectures",
-        "stateColumnLabel": "State",
-        "tagColumnLabel": "Tag"
-      }
-    }
-  },
-  "transactions": {
-    "chip": {
-      "lecturesLabel": "Lectures",
-      "tagLabel": "Tag",
-      "timestampLabel": "Timestamp",
-      "undoButtonLabel": "Undo transaction",
-      "valueLabel": "Value"
-    },
-    "transactionUndoneToastMessage": "{transactionType} transaction undone",
-    "typeLabels": {
-      "AccountingCorrection": "Accounting correction",
-      "DepositReturned": "Deposit returned",
-      "DepositTaken": "Deposit taken",
-      "Donation": "Donation",
-      "ExamPrinted": "Exam printed",
-      "Reward": "Reward"
-    }
-  }
+	"accounting": {
+		"title": "Accounting position"
+	},
+	"cart": {
+		"backToSelection": "Go shopping!",
+		"createdOrderToastMessage": "Created order {tag} ({price})",
+		"depositCheckbox": "Deposit?",
+		"depositLabel": "Deposit:",
+		"empty": "Your cart is empty.",
+		"printButton": "Print",
+		"printLabel": "Print:",
+		"printedOrderToastMessage": "Printed order {tag} ({price})",
+		"saveButton": "Save",
+		"showCartButtonText": "View cart",
+		"tagInputLabel": "Tag",
+		"title": "Cart",
+		"totalLabel": "Total:"
+	},
+	"depositReturn": {
+		"filterLabel": "Filter uploads",
+		"payedOutRewardToastMessage": "The Reward for the Lecture(s) {lectures} was payed out ({value})",
+		"returnedUploadToastMessage": "The Deposit for the Lecture(s) {lectures} was payed out ({value})",
+		"uploadTable": {
+			"depositColumnLabel": "Deposit",
+			"enumerationColumnLabel": "#",
+			"lectureColumnLabel": "Lecture",
+			"stateColumnLabel": "State",
+			"tagColumnLabel": "Tag",
+			"uploadDateColumnLabel": "Date"
+		}
+	},
+	"depositSelector": {
+		"dateColumnLabel": "Date",
+		"filterLabel": "Filter by tag",
+		"lecturesColumnLabel": "Lectures",
+		"moneyValueColumnLabel": "Money",
+		"tagColumnLabel": "Tag"
+	},
+	"documentSelection": {
+		"documentFilterSettings": {
+			"documentFilterComboboxPlaceholder": "Search Lectures and Examiners",
+			"downloadableDocumentsLabel": "Only downloadable",
+			"hiddenDocumentsLabel": "Show hidden",
+			"ratingExcellentLabel": "Only excellent"
+		},
+		"documentTable": {
+			"actionsColumnLabel": "Actions",
+			"enumerationColumnLabel": "#",
+			"examinersColumnLabel": "Examiner",
+			"excellent": "Excellent",
+			"lecturesColumnLabel": "Lectures",
+			"needsImprovement": "Needs improvement",
+			"pageCountColumnLabel": "Pages",
+			"semesterColumnLabel": "Semester"
+		}
+	},
+	"documents": {
+		"typeLabels": {
+			"OralExam": "Oral exam",
+			"OralReexam": "Oral re-exam",
+			"WrittenExam": "Written exam",
+			"WrittenMock": "Mock exam"
+		}
+	},
+	"error": {
+		"hint": "You can go back to the {link}.",
+		"homePage": "Home page",
+		"notFound": "Page not found",
+		"serverError": "An error occurred"
+	},
+	"footer": {
+		"copyrightText": "Fachschaft Mathematik/Informatik at KIT",
+		"imprintLink": "Imprint",
+		"privacyLink": "Privacy"
+	},
+	"login": {
+		"loginPageHeading": "Please enter your Fachschaft login credentials.",
+		"passwordLabel": "Password",
+		"submitLabel": "Login",
+		"usernameLabel": "Username"
+	},
+	"navbar": {
+		"examSelectionLink": "Exam Selection",
+		"loginBtn": "Login",
+		"logoutBtn": "Logout",
+		"preorderLink": "Pre-orders",
+		"protocolReturnLink": "Submit Protocol",
+		"title": "Exam Shop"
+	},
+	"orders": {
+		"deletedOrderToastMessage": "Order '{tag}' deleted",
+		"filterLabel": "Filter preselection",
+		"ordersTable": {
+			"createDateColumnLabel": "Created at",
+			"lecturesColumnLabel": "Lectures",
+			"tagColumnLabel": "Tag"
+		}
+	},
+	"page": {
+		"loginFlow": {
+			"loginSuccessfulMessage": "Logged in",
+			"logoutSuccessfulMessage": "Logged out",
+			"serverUnreachableMessage": "The Server couldn't be reached"
+		},
+		"title": "Squeak",
+		"toast": {
+			"defaultMessage": ""
+		}
+	},
+	"protocolAdministration": {
+		"protocolOverview": {
+			"acceptAsNeedsImprovementButtonLabel": "Don't publish but accept",
+			"declineButtonLabel": "Decline",
+			"documentStateLabel": "State",
+			"examDateLabel": "Date",
+			"examTypeLabel": "Exam type",
+			"examinerLabel": "Examiner",
+			"internalCommentLabel": "Internal comment",
+			"lecturesLabel": "Lectures",
+			"pageCountLabel": "Page count",
+			"publicCommentLabel": "Public comment",
+			"publishAsExcellentButtonLabel": "Publish as excellent",
+			"publishAsNeutralButtonLabel": "Publish",
+			"resetDocumentStateButtonLabel": "Reset document state",
+			"semesterLabel": "Semester",
+			"tagLabel": "Tag",
+			"uploadDateLabel": "Uploaded",
+			"uploadUpdatedToastMessage": "Upload {uploadTag} saved"
+		},
+		"protocolTable": {
+			"expandLabel": "Expand"
+		}
+	},
+	"settings": {
+		"examinerPageLink": "Examiners",
+		"examiners": {
+			"examinerDeletedToastMessage": "Deleted examiner {examinerName}",
+			"examinerTable": {
+				"displayNameColumnLabel": "Displayed name",
+				"firstNameColumnLabel": "First name",
+				"instituteColumnLabel": "Institute",
+				"lastNameColumnLabel": "Last name",
+				"verifiedColumnLabel": "Verified"
+			},
+			"examinerUpdateToastMessage": "Saved examiner {examinerName}",
+			"examinerValidatedToastMessage": "Verified examiner {examinerName}",
+			"filterLabel": "Filter examiners"
+		},
+		"lecturePageLink": "Lectures",
+		"lectures": {
+			"filterLabel": "Filter Lectures",
+			"lectureDeletedToastMessage": "Deleted lecture {lectureName}",
+			"lectureTable": {
+				"aliasesColumnLabel": "Aliases",
+				"commentColumnLabel": "Comment",
+				"displayNameColumnLabel": "Displayed name",
+				"facultyColumnLabel": "Faculty",
+				"verifiedColumnLabel": "Verified"
+			},
+			"lectureUpdateToastMessage": "Saved lecture {lectureName}",
+			"lectureValidatedToastMessage": "Verified lecture {lectureName}"
+		},
+		"protocolAdministrationLink": "Protocols",
+		"protocols": {
+			"protocolTable": {
+				"dateColumnLabel": "Date",
+				"examinersColumnLabel": "Examiners",
+				"lecturesColumnLabel": "Lectures",
+				"stateColumnLabel": "State",
+				"tagColumnLabel": "Tag"
+			}
+		}
+	},
+	"transactions": {
+		"chip": {
+			"lecturesLabel": "Lectures",
+			"tagLabel": "Tag",
+			"timestampLabel": "Timestamp",
+			"undoButtonLabel": "Undo transaction",
+			"valueLabel": "Value"
+		},
+		"transactionUndoneToastMessage": "{transactionType} transaction undone",
+		"typeLabels": {
+			"AccountingCorrection": "Accounting correction",
+			"DepositReturned": "Deposit returned",
+			"DepositTaken": "Deposit taken",
+			"Donation": "Donation",
+			"ExamPrinted": "Exam printed",
+			"Reward": "Reward"
+		},
+		"uploadProtocol": {
+			"uploadProtocolFormHeader": "Please fill in the form to hand in a protocol.",
+			"inputFields": {
+				"examType": "What type of exam was it?",
+				"lectures": "Which lectures were examined?",
+				"examDate": "When did the exam take place?",
+				"examiners": "Who were the examiners?",
+				"depositIdentifier": "Please input your deposit identifier",
+				"semester": "For which semester was the exam?",
+				"upload": "Please upload your protocol as a PDF file.",
+				"remainAnonymous": "I would prefer to remain anonymous. (I hate money)",
+				"agreeToTerms": "I hereby confirm, that I am the original author of this protocol. I grant FSMI the right to reproduce, distribute, publicize and edit this protocol at their own discretion at any time or place. This explicitly includes (but does not limit to) sale of the protocol. The FSMI reserves the right to grant these rights to third parties at its own discretion."
+			},
+			"submit": "Submit finally",
+			"unknownErrorMessage": "An error occurred. Please try again. If the error persists, you can send the following error message to the dev team:",
+			"errorMessages": {
+				"examTypeNotPermitted": "You are not permitted to upload the selected exam type.",
+				"selectExamType": "Please select an exam type.",
+				"selectLectures": "Please select at least one lecture.",
+				"selectExaminers": "Please select at least one examiner.",
+				"selectSemester": "Please select a semester.",
+				"selectUploadFile": "Please select a file to upload.",
+				"selectDepositIdentifier": "Please enter your deposit identifier, so you may be reimbursed.",
+				"agreeToTerms": "You must agree to the terms to submit an exam.",
+				"selectExamDate": "Please select an exam date.",
+				"examDateInFuture": "The exam date must not be in the future."
+			}
+		}
+	}
 }
