@@ -25,23 +25,25 @@
         {{ $t("documentSelection.documentTable.pageCountColumnLabel") }}
       </v-list-item-subtitle>
       <v-card-actions class="mt-1 pl-0 ml-0 pt-0">
-        <v-chip
-          v-if="item.rating === Rating.Excellent"
-          label
-          variant="tonal"
-          large
-          color="yellow-darken-2"
-          :text="$t('documentSelection.documentTable.excellent')"
-          :prepend-icon="mdiSeal"
-        />
-        <v-chip
-          v-else-if="item.rating === Rating.NeedsImprovement"
-          label
-          large
-          color="red darken-2"
-          :prepend-icon="mdiThumbDown"
-          :text="$t('documentSelection.documentTable.needsImprovement')"
-        />
+        <div class="d-inline">
+          <v-chip
+            v-if="item.rating === Rating.Excellent"
+            label
+            variant="tonal"
+            large
+            color="yellow-darken-2"
+            :text="$t('documentSelection.documentTable.excellent')"
+            :prepend-icon="mdiSeal"
+          />
+          <v-chip
+            v-else-if="item.rating === Rating.NeedsImprovement"
+            label
+            large
+            color="red darken-2"
+            :prepend-icon="mdiThumbDown"
+            :text="$t('documentSelection.documentTable.needsImprovement')"
+          />
+        </div>
         <v-spacer />
         <v-btn
           v-if="item.downloadable && item.file"

@@ -47,7 +47,9 @@
         <v-chip-group
           v-model="selectedDocTypes"
           multiple
+          filter
           selected-class="text-primary"
+          class="d-inline"
           @update:model-value="emitFilterValues()"
         >
           <v-chip
@@ -62,7 +64,9 @@
         <v-chip-group
           v-model="selectedOtherFilters"
           multiple
+          filter
           selected-class="text-primary"
+          class="d-inline"
           @update:model-value="emitFilterValues()"
         >
           <v-chip
