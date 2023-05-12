@@ -6,8 +6,7 @@
           :elevation="mobile ? '0' : '5'"
           class="pa-5 mx-0 mx-md-2 rounded-lg"
         >
-          <OrdersTable v-if="!mobile" />
-          <OrderListMobile v-else />
+          <OrderList />
         </v-card>
       </v-col>
 
@@ -22,7 +21,7 @@
 <script setup lang="ts">
 import { useDisplay } from "vuetify";
 import ShowCartButton from "~/components/cart/ShowCartButton.vue";
-import OrderListMobile from "~/components/ordersTable/OrderListMobile.vue";
+import OrderList from "~/components/ordersList/OrderList.vue";
 import { Permission } from "~/model/generated/graphql";
 
 const { mobile } = useDisplay();
