@@ -48,7 +48,7 @@
         <v-btn
           v-if="item.downloadable && item.file"
           density="compact"
-          :variant="text"
+          variant="text"
           :icon="mdiDownload"
           :href="item.file"
           target="_blank"

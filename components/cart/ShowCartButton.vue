@@ -64,6 +64,8 @@ import { navigateTo } from "#app";
 import { mdiBee, mdiCart, mdiCartOutline, mdiClose } from "@mdi/js";
 import { ComputedRef } from "vue";
 
+const localePath = useLocalePath();
+
 const { $useCart } = useNuxtApp();
 const showCart = ref(false);
 
