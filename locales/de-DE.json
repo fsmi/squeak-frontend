@@ -1,13 +1,17 @@
 {
-  "depositSelector": {
-    "dateColumnLabel": "Date",
-    "filterLabel": "Bezeichner Filter",
-    "lecturesColumnLabel": "Vorlesung",
-    "moneyValueColumnLabel": "Geldbetrag",
-    "tagColumnLabel": "Bezeichner"
+  "accounting": {
+    "title": "Abrechnungsposten"
+  },
+  "cart": {
+    "backToSelection": "Einkaufen!",
+    "empty": "Dein Einkaufswagen ist leer.",
+    "showCartButtonText": "Warenkorb öffnen",
+    "title": "Warenkorb"
   },
   "depositReturn": {
     "filterLabel": "Upload Filter",
+    "payedOutRewardToastMessage": "Die Erstprotokollentlohnung für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
+    "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
     "uploadTable": {
       "depositColumnLabel": "Pfandeintrag",
       "enumerationColumnLabel": "#",
@@ -15,17 +19,14 @@
       "stateColumnLabel": "Status",
       "tagColumnLabel": "Bezeichner",
       "uploadDateColumnLabel": "Datum"
-    },
-    "payedOutRewardToastMessage": "Die Erstprotokollentlohnung für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
-    "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})"
-  },
-  "documents": {
-    "typeLabels": {
-      "OralExam": "Mündliche Prüfung",
-      "OralReexam": "Nachprüfung",
-      "WrittenExam": "Klausur",
-      "WrittenMock": "Probeklausur"
     }
+  },
+  "depositSelector": {
+    "dateColumnLabel": "Date",
+    "filterLabel": "Bezeichner Filter",
+    "lecturesColumnLabel": "Vorlesung",
+    "moneyValueColumnLabel": "Geldbetrag",
+    "tagColumnLabel": "Bezeichner"
   },
   "documentSelection": {
     "documentFilterSettings": {
@@ -38,18 +39,20 @@
       "actionsColumnLabel": "Aktionen",
       "enumerationColumnLabel": "#",
       "examinersColumnLabel": "Prüfer",
-      "lecturesColumnLabel": "Vorlesung(en)",
-      "pageCountColumnLabel": "Seiten",
-      "semesterColumnLabel": "Semester",
       "excellent": "Sehr gut",
-      "needsImprovement": "Weniger gut"
+      "lecturesColumnLabel": "Vorlesung(en)",
+      "needsImprovement": "Weniger gut",
+      "pageCountColumnLabel": "Seiten",
+      "semesterColumnLabel": "Semester"
     }
   },
-  "cart": {
-    "title": "Warenkorb",
-    "empty": "Dein Einkaufswagen ist leer.",
-    "backToSelection": "Einkaufen!",
-    "showCartButtonText": "Warenkorb öffnen"
+  "documents": {
+    "typeLabels": {
+      "OralExam": "Mündliche Prüfung",
+      "OralReexam": "Nachprüfung",
+      "WrittenExam": "Klausur",
+      "WrittenMock": "Probeklausur"
+    }
   },
   "error": {
     "hint": "Gehe zurück zur {link}.",
@@ -64,9 +67,9 @@
   },
   "login": {
     "loginPageHeading": "Bitte gib deine Fachschaftsanmeldedaten ein.",
-    "usernameLabel": "Benutzername",
     "passwordLabel": "Passwort",
-    "submitLabel": "Anmelden"
+    "submitLabel": "Anmelden",
+    "usernameLabel": "Benutzername"
   },
   "navbar": {
     "examSelectionLink": "Prüfungsauswahl",
@@ -76,24 +79,32 @@
     "protocolReturnLink": "Protokollrückgabe",
     "title": "Klausurenverkauf"
   },
+  "orders": {
+    "filterLabel": "Vorauswahlfilter",
+    "ordersTable": {
+      "createDateColumnLabel": "Erstellt",
+      "lecturesColumnLabel": "Vorlesungen",
+      "tagColumnLabel": "Bezeicher"
+    }
+  },
   "page": {
     "loginFlow": {
       "loginSuccessfulMessage": "Angemeldet",
       "logoutSuccessfulMessage": "Abgemeldet",
       "serverUnreachableMessage": "Der Server konnte nicht erreicht werden"
     },
+    "title": "Squeak",
     "toast": {
       "defaultMessage": ""
-    },
-    "title": "Squeak"
+    }
   },
   "protocolAdministration": {
     "protocolOverview": {
       "acceptAsNeedsImprovementButtonLabel": "Nicht Veröffentlichen und Akzeptieren",
       "documentStateLabel": "Zustand",
       "examDateLabel": "Datum",
-      "examinerLabel": "Prüfer",
       "examTypeLabel": "Art der Prüfung",
+      "examinerLabel": "Prüfer",
       "internalCommentLabel": "Interner Kommentar",
       "lecturesLabel": "Vorlesungen",
       "pageCountLabel": "Seiten",
@@ -110,17 +121,10 @@
       "expandLabel": "Ausklappen"
     }
   },
-  "orders": {
-    "filterLabel": "Vorauswahlfilter",
-    "ordersTable": {
-      "createDateColumnLabel": "Erstellt",
-      "lecturesColumnLabel": "Vorlesungen",
-      "tagColumnLabel": "Bezeicher"
-    }
-  },
   "settings": {
     "examinerPageLink": "Prüfer",
     "examiners": {
+      "examinerDeletedToastMessage": "Prüfer {examinerName} gelöscht",
       "examinerTable": {
         "displayNameColumnLabel": "Angezeigter Name",
         "firstNameColumnLabel": "Vorname",
@@ -128,7 +132,6 @@
         "lastNameColumnLabel": "Nachname",
         "verifiedColumnLabel": "Verifiziert"
       },
-      "examinerDeletedToastMessage": "Prüfer {examinerName} gelöscht",
       "examinerUpdateToastMessage": "Prüfer {examinerName} gespeichert",
       "examinerValidatedToastMessage": "Prüfer {examinerName} verifiziert",
       "filterLabel": "Prüfer filtern"
@@ -136,6 +139,7 @@
     "lecturePageLink": "Vorlesungen",
     "lectures": {
       "filterLabel": "Vorlesungen filtern",
+      "lectureDeletedToastMessage": "Vorlesung {lectureName} gelöscht",
       "lectureTable": {
         "aliasesColumnLabel": "Aliasse",
         "commentColumnLabel": "Kommentar",
@@ -143,7 +147,6 @@
         "facultyColumnLabel": "Fakultät",
         "verifiedColumnLabel": "Verifiziert"
       },
-      "lectureDeletedToastMessage": "Vorlesung {lectureName} gelöscht",
       "lectureUpdateToastMessage": "Vorlesung {lectureName} gespeichert",
       "lectureValidatedToastMessage": "Vorlesung {lectureName} verifiziert"
     },
@@ -159,14 +162,6 @@
     }
   },
   "transactions": {
-    "typeLabels": {
-      "AccountingCorrection": "Abrechnungskorretur",
-      "DepositReturned": "Pfandrückgabe",
-      "DepositTaken": "Pfandeinnahme",
-      "Donation": "Spende",
-      "ExamPrinted": "Druck",
-      "Reward": "Erstprotokollentlohnung"
-    },
     "chip": {
       "lecturesLabel": "Vorlesugnen",
       "tagLabel": "Bezeichner",
@@ -174,6 +169,14 @@
       "undoButtonLabel": "Rückgängig machen",
       "valueLabel": "Wert"
     },
-    "transactionUndoneToastMessage": "{transactionType} Transaktion rückgängig gemacht"
+    "transactionUndoneToastMessage": "{transactionType} Transaktion rückgängig gemacht",
+    "typeLabels": {
+      "AccountingCorrection": "Abrechnungskorretur",
+      "DepositReturned": "Pfandrückgabe",
+      "DepositTaken": "Pfandeinnahme",
+      "Donation": "Spende",
+      "ExamPrinted": "Druck",
+      "Reward": "Erstprotokollentlohnung"
+    }
   }
 }

@@ -1,17 +1,15 @@
 <template>
   <ClientOnly>
-    <div>
-      <v-combobox
-        v-if="!loading"
-        label="Kasse"
-        variant="outlined"
-        :items="accountings"
-        :item-title="displayAccountingPrinterPosition"
-        :model-value="selectedAccountingPosition"
-        return-object
-        @update:model-value="savePosition"
-      />
-    </div>
+    <v-combobox
+      v-if="!loading"
+      :label="$t(`accounting.title`)"
+      variant="outlined"
+      :items="accountings"
+      :item-title="displayAccountingPrinterPosition"
+      :model-value="selectedAccountingPosition"
+      return-object
+      @update:model-value="savePosition"
+    />
   </ClientOnly>
 </template>
 

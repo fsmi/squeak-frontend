@@ -41,7 +41,7 @@ describe("locales", () => {
   it("has sorted ids", () => {
     const checkIfSorted = (translation: translation) => {
       const keys = Object.keys(translation);
-      expect(keys).toStrictEqual(keys.sort());
+      expect(keys).toStrictEqual([...keys].sort());
       for (const key of keys) {
         const next = translation[key];
         if (!(typeof next === "string")) {

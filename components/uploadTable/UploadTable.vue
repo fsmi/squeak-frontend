@@ -5,6 +5,7 @@
       :label="$t('depositReturn.filterLabel')"
       :disabled="$hasPermission(Permission.QueryDocumentsById)"
     />
+    <Accounting />
     <v-table>
       <thead>
         <tr>
@@ -120,7 +121,7 @@ import {
 import { DocumentTypeToIcon } from "~/utils/DocumentType";
 import { UploadStateToIcon } from "~/utils/UploadState";
 
-const { $toast, $transactions } = useNuxtApp();
+const { $toast, $transactions, $useAccounting } = useNuxtApp();
 const { t } = useI18n();
 const uploadFilter = ref<string>("");
 const { result, refetch } = useQuery(
@@ -210,7 +211,7 @@ const returnDeposit = async (depositId: string, uploadId: string) => {
     depositId,
     uploadId,
     force: false,
-    accountingPositionId: "8411a841-4006-493a-a82a-ac4d45564781",
+    accountingPositionId: $useAccounting.getAccountingPosition(),
   });
   useCatchError(result, (data) => {
     if (data.returnDeposit.__typename === "Transaction") {
@@ -266,7 +267,7 @@ const payoutReward = async (uploadId: string) => {
   const result = await mutatePayoutReward({
     uploadId,
     force: false,
-    accountingPositionId: "8411a841-4006-493a-a82a-ac4d45564781",
+    accountingPositionId: $useAccounting.getAccountingPosition(),
   });
   useCatchError(result, (data) => {
     if (data.payoutReward.__typename === "Transaction") {

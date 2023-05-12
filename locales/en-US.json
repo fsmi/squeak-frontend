@@ -1,13 +1,17 @@
 {
-  "depositSelector": {
-    "dateColumnLabel": "Date",
-    "filterLabel": "Filter by tag",
-    "lecturesColumnLabel": "Lectures",
-    "moneyValueColumnLabel": "Money",
-    "tagColumnLabel": "Tag"
+  "accounting": {
+    "title": "Accounting position"
+  },
+  "cart": {
+    "backToSelection": "Go shopping!",
+    "empty": "Your cart is empty.",
+    "showCartButtonText": "View cart",
+    "title": "Cart"
   },
   "depositReturn": {
     "filterLabel": "Filter uploads",
+    "payedOutRewardToastMessage": "The Reward for the Lecture(s) {lectures} was payed out ({value})",
+    "returnedUploadToastMessage": "The Deposit for the Lecture(s) {lectures} was payed out ({value})",
     "uploadTable": {
       "depositColumnLabel": "Deposit",
       "enumerationColumnLabel": "#",
@@ -15,17 +19,14 @@
       "stateColumnLabel": "State",
       "tagColumnLabel": "Tag",
       "uploadDateColumnLabel": "Date"
-    },
-    "payedOutRewardToastMessage": "The Reward for the Lecture(s) {lectures} was payed out ({value})",
-    "returnedUploadToastMessage": "The Deposit for the Lecture(s) {lectures} was payed out ({value})"
-  },
-  "documents": {
-    "typeLabels": {
-      "OralExam": "Oral exam",
-      "OralReexam": "Oral re-exam",
-      "WrittenExam": "Written exam",
-      "WrittenMock": "Mock exam"
     }
+  },
+  "depositSelector": {
+    "dateColumnLabel": "Date",
+    "filterLabel": "Filter by tag",
+    "lecturesColumnLabel": "Lectures",
+    "moneyValueColumnLabel": "Money",
+    "tagColumnLabel": "Tag"
   },
   "documentSelection": {
     "documentFilterSettings": {
@@ -38,18 +39,20 @@
       "actionsColumnLabel": "Actions",
       "enumerationColumnLabel": "#",
       "examinersColumnLabel": "Examiner",
-      "lecturesColumnLabel": "Lectures",
-      "pageCountColumnLabel": "Pages",
-      "semesterColumnLabel": "Semester",
       "excellent": "Excellent",
-      "needsImprovement": "Needs improvement"
+      "lecturesColumnLabel": "Lectures",
+      "needsImprovement": "Needs improvement",
+      "pageCountColumnLabel": "Pages",
+      "semesterColumnLabel": "Semester"
     }
   },
-  "cart": {
-    "title": "Cart",
-    "empty": "Your cart is empty.",
-    "backToSelection": "Go shopping!",
-    "showCartButtonText": "View cart"
+  "documents": {
+    "typeLabels": {
+      "OralExam": "Oral exam",
+      "OralReexam": "Oral re-exam",
+      "WrittenExam": "Written exam",
+      "WrittenMock": "Mock exam"
+    }
   },
   "error": {
     "hint": "You can go back to the {link}.",
@@ -64,9 +67,9 @@
   },
   "login": {
     "loginPageHeading": "Please enter your Fachschaft login credentials.",
-    "usernameLabel": "Username",
     "passwordLabel": "Password",
-    "submitLabel": "Login"
+    "submitLabel": "Login",
+    "usernameLabel": "Username"
   },
   "navbar": {
     "examSelectionLink": "Exam Selection",
@@ -76,24 +79,32 @@
     "protocolReturnLink": "Submit Protocol",
     "title": "Exam Shop"
   },
+  "orders": {
+    "filterLabel": "Filter preselection",
+    "ordersTable": {
+      "createDateColumnLabel": "Created at",
+      "lecturesColumnLabel": "Lectures",
+      "tagColumnLabel": "Tag"
+    }
+  },
   "page": {
     "loginFlow": {
       "loginSuccessfulMessage": "Logged in",
       "logoutSuccessfulMessage": "Logged out",
       "serverUnreachableMessage": "The Server couldn't be reached"
     },
+    "title": "Squeak",
     "toast": {
       "defaultMessage": ""
-    },
-    "title": "Squeak"
+    }
   },
   "protocolAdministration": {
     "protocolOverview": {
       "acceptAsNeedsImprovementButtonLabel": "Don't publish but accept",
       "documentStateLabel": "Stet",
       "examDateLabel": "Date",
-      "examinerLabel": "Examiner",
       "examTypeLabel": "Exam type",
+      "examinerLabel": "Examiner",
       "internalCommentLabel": "Internal comment",
       "lecturesLabel": "Lectures",
       "pageCountLabel": "Page count",
@@ -110,17 +121,10 @@
       "expandLabel": "Expand"
     }
   },
-  "orders": {
-    "filterLabel": "Filter preselection",
-    "ordersTable": {
-      "createDateColumnLabel": "Created at",
-      "lecturesColumnLabel": "Lectures",
-      "tagColumnLabel": "Tag"
-    }
-  },
   "settings": {
     "examinerPageLink": "Examiners",
     "examiners": {
+      "examinerDeletedToastMessage": "Deleted examiner {examinerName}",
       "examinerTable": {
         "displayNameColumnLabel": "Displayed name",
         "firstNameColumnLabel": "First name",
@@ -128,7 +132,6 @@
         "lastNameColumnLabel": "Last name",
         "verifiedColumnLabel": "Verified"
       },
-      "examinerDeletedToastMessage": "Deleted examiner {examinerName}",
       "examinerUpdateToastMessage": "Saved examiner {examinerName}",
       "examinerValidatedToastMessage": "Verified examiner {examinerName}",
       "filterLabel": "Filter examiners"
@@ -136,6 +139,7 @@
     "lecturePageLink": "Lectures",
     "lectures": {
       "filterLabel": "Filter Lectures",
+      "lectureDeletedToastMessage": "Deleted lecture {lectureName}",
       "lectureTable": {
         "aliasesColumnLabel": "Aliases",
         "commentColumnLabel": "Comment",
@@ -143,7 +147,6 @@
         "facultyColumnLabel": "Faculty",
         "verifiedColumnLabel": "Verified"
       },
-      "lectureDeletedToastMessage": "Deleted lecture {lectureName}",
       "lectureUpdateToastMessage": "Saved lecture {lectureName}",
       "lectureValidatedToastMessage": "Verified lecture {lectureName}"
     },
@@ -159,14 +162,6 @@
     }
   },
   "transactions": {
-    "typeLabels": {
-      "AccountingCorrection": "Accounting correction",
-      "DepositReturned": "Deposit returned",
-      "DepositTaken": "Deposit taken",
-      "Donation": "Donation",
-      "ExamPrinted": "Exam printed",
-      "Reward": "Reward"
-    },
     "chip": {
       "lecturesLabel": "Lectures",
       "tagLabel": "Tag",
@@ -174,6 +169,14 @@
       "undoButtonLabel": "Undo transaction",
       "valueLabel": "Value"
     },
-    "transactionUndoneToastMessage": "{transactionType} transaction undone"
+    "transactionUndoneToastMessage": "{transactionType} transaction undone",
+    "typeLabels": {
+      "AccountingCorrection": "Accounting correction",
+      "DepositReturned": "Deposit returned",
+      "DepositTaken": "Deposit taken",
+      "Donation": "Donation",
+      "ExamPrinted": "Exam printed",
+      "Reward": "Reward"
+    }
   }
 }
