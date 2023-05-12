@@ -19,7 +19,13 @@ export default defineNuxtPlugin((nuxtApp) => {
     });
 
   const addTransaction = (transaction: Omit<StoredTransaction, "undone">) => {
-    useTransactions().value.push({ ...transaction, undone: false });
+    useTransactions().value.push({
+      ...transaction,
+      undone: false,
+      lectures: transaction.lectures?.map((lecture) => {
+        return { displayName: lecture.displayName };
+      }),
+    });
     sessionStorage.setItem(
       TRANSACTION_STORAGE_IDENTIFIER,
       JSON.stringify(useTransactions().value)
@@ -61,8 +67,8 @@ export default defineNuxtPlugin((nuxtApp) => {
             );
           }
           nuxtApp.$toast.success(
-            nuxtApp.$t("transactions.transactionUndoneToastMessage", {
-              transactionType: nuxtApp.$t(
+            nuxtApp.$i18n.t("transactions.transactionUndoneToastMessage", {
+              transactionType: nuxtApp.$i18n.t(
                 TransactionTypeToLocalizationId[resultData.transactionType]
               ),
             })

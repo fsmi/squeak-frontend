@@ -168,7 +168,7 @@ const dialogProps = useState<{
   tagFilter?: string;
   uploadId: string;
 }>(() => {
-  return { isOpen: false, lectureIds: [""], tagFilter: "", uploadId: "" };
+  return { isOpen: false, lectureIds: [], uploadId: "" };
 });
 
 const { mutate: mutateReturnDeposit } = useMutation(
@@ -204,31 +204,30 @@ const { mutate: mutateReturnDeposit } = useMutation(
     }
   `)
 );
-const returnDeposit = (depositId: string, uploadId: string) => {
+const returnDeposit = async (depositId: string, uploadId: string) => {
   //TODO fetch accountingPositionId from cookie after #14
-  mutateReturnDeposit({
+  const result = await mutateReturnDeposit({
     depositId,
     uploadId,
     force: false,
     accountingPositionId: "8411a841-4006-493a-a82a-ac4d45564781",
-  }).then((result) =>
-    useCatchError(result, (data) => {
-      if (data.returnDeposit.__typename === "Transaction") {
-        $transactions.addTransaction(data.returnDeposit);
-        refetch();
-        $toast.success(
-          t("depositReturn.returnedUploadToastMessage", {
-            lectures: getCombinedNameString(data.returnDeposit.lectures),
-            value: moneyValueToString(data.returnDeposit.value),
-          })
-        );
-      } else {
-        $toast.error(
-          data.returnDeposit.errorCode + ": " + data.returnDeposit.msg
-        );
-      }
-    })
-  );
+  });
+  useCatchError(result, (data) => {
+    if (data.returnDeposit.__typename === "Transaction") {
+      $transactions.addTransaction(data.returnDeposit);
+      refetch();
+      $toast.success(
+        t("depositReturn.returnedUploadToastMessage", {
+          lectures: getCombinedNameString(data.returnDeposit.lectures),
+          value: moneyValueToString(data.returnDeposit.value),
+        })
+      );
+    } else {
+      $toast.error(
+        data.returnDeposit.errorCode + ": " + data.returnDeposit.msg
+      );
+    }
+  });
 };
 
 const { mutate: mutatePayoutReward } = useMutation(
@@ -262,29 +261,26 @@ const { mutate: mutatePayoutReward } = useMutation(
     }
   `)
 );
-const payoutReward = (uploadId: string) => {
+const payoutReward = async (uploadId: string) => {
   //TODO fetch accountingPositionId from cookie after #14
-  mutatePayoutReward({
+  const result = await mutatePayoutReward({
     uploadId,
     force: false,
     accountingPositionId: "8411a841-4006-493a-a82a-ac4d45564781",
-  }).then((result) =>
-    useCatchError(result, (data) => {
-      if (data.payoutReward.__typename === "Transaction") {
-        $transactions.addTransaction(data.payoutReward);
-        refetch();
-        $toast.success(
-          t("depositReturn.payedOutRewardToastMessage", {
-            lectures: getCombinedNameString(data.payoutReward.lectures),
-            value: moneyValueToString(data.payoutReward.value),
-          })
-        );
-      } else {
-        $toast.error(
-          data.payoutReward.errorCode + ": " + data.payoutReward.msg
-        );
-      }
-    })
-  );
+  });
+  useCatchError(result, (data) => {
+    if (data.payoutReward.__typename === "Transaction") {
+      $transactions.addTransaction(data.payoutReward);
+      refetch();
+      $toast.success(
+        t("depositReturn.payedOutRewardToastMessage", {
+          lectures: getCombinedNameString(data.payoutReward.lectures),
+          value: moneyValueToString(data.payoutReward.value),
+        })
+      );
+    } else {
+      $toast.error(data.payoutReward.errorCode + ": " + data.payoutReward.msg);
+    }
+  });
 };
 </script>
