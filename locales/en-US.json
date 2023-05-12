@@ -128,6 +128,7 @@
         "lastNameColumnLabel": "Last name",
         "verifiedColumnLabel": "Verified"
       },
+      "examinerDeletedToastMessage": "Deleted examiner {examinerName}",
       "examinerUpdateToastMessage": "Saved examiner {examinerName}",
       "examinerValidatedToastMessage": "Verified examiner {examinerName}",
       "filterLabel": "Filter examiners"
@@ -142,6 +143,7 @@
         "facultyColumnLabel": "Faculty",
         "verifiedColumnLabel": "Verified"
       },
+      "lectureDeletedToastMessage": "Deleted lecture {lectureName}",
       "lectureUpdateToastMessage": "Saved lecture {lectureName}",
       "lectureValidatedToastMessage": "Verified lecture {lectureName}"
     },

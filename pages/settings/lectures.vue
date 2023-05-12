@@ -23,6 +23,7 @@
           <th>{{ $t("settings.lectures.lectureTable.facultyColumnLabel") }}</th>
           <th>{{ $t("settings.lectures.lectureTable.commentColumnLabel") }}</th>
           <th>{{ $t("settings.lectures.lectureTable.aliasesColumnLabel") }}</th>
+          <th />
         </tr>
       </thead>
       <tbody>
@@ -62,13 +63,8 @@
               density="compact"
             />
           </td>
-          <td>
-            <v-text-field
-              v-model="newLectureData.data.aliases"
-              hide-details
-              density="compact"
-            />
-          </td>
+          <td />
+          <td />
         </tr>
         <LectureLine
           v-for="(lecture, index) in filteredLectures"
@@ -77,9 +73,11 @@
           :faculties="faculties"
           :index="index + 1"
           @update:lecture-data="updateLecture"
+          @delete:lecture="deleteLecture"
         />
       </tbody>
     </v-table>
+    {{ lectures }}
   </div>
 </template>
 
@@ -171,7 +169,6 @@ const defaultLectureDate = {
     comment: "",
     facultyId: "",
     name: "",
-    aliases: "",
   },
   validated: false,
 };
@@ -180,7 +177,6 @@ const newLectureData = ref<{
     comment: string;
     facultyId: string;
     name: string;
-    aliases: string;
   };
   validated: boolean;
 }>(JSON.parse(JSON.stringify(defaultLectureDate)));
@@ -195,5 +191,12 @@ const filteredLectures = computed(
 const updateLecture = (lecture: Lecture) => {
   lectures.value[lectures.value.map((le) => le.id).indexOf(lecture.id)] =
     lecture;
+};
+const deleteLecture = (lectureId: string) => {
+  if (!result.value) return;
+  result.value.lectures = lectures.value.filter(
+    (lecture) => lecture.id != lectureId
+  );
+  lectures.value.map((lecture) => lecture.id).indexOf(lectureId);
 };
 </script>

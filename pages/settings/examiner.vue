@@ -29,6 +29,7 @@
           <th>
             {{ $t("settings.examiners.examinerTable.instituteColumnLabel") }}
           </th>
+          <th />
         </tr>
       </thead>
       <tbody>
@@ -68,6 +69,7 @@
               density="compact"
             />
           </td>
+          <td />
         </tr>
         <ExaminerLine
           v-for="(examiner, index) in filteredExaminers"
@@ -75,6 +77,7 @@
           :examiner-data="examiner"
           :index="index + 1"
           @update:examiner-data="updateExaminer"
+          @delete:examiner="deleteExaminer"
         />
       </tbody>
     </v-table>
@@ -170,7 +173,15 @@ const filteredExaminers = computed(
     ) || []
 );
 const updateExaminer = (examiner: Examiner) => {
-  examiners.value[examiners.value.map((ex) => ex.id).indexOf(examiner.id)] =
-    examiner;
+  examiners.value[
+    examiners.value.map((examiner) => examiner.id).indexOf(examiner.id)
+  ] = examiner;
+};
+const deleteExaminer = (examinerId: string) => {
+  if (!result.value) return;
+  result.value.examiners = examiners.value.filter(
+    (examiner) => examiner.id != examinerId
+  );
+  examiners.value.map((examiner) => examiner.id).indexOf(examinerId);
 };
 </script>

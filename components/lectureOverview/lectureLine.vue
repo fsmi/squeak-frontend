@@ -42,6 +42,9 @@
         @update:model-value="saveAliases"
       />
     </td>
+    <td>
+      <v-btn :icon="mdiDelete" @click="deleteLecture" />
+    </td>
   </tr>
 </template>
 
@@ -51,17 +54,19 @@ import {
   mdiCalendarCheck,
   mdiCheckboxMarkedCircleOutline,
   mdiCloseCircleOutline,
+  mdiDelete,
 } from "@mdi/js";
 import { useMutation } from "@vue/apollo-composable";
 import { useI18n } from "vue-i18n";
 import InlineCombobox from "~/components/core/inlineCombobox.vue";
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import InlineSelect from "~/components/core/inlineSelect.vue";
+import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
 import { Lecture, LectureUpdateInput } from "~/model/generated/graphql";
 import { DeepPick } from "~/utils/DeepPick";
 
-const emit = defineEmits(["update:lectureData"]);
+const emit = defineEmits(["update:lectureData", "delete:lecture"]);
 const props = defineProps({
   lectureData: {
     type: Object as () => DeepPick<
@@ -222,4 +227,39 @@ onDoneValidateLecture((result) => {
 });
 const validateLecture = () =>
   mutateValidateLecture({ lectureId: props.lectureData.id });
+
+const { mutate: mutateDeleteLecture } = useMutation(
+  graphql(`
+    mutation deleteLecture($lectureId: LectureId!) {
+      deleteLecture(lectureId: $lectureId) {
+        __typename
+        ... on Lecture {
+          id
+          displayName
+        }
+        ... on Error {
+          msg
+          errorCode
+        }
+      }
+    }
+  `)
+);
+const deleteLecture = async () => {
+  const result = await mutateDeleteLecture({ lectureId: props.lectureData.id });
+  useCatchError(result, (data) => {
+    const resultData = data.deleteLecture;
+
+    if (resultData.__typename === "Lecture") {
+      emit("delete:lecture", resultData.id);
+      $toast.success(
+        t("settings.lectures.lectureDeletedToastMessage", {
+          lectureName: resultData.displayName,
+        })
+      );
+    } else {
+      $toast.error(`${resultData.errorCode} - ${resultData.msg}`);
+    }
+  });
+};
 </script>

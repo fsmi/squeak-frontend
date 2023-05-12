@@ -34,6 +34,9 @@
         @update:model-value="(value) => saveExaminer({ institute: { value } })"
       />
     </td>
+    <td>
+      <v-btn :icon="mdiDelete" @click="deleteExaminer" />
+    </td>
   </tr>
 </template>
 
@@ -43,6 +46,7 @@ import {
   mdiAccountCheck,
   mdiCheckboxMarkedCircleOutline,
   mdiCloseCircleOutline,
+  mdiDelete,
 } from "@mdi/js";
 import { useMutation } from "@vue/apollo-composable";
 import { useI18n } from "vue-i18n";
@@ -52,7 +56,7 @@ import { graphql } from "~/model/generated";
 import { Examiner, ExaminerUpdateInput } from "~/model/generated/graphql";
 import { DeepPick } from "~/utils/DeepPick";
 
-const emit = defineEmits(["update:examinerData"]);
+const emit = defineEmits(["update:examinerData", "delete:examiner"]);
 const props = defineProps({
   examinerData: {
     type: Object as () => DeepPick<
@@ -151,4 +155,41 @@ onDoneValidateExaminer((result) => {
 });
 const validateExaminer = () =>
   mutateValidateExaminer({ examinerId: props.examinerData.id });
+
+const { mutate: mutateDeleteExaminer } = useMutation(
+  graphql(`
+    mutation deleteExaminer($examinerId: ExaminerId!) {
+      deleteExaminer(examinerId: $examinerId) {
+        __typename
+        ... on Examiner {
+          id
+          displayName
+        }
+        ... on Error {
+          msg
+          errorCode
+        }
+      }
+    }
+  `)
+);
+const deleteExaminer = async () => {
+  const result = await mutateDeleteExaminer({
+    examinerId: props.examinerData.id,
+  });
+  useCatchError(result, (data) => {
+    const resultData = data.deleteExaminer;
+
+    if (resultData.__typename === "Examiner") {
+      emit("delete:examiner", resultData.id);
+      $toast.success(
+        t("settings.examiners.examinerDeletedToastMessage", {
+          examinerName: resultData.displayName,
+        })
+      );
+    } else {
+      $toast.error(`${resultData.errorCode} - ${resultData.msg}`);
+    }
+  });
+};
 </script>
