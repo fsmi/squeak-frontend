@@ -104,8 +104,8 @@
       }}
     </v-btn>
     <v-btn :disabled="uploadData.state === UploadState.Rejected"
-      >Ablehnen</v-btn
-    >
+      >Ablehnen
+    </v-btn>
     <v-btn :disabled="uploadData.state === UploadState.Pending">
       {{
         $t(
@@ -120,6 +120,7 @@
 import { useNuxtApp } from "#app";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import InlineSelect from "~/components/core/inlineSelect.vue";
 import { useFragment } from "~/model/generated";
@@ -134,7 +135,8 @@ import { getCombinedNameString } from "~/utils/DataParsingService";
 import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
 
 const props = defineProps({ uploadId: { type: String, required: true } });
-const { $toast, $t } = useNuxtApp();
+const { $toast } = useNuxtApp();
+const { t } = useI18n();
 graphql(`
   fragment UploadDetailData on DocumentUpload {
     tag
@@ -207,10 +209,9 @@ onDone((result) => {
       const detailData = useFragment(UploadDetailDataFragmentDoc, resultData);
       //TODO visualize change
       $toast.success(
-        $t(
-          "protocolAdministration.protocolOverview.uploadUpdatedToastMessage",
-          { uploadTag: detailData.tag }
-        )
+        t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
+          uploadTag: detailData.tag,
+        })
       );
     } else {
       $toast.error(resultData.errorCode + " - " + resultData.msg);

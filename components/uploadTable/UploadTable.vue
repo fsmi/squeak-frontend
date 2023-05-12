@@ -107,6 +107,7 @@ import {
 } from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import AwaitDialog from "~/components/core/awaitDialog.vue";
 import DepositSelector from "~/components/depositSelector/DepositSelector.vue";
 import { graphql } from "~/model/generated";
@@ -119,7 +120,8 @@ import {
 import { DocumentTypeToIcon } from "~/utils/DocumentType";
 import { UploadStateToIcon } from "~/utils/UploadState";
 
-const { $toast, $t: $translate, $transactions } = useNuxtApp();
+const { $toast, $transactions } = useNuxtApp();
+const { t } = useI18n();
 const uploadFilter = ref<string>("");
 const { result, refetch } = useQuery(
   graphql(`
@@ -215,7 +217,7 @@ const returnDeposit = (depositId: string, uploadId: string) => {
         $transactions.addTransaction(data.returnDeposit);
         refetch();
         $toast.success(
-          $translate("depositReturn.returnedUploadToastMessage", {
+          t("depositReturn.returnedUploadToastMessage", {
             lectures: getCombinedNameString(data.returnDeposit.lectures),
             value: moneyValueToString(data.returnDeposit.value),
           })
@@ -272,7 +274,7 @@ const payoutReward = (uploadId: string) => {
         $transactions.addTransaction(data.payoutReward);
         refetch();
         $toast.success(
-          $translate("depositReturn.payedOutRewardToastMessage", {
+          t("depositReturn.payedOutRewardToastMessage", {
             lectures: getCombinedNameString(data.payoutReward.lectures),
             value: moneyValueToString(data.payoutReward.value),
           })

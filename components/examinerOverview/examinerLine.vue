@@ -45,6 +45,7 @@ import {
   mdiCloseCircleOutline,
 } from "@mdi/js";
 import { useMutation } from "@vue/apollo-composable";
+import { useI18n } from "vue-i18n";
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
@@ -62,7 +63,8 @@ const props = defineProps({
   },
   index: { type: Number, required: true },
 });
-const { $toast, $t } = useNuxtApp();
+const { $toast } = useNuxtApp();
+const { t } = useI18n();
 const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } = useMutation(
   graphql(`
     mutation updateExaminer(
@@ -95,7 +97,7 @@ onDoneMutateExaminer((result) => {
     if (resultData.__typename === "Examiner") {
       emit("update:examinerData", resultData);
       $toast.success(
-        $t("settings.examiners.examinerUpdateToastMessage", {
+        t("settings.examiners.examinerUpdateToastMessage", {
           examinerName: resultData.displayName,
         })
       );
@@ -138,7 +140,7 @@ onDoneValidateExaminer((result) => {
     if (resultData.__typename === "Examiner") {
       emit("update:examinerData", { ...props.examinerData, validated: true });
       $toast.success(
-        $t("settings.examiners.examinerValidatedToastMessage", {
+        t("settings.examiners.examinerValidatedToastMessage", {
           examinerName: resultData.displayName,
         })
       );

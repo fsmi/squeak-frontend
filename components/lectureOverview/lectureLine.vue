@@ -53,6 +53,7 @@ import {
   mdiCloseCircleOutline,
 } from "@mdi/js";
 import { useMutation } from "@vue/apollo-composable";
+import { useI18n } from "vue-i18n";
 import InlineCombobox from "~/components/core/inlineCombobox.vue";
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import InlineSelect from "~/components/core/inlineSelect.vue";
@@ -75,7 +76,8 @@ const props = defineProps({
     required: true,
   },
 });
-const { $toast, $t } = useNuxtApp();
+const { $toast } = useNuxtApp();
+const { t } = useI18n();
 
 const { mutate: mutateLecture, onDone: onDoneMutateLecture } = useMutation(
   graphql(`
@@ -111,7 +113,7 @@ onDoneMutateLecture((result) => {
     if (resultData.__typename === "Lecture") {
       emit("update:lectureData", resultData);
       $toast.success(
-        $t("settings.lectures.lectureUpdateToastMessage", {
+        t("settings.lectures.lectureUpdateToastMessage", {
           lectureName: resultData.displayName,
         })
       );
@@ -168,7 +170,7 @@ onDoneMutateAliases((result) => {
     if (resultData.__typename === "Lecture") {
       emit("update:lectureData", resultData);
       $toast.success(
-        $t("settings.lectures.lectureUpdateToastMessage", {
+        t("settings.lectures.lectureUpdateToastMessage", {
           lectureName: resultData.displayName,
         })
       );
@@ -209,7 +211,7 @@ onDoneValidateLecture((result) => {
     if (resultData.__typename === "Lecture") {
       emit("update:lectureData", { ...props.lectureData, validated: true });
       $toast.success(
-        $t("settings.lectures.lectureValidatedToastMessage", {
+        t("settings.lectures.lectureValidatedToastMessage", {
           lectureName: resultData.displayName,
         })
       );
