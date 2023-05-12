@@ -1,7 +1,7 @@
 <template>
-  <v-container id="container" fluid :class="mobile ? 'ma-0 pa-0' :''">
-    <v-row :class="mobile ? 'ma-0 pa-0' :''">
-      <v-col sm="12" md="8" :class="mobile ? 'ma-0 pa-0' :''">
+  <v-container id="container" fluid :class="mobile ? 'ma-0 pa-0' : ''">
+    <v-row :class="mobile ? 'ma-0 pa-0' : ''">
+      <v-col sm="12" md="8" :class="mobile ? 'ma-0 pa-0' : ''">
         <v-card
           :elevation="mobile ? 0 : 5"
           :variant="mobile ? 'flat' : 'elevated'"

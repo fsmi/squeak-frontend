@@ -90,7 +90,7 @@
         :append-icon="mdiCog"
         @click="
           navigateTo(localePath('/settings'));
-          closeDrawer;
+          closeDrawer();
         "
       />
       <v-btn
@@ -101,7 +101,7 @@
         :append-icon="mdiLogin"
         @click="
           navigateTo(localePath('/login'));
-          closeDrawer;
+          closeDrawer();
         "
       >
         {{ $t("navbar.loginBtn") }}

@@ -2,8 +2,8 @@
   <v-list density="compact">
     <v-list-item
       v-for="item in documents"
-      :variant="$useCart.hasDocument(item.id) ? 'tonal' : 'text'"
       :key="item.id"
+      :variant="$useCart.hasDocument(item.id) ? 'tonal' : 'text'"
       :class="{
         'public-doc': !item.public,
       }"

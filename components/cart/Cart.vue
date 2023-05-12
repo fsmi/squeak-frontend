@@ -21,7 +21,7 @@
           </template>
           <v-list-item-title class="text-wrap">
             {{
-              group.type === DocumentType.WrittenExam
+              isWrittenExam(group)
                 ? getCombinedNameString(document.lectures) + " &centerdot;"
                 : ""
             }}
@@ -30,6 +30,7 @@
           <v-list-item-subtitle class="mb-0 pb-0">
             {{
               document.numPages +
+              " " +
               $t("documentSelection.documentTable.pageCountColumnLabel")
             }}
           </v-list-item-subtitle>
@@ -71,6 +72,10 @@ const countOccurrences = (arr: string[]) => {
   // Sort in descending order
   return new Map([...occurrences.entries()].sort((a, b) => b[1] - a[1]));
 };
+
+function isWrittenExam(group: DocumentGroup): boolean {
+  return group.type === DocumentType.WrittenExam;
+}
 
 const groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
   let groups: DocumentGroup[] = [];

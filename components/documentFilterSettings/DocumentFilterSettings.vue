@@ -52,7 +52,7 @@
         >
           <v-chip
             v-for="docType in Object.values(DocumentType)"
-            :key="docType"
+            :key="docType as string"
             hide-details
             :text="$t(DocumentTypeToLocalizationId[docType])"
             :prepend-icon="DocumentTypeToIcon[docType]"
@@ -106,11 +106,6 @@
 </template>
 
 <script setup lang="ts">
-enum OtherFilters {
-  OnlyDownloadable = "OnlyDownloadable",
-  OnlyExcellent = "OnlyExcellent",
-  ShowHidden = "ShowHidden",
-}
 import {
   mdiAccount,
   mdiDownload,
@@ -137,6 +132,11 @@ import {
   DocumentTypeToLocalizationId,
 } from "~/utils/DocumentType";
 
+enum OtherFilters {
+  OnlyDownloadable = "OnlyDownloadable",
+  OnlyExcellent = "OnlyExcellent",
+  ShowHidden = "ShowHidden",
+}
 //TODO The typing should be derived from gql when the backend names are updated
 const emit = defineEmits<{
   (e: "filterOptions", filter: DocumentFilter[]): void;
