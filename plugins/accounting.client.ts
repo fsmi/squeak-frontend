@@ -7,22 +7,22 @@ type Printer = string;
 type AccountingPosition = string;
 
 interface AccountingSelection {
-  printer: Printer,
-  accountingPosition: AccountingPosition
+  printer: Printer;
+  accountingPosition: AccountingPosition;
 }
 
 class Accounting extends StoredObservable<Ref<AccountingSelection>> {
-  static #instance: Accounting
+  static #instance: Accounting;
 
   private static default(): AccountingSelection {
     return {
       printer: "",
-      accountingPosition: ""
-    }
+      accountingPosition: "",
+    };
   }
 
   public static instance(): Accounting {
-    return Accounting.#instance || new Accounting()
+    return Accounting.#instance || new Accounting();
   }
 
   private constructor() {
@@ -38,7 +38,7 @@ class Accounting extends StoredObservable<Ref<AccountingSelection>> {
   }
 
   public getPrinter(): Printer {
-    return super.get().value.printer
+    return super.get().value.printer;
   }
 
   public setPrinter(printer: string) {
@@ -46,28 +46,28 @@ class Accounting extends StoredObservable<Ref<AccountingSelection>> {
       super.update((data) => {
         data.value.printer = printer;
         data.value.accountingPosition = "";
-        return data
-      })
+        return data;
+      });
     }
   }
 
   public setAccountingPosition(accountingPosition: string) {
-    super.update(data => {
+    super.update((data) => {
       data.value.accountingPosition = accountingPosition;
       return data;
-    })
+    });
   }
 
   public getAccountingPosition() {
-    return super.get().value.accountingPosition
+    return super.get().value.accountingPosition;
   }
 
   public clearSelection() {
-    super.update(data => {
+    super.update((data) => {
       data.value.accountingPosition = "";
       data.value.printer = "";
       return data;
-    })
+    });
   }
 }
 
