@@ -13,11 +13,14 @@
         :variant="$useCart?.hasOrder(order.id) ? 'tonal' : 'text'"
         class="rounded-lg mb-1"
       >
-        <v-list-item-title>{{ order.tag }}</v-list-item-title>
+        <v-list-item-title
+          >{{ order.tag }}
+          <v-chip density="compact">
+            {{ new Date(order.created).toLocaleDateString() }}
+          </v-chip>
+        </v-list-item-title>
         <v-list-item-subtitle class="text-wrap">
           {{ getCombinedNameString(order.lectures) }}
-          &centerdot;
-          {{ new Date(order.created).toLocaleDateString() }}
         </v-list-item-subtitle>
         <template #append>
           <ClientOnly>
