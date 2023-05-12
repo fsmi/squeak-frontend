@@ -33,9 +33,7 @@
     <td>
       <inline-edit
         :model-value="lectureData.comment"
-        @update:model-value="
-          (value) => saveLecture({ comment: value === '' ? null : { value } })
-        "
+        @update:model-value="(value) => saveLecture({ comment: { value } })"
       />
     </td>
     <td>
