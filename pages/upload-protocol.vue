@@ -143,10 +143,15 @@ export interface TemporaryLecture {
 }
 
 const { t } = useI18n();
-
 const localePath = useLocalePath();
 const { $toast } = useNuxtApp();
 
+const examTypes = Object.values(DocumentType).map((examType) => ({
+    type: examType,
+    name: t(DocumentTypeToLocalizationId[examType]),
+}));
+
+//Get up-to-date examiner and lecture tags
 const TagQuery = graphql(`
   query tagDataForUploadProtocol {
     examiners {
@@ -160,59 +165,45 @@ const TagQuery = graphql(`
     }
   }
 `);
-
 const { result } = useQuery(TagQuery);
-
-const uploadFile: Ref<File[]> = ref([]);
-
 const tags = computed(() =>
-  result.value ? getTagsFromData(result.value as TagData) : []
+    result.value ? getTagsFromData(result.value as TagData) : []
 );
 
-const examTypes = Object.values(DocumentType).map((examType) => ({
-  type: examType,
-  name: t(DocumentTypeToLocalizationId[examType]),
-}));
-
-const form: Ref<VForm | null> = ref(null);
-
+const temporaryExaminers: Ref<Tag[]> = ref([]);
 const examiners: Ref<Tag[]> = computed(() =>
   temporaryExaminers.value.concat(
     tags.value.filter((e) => e.type === TagType.Examiner)
   )
 );
 
-const temporaryExaminers: Ref<Tag[]> = ref([]);
 const temporaryLectures: Ref<Tag[]> = ref([]);
-
 const lectures: Ref<Tag[]> = computed(() =>
   temporaryLectures.value.concat(
     tags.value.filter((e) => e.type === TagType.Lecture)
   )
 );
 
-const selectedExamType: Ref<DocumentType | undefined> = ref(undefined);
-
-const selectedLectures: Ref<(Tag | TemporaryLecture)[]> = ref([]);
-
-const selectedExaminers: Ref<(Tag | TemporaryExaminer)[]> = ref([]);
-
-const examDate: Ref<string | undefined> = ref(undefined);
-
-const depositIdentifier: Ref<string | undefined> = ref(undefined);
-
-const semester: Ref<string | undefined> = ref(undefined);
-
-const agreeToTerms: Ref<boolean> = ref(false);
-
+// error messages
 const showErrorAlert: Ref<boolean> = ref(false);
-
 const errorAlertMessage: Ref<string> = ref("");
+
+// reference to the form for validation
+const form: Ref<VForm | null> = ref(null);
+
+// form inputs
+const selectedExamType: Ref<DocumentType | undefined> = ref(undefined);
+const selectedLectures: Ref<(Tag | TemporaryLecture)[]> = ref([]);
+const selectedExaminers: Ref<(Tag | TemporaryExaminer)[]> = ref([]);
+const examDate: Ref<string | undefined> = ref(undefined);
+const depositIdentifier: Ref<string | undefined> = ref(undefined);
+const semester: Ref<string | undefined> = ref(undefined);
+const uploadFile: Ref<File[]> = ref([]);
+const agreeToTerms: Ref<boolean> = ref(false);
 
 function createUnvalidatedExaminer(examiner: TemporaryExaminer) {
   selectedExaminers.value.push(examiner);
 }
-
 function createUnvalidatedLecture(lecture: TemporaryLecture) {
   selectedLectures.value.push(lecture);
 }
@@ -222,6 +213,7 @@ function clearErrorAlert() {
   errorAlertMessage.value = "";
 }
 
+// validation rules
 function validateExamType(
   examType: DocumentType | undefined
 ): string | boolean {
@@ -237,21 +229,18 @@ function validateExamType(
     return true;
   }
 }
-
 function validateLectures(lectures: Tag[] | undefined): string | boolean {
   if (!lectures || lectures.length === 0) {
     return t("uploadProtocol.errorMessages.selectLectures");
   }
   return true;
 }
-
 function validateSemester(semester: string | undefined): string | boolean {
   if (!semester) {
     return t("uploadProtocol.errorMessages.selectSemester");
   }
   return true;
 }
-
 function validateExamDate(examDate: string | undefined): string | boolean {
   if (!examDate) {
     return t("uploadProtocol.errorMessages.selectExamDate");
@@ -261,7 +250,6 @@ function validateExamDate(examDate: string | undefined): string | boolean {
   }
   return true;
 }
-
 function validateDepositIdentifier(
   depositIdentifier: string | undefined
 ): string | boolean {
@@ -270,21 +258,18 @@ function validateDepositIdentifier(
   }
   return true;
 }
-
 function validateUploadFile(uploadFile: File[] | undefined): string | boolean {
   if (!uploadFile || uploadFile.length === 0) {
     return t("uploadProtocol.errorMessages.selectUploadFile");
   }
   return true;
 }
-
 function validateAgreeToTerms(agreeToTerms: boolean): string | boolean {
   if (!agreeToTerms) {
     return t("uploadProtocol.errorMessages.agreeToTerms");
   }
   return true;
 }
-
 function validateExaminers(
   examiners: (Tag | TemporaryExaminer)[] | undefined
 ): string | boolean {
