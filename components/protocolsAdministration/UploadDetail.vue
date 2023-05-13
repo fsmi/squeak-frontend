@@ -174,7 +174,9 @@ const { result, loading } = useQuery(
   `),
   { uploadId: props.uploadId }
 );
-const uploadData = computed(() => result.value?.uploadsById[0] ?? ({} as DocumentUpload));
+const uploadData = computed(
+  () => result.value?.uploadsById[0] ?? ({} as DocumentUpload)
+);
 
 const { mutate, onDone } = useMutation(
   graphql(`
@@ -226,7 +228,7 @@ onDone((result) => {
 
     if (
       (resultData.__typename === "OralExam" ||
-      resultData.__typename === "WrittenExam") &&
+        resultData.__typename === "WrittenExam") &&
       stateData.__typename === "DocumentUpload"
     ) {
       //TODO visualize change
@@ -234,12 +236,18 @@ onDone((result) => {
         t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
           uploadTag: uploadData.value?.tag,
         })
-      );stateData.__typename === "DocumentUpload"
+      );
     } else {
-      if (resultData.__typename === "GeneralError" || resultData.__typename === "InvalidIdError") {
+      if (
+        resultData.__typename === "GeneralError" ||
+        resultData.__typename === "InvalidIdError"
+      ) {
         $toast.error(`${resultData.errorCode} - ${resultData.msg}`);
       }
-      if (stateData.__typename === "GeneralError" || stateData.__typename === "InvalidIdError") {
+      if (
+        stateData.__typename === "GeneralError" ||
+        stateData.__typename === "InvalidIdError"
+      ) {
         $toast.error(`${stateData.errorCode} - ${stateData.msg}`);
       }
     }
