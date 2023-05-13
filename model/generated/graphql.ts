@@ -77,13 +77,15 @@ export type Config = {
 export type CreateDepositResult = GeneralError | InvalidIdError | StringTooLargeError | Transaction;
 
 /** Note that it is possible here to use `... on Document`. */
-export type CreateDocumentResult = FileTooLargeError | GeneralError | InvalidIdError | OralExam | WrittenExam;
+export type CreateDocumentResult = FileTooLargeError | GeneralError | InvalidIdError | MetadataError | OralExam | WrittenExam;
 
-export type CreateExamRequestResult = ExamRequest | FileTooLargeError | GeneralError | InvalidIdError;
+export type CreateExamRequestResult = ExamRequest | FileTooLargeError | GeneralError | InvalidIdError | MetadataError;
 
 export type CreateExaminerResult = Examiner | GeneralError | StringTooLargeError;
 
 export type CreateOrderResult = GeneralError | InvalidIdError | Order | StringTooLargeError;
+
+export type CreatePreviewResult = FileTooLargeError | GeneralError | InvalidIdError | MetadataError | Preview;
 
 export type Credentials = {
   __typename?: 'Credentials';
@@ -207,6 +209,13 @@ export type Document = {
    */
   lastUpdated: Scalars['DateTime'];
   lectures: Array<Lecture>;
+  /**
+   * Metadata of the document. Corresponds to the metadata definition for
+   * this document type in config.documents.
+   *
+   * Note: It is possible that legacy documents have no metadata at all.
+   */
+  metadata: Array<MetadataPair>;
   /** Number of pages of associated file. */
   numPages?: Maybe<Scalars['Int']>;
   /**
@@ -261,6 +270,28 @@ export type DocumentFilter = {
   id?: InputMaybe<Scalars['DocumentId']>;
   /** Any document where one of its lectures is in this list. */
   lectureIds?: InputMaybe<Array<Scalars['LectureId']>>;
+  /**
+   * Compares the metadata for the specified key. Note that an error is
+   * raised if the provided value is invalid (invalid key or invalid type).
+   *
+   * Only applied to document types that support the specified key.
+   * Documents with correct type but without the key are excluded.
+   */
+  metadataEqual?: InputMaybe<MetadataInputPair>;
+  /**
+   * Only applicable to metadata of type: String, Int, Float or Date
+   * (see metadataEqual)
+   */
+  metadataGreaterEqual?: InputMaybe<MetadataInputPair>;
+  /** Any document where this metadata key is present. */
+  metadataHasKey?: InputMaybe<Scalars['String']>;
+  /**
+   * Only applicable to metadata of type: String, Int, Float or Date
+   * (see metadataEqual)
+   */
+  metadataLessEqual?: InputMaybe<MetadataInputPair>;
+  /** Any document where this metadata key is not present. */
+  metadataMissesKey?: InputMaybe<Scalars['String']>;
   /** Whether the document is publicly visible. */
   public?: InputMaybe<Scalars['Boolean']>;
   publishedAfter?: InputMaybe<Scalars['Date']>;
@@ -270,6 +301,11 @@ export type DocumentFilter = {
   requestState?: InputMaybe<Array<RequestState>>;
   semesterAfter?: InputMaybe<Scalars['Semester']>;
   semesterBefore?: InputMaybe<Scalars['Semester']>;
+  /**
+   * Full text search for documents that contain the provided string. The
+   * search includes date, semester, public comments and all metadata.
+   */
+  textSearch?: InputMaybe<Scalars['String']>;
   /** Only applied to documents with an associated upload. */
   uploadState?: InputMaybe<Array<UploadState>>;
   /** Applied to WrittenExams only. */
@@ -287,6 +323,7 @@ export type DocumentInput = {
   examinerIds: Array<Scalars['ExaminerId']>;
   internalComment?: InputMaybe<Scalars['String']>;
   lectureIds: Array<Scalars['LectureId']>;
+  metadata?: InputMaybe<Array<MetadataInputPair>>;
   public: Scalars['Boolean'];
   publicComment?: InputMaybe<Scalars['String']>;
   rating: Rating;
@@ -310,10 +347,16 @@ export enum DocumentType {
  */
 export type DocumentUpdateInput = {
   date?: InputMaybe<Scalars['Date']>;
+  /**
+   * If true, any already existing metadata is deleted when applying the
+   * update. Otherwise, only specified keys are updated (default: false).
+   */
+  deleteOldMetadata?: InputMaybe<Scalars['Boolean']>;
   downloadable?: InputMaybe<Scalars['Boolean']>;
   examinerIds?: InputMaybe<Array<Scalars['ExaminerId']>>;
   internalComment?: InputMaybe<StringUpdateInput>;
   lectureIds?: InputMaybe<Array<Scalars['LectureId']>>;
+  metadata?: InputMaybe<Array<MetadataInputPair>>;
   public?: InputMaybe<Scalars['Boolean']>;
   publicComment?: InputMaybe<StringUpdateInput>;
   rating?: InputMaybe<Rating>;
@@ -361,6 +404,32 @@ export type DocumentsConfig = {
   allowedExamRequestTypes: Array<DocumentType>;
   /** Document types that are allowed for uploads. */
   allowedUploadTypes: Array<DocumentType>;
+  /**
+   * The metadata definition for the specified document type (empty list if
+   * no metadata is supported).
+   *
+   * The definition is a list of key-value pairs, where some keys may be
+   * optional. For a document of this type, a value must be provided for
+   * each of the required keys (except if opt-out is allowed).
+   *
+   * Note: The types of the keys are only represented as strings and not
+   * really intended for dynamic interpretation. Instead, it is expected
+   * that clients either configure or hardcode which input is required for
+   * which key (based on this endpoint).
+   *
+   * See also: MetaDefinition, MetadataInput.
+   */
+  metadataDefinition: Array<MetaDefinition>;
+  /**
+   * If true, it is allowed to create documents without any metadata
+   * although there are required metadata keys for the document type.
+   */
+  metadataOptOutAllowed: Scalars['Boolean'];
+};
+
+
+export type DocumentsConfigMetadataDefinitionArgs = {
+  documentType: DocumentType;
 };
 
 /**
@@ -521,6 +590,114 @@ export type LectureUpdateInput = {
 
 export type LoginResult = Credentials | GeneralError;
 
+/** Metadata is defined as pairs of keys and associated metadata values. */
+export type MetaDefinition = {
+  __typename?: 'MetaDefinition';
+  key: Scalars['String'];
+  /** If true, no value needs to be provided for this key. */
+  optional: Scalars['Boolean'];
+  /**
+   * The type of values associated to this key. Represented as string with a
+   * similar syntax as the GraphQL type system uses.
+   *
+   * However, types never allow null, and lists and strings may not be empty
+   * (an empty list/string is considered as if the value is not present).
+   * Also, tuples are supported, e.g. (String, Int).
+   */
+  type: Scalars['String'];
+};
+
+/** A metadata value. */
+export type Metadata = {
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String'];
+};
+
+export type MetadataBoolean = Metadata & {
+  __typename?: 'MetadataBoolean';
+  boolean: Scalars['Boolean'];
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String'];
+};
+
+export type MetadataDate = Metadata & {
+  __typename?: 'MetadataDate';
+  date: Scalars['Date'];
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String'];
+};
+
+/** Error that indicates invalid metadata input. */
+export type MetadataError = Error & {
+  __typename?: 'MetadataError';
+  errorCode: Scalars['String'];
+  /** Only present if it makes sense for the specific error. */
+  expectedType?: Maybe<Scalars['String']>;
+  /** The erroneous key. */
+  key: Scalars['String'];
+  msg: Scalars['String'];
+};
+
+/**
+ * Metadata input value. Exactly one field must be non-null.
+ *
+ * A metadata input value must always correspond to type that is defined for
+ * this key (see config.documents). The list field is used to represent both
+ * lists and tuples.
+ *
+ * Note that empty strings/empty lists are considered as if no value was
+ * provided (i.e. they can be used instead of null for optional values, but
+ * empty strings/lists within another list cause a type error).
+ */
+export type MetadataInput = {
+  boolean?: InputMaybe<Scalars['Boolean']>;
+  date?: InputMaybe<Scalars['Date']>;
+  float?: InputMaybe<Scalars['Float']>;
+  int?: InputMaybe<Scalars['Int']>;
+  list?: InputMaybe<Array<MetadataInput>>;
+  semester?: InputMaybe<Scalars['Semester']>;
+  string?: InputMaybe<Scalars['String']>;
+};
+
+export type MetadataInputPair = {
+  key: Scalars['String'];
+  value: MetadataInput;
+};
+
+export type MetadataInt = Metadata & {
+  __typename?: 'MetadataInt';
+  int: Scalars['Int'];
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String'];
+};
+
+export type MetadataList = Metadata & {
+  __typename?: 'MetadataList';
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String'];
+  values: Array<Metadata>;
+};
+
+export type MetadataPair = {
+  __typename?: 'MetadataPair';
+  key: Scalars['String'];
+  value: Metadata;
+};
+
+export type MetadataSemester = Metadata & {
+  __typename?: 'MetadataSemester';
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String'];
+  semester: Scalars['Semester'];
+};
+
+export type MetadataString = Metadata & {
+  __typename?: 'MetadataString';
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String'];
+  string: Scalars['String'];
+};
+
 export type Mutation = {
   __typename?: 'Mutation';
   /**
@@ -543,13 +720,15 @@ export type Mutation = {
    * In the data, at least one lecture and at least one examiner must be
    * provided. For public documents, the lectures and examiners must be
    * validated and a file must be present. The file must be a valid PDF.
+   * Metadata must be provided as specified for the document type.
    *
    * Returns the created document or an according error.
    *
    * Possible errors:
    *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, LECTURE_NOT_VALIDATED,
    *   EXAMINER_NOT_VALIDATED, DUPLICATE_ID, FILE_TOO_LARGE, PDF_PROCESSING,
-   *   INVALID_DOCUMENT_DATA, NO_FILE_AVAILABLE
+   *   INVALID_DOCUMENT_DATA, NO_FILE_AVAILABLE, METADATA_MISSING_KEY,
+   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
    */
   createDocument: CreateDocumentResult;
   /**
@@ -565,7 +744,9 @@ export type Mutation = {
    * Possible errors:
    *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, LECTURE_NOT_VALIDATED,
    *   EXAMINER_NOT_VALIDATED, DUPLICATE_ID, FILE_TOO_LARGE, PDF_PROCESSING,
-   *   INVALID_DOCUMENT_DATA, NO_FILE_AVAILABLE, INVALID_TYPE_FOR_EXAM_REQUEST
+   *   INVALID_DOCUMENT_DATA, NO_FILE_AVAILABLE, INVALID_TYPE_FOR_EXAM_REQUEST,
+   *   METADATA_MISSING_KEY, METADATA_INVALID_KEY, METADATA_TYPE_ERROR,
+   *   METADATA_TOO_LARGE
    */
   createExamRequest: CreateExamRequestResult;
   /**
@@ -599,6 +780,21 @@ export type Mutation = {
    *   EMPTY_TAG, STRING_TOO_LARGE, NO_DOCUMENT_PROVIDED, INVALID_ID, DUPLICATE_ID
    */
   createOrder: CreateOrderResult;
+  /**
+   * Generates a preview PDf as if a new document was created with the
+   * specified input data and file. This is intended so that clients can
+   * provide a preview in cases where part of the PDF is generated by the
+   * server (from the metadata). In case of invalid data, the same errors
+   * as for a new document are returned.
+   *
+   * Returns the preview or an according error.
+   *
+   * Possible errors:
+   *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, DUPLICATE_ID,
+   *   FILE_TOO_LARGE, PDF_PROCESSING, METADATA_MISSING_KEY, METADATA_INVALID_KEY,
+   *   METADATA_TYPE_ERROR
+   */
+  createPreview: CreatePreviewResult;
   /**
    * Creates a new examiner that is not yet validated. The name may not
    * be empty and the combination of prename, name and institute must be
@@ -634,6 +830,7 @@ export type Mutation = {
    * provided. The file must be a valid PDF. Further, the server might
    * restrict which document types are allowed for uploads (see
    * config.documents).
+   * Metadata must be provided as specified for the document type.
    *
    * Returns the created upload or an according error.
    *
@@ -644,7 +841,8 @@ export type Mutation = {
    * Possible errors:
    *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, DUPLICATE_ID,
    *   FILE_TOO_LARGE, PDF_PROCESSING, INVALID_TYPE_FOR_UPLOAD,
-   *   INVALID_DOCUMENT_DATA, DEPOSIT_ALREADY_REFERENCED
+   *   INVALID_DOCUMENT_DATA, DEPOSIT_ALREADY_REFERENCED, METADATA_MISSING_KEY,
+   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
    */
   createUploadForDeposit: UploadResult;
   /**
@@ -655,6 +853,7 @@ export type Mutation = {
    * must be provided. The file must be a valid PDF. Further, the server
    * might restrict which document types are allowed for uploads (see
    * config.documents).
+   * Metadata must be provided as specified for the document type.
    *
    * Returns the created upload or an according error.
    *
@@ -665,7 +864,8 @@ export type Mutation = {
    * Possible errors:
    *   EMPTY_TAG, NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID,
    *   DUPLICATE_ID, STRING_TOO_LARGE, FILE_TOO_LARGE, PDF_PROCESSING,
-   *   INVALID_TYPE_FOR_UPLOAD, INVALID_DOCUMENT_DATA
+   *   INVALID_TYPE_FOR_UPLOAD, INVALID_DOCUMENT_DATA, METADATA_MISSING_KEY,
+   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
    */
   createUploadForTag: UploadWithTagResult;
   /**
@@ -875,7 +1075,8 @@ export type Mutation = {
    * Possible errors:
    *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, DUPLICATE_ID,
    *   INVALID_DOCUMENT_DATA, NO_FILE_AVAILABLE, LECTURE_NOT_VALIDATED,
-   *   EXAMINER_NOT_VALIDATED
+   *   EXAMINER_NOT_VALIDATED, METADATA_MISSING_KEY, METADATA_INVALID_KEY,
+   *   METADATA_TYPE_ERROR, METADATA_TOO_LARGE
    */
   updateDocumentData: UpdateDocumentDataResult;
   /**
@@ -961,7 +1162,8 @@ export type Mutation = {
    * Possible errors:
    *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, DUPLICATE_ID,
    *   FILE_TOO_LARGE, PDF_PROCESSING, INVALID_TYPE_FOR_UPLOAD,
-   *   INVALID_DOCUMENT_DATA, UPLOAD_ALREADY_PUBLISHED
+   *   INVALID_DOCUMENT_DATA, UPLOAD_ALREADY_PUBLISHED, METADATA_MISSING_KEY,
+   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
    */
   updateUploadData: UploadResult;
   /**
@@ -1056,8 +1258,14 @@ export type MutationCreateLectureArgs = {
 
 
 export type MutationCreateOrderArgs = {
-  documents: Array<Scalars['DocumentId']>;
+  documentIds: Array<Scalars['DocumentId']>;
   tag?: InputMaybe<Scalars['String']>;
+};
+
+
+export type MutationCreatePreviewArgs = {
+  data: RestrictedDocumentInput;
+  file: Scalars['Upload'];
 };
 
 
@@ -1130,7 +1338,7 @@ export type MutationPayoutRewardArgs = {
 export type MutationPrintDocumentsArgs = {
   accountingPositionId: Scalars['AccountingPositionId'];
   deposits: Array<Array<Scalars['LectureId']>>;
-  documentList: Array<Scalars['DocumentId']>;
+  documentIds: Array<Scalars['DocumentId']>;
   donation?: Scalars['Money'];
   printFrontpage?: Scalars['Boolean'];
   printerId: Scalars['PrinterId'];
@@ -1208,7 +1416,7 @@ export type MutationUpdateLectureAliasesArgs = {
 
 
 export type MutationUpdateOrderDocumentsArgs = {
-  documents: Array<Scalars['DocumentId']>;
+  documentIds: Array<Scalars['DocumentId']>;
   orderId: Scalars['OrderId'];
 };
 
@@ -1279,6 +1487,13 @@ export type OralExam = Document & {
    */
   lastUpdated: Scalars['DateTime'];
   lectures: Array<Lecture>;
+  /**
+   * Metadata of the document. Corresponds to the metadata definition for
+   * this document type in config.documents.
+   *
+   * Note: It is possible that legacy documents have no metadata at all.
+   */
+  metadata: Array<MetadataPair>;
   /** Number of pages of associated file. */
   numPages?: Maybe<Scalars['Int']>;
   oralType: OralExamType;
@@ -1330,10 +1545,12 @@ export type Order = {
   documents: Array<Document>;
   examiners: Array<Examiner>;
   id: Scalars['OrderId'];
+  /** Timestamp of last change of the selected documents or the state. */
+  lastUpdated: Scalars['DateTime'];
   lectures: Array<Lecture>;
   numPages: Scalars['Int'];
   /** The current price for the order. */
-  price: Scalars['Money'];
+  price: Prices;
   state: OrderState;
   /** The identifier that is entered by the user. */
   tag?: Maybe<Scalars['String']>;
@@ -1348,6 +1565,7 @@ export type Order = {
  * of the order.
  */
 export type OrderPriceArgs = {
+  donation?: Scalars['Money'];
   numOralExamDeposits?: Scalars['Int'];
 };
 
@@ -1376,6 +1594,8 @@ export type OrderFilter = {
   tag?: InputMaybe<Scalars['String']>;
   /** Whether the tag is null. */
   tagIsPresent?: InputMaybe<Scalars['Boolean']>;
+  updatedAfter?: InputMaybe<Scalars['DateTime']>;
+  updatedBefore?: InputMaybe<Scalars['DateTime']>;
 };
 
 /** An enumeration. */
@@ -1387,6 +1607,7 @@ export enum OrderState {
 
 /** Set of available permissions for users. */
 export enum Permission {
+  AccessDocumentMetadata = 'ACCESS_DOCUMENT_METADATA',
   AccessInternalDocumentData = 'ACCESS_INTERNAL_DOCUMENT_DATA',
   CreateData = 'CREATE_DATA',
   CreateDeposits = 'CREATE_DEPOSITS',
@@ -1423,6 +1644,11 @@ export enum Permission {
   ValidateUploads = 'VALIDATE_UPLOADS'
 }
 
+export type Preview = {
+  __typename?: 'Preview';
+  file: Scalars['Url'];
+};
+
 export type PriceConfig = {
   __typename?: 'PriceConfig';
   perDocument: Scalars['Money'];
@@ -1441,6 +1667,16 @@ export type PriceError = Error & {
   correctPrice: Scalars['Money'];
   errorCode: Scalars['String'];
   msg: Scalars['String'];
+};
+
+export type PriceResult = GeneralError | InvalidIdError | Prices;
+
+export type Prices = {
+  __typename?: 'Prices';
+  deposits: Scalars['Money'];
+  donation: Scalars['Money'];
+  exams: Scalars['Money'];
+  total: Scalars['Money'];
 };
 
 export type PrintResult = GeneralError | InvalidIdError | PriceError | StringTooLargeError | TransactionList;
@@ -1528,7 +1764,7 @@ export type Query = {
   me: Actor;
   /**
    * Returns all orders that satisfy every specified filter in the given
-   * list. The returned orders are sorted by time of creation
+   * list. The returned orders are sorted by time of the last update
    * (newest first).
    *
    * The endpoint is paginated, i.e. it returns at most 100 results at once.
@@ -1547,9 +1783,12 @@ export type Query = {
    * Calculates the price for printing the specified list of documents.
    * Also, a number of deposits can be added to the price.
    *
-   * Returns the price or null, if one of the ids is invalid.
+   * Returns the prices or an error, if one of the ids is invalid.
+   *
+   * Possible errors:
+   *   INVALID_ID, DUPLICATE_ID
    */
-  price?: Maybe<Scalars['Money']>;
+  price: PriceResult;
   /**
    * Returns all uploads that satisfy every specified filter in the given
    * list. The returned uploads are sorted by time of creation
@@ -1629,7 +1868,8 @@ export type QueryOrdersByIdArgs = {
 
 
 export type QueryPriceArgs = {
-  documents: Array<Scalars['DocumentId']>;
+  documentIds: Array<Scalars['DocumentId']>;
+  donation?: Scalars['Money'];
   numOralExamDeposits?: Scalars['Int'];
 };
 
@@ -1687,6 +1927,7 @@ export type RestrictedDocumentInput = {
   date: Scalars['Date'];
   examinerIds: Array<Scalars['ExaminerId']>;
   lectureIds: Array<Scalars['LectureId']>;
+  metadata?: InputMaybe<Array<MetadataInputPair>>;
   semester: Scalars['Semester'];
   type: DocumentType;
   writtenExamData?: InputMaybe<WrittenExamData>;
@@ -1699,8 +1940,14 @@ export type RestrictedDocumentInput = {
  */
 export type RestrictedDocumentUpdateInput = {
   date?: InputMaybe<Scalars['Date']>;
+  /**
+   * If true, any already existing metadata is deleted when applying the
+   * update. Otherwise, only specified keys are updated (default: false).
+   */
+  deleteOldMetadata?: InputMaybe<Scalars['Boolean']>;
   examinerIds?: InputMaybe<Array<Scalars['ExaminerId']>>;
   lectureIds?: InputMaybe<Array<Scalars['LectureId']>>;
+  metadata?: InputMaybe<Array<MetadataInputPair>>;
   semester?: InputMaybe<Scalars['Semester']>;
   type?: InputMaybe<DocumentType>;
   writtenExamData?: InputMaybe<WrittenExamData>;
@@ -1795,7 +2042,7 @@ export enum TransactionType {
 export type UpdateDepositResult = Deposit | GeneralError | InvalidIdError | StringTooLargeError;
 
 /** Note that it is possible here to use `... on Document`. */
-export type UpdateDocumentDataResult = GeneralError | InvalidIdError | OralExam | WrittenExam;
+export type UpdateDocumentDataResult = GeneralError | InvalidIdError | MetadataError | OralExam | WrittenExam;
 
 /** Note that it is possible here to use `... on Document`. */
 export type UpdateDocumentFileResult = FileTooLargeError | GeneralError | InvalidIdError | OralExam | WrittenExam;
@@ -1839,7 +2086,7 @@ export type UploadFilter = {
   tagIsPresent?: InputMaybe<Scalars['Boolean']>;
 };
 
-export type UploadResult = DocumentUpload | FileTooLargeError | GeneralError | InvalidIdError;
+export type UploadResult = DocumentUpload | FileTooLargeError | GeneralError | InvalidIdError | MetadataError;
 
 /**
  * Used to purport whether deposit and/or reward can be paid out. Note that
@@ -1870,7 +2117,7 @@ export type UploadStateInput = {
   state?: InputMaybe<UploadState>;
 };
 
-export type UploadWithTagResult = DocumentUpload | FileTooLargeError | GeneralError | InvalidIdError | StringTooLargeError;
+export type UploadWithTagResult = DocumentUpload | FileTooLargeError | GeneralError | InvalidIdError | MetadataError | StringTooLargeError;
 
 export type User = {
   __typename?: 'User';
@@ -1914,6 +2161,13 @@ export type WrittenExam = Document & {
    */
   lastUpdated: Scalars['DateTime'];
   lectures: Array<Lecture>;
+  /**
+   * Metadata of the document. Corresponds to the metadata definition for
+   * this document type in config.documents.
+   *
+   * Note: It is possible that legacy documents have no metadata at all.
+   */
+  metadata: Array<MetadataPair>;
   /** Number of pages of associated file. */
   numPages?: Maybe<Scalars['Int']>;
   /**
@@ -1964,18 +2218,20 @@ export type PrintersAndAccoutingPositionsQuery = { __typename?: 'Query', config:
 
 export type GetPriceQueryVariables = Exact<{
   numDeposits: Scalars['Int'];
-  documents: Array<Scalars['DocumentId']> | Scalars['DocumentId'];
+  documentIds: Array<Scalars['DocumentId']> | Scalars['DocumentId'];
+  donation: Scalars['Money'];
 }>;
 
 
-export type GetPriceQuery = { __typename?: 'Query', price?: number | null, config: { __typename?: 'Config', price: { __typename?: 'PriceConfig', perOralExamDeposit: number } } };
+export type GetPriceQuery = { __typename?: 'Query', config: { __typename?: 'Config', price: { __typename?: 'PriceConfig', perOralExamDeposit: number } }, price: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'Prices', exams: number, deposits: number, donation: number, total: number } };
 
 export type PrintDocumentsMutationVariables = Exact<{
   accountingPositionId: Scalars['AccountingPositionId'];
   deposits: Array<Array<Scalars['LectureId']> | Scalars['LectureId']> | Array<Scalars['LectureId']> | Scalars['LectureId'];
-  documents: Array<Scalars['DocumentId']> | Scalars['DocumentId'];
+  documentIds: Array<Scalars['DocumentId']> | Scalars['DocumentId'];
   printerId: Scalars['PrinterId'];
   tag: Scalars['String'];
+  donation: Scalars['Money'];
   totalPrice: Scalars['Money'];
 }>;
 
@@ -1988,7 +2244,7 @@ export type CreateOrderMutationVariables = Exact<{
 }>;
 
 
-export type CreateOrderMutation = { __typename: 'Mutation', createOrder: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'Order', tag?: string | null, price: number } | { __typename: 'StringTooLargeError', msg: string, errorCode: string } };
+export type CreateOrderMutation = { __typename: 'Mutation', createOrder: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'Order', tag?: string | null, price: { __typename?: 'Prices', total: number } } | { __typename: 'StringTooLargeError', msg: string, errorCode: string } };
 
 export type GetDepositsQueryVariables = Exact<{
   tagString?: InputMaybe<Scalars['String']>;
@@ -2091,7 +2347,7 @@ export type UpdateDocumentMutationVariables = Exact<{
 }>;
 
 
-export type UpdateDocumentMutation = { __typename?: 'Mutation', updateDocumentData: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'OralExam', id: string, date: string, numPages?: number | null, type: DocumentType, publicComment?: string | null, rating: Rating, internalComment?: string | null, semester: string, examiners: Array<{ __typename?: 'Examiner', displayName: string, id: string }>, lectures: Array<{ __typename?: 'Lecture', displayName: string, id: string }> } | { __typename: 'WrittenExam', id: string, date: string, numPages?: number | null, type: DocumentType, publicComment?: string | null, rating: Rating, internalComment?: string | null, semester: string, examiners: Array<{ __typename?: 'Examiner', displayName: string, id: string }>, lectures: Array<{ __typename?: 'Lecture', displayName: string, id: string }> }, updateUploadState: { __typename: 'DocumentUpload' } | { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } };
+export type UpdateDocumentMutation = { __typename?: 'Mutation', updateDocumentData: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'MetadataError', errorCode: string, msg: string } | { __typename: 'OralExam', id: string, date: string, numPages?: number | null, type: DocumentType, publicComment?: string | null, rating: Rating, internalComment?: string | null, semester: string, examiners: Array<{ __typename?: 'Examiner', displayName: string, id: string }>, lectures: Array<{ __typename?: 'Lecture', displayName: string, id: string }> } | { __typename: 'WrittenExam', id: string, date: string, numPages?: number | null, type: DocumentType, publicComment?: string | null, rating: Rating, internalComment?: string | null, semester: string, examiners: Array<{ __typename?: 'Examiner', displayName: string, id: string }>, lectures: Array<{ __typename?: 'Lecture', displayName: string, id: string }> }, updateUploadState: { __typename: 'DocumentUpload' } | { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } };
 
 export type UploadsQueryVariables = Exact<{
   tagString?: InputMaybe<Scalars['String']>;
@@ -2172,9 +2428,9 @@ export type UndoTransactionMutation = { __typename?: 'Mutation', undoTransaction
 
 
 export const PrintersAndAccoutingPositionsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"printersAndAccoutingPositions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"config"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"printers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"accountingPositions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]}}]}}]} as unknown as DocumentNode<PrintersAndAccoutingPositionsQuery, PrintersAndAccoutingPositionsQueryVariables>;
-export const GetPriceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPrice"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"numDeposits"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documents"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"config"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"price"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"perOralExamDeposit"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"price"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"numOralExamDeposits"},"value":{"kind":"Variable","name":{"kind":"Name","value":"numDeposits"}}},{"kind":"Argument","name":{"kind":"Name","value":"documents"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documents"}}}]}]}}]} as unknown as DocumentNode<GetPriceQuery, GetPriceQueryVariables>;
-export const PrintDocumentsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"printDocuments"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"accountingPositionId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"AccountingPositionId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"deposits"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"LectureId"}}}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documents"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"printerId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PrinterId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"tag"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"totalPrice"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Money"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"printDocuments"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"accountingPositionId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"accountingPositionId"}}},{"kind":"Argument","name":{"kind":"Name","value":"deposits"},"value":{"kind":"Variable","name":{"kind":"Name","value":"deposits"}}},{"kind":"Argument","name":{"kind":"Name","value":"documentList"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documents"}}},{"kind":"Argument","name":{"kind":"Name","value":"printerId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"printerId"}}},{"kind":"Argument","name":{"kind":"Name","value":"tag"},"value":{"kind":"Variable","name":{"kind":"Name","value":"tag"}}},{"kind":"Argument","name":{"kind":"Name","value":"totalPrice"},"value":{"kind":"Variable","name":{"kind":"Name","value":"totalPrice"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"TransactionList"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"transactions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"associatedTag"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"timestamp"}},{"kind":"Field","name":{"kind":"Name","value":"transactionType"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}}]}}]}}]}}]} as unknown as DocumentNode<PrintDocumentsMutation, PrintDocumentsMutationVariables>;
-export const CreateOrderDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createOrder"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"tag"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"Field","name":{"kind":"Name","value":"createOrder"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"documents"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}}},{"kind":"Argument","name":{"kind":"Name","value":"tag"},"value":{"kind":"Variable","name":{"kind":"Name","value":"tag"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Order"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tag"}},{"kind":"Field","name":{"kind":"Name","value":"price"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}}]}}]}}]} as unknown as DocumentNode<CreateOrderMutation, CreateOrderMutationVariables>;
+export const GetPriceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPrice"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"numDeposits"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"donation"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Money"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"config"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"price"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"perOralExamDeposit"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"price"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"numOralExamDeposits"},"value":{"kind":"Variable","name":{"kind":"Name","value":"numDeposits"}}},{"kind":"Argument","name":{"kind":"Name","value":"documentIds"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}}},{"kind":"Argument","name":{"kind":"Name","value":"donation"},"value":{"kind":"Variable","name":{"kind":"Name","value":"donation"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Prices"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"exams"}},{"kind":"Field","name":{"kind":"Name","value":"deposits"}},{"kind":"Field","name":{"kind":"Name","value":"donation"}},{"kind":"Field","name":{"kind":"Name","value":"total"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}}]}}]}}]} as unknown as DocumentNode<GetPriceQuery, GetPriceQueryVariables>;
+export const PrintDocumentsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"printDocuments"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"accountingPositionId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"AccountingPositionId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"deposits"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"LectureId"}}}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"printerId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PrinterId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"tag"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"donation"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Money"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"totalPrice"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Money"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"printDocuments"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"accountingPositionId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"accountingPositionId"}}},{"kind":"Argument","name":{"kind":"Name","value":"deposits"},"value":{"kind":"Variable","name":{"kind":"Name","value":"deposits"}}},{"kind":"Argument","name":{"kind":"Name","value":"donation"},"value":{"kind":"Variable","name":{"kind":"Name","value":"donation"}}},{"kind":"Argument","name":{"kind":"Name","value":"documentIds"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}}},{"kind":"Argument","name":{"kind":"Name","value":"printerId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"printerId"}}},{"kind":"Argument","name":{"kind":"Name","value":"tag"},"value":{"kind":"Variable","name":{"kind":"Name","value":"tag"}}},{"kind":"Argument","name":{"kind":"Name","value":"totalPrice"},"value":{"kind":"Variable","name":{"kind":"Name","value":"totalPrice"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"TransactionList"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"transactions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"associatedTag"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"timestamp"}},{"kind":"Field","name":{"kind":"Name","value":"transactionType"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}}]}}]}}]}}]} as unknown as DocumentNode<PrintDocumentsMutation, PrintDocumentsMutationVariables>;
+export const CreateOrderDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createOrder"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"tag"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"Field","name":{"kind":"Name","value":"createOrder"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"documentIds"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}}},{"kind":"Argument","name":{"kind":"Name","value":"tag"},"value":{"kind":"Variable","name":{"kind":"Name","value":"tag"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Order"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tag"}},{"kind":"Field","name":{"kind":"Name","value":"price"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}}]}}]}}]} as unknown as DocumentNode<CreateOrderMutation, CreateOrderMutationVariables>;
 export const GetDepositsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getDeposits"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"tagString"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"lectureIds"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"LectureId"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deposits"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filters"},"value":{"kind":"ListValue","values":[{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"tag"},"value":{"kind":"Variable","name":{"kind":"Name","value":"tagString"}}}]},{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"lectureIds"},"value":{"kind":"Variable","name":{"kind":"Name","value":"lectureIds"}}}]}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"results"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"tag"}},{"kind":"Field","name":{"kind":"Name","value":"created"}},{"kind":"Field","name":{"kind":"Name","value":"value"}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetDepositsQuery, GetDepositsQueryVariables>;
 export const TagDataDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"tagData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"examiners"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"aliases"}}]}}]}}]} as unknown as DocumentNode<TagDataQuery, TagDataQueryVariables>;
 export const DocumentDataDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"documentData"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filters"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentFilter"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"documents"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"cursor"},"value":{"kind":"NullValue"}},{"kind":"Argument","name":{"kind":"Name","value":"filters"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filters"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"results"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"examiners"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"numPages"}},{"kind":"Field","name":{"kind":"Name","value":"semester"}},{"kind":"Field","name":{"kind":"Name","value":"rating"}},{"kind":"Field","name":{"kind":"Name","value":"downloadable"}},{"kind":"Field","name":{"kind":"Name","value":"file"}},{"kind":"Field","name":{"kind":"Name","value":"public"}}]}}]}}]}}]} as unknown as DocumentNode<DocumentDataQuery, DocumentDataQueryVariables>;

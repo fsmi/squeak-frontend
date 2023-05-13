@@ -1,6 +1,6 @@
 <template>
   <ClientOnly>
-    <div class="d-flex" style="gap: 4px">
+    <div class="d-flex flex-wrap" style="gap: 4px">
       <TransactionChip
         v-for="transaction in $transactions.getValue.value"
         :key="transaction.id"

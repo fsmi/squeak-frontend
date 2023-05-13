@@ -17,6 +17,11 @@ export default defineNuxtPlugin(() => {
         sessionStorage.getItem(TRANSACTION_STORAGE_IDENTIFIER) || "[]"
       );
     });
+  const persistTransactions = () =>
+    sessionStorage.setItem(
+      TRANSACTION_STORAGE_IDENTIFIER,
+      JSON.stringify(useTransactions().value)
+    );
 
   const addTransaction = (transaction: Omit<StoredTransaction, "undone">) => {
     useTransactions().value.push({
@@ -26,10 +31,7 @@ export default defineNuxtPlugin(() => {
         return { displayName: lecture.displayName };
       }),
     });
-    sessionStorage.setItem(
-      TRANSACTION_STORAGE_IDENTIFIER,
-      JSON.stringify(useTransactions().value)
-    );
+    persistTransactions();
   };
   const addTransactionBatch = (
     transactions: Omit<StoredTransaction, "undone">[]
@@ -45,10 +47,11 @@ export default defineNuxtPlugin(() => {
         };
       })
     );
-    sessionStorage.setItem(
-      TRANSACTION_STORAGE_IDENTIFIER,
-      JSON.stringify(useTransactions().value)
-    );
+    persistTransactions();
+  };
+  const clearTransactions = () => {
+    useTransactions().value = [];
+    persistTransactions();
   };
 
   const { mutate } = useMutation(
@@ -106,6 +109,7 @@ export default defineNuxtPlugin(() => {
         getValue: useTransactions(),
         addTransaction,
         addTransactionBatch,
+        clearTransactions,
         undoTransaction,
       },
     },

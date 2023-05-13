@@ -39,9 +39,11 @@ export default defineNuxtPlugin((nuxtApp) => {
   };
   const localePath = useLocalePath();
   const logout = async () => {
+    const { $toast, $transactions } = useNuxtApp();
+    $transactions.clearTransactions();
     await useApollo().onLogout();
     actor.value = await fetchDefaultActor();
-    useNuxtApp().$toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
+    $toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
     navigateTo(localePath("/"));
   };
 

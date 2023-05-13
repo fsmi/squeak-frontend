@@ -60,7 +60,7 @@
       <tr>
         <td class="pr-2">{{ $t("cart.printLabel") }}</td>
         <td class="text-right">
-          {{ moneyValueToString(result?.price) }}
+          {{ moneyValueToString(prices.exams) }}
           <!-- todo: print price w/o deposit when implemented in backend -->
         </td>
       </tr>
@@ -71,7 +71,7 @@
           {{ moneyValueToString(result?.config.price.perOralExamDeposit) }}
         </td>
       </tr>
-      <tr>
+      <tr v-if="$hasPermission(Permission.PrintDocuments)">
         <td>{{ $t("cart.donationLabel") }}</td>
         <td>
           <!--TODO validation when the getPrice function supports donations-->
@@ -88,7 +88,7 @@
       <tr style="border-top: 1px solid">
         <td class="pr-2">{{ $t("cart.totalLabel") }}</td>
         <td class="text-right">
-          {{ moneyValueToString(result?.price) }}
+          {{ moneyValueToString(prices.total) }}
         </td>
       </tr>
     </table>
@@ -135,7 +135,7 @@ import { mdiCartRemove, mdiFloppy, mdiPrinter } from "@mdi/js";
 import { ComputedRef } from "vue";
 import Accounting from "~/components/accounting/Accounting.vue";
 import { graphql } from "~/model/generated";
-import { DocumentType, Permission } from "~/model/generated/graphql";
+import { DocumentType, Permission, Prices } from "~/model/generated/graphql";
 import { PartialDocument } from "~/plugins/cart.client";
 
 const { $useCart, $useAccounting, $toast, $transactions } = useNuxtApp();
@@ -155,36 +155,70 @@ interface DocumentGroup {
 
 const { result, refetch } = useQuery(
   graphql(`
-    query getPrice($numDeposits: Int!, $documents: [DocumentId!]!) {
+    query getPrice(
+      $numDeposits: Int!
+      $documentIds: [DocumentId!]!
+      $donation: Money!
+    ) {
       config {
         price {
           perOralExamDeposit
         }
       }
-      price(numOralExamDeposits: $numDeposits, documents: $documents)
+      price(
+        numOralExamDeposits: $numDeposits
+        documentIds: $documentIds
+        donation: $donation
+      ) {
+        __typename
+        ... on Prices {
+          exams
+          deposits
+          donation
+          total
+        }
+        ... on Error {
+          msg
+          errorCode
+        }
+      }
     }
   `),
   {
     numDeposits: deposits.value.length,
-    documents: [...$useCart.get().value.documents.keys()],
+    documentIds: [...$useCart.get().value.documents.keys()],
+    donation: Number(donation.value) * 100000,
   }
 );
-const totalPrice = computed(() => result.value?.price ?? 0);
+const prices = computed<Omit<Prices, "__typename">>(() =>
+  result.value?.price.__typename == "Prices"
+    ? result.value?.price
+    : { deposits: 0, exams: 0, donation: 0, total: 0 }
+);
 
+watch([donation, deposits], () =>
+  refetch({
+    numDeposits: deposits.value.length,
+    documentIds: [...$useCart.get().value.documents.keys()],
+    donation: Number(donation.value) * 100000,
+  })
+);
 const { mutate: mutatePrintCart } = useMutation(
   graphql(`
     mutation printDocuments(
       $accountingPositionId: AccountingPositionId!
       $deposits: [[LectureId!]!]!
-      $documents: [DocumentId!]!
+      $documentIds: [DocumentId!]!
       $printerId: PrinterId!
       $tag: String!
+      $donation: Money!
       $totalPrice: Money!
     ) {
       printDocuments(
         accountingPositionId: $accountingPositionId
         deposits: $deposits
-        documentList: $documents
+        donation: $donation
+        documentIds: $documentIds
         printerId: $printerId
         tag: $tag
         totalPrice: $totalPrice
@@ -216,10 +250,11 @@ const printCart = async () => {
     printerId: $useAccounting.getPrinter(),
     deposits: deposits.value,
     tag: tagString.value,
-    documents: getCombinedIds(
+    donation: Number(donation.value) * 100000,
+    documentIds: getCombinedIds(
       groupedDocuments.value.flatMap((group) => group.documents)
     ),
-    totalPrice: totalPrice.value,
+    totalPrice: prices.value.total,
   });
   useCatchError(result, (data) => {
     if (data.printDocuments.__typename === "TransactionList") {
@@ -246,11 +281,13 @@ const { mutate: mutateCreateOrder } = useMutation(
   graphql(`
     mutation createOrder($documentIds: [DocumentId!]!, $tag: String) {
       __typename
-      createOrder(documents: $documentIds, tag: $tag) {
+      createOrder(documentIds: $documentIds, tag: $tag) {
         __typename
         ... on Order {
           tag
-          price
+          price {
+            total
+          }
         }
         ... on Error {
           msg
@@ -272,7 +309,7 @@ const saveCart = async () => {
       $toast.success(
         t("cart.createdOrderToastMessage", {
           tag: data.createOrder.tag,
-          price: moneyValueToString(data.createOrder.price),
+          price: moneyValueToString(data.createOrder.price.total),
         })
       );
       return;
@@ -357,7 +394,9 @@ const groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
 
     oralGroups.push({
       name: lecture,
-      lectureIds: hasLecture.flatMap((doc) => getCombinedIds(doc.lectures)),
+      lectureIds: [
+        ...new Set(hasLecture.flatMap((doc) => getCombinedIds(doc.lectures))),
+      ],
       type: DocumentType.OralExam,
       documents: hasLecture,
     });
@@ -412,7 +451,8 @@ watch(groupedDocuments, (newGroups, oldGroups) => {
 
   refetch({
     numDeposits: deposits.value.length,
-    documents: [...$useCart.get().value.documents.keys()],
+    documentIds: [...$useCart.get().value.documents.keys()],
+    donation: Number(donation.value) * 100000,
   });
 });
 </script>

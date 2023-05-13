@@ -3,12 +3,12 @@
     <v-card-title class="font-weight-bold d-flex justify-space-between">
       {{ $t("cart.title") }}
       <v-btn color="primary" @click="$useCart.clearCart()">
-        ∀ <v-icon :icon="mdiDelete" />
+        ∀ <v-icon :icon="mdiCartRemove" />
       </v-btn>
     </v-card-title>
     <cart />
   </v-card>
 </template>
 <script setup lang="ts">
-import { mdiDelete } from "@mdi/js";
+import { mdiCartRemove } from "@mdi/js";
 </script>

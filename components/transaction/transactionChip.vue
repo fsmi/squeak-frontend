@@ -2,7 +2,7 @@
   <v-menu>
     <template #activator="{ props }">
       <v-chip
-        :prepend-icon="mdiReceiptText"
+        :prepend-icon="transactionToIcon[transaction.transactionType]"
         link
         :color="transaction.undone ? 'error' : 'success'"
         v-bind="props"
@@ -44,13 +44,30 @@
 </template>
 
 <script setup lang="ts">
-import { mdiReceiptText } from "@mdi/js";
+import {
+  mdiAccountCash,
+  mdiCashPlus,
+  mdiCashRefund,
+  mdiPiggyBank,
+  mdiPrinter,
+  mdiPrinterPosWrench,
+} from "@mdi/js";
+import { TransactionType } from "~/model/generated/graphql";
 import { StoredTransaction } from "~/plugins/transactions.client";
 import {
   getCombinedNameString,
   moneyValueToString,
 } from "~/utils/DataParsingService";
 import { TransactionTypeToLocalizationId } from "~/utils/TransactionType";
+
+const transactionToIcon: { [key in TransactionType]: string } = {
+  [TransactionType.AccountingCorrection]: mdiPrinterPosWrench,
+  [TransactionType.DepositReturned]: mdiCashRefund,
+  [TransactionType.DepositTaken]: mdiAccountCash,
+  [TransactionType.Donation]: mdiPiggyBank,
+  [TransactionType.ExamPrinted]: mdiPrinter,
+  [TransactionType.Reward]: mdiCashPlus,
+};
 
 defineProps({
   transaction: { type: Object as () => StoredTransaction, required: true },
