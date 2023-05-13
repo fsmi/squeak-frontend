@@ -7,6 +7,7 @@
     "createdOrderToastMessage": "Bestellung {tag} gespeichert ({price}) ",
     "depositCheckbox": "Pfand?",
     "depositLabel": "Pfand:",
+    "donationLabel": "Spende:",
     "empty": "Dein Einkaufswagen ist leer.",
     "printButton": "Drucken",
     "printLabel": "Druck:",

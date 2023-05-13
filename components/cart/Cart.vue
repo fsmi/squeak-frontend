@@ -71,6 +71,20 @@
           {{ moneyValueToString(result?.config.price.perOralExamDeposit) }}
         </td>
       </tr>
+      <tr>
+        <td>{{ $t("cart.donationLabel") }}</td>
+        <td>
+          <!--TODO validation when the getPrice function supports donations-->
+          <v-text-field
+            v-model="donation"
+            type="number"
+            step="0.1"
+            density="compact"
+            suffix="€"
+            hide-details
+          />
+        </td>
+      </tr>
       <tr style="border-top: 1px solid">
         <td class="pr-2">{{ $t("cart.totalLabel") }}</td>
         <td class="text-right">
@@ -130,6 +144,7 @@ const { t } = useI18n();
 const deposits = useState<string[][]>(() => []);
 
 const tagString = useState<string>(() => "");
+const donation = useState<string>(() => "0");
 
 interface DocumentGroup {
   name: string;
