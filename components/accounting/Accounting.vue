@@ -15,18 +15,18 @@
 
 <script setup lang="ts">
 import { graphql } from "~/model/generated";
-import { AccountingPosition } from "~/model/generated/graphql";
+import { AccountingPosition, Printer } from "~/model/generated/graphql";
 
 const { $useAccounting } = useNuxtApp();
 interface AccountingPrinterPosition {
-  printer: string;
+  printer: Pick<Printer, "id" | "name">;
   accounting: AccountingPosition;
 }
 const displayAccountingPrinterPosition = (
   position: AccountingPrinterPosition
 ) => {
   if (!!position.accounting) {
-    return `${position.accounting.name} (${position.printer})`;
+    return `${position.accounting.name} (${position.printer.name})`;
   } else {
     return undefined;
   }
@@ -54,7 +54,7 @@ const accountings = computed<AccountingPrinterPosition[]>(() =>
   printers.value.flatMap((printer) =>
     printer.accountingPositions.map((accounting) => {
       return {
-        printer: printer.name,
+        printer: printer,
         accounting,
       };
     })
@@ -69,7 +69,7 @@ const selectedAccountingPosition = computed<
   });
 });
 const savePosition = (position: AccountingPrinterPosition) => {
-  $useAccounting.setPrinter(position.printer),
+  $useAccounting.setPrinter(position.printer.id),
     $useAccounting.setAccountingPosition(position.accounting.id);
 };
 </script>
