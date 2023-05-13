@@ -4,7 +4,6 @@ export const useCatchError = <T>(
   result: FetchResult<T> | null,
   callback: (data: NonNullable<FetchResult<T>["data"]>) => void
 ) => {
-
   if (!result) return;
 
   console.log(result.errors);

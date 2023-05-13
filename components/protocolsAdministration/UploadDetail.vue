@@ -26,7 +26,7 @@
               @update:model-value="a.display.update"
             />
             <inline-select
-              v-else="a.display.type === 'select'"
+              v-else-if="a.display.type === 'select'"
               :label="$t(a.labelId)"
               :items="a.display.items"
               :model-value="a.get(uploadData)"

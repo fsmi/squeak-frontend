@@ -317,7 +317,9 @@ const groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
   let oralGroups: DocumentGroup[] = [];
 
   let oralDocumentCounts = countOccurrences(
-    cartDocuments.oral.flatMap((doc) => doc.lectures).map((lec) => lec.displayName)
+    cartDocuments.oral
+      .flatMap((doc) => doc.lectures)
+      .map((lec) => lec.displayName)
   );
 
   for (const lecture of oralDocumentCounts.keys()) {
@@ -351,7 +353,7 @@ const groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
     return group1.name <= group2.name ? -1 : 1;
   });
   if (writtenGroup) return [writtenGroup, ...oralGroups];
-  return oralGroups
+  return oralGroups;
 });
 
 watch(groupedDocuments, (newGroups, oldGroups) => {
