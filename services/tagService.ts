@@ -1,15 +1,15 @@
 import { Examiner, Lecture } from "~/model/generated/graphql";
 
-export enum SearchOptionType {
+export enum TagType {
   Examiner = "Examiner",
   Lecture = "Lecture",
 }
 
-export type TagSearchOption = {
+export type Tag = {
   name: string;
   id: string;
   aliases?: string[];
-  type: SearchOptionType;
+  type: TagType;
 };
 
 export interface TagData {
@@ -23,26 +23,26 @@ type ExaminerTagData = Pick<Examiner, "id" | "displayName">;
 
 export const getTagsFromLectures = (
   lectures: LectureTagData[]
-): TagSearchOption[] => {
+): Tag[] => {
   return lectures.map((lecture) => ({
     name: lecture.displayName,
     id: lecture.id,
-    type: SearchOptionType.Lecture,
+    type: TagType.Lecture,
     aliases: lecture.aliases,
   }));
 };
 
 export const getTagsFromExaminers = (
   examiners: ExaminerTagData[]
-): TagSearchOption[] => {
+): Tag[] => {
   return examiners.map((examiner) => ({
     name: examiner.displayName,
     id: examiner.id,
-    type: SearchOptionType.Examiner,
+    type: TagType.Examiner,
   }));
 };
 
-export const getTagsFromData = (data: TagData): TagSearchOption[] => {
+export const getTagsFromData = (data: TagData): Tag[] => {
   return [
     ...getTagsFromLectures(data.lectures),
     ...getTagsFromExaminers(data.examiners),

@@ -127,9 +127,9 @@ import {
   Rating,
 } from "~/model/generated/graphql";
 import {
-  SearchOptionType,
-  TagSearchOption,
   getTagsFromData,
+  TagType,
+  Tag,
 } from "~/services/tagService";
 import {
   DocumentTypeToIcon,
@@ -163,7 +163,7 @@ const emitFilterValues = () => {
   const lectureIds = [
     ...new Set(
       selectedTags.value
-        .filter((x) => x.type === SearchOptionType.Lecture)
+        .filter((x) => x.type === TagType.Lecture)
         .map((x) => x.id)
     ),
   ];
@@ -173,7 +173,7 @@ const emitFilterValues = () => {
   const examinerIds = [
     ...new Set(
       selectedTags.value
-        .filter((x) => x.type === SearchOptionType.Examiner)
+        .filter((x) => x.type === TagType.Examiner)
         .map((x) => x.id)
     ),
   ];
@@ -201,22 +201,22 @@ const tags = computed(() =>
   result.value ? getTagsFromData(result.value) : []
 );
 const selectedDocTypes: Ref<DocumentType[]> = ref([]);
-const selectedTags: Ref<TagSearchOption[]> = ref([]);
+const selectedTags: Ref<Tag[]> = ref([]);
 
 const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
 
-const getIcon = (tag: TagSearchOption) => {
-  const iconFromTag: { [tagType in SearchOptionType]: string } = {
-    [SearchOptionType.Lecture]: mdiFileDocument,
-    [SearchOptionType.Examiner]: mdiAccount,
+const getIcon = (tag: Tag) => {
+  const iconFromTag: { [tagType in TagType]: string } = {
+    [TagType.Lecture]: mdiFileDocument,
+    [TagType.Examiner]: mdiAccount,
   };
   return iconFromTag[tag.type];
 };
 
-const getColor = (tag: TagSearchOption) => {
-  const colorFromTag: { [tagType in SearchOptionType]: string } = {
-    [SearchOptionType.Lecture]: "primary",
-    [SearchOptionType.Examiner]: "secondary",
+const getColor = (tag: Tag) => {
+  const colorFromTag: { [tagType in TagType]: string } = {
+    [TagType.Lecture]: "primary",
+    [TagType.Examiner]: "secondary",
   };
   return colorFromTag[tag.type];
 };

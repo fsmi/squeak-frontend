@@ -7,7 +7,7 @@
       location="top"
       color="error"
     >
-      <h3>{{ t("uploadProtocol.unknownErrorMessage") }}</h3>
+      <h3>{{ $t("uploadProtocol.unknownErrorMessage") }}</h3>
       <br />
       {{ errorAlertMessage }}
       <template #actions>
@@ -16,14 +16,14 @@
     </v-snackbar>
     <v-card class="v-col-11 ma-2 pa-2 rounded-lg" elevation="5" max-width="750">
       <v-card-title class="text-center text-wrap text-primary ma-2">
-        {{ t("uploadProtocol.uploadProtocolFormHeader") }}
+        {{ $t("uploadProtocol.uploadProtocolFormHeader") }}
       </v-card-title>
       <v-form v-model="uploadValid" fast-fail @submit.prevent>
         <v-row justify="center">
           <v-col cols="10" style="max-width: 700px">
             <v-select
               v-model="selectedExamType"
-              :label="t('uploadProtocol.inputFields.examType')"
+              :label="$t('uploadProtocol.inputFields.examType')"
               variant="outlined"
               :items="examTypes"
               item-title="name"
@@ -35,57 +35,65 @@
               chips
               closable-chips
               multiple
-              :label="t('uploadProtocol.inputFields.lectures')"
+              :label="$t('uploadProtocol.inputFields.lectures')"
               :items="lectures"
               item-title="name"
               item-value="id"
               variant="outlined"
               :rules="[validateLectures]"
               return-object
-            />
+            >
+              <template #append>
+                <NewLecture @new-lecture="createUnvalidatedLecture" />
+              </template>
+            </v-autocomplete>
             <v-autocomplete
               v-model="selectedExaminers"
               chips
               closable-chips
               multiple
-              :label="t('uploadProtocol.inputFields.examiners')"
+              :label="$t('uploadProtocol.inputFields.examiners')"
               :items="examiners"
               item-title="name"
               item-value="id"
               variant="outlined"
               :rules="[validateExaminers]"
               return-object
-            />
+            >
+              <template #append>
+                <NewExaminer @new-examiner="createUnvalidatedExaminer" />
+              </template>
+            </v-autocomplete>
             <v-select
               v-model="semester"
-              :label="t('uploadProtocol.inputFields.semester')"
+              :label="$t('uploadProtocol.inputFields.semester')"
               variant="outlined"
               :items="semesters"
               :rules="[validateSemester]"
             />
             <v-text-field
               v-model="examDate"
-              :label="t('uploadProtocol.inputFields.examDate')"
+              :label="$t('uploadProtocol.inputFields.examDate')"
               type="date"
               variant="outlined"
               :rules="[validateExamDate]"
             />
             <v-text-field
               v-model="depositIdentifier"
-              :label="t('uploadProtocol.inputFields.depositIdentifier')"
+              :label="$t('uploadProtocol.inputFields.depositIdentifier')"
               variant="outlined"
               :rules="[validateDepositIdentifier]"
             />
             <v-file-input
               v-model="uploadFile"
-              :label="t('uploadProtocol.inputFields.upload')"
+              :label="$t('uploadProtocol.inputFields.upload')"
               variant="outlined"
               :rules="[validateUploadFile]"
             />
             <v-checkbox
               v-model="agreeToTerms"
               inline
-              :label="t('uploadProtocol.inputFields.agreeToTerms')"
+              :label="$t('uploadProtocol.inputFields.agreeToTerms')"
               :rules="[validateAgreeToTerms]"
             />
           </v-col>
@@ -100,7 +108,7 @@
             type="submit"
             @click="uploadProtocol"
           >
-            {{ t("uploadProtocol.submit") }}
+            {{ $t("uploadProtocol.submit") }}
           </v-btn>
         </v-card-item>
       </v-form>
@@ -113,12 +121,26 @@ import { mdiClose, mdiFileSendOutline } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { computed, Ref, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import NewExaminer from "~/components/uploadProtocol/NewExaminer.vue";
+import NewLecture from "~/components/uploadProtocol/NewLecture.vue";
 import { graphql } from "~/model/generated";
 import { DocumentType } from "~/model/generated/graphql";
 import { getTagsFromData, Tag, TagType } from "~/services/tagService";
 import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
 import { semesters } from "~/utils/Semesters";
-const t = useI18n().t;
+
+interface TemporaryExaminer {
+  name: string;
+  prename: string;
+  facultyId: string;
+}
+
+interface TemporaryLecture {
+  name: string;
+  facultyId: string;
+}
+
+const { t } = useI18n();
 
 const TagQuery = graphql(`
   query tagDataForUploadProtocol {
@@ -148,17 +170,25 @@ const examTypes = Object.values(DocumentType).map((e) => ({
 }));
 
 const examiners: Ref<Tag[]> = computed(() =>
-  tags.value.filter((e) => e.type === TagType.Examiner)
+  temporaryExaminers.value.concat(
+    tags.value.filter((e) => e.type === TagType.Examiner)
+  )
 );
+
+const temporaryExaminers: Ref<Tag[]> = ref([]);
+const temporaryLectures: Ref<Tag[]> = ref([]);
+
 const lectures: Ref<Tag[]> = computed(() =>
-  tags.value.filter((e) => e.type === TagType.Lecture)
+  temporaryLectures.value.concat(
+    tags.value.filter((e) => e.type === TagType.Lecture)
+  )
 );
 
 const selectedExamType: Ref<DocumentType | undefined> = ref(undefined);
 
-const selectedLectures: Ref<Tag[]> = ref([]);
+const selectedLectures: Ref<(Tag | TemporaryLecture)[]> = ref([]);
 
-const selectedExaminers: Ref<Tag[]> = ref([]);
+const selectedExaminers: Ref<(Tag | TemporaryExaminer)[]> = ref([]);
 
 const examDate: Ref<string | undefined> = ref(undefined);
 
@@ -171,6 +201,63 @@ const agreeToTerms: Ref<boolean> = ref(false);
 const showErrorAlert: Ref<boolean> = ref(false);
 
 const errorAlertMessage: Ref<string> = ref("");
+
+const createUnvalidatedExaminerMutation = graphql(`
+  mutation createUnvalidatedExaminer(
+    $name: String!
+    $prename: String
+    $institute: String
+  ) {
+    createUnvalidatedExaminer(
+      name: $name
+      prename: $prename
+      institute: $institute
+    ) {
+      ... on Examiner {
+        id
+      }
+      ... on StringTooLargeError {
+        msg
+      }
+      ... on GeneralError {
+        msg
+      }
+      ... on Error {
+        msg
+      }
+    }
+  }
+`);
+
+const createUnvalidatedLectureMutation = graphql(`
+  mutation createUnvalidatedLecture($name: String!, $facultyId: FacultyId!) {
+    createUnvalidatedLecture(name: $name, facultyId: $facultyId) {
+      ... on Lecture {
+        id
+      }
+      ... on InvalidIdError {
+        msg
+      }
+      ... on GeneralError {
+        msg
+      }
+      ... on StringTooLargeError {
+        msg
+      }
+      ... on Error {
+        msg
+      }
+    }
+  }
+`);
+
+function createUnvalidatedExaminer(examiner: TemporaryExaminer) {
+  selectedExaminers.value.push(examiner);
+}
+
+function createUnvalidatedLecture(lecture: TemporaryLecture) {
+  selectedLectures.value.push(lecture);
+}
 
 function clearErrorAlert() {
   showErrorAlert.value = false;
@@ -253,63 +340,131 @@ async function uploadProtocol() {
   if (!uploadValid.value) {
     return;
   }
-  const createUploadForTagMutation = gql(`
-mutation createUploadForTag(
-  $tag: String
-  $data: RestrictedDocumentInput!
-  $file: Upload!
-) {
-  createUploadForTag(
-    tag: $tag
-    data: $data
-    file: $file
-  ) {
-    ... on DocumentUpload {
-      id
-      rewardAvailable
-      tag
+  const createUploadForTagMutation = graphql(`
+    mutation createUploadForTag(
+      $tag: String
+      $data: RestrictedDocumentInput!
+      $file: Upload!
+    ) {
+      createUploadForTag(tag: $tag, data: $data, file: $file) {
+        ... on DocumentUpload {
+          id
+          rewardAvailable
+          tag
+        }
+        ... on InvalidIdError {
+          msg
+        }
+        ... on FileTooLargeError {
+          msg
+        }
+        ... on StringTooLargeError {
+          msg
+        }
+        ... on GeneralError {
+          msg
+        }
+        ... on Error {
+          msg
+        }
+      }
     }
-    ... on InvalidIdError {
-      msg
-    }
-    ... on FileTooLargeError {
-      msg
-    }
-    ... on StringTooLargeError {
-      msg
-    }
-    ... on GeneralError {
-      msg
-    }
-    ... on Error {
-      msg
-    }
-  }
-}
-`);
+  `);
   const { mutate } = useMutation(createUploadForTagMutation);
+
+  createUnvalidatedExaminers();
+  createUnvalidatedLectures();
 
   await mutate({
     data: {
       date: examDate.value!,
       semester: semester.value!,
       type: selectedExamType.value!,
-      lectureIds: selectedLectures.value!.map((lecture) => lecture.id),
-      examinerIds: selectedExaminers.value!.map((examiner) => examiner.id),
+      lectureIds: selectedLectures.value!.map((lecture) => (lecture as Tag).id),
+      examinerIds: selectedExaminers.value!.map(
+        (examiner) => (examiner as Tag).id
+      ),
     },
-    tag: depositIdentifier.value,
-    file: uploadFile.value[0],
+    tag: depositIdentifier.value!,
+    file: new FileList() ///uploadFile.value![0],
   })
     .then((res) => {
-      //success
+      if (res?.errors) {
+        errorAlertMessage.value = res.errors[0].message;
+        showErrorAlert.value = true;
+      }
+      console.log(uploadFile.value[0]);
       console.log(res);
-      console.log("response");
     })
     .catch((e) => {
       //bad thing happen
+      console.log(e);
+      console.log(uploadFile.value[0]);
       errorAlertMessage.value = e;
       showErrorAlert.value = true;
     });
+
+  function createUnvalidatedExaminers() {
+    selectedExaminers.value
+      .filter((e) => !("id" in e))
+      .forEach((e) => {
+        const { mutate } = useMutation(createUnvalidatedExaminerMutation);
+        const temporaryExaminer: TemporaryExaminer = e as TemporaryExaminer;
+        mutate({
+          name: e.name,
+          prename: temporaryExaminer.prename,
+          institute: temporaryExaminer.facultyId,
+        })
+          .then((res) => {
+            if (res?.errors) {
+              errorAlertMessage.value = res.errors[0].message;
+              showErrorAlert.value = true;
+            } else if (
+              res?.data?.createUnvalidatedExaminer.__typename === "Examiner"
+            ) {
+              const newExaminer: Tag = res?.data.createUnvalidatedExaminer;
+              selectedExaminers.value = selectedExaminers.value.filter(
+                (e) => e !== temporaryExaminer
+              );
+              selectedExaminers.value.push(newExaminer);
+            }
+          })
+          .catch((e) => {
+            //bad thing happen
+            errorAlertMessage.value = e;
+            showErrorAlert.value = true;
+          });
+      });
+  }
+  function createUnvalidatedLectures() {
+    selectedLectures.value
+      .filter((e) => !("id" in e))
+      .forEach((e) => {
+        const { mutate } = useMutation(createUnvalidatedLectureMutation);
+        const temporaryLecture: TemporaryLecture = e as TemporaryLecture;
+        mutate({
+          name: e.name,
+          facultyId: temporaryLecture.facultyId,
+        })
+          .then((res) => {
+            if (res?.errors) {
+              errorAlertMessage.value = res.errors[0].message;
+              showErrorAlert.value = true;
+            } else if ("id" in res?.data.createUnvalidatedLecture) {
+              const newLecture: Tag = res?.data.createUnvalidatedLecture;
+              selectedLectures.value = selectedLectures.value.filter(
+                (e) => e !== temporaryLecture
+              );
+              selectedLectures.value.push(newLecture);
+            }
+          })
+          .catch((e) => {
+            //bad thing happen
+            errorAlertMessage.value = e;
+            showErrorAlert.value = true;
+          });
+      });
+  }
 }
 </script>
 
