@@ -12,13 +12,12 @@
             <v-text-field
               v-if="a.display.type === 'field'"
               :label="$t(a.labelId)"
-              readonly
               variant="outlined"
               disabled
               :model-value="a.get(uploadData)"
             />
             <inline-edit
-              v-if="a.display.type === 'edit'"
+              v-else-if="a.display.type === 'edit'"
               :label="$t(a.labelId)"
               variant="outlined"
               :type="a.display.format"
@@ -27,7 +26,7 @@
               @update:model-value="a.display.update"
             />
             <inline-select
-              v-if="a.display.type === 'select'"
+              v-else="a.display.type === 'select'"
               :label="$t(a.labelId)"
               :items="a.display.items"
               :model-value="a.get(uploadData)"
@@ -175,10 +174,7 @@ const { result, loading } = useQuery(
   `),
   { uploadId: props.uploadId }
 );
-const uploadData = computed(() => {
-  let data = result.value?.uploadsById[0] ?? ({} as DocumentUpload);
-  return data;
-});
+const uploadData = computed(() => result.value?.uploadsById[0] ?? ({} as DocumentUpload));
 
 const { mutate, onDone } = useMutation(
   graphql(`
@@ -229,28 +225,28 @@ onDone((result) => {
     const stateData = data.updateUploadState;
 
     if (
-      resultData.__typename === "OralExam" ||
-      resultData.__typename === "WrittenExam"
+      (resultData.__typename === "OralExam" ||
+      resultData.__typename === "WrittenExam") &&
+      stateData.__typename === "DocumentUpload"
     ) {
       //TODO visualize change
       $toast.success(
         t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
           uploadTag: uploadData.value?.tag,
         })
-      );
+      );stateData.__typename === "DocumentUpload"
     } else {
-      $toast.error(`${resultData.errorCode} - ${resultData.msg}`);
-    }
-
-    if (stateData.__typename === "DocumentUpload") {
-      $toast.success("success");
-    } else {
-      $toast.error(`${stateData.errorCode} - ${stateData.msg}`);
+      if (resultData.__typename === "GeneralError" || resultData.__typename === "InvalidIdError") {
+        $toast.error(`${resultData.errorCode} - ${resultData.msg}`);
+      }
+      if (stateData.__typename === "GeneralError" || stateData.__typename === "InvalidIdError") {
+        $toast.error(`${stateData.errorCode} - ${stateData.msg}`);
+      }
     }
   });
 });
 const updateData = (
-  updatedData: Partial<DocumentUpdateInput>,
+  updatedData: DocumentUpdateInput,
   state: UploadStateInput = {}
 ) => {
   const uploadedState = {
@@ -294,17 +290,17 @@ type DisplayAttribute = {
   display: DisplayStyle;
   sm?: number;
   md?: number;
-  get: (x: (typeof uploadData)["value"]) => any;
+  get: (value: (typeof uploadData)["value"]) => any;
 };
 const data: DisplayAttribute[] = [
   {
     labelId: "protocolAdministration.protocolOverview.tagLabel",
-    get: (x) => x.tag,
+    get: (value) => value.tag,
     display: { type: "field" },
   },
   {
     labelId: "protocolAdministration.protocolOverview.examTypeLabel",
-    get: (x) => x.document.type,
+    get: (value) => value.document.type,
     display: {
       type: "select",
       items: Object.values(DocumentType).map((type) => {
@@ -317,17 +313,17 @@ const data: DisplayAttribute[] = [
   },
   {
     labelId: "protocolAdministration.protocolOverview.lecturesLabel",
-    get: (x) => getCombinedNameString(x.document.lectures),
+    get: (value) => getCombinedNameString(value.document.lectures),
     display: { type: "field" },
   },
   {
     labelId: "protocolAdministration.protocolOverview.examinerLabel",
-    get: (x) => getCombinedNameString(x.document.examiners),
+    get: (value) => getCombinedNameString(value.document.examiners),
     display: { type: "field" },
   },
   {
     labelId: "protocolAdministration.protocolOverview.examDateLabel",
-    get: (x) => x.document.date,
+    get: (value) => value.document.date,
     display: {
       type: "edit",
       format: "date",
@@ -336,17 +332,17 @@ const data: DisplayAttribute[] = [
   },
   {
     labelId: "protocolAdministration.protocolOverview.uploadDateLabel",
-    get: (x) => x.created,
+    get: (value) => value.created,
     display: { type: "field" },
   },
   {
     labelId: "protocolAdministration.protocolOverview.pageCountLabel",
-    get: (x) => x.document.numPages,
+    get: (value) => value.document.numPages,
     display: { type: "field" },
   },
   {
     labelId: "protocolAdministration.protocolOverview.semesterLabel",
-    get: (x) => x.document.semester,
+    get: (value) => value.document.semester,
     display: {
       type: "edit",
       update: <T extends string>(x: T) => updateData({ semester: x }),
@@ -354,7 +350,7 @@ const data: DisplayAttribute[] = [
   },
   {
     labelId: "protocolAdministration.protocolOverview.publicCommentLabel",
-    get: (x) => x.document.publicComment,
+    get: (value) => value.document.publicComment,
     md: 12,
     display: {
       type: "edit",
@@ -363,7 +359,7 @@ const data: DisplayAttribute[] = [
   },
   {
     labelId: "protocolAdministration.protocolOverview.internalCommentLabel",
-    get: (x) => x.document.internalComment,
+    get: (value) => value.document.internalComment,
     md: 12,
     display: {
       type: "edit",
