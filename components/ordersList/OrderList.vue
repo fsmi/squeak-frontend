@@ -138,19 +138,20 @@ const { mutate: mutateDeleteOrder } = useMutation(
 const deleteOrder = async (orderId: string) => {
   const deleteResult = await mutateDeleteOrder({ orderId: orderId });
   useCatchError(deleteResult, (data) => {
-    if (data.deleteOrder.__typename === "Order") {
+    const deleteData = data.deleteOrder;
+    if (deleteData.__typename === "Order") {
       if (!result.value) return;
       result.value.orders.results = result.value.orders.results.filter(
-        (order) => order.id !== data.deleteOrder.id
+        (order) => order.id !== deleteData.id
       );
       $toast.success(
         t("orders.deletedOrderToastMessage", {
-          tag: data.deleteOrder.tag,
+          tag: deleteData.tag,
         })
       );
       return;
     }
-    $toast.error(`${data.deleteOrder.errorCode} - ${data.deleteOrder.msg}`);
+    $toast.error(`${deleteData.errorCode} - ${deleteData.msg}`);
   });
 };
 </script>
