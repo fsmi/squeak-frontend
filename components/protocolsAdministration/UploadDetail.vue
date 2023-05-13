@@ -1,8 +1,8 @@
 <template>
   <div v-if="!loading">
-    <div class="d-flex flex-sm-column flex-row">
+    <div class="d-flex flex-column flex-sm-row">
       <v-container class="w-50 d-block">
-        <v-row class="d-flex flex-sm-column attributes">
+        <v-row class="d-flex flex-column flex-sm-row attributes">
           <v-col
             v-for="(a, index) in data"
             :key="index"
@@ -43,8 +43,8 @@
             uploadData.state === UploadState.Approved &&
             uploadData.document.rating === Rating.Excellent
           "
+          @click="() => updateData({ rating: Rating.Excellent }, { state: UploadState.Approved })"
         >
-          <!-- @click="() => updateData({ rating: Rating.Excellent }, { state: UploadState.Approved })" -->
           {{
             $t(
               "protocolAdministration.protocolOverview.publishAsExcellentButtonLabel"
@@ -56,8 +56,8 @@
             uploadData.state === UploadState.Approved &&
             uploadData.document.rating === Rating.Neutral
           "
+          @click="() => updateData({ rating: Rating.Neutral }, { state: UploadState.Approved })"
         >
-          <!-- @click="() => updateData({ rating: Rating.Neutral }, { state: UploadState.Approved })" -->
           {{
             $t(
               "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel"
@@ -69,8 +69,8 @@
             uploadData.state === UploadState.Approved &&
             uploadData.document.rating === Rating.NeedsImprovement
           "
+          @click="() => updateData({ rating: Rating.NeedsImprovement }, { state: UploadState.Approved })"
         >
-          <!-- @click="() => updateData({ rating: Rating.NeedsImprovement }, { state: UploadState.Approved })" -->
           {{
             $t(
               "protocolAdministration.protocolOverview.acceptAsNeedsImprovementButtonLabel"
