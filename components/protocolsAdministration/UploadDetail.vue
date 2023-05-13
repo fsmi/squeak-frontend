@@ -333,7 +333,7 @@ const data: DisplayAttribute[] = [
     md: 12,
     display: {
       type: "edit",
-      update: (x: StringUpdateInput) => updateData({ publicComment: x }),
+      update: (x: string) => updateData({ publicComment: { value: x } }),
     },
   },
   {
@@ -342,7 +342,7 @@ const data: DisplayAttribute[] = [
     md: 12,
     display: {
       type: "edit",
-      update: <T extends StringUpdateInput>(x: T) => updateData({ internalComment: x }),
+      update: <T extends string>(x: T) => updateData({ internalComment: { value: x } }),
     },
   },
 ];

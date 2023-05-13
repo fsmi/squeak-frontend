@@ -10,6 +10,10 @@
   </v-app>
 </template>
 <style>
+:root {
+  --animation-time: 0.25s
+}
+
 html {
   overflow-y: auto;
 }

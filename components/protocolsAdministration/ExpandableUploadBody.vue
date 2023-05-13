@@ -1,15 +1,12 @@
 <template>
   <tbody>
-    <tr>
+    <tr @click="isExpanded = !isExpanded">
       <td>
         {{ index }}
         <v-icon
           :icon="upload.depositAvailable ? mdiCurrencyEur : mdiCurrencyEurOff"
         />
         <v-icon :icon="DocumentTypeToIcon[upload.document.type]" />
-        <v-btn @click="isExpanded = !isExpanded"
-          >{{ $t("protocolAdministration.protocolTable.expandLabel") }}
-        </v-btn>
       </td>
       <td>{{ upload.tag }}</td>
       <td>{{ upload.state }}</td>
@@ -20,8 +17,15 @@
         {{ getCombinedNameString(upload.document.examiners) }}
       </td>
       <td>{{ upload.created }}</td>
+      <td>
+        <v-icon
+          class="dropdownArrow"
+          :icon="mdiChevronUp" 
+          :class="isExpanded ? 'rotate' : ''"
+        />
+      </td>
     </tr>
-    <tr v-if="isExpanded">
+    <tr v-if="isExpanded"> 
       <td colspan="100%">
         <ProtocolDetail :upload-id="upload.id" />
       </td>
@@ -30,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiCurrencyEur, mdiCurrencyEurOff } from "@mdi/js";
+import { mdiChevronUp, mdiCurrencyEur, mdiCurrencyEurOff } from "@mdi/js";
 import { ref } from "vue";
 import ProtocolDetail from "~/components/protocolsAdministration/UploadDetail.vue";
 import { DocumentUpload } from "~/model/generated/graphql";
@@ -57,3 +61,14 @@ defineProps({
 });
 const isExpanded = ref<boolean>(false);
 </script>
+
+<style>
+  .dropdownArrow {
+    transform: rotate(180deg);
+    transition: all var(--animation-time);
+  }
+
+  .rotate {
+    transform: rotate(0deg);
+  }
+</style>
