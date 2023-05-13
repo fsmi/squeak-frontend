@@ -1,118 +1,100 @@
 <template>
   <div v-if="!loading">
-    <v-text-field
-      :label="$t('protocolAdministration.protocolOverview.tagLabel')"
-      readonly
-      variant="plain"
-      :model-value="uploadData.tag"
-    />
-    <inline-select
-      :label="$t('protocolAdministration.protocolOverview.examTypeLabel')"
-      :items="
-        Object.values(DocumentType).map((type) => {
-          return { value: type, title: $t(DocumentTypeToLocalizationId[type]) };
-        })
-      "
-      :model-value="uploadData.document.type"
-      @update:model-value="(e) => updateData({ type: e })"
-    />
-    <v-text-field
-      :label="$t('protocolAdministration.protocolOverview.lecturesLabel')"
-      readonly
-      variant="plain"
-      :model-value="getCombinedNameString(uploadData.document.lectures)"
-    />
-    <v-text-field
-      :label="$t('protocolAdministration.protocolOverview.examinerLabel')"
-      readonly
-      variant="plain"
-      :model-value="getCombinedNameString(uploadData.document.examiners)"
-    />
-    <inline-edit
-      :label="$t('protocolAdministration.protocolOverview.examDateLabel')"
-      type="date"
-      :model-value="uploadData.document.date"
-      @update:model-value="(e) => updateData({ date: e })"
-    />
-    <v-text-field
-      :label="$t('protocolAdministration.protocolOverview.uploadDateLabel')"
-      readonly
-      variant="plain"
-      :model-value="uploadData.created"
-    />
-    <v-text-field
-      :label="$t('protocolAdministration.protocolOverview.pageCountLabel')"
-      readonly
-      variant="plain"
-      :model-value="uploadData.document.numPages"
-    />
-    <v-text-field
-      :label="$t('protocolAdministration.protocolOverview.documentStateLabel')"
-      readonly
-      variant="plain"
-      :model-value="uploadData.state"
-    />
-    <inline-edit
-      :label="$t('protocolAdministration.protocolOverview.semesterLabel')"
-      :model-value="uploadData.document.semester"
-      @update:model-value="(e) => updateData({ semester: e })"
-    />
-    <inline-edit
-      :label="$t('protocolAdministration.protocolOverview.publicCommentLabel')"
-      :model-value="uploadData.document.publicComment"
-    />
-    <inline-edit
-      :label="
-        $t('protocolAdministration.protocolOverview.internalCommentLabel')
-      "
-      :model-value="uploadData.document.internalComment"
-    />
-    <v-btn
-      :disabled="
-        uploadData.state === UploadState.Approved &&
-        uploadData.document.rating === Rating.Excellent
-      "
-    >
-      {{
-        $t(
-          "protocolAdministration.protocolOverview.publishAsExcellentButtonLabel"
-        )
-      }}
-    </v-btn>
-    <v-btn
-      :disabled="
-        uploadData.state === UploadState.Approved &&
-        uploadData.document.rating === Rating.Neutral
-      "
-    >
-      {{
-        $t(
-          "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel"
-        )
-      }}
-    </v-btn>
-    <v-btn
-      :disabled="
-        uploadData.state === UploadState.Approved &&
-        uploadData.document.rating === Rating.NeedsImprovement
-      "
-    >
-      {{
-        $t(
-          "protocolAdministration.protocolOverview.acceptAsNeedsImprovementButtonLabel"
-        )
-      }}
-    </v-btn>
-    <v-btn :disabled="uploadData.state === UploadState.Rejected"
-      >Ablehnen
-    </v-btn>
-    <v-btn :disabled="uploadData.state === UploadState.Pending">
-      {{
-        $t(
-          "protocolAdministration.protocolOverview.resetDocumentStateButtonLabel"
-        )
-      }}
-    </v-btn>
+    <div class="d-flex flex-sm-column flex-row">
+      <v-container class="w-50 d-block">
+        <v-row class="d-flex flex-sm-column attributes">
+          <v-col
+            v-for="(a, index) in data"
+            :key="index"
+            :sm="a.sm ?? 12"
+            :md="a.md ?? 4"
+          >
+            <v-text-field
+              v-if="a.display.type === 'field'"
+              :label="$t(a.labelId)"
+              readonly
+              variant="outlined"
+              disabled
+              :model-value="a.get(uploadData)"
+            />
+            <inline-edit
+              v-if="a.display.type === 'edit'"
+              :label="$t(a.labelId)"
+              variant="outlined"
+              :type="a.display.format"
+              :density="undefined"
+              :model-value="a.get(uploadData)"
+              @update:model-value="a.display.update"
+            />
+            <inline-select
+              v-if="a.display.type === 'select'"
+              :label="$t(a.labelId)"
+              :items="a.display.items"
+              :model-value="a.get(uploadData)"
+              variant="outlined"
+              @update:model-value="(e) => updateData({ type: e })"
+            />
+          </v-col>
+        </v-row>
+      </v-container>
+      <v-container class="actions w-25 d-flex flex-column align-self-center">
+        <v-btn
+          :disabled="
+            uploadData.state === UploadState.Approved &&
+            uploadData.document.rating === Rating.Excellent
+          "
+        >
+          <!-- @click="() => updateData({ rating: Rating.Excellent }, { state: UploadState.Approved })" -->
+          {{
+            $t(
+              "protocolAdministration.protocolOverview.publishAsExcellentButtonLabel"
+            )
+          }}
+        </v-btn>
+        <v-btn
+          :disabled="
+            uploadData.state === UploadState.Approved &&
+            uploadData.document.rating === Rating.Neutral
+          "
+        >
+          <!-- @click="() => updateData({ rating: Rating.Neutral }, { state: UploadState.Approved })" -->
+          {{
+            $t(
+              "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel"
+            )
+          }}
+        </v-btn>
+        <v-btn
+          :disabled="
+            uploadData.state === UploadState.Approved &&
+            uploadData.document.rating === Rating.NeedsImprovement
+          "
+        >
+          <!-- @click="() => updateData({ rating: Rating.NeedsImprovement }, { state: UploadState.Approved })" -->
+          {{
+            $t(
+              "protocolAdministration.protocolOverview.acceptAsNeedsImprovementButtonLabel"
+            )
+          }}
+        </v-btn>
+        <v-btn
+          :disabled="uploadData.state === UploadState.Rejected"
+          @click="() => updateData({}, { state: UploadState.Rejected })"
+        >
+          {{ $t("protocolAdministration.protocolOverview.declineButtonLabel") }}
+        </v-btn>
+        <v-btn
+          :disabled="uploadData.state === UploadState.Pending"
+          @click="() => updateData({}, { state: UploadState.Pending })"
+        >
+          {{
+            $t(
+              "protocolAdministration.protocolOverview.resetDocumentStateButtonLabel"
+            )
+          }}
+        </v-btn>
+      </v-container>
+    </div>
   </div>
 </template>
 
@@ -125,11 +107,15 @@ import InlineEdit from "~/components/core/inlineEdit.vue";
 import InlineSelect from "~/components/core/inlineSelect.vue";
 import { useFragment } from "~/model/generated";
 import { graphql } from "~/model/generated/gql";
+import { StringUpdateInput } from "~/model/generated/graphql";
+import { DocumentUpload } from "~/model/generated/graphql";
 import {
+  Document,
   DocumentType,
   Rating,
-  UploadDetailDataFragmentDoc,
   UploadState,
+  DocumentUpdateInput,
+  UploadStateInput,
 } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
@@ -137,62 +123,83 @@ import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
 const props = defineProps({ uploadId: { type: String, required: true } });
 const { $toast } = useNuxtApp();
 const { t } = useI18n();
-graphql(`
-  fragment UploadDetailData on DocumentUpload {
-    tag
-    id
-    state
-    created
-    depositAvailable
-    deposit {
-      id
-    }
-    document {
-      id
-      date
-      numPages
-      type
-      publicComment
-      rating
-      internalComment
-      semester
-      examiners {
-        displayName
-        id
-      }
-      lectures {
-        displayName
-        id
-      }
-    }
-  }
-`);
 
 const { result, loading } = useQuery(
   graphql(`
     query getUploadDetailBaseData($uploadId: UploadId!) {
       uploadsById(ids: [$uploadId]) {
-        ...UploadDetailData
+        tag
+        id
+        state
+        created
+        depositAvailable
+        rewardAvailable
+        deposit {
+          id
+        }
+        document {
+          id
+          date
+          numPages
+          type
+          publicComment
+          rating
+          internalComment
+          semester
+          examiners {
+            displayName
+            id
+          }
+          lectures {
+            displayName
+            id
+          }
+        }
       }
     }
   `),
   { uploadId: props.uploadId }
 );
-const uploadData = computed(() =>
-  useFragment(UploadDetailDataFragmentDoc, result.value?.uploadsById[0] ?? {})
-);
+const uploadData = computed(() => {
+  let data = result.value?.uploadsById[0] ?? {} as DocumentUpload;
+  return data
+});
 
 const { mutate, onDone } = useMutation(
   graphql(`
     mutation updateDocument(
-      $id: UploadId!
-      $data: RestrictedDocumentUpdateInput
+      $uploadId: UploadId!
+      $documentId: DocumentId!
+      $data: DocumentUpdateInput!
+      $state: UploadStateInput!
     ) {
-      updateUploadData(uploadId: $id, data: $data) {
+      updateDocumentData(documentId: $documentId, data: $data) {
         __typename
-        ... on DocumentUpload {
-          ...UploadDetailData
+        ... on Document {
+          id
+          date
+          numPages
+          type
+          publicComment
+          rating
+          internalComment
+          semester
+          examiners {
+            displayName
+            id
+          }
+          lectures {
+            displayName
+            id
+          }
         }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+      updateUploadState(uploadId: $uploadId, uploadInput: $state) {
+        __typename
         ... on Error {
           errorCode
           msg
@@ -203,28 +210,36 @@ const { mutate, onDone } = useMutation(
 );
 onDone((result) => {
   useCatchError(result, (data) => {
-    const resultData = data.updateUploadData;
+    const resultData = data.updateDocumentData;
+    const stateData = data.updateUploadState;
 
-    if (resultData.__typename === "DocumentUpload") {
-      const detailData = useFragment(UploadDetailDataFragmentDoc, resultData);
+    if (resultData.__typename === "OralExam" || resultData.__typename === "WrittenExam") {
       //TODO visualize change
       $toast.success(
         t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
-          uploadTag: detailData.tag,
+          uploadTag: uploadData.value?.tag,
         })
       );
     } else {
-      $toast.error(resultData.errorCode + " - " + resultData.msg);
+      $toast.error(`${resultData.errorCode} - ${resultData.msg}`);
+    }
+
+    if (stateData.__typename === "DocumentUpload") {
+      $toast.success("success");
+    } else {
+      $toast.error(`${stateData.errorCode} - ${stateData.msg}`);
     }
   });
 });
-const updateData = (updatedData: {
-  type?: DocumentType;
-  date?: string;
-  semester?: string;
-}) => {
+const updateData = (updatedData: Partial<DocumentUpdateInput>, state: UploadStateInput = {}) => {
+  const uploadedState = {
+    state: uploadData.value.state,
+    depositAvailable: uploadData.value.depositAvailable,
+    rewardAvailable: uploadData.value.rewardAvailable,
+  };
   mutate({
-    id: props.uploadId,
+    uploadId: props.uploadId,
+    documentId: uploadData.value.document.id,
     data: {
       date: uploadData.value.document.date,
       examinerIds: getCombinedIds(uploadData.value.document.examiners),
@@ -233,6 +248,102 @@ const updateData = (updatedData: {
       type: uploadData.value.document.type,
       ...updatedData,
     },
+    state: {
+      ...uploadedState,
+      ...state,
+    },
   });
 };
+
+type DisplayField = {
+  type: "field";
+};
+type DisplaySelect = {
+  type: "select";
+  items: { value: DocumentType; title: string }[];
+};
+type DisplayEdit = {
+  type: "edit";
+  format?: string;
+  update: (e: any) => void;
+};
+type DisplayStyle = DisplayField | DisplaySelect | DisplayEdit;
+type DisplayAttribute = {
+  labelId: string;
+  display: DisplayStyle;
+  sm?: number;
+  md?: number;
+  get: (x: (typeof uploadData)["value"]) => any;
+};
+const data: DisplayAttribute[] = [
+  {
+    labelId: "protocolAdministration.protocolOverview.tagLabel",
+    get: (x) => x.tag,
+    display: { type: "field" },
+  },
+  {
+    labelId: "protocolAdministration.protocolOverview.examTypeLabel",
+    get: (x) => x.document.type,
+    display: {
+      type: "select",
+      items: Object.values(DocumentType).map((type) => {
+        return {
+          value: type,
+          title: t(DocumentTypeToLocalizationId[type]),
+        };
+      }),
+    },
+  },
+  {
+    labelId: "protocolAdministration.protocolOverview.lecturesLabel",
+    get: (x) => getCombinedNameString(x.document.lectures),
+    display: { type: "field" },
+  },
+  {
+    labelId: "protocolAdministration.protocolOverview.examinerLabel",
+    get: (x) => getCombinedNameString(x.document.examiners),
+    display: { type: "field" },
+  },
+  {
+    labelId: "protocolAdministration.protocolOverview.examDateLabel",
+    get: (x) => x.document.date,
+    display: { type: "edit", format: "date", update: <T extends string>(x: T) => updateData({ date: x }) },
+  },
+  {
+    labelId: "protocolAdministration.protocolOverview.uploadDateLabel",
+    get: (x) => x.created,
+    display: { type: "field" },
+  },
+  {
+    labelId: "protocolAdministration.protocolOverview.pageCountLabel",
+    get: (x) => x.document.numPages,
+    display: { type: "field" },
+  },
+  {
+    labelId: "protocolAdministration.protocolOverview.semesterLabel",
+    get: (x) => x.document.semester,
+    display: {
+      type: "edit",
+      update: <T extends string>(x: T) => updateData({ semester: x }),
+    },
+  },
+  {
+    labelId: "protocolAdministration.protocolOverview.publicCommentLabel",
+    get: (x) => x.document.publicComment,
+    md: 12,
+    display: {
+      type: "edit",
+      update: (x: StringUpdateInput) => updateData({ publicComment: x }),
+    },
+  },
+  {
+    labelId: "protocolAdministration.protocolOverview.internalCommentLabel",
+    get: (x) => x.document.internalComment,
+    md: 12,
+    display: {
+      type: "edit",
+      update: <T extends StringUpdateInput>(x: T) => updateData({ internalComment: x }),
+    },
+  },
+];
 </script>

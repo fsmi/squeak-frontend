@@ -111,6 +111,7 @@
   "protocolAdministration": {
     "protocolOverview": {
       "acceptAsNeedsImprovementButtonLabel": "Nicht Veröffentlichen und Akzeptieren",
+      "declineButtonLabel": "Ablehnen",
       "documentStateLabel": "Zustand",
       "examDateLabel": "Datum",
       "examTypeLabel": "Art der Prüfung",

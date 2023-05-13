@@ -111,7 +111,8 @@
   "protocolAdministration": {
     "protocolOverview": {
       "acceptAsNeedsImprovementButtonLabel": "Don't publish but accept",
-      "documentStateLabel": "Stet",
+      "declineButtonLabel": "Decline",
+      "documentStateLabel": "State",
       "examDateLabel": "Date",
       "examTypeLabel": "Exam type",
       "examinerLabel": "Examiner",
