@@ -77,7 +77,6 @@
         />
       </tbody>
     </v-table>
-    {{ lectures }}
   </div>
 </template>
 

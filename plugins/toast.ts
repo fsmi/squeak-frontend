@@ -13,13 +13,14 @@ interface ToastVars extends Omit<ToastProps, "timer"> {
   deleteAt: number;
 }
 
-export default defineNuxtPlugin((nuxtApp) => {
+export default defineNuxtPlugin(() => {
   const useToasts = () => useState<ToastVars[]>("toastVars", () => []);
 
   const show = (data: ToastProps) => {
     const visibleTime = data.timer || 3000;
     useToasts().value.push({
-      message: data.message || nuxtApp.$t("page.toast.defaultMessage"),
+      message:
+        data.message || useNuxtApp().$i18n.t("page.toast.defaultMessage"),
       color: data.color || "error",
       deleteAt: visibleTime + Date.now(),
       icon: data.icon || "mdi-check",

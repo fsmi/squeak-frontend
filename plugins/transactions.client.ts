@@ -10,7 +10,7 @@ export type StoredTransaction = Omit<Transaction, "lectures"> & {
   undone: boolean;
   lectures?: Maybe<Pick<Lecture, "displayName">[]>;
 };
-export default defineNuxtPlugin((nuxtApp) => {
+export default defineNuxtPlugin(() => {
   const useTransactions = () =>
     useState<StoredTransaction[]>(TRANSACTION_STORAGE_IDENTIFIER, () => {
       return JSON.parse(
@@ -55,6 +55,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     mutate({ transactionId: transactionId }).then((result) =>
       useCatchError(result, (data) => {
         const resultData = data.undoTransaction;
+        const { $toast, $i18n } = useNuxtApp();
         if (resultData.__typename === "Transaction") {
           const transaction = useTransactions().value.find((trans) => {
             return trans.id === transactionId;
@@ -66,15 +67,15 @@ export default defineNuxtPlugin((nuxtApp) => {
               JSON.stringify(useTransactions().value)
             );
           }
-          nuxtApp.$toast.success(
-            nuxtApp.$i18n.t("transactions.transactionUndoneToastMessage", {
-              transactionType: nuxtApp.$i18n.t(
+          $toast.success(
+            $i18n.t("transactions.transactionUndoneToastMessage", {
+              transactionType: $i18n.t(
                 TransactionTypeToLocalizationId[resultData.transactionType]
               ),
             })
           );
         } else {
-          nuxtApp.$toast.error(resultData.errorCode + " - " + resultData.msg);
+          $toast.error(resultData.errorCode + " - " + resultData.msg);
         }
       })
     );

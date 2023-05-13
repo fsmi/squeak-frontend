@@ -22,26 +22,26 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const handleLogin = (res: FetchResult<LoginMutation>): Promise<void> => {
     const data = res.data?.login;
-
+    const { $toast } = useNuxtApp();
     if (!data) {
-      nuxtApp.$toast.error($t("page.loginFlow.serverUnreachableMessage"));
+      $toast.error($t("page.loginFlow.serverUnreachableMessage"));
       return Promise.reject();
     } else if (data.__typename === "Credentials") {
       const token = data.token;
-      nuxtApp.$apolloHelpers.onLogin(token);
+      useApollo().onLogin(token);
       actor.value = { user: data.user, permissions: data.permissions };
-      nuxtApp.$toast.success($t("page.loginFlow.loginSuccessfulMessage"));
+      $toast.success($t("page.loginFlow.loginSuccessfulMessage"));
       return Promise.resolve();
     } else {
-      nuxtApp.$toast.error(data.errorCode + " - " + data.msg);
+      $toast.error(data.errorCode + " - " + data.msg);
       return Promise.reject();
     }
   };
   const localePath = useLocalePath();
   const logout = async () => {
-    await nuxtApp.$apolloHelpers.onLogout();
+    await useApollo().onLogout();
     actor.value = await fetchDefaultActor();
-    nuxtApp.$toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
+    useNuxtApp().$toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
     navigateTo(localePath("/"));
   };
 
