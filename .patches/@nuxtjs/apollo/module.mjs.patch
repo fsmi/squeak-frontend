@@ -1,0 +1,3 @@
+101d100
+<     nuxt.options.alias['apollo-upload-client'] = 'apollo-upload-client/public/index.mjs'
+---

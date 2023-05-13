@@ -1,0 +1,25 @@
+diff '--color=auto' -r apollo/dist/module.d.ts node_modules/@nuxtjs/apollo/dist/module.d.ts
+170,177d169
+< 
+<     /**
+<    * Determine if the `apollo-upload-client` HttpLink should be used instead of the standard Apollo HttpLink.
+<    * This behavior is disabled by default.
+<    * @type {boolean}
+<    * @default false
+<    */
+<     useUploadLink?: boolean
+diff '--color=auto' -r apollo/dist/module.mjs node_modules/@nuxtjs/apollo/dist/module.mjs
+101d100
+<     nuxt.options.alias['apollo-upload-client'] = 'apollo-upload-client/public/index.mjs'
+diff '--color=auto' -r apollo/dist/runtime/plugin.mjs node_modules/@nuxtjs/apollo/dist/runtime/plugin.mjs
+6d5
+< import { createUploadLink } from 'apollo-upload-client'
+53c52
+<     const httpLinkOptions = {
+---
+>     const httpLink = authLink.concat(createHttpLink({
+57,58c56
+<     };
+<     const httpLink = authLink.concat(clientConfig.useUploadLink ? createUploadLink(httpLinkOptions) : createHttpLink(httpLinkOptions))
+---
+>     }));

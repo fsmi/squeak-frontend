@@ -1,0 +1,10 @@
+170,177d169
+< 
+<     /**
+<    * Determine if the `apollo-upload-client` HttpLink should be used instead of the standard Apollo HttpLink.
+<    * This behavior is disabled by default.
+<    * @type {boolean}
+<    * @default false
+<    */
+<     useUploadLink?: boolean
+---

@@ -9,7 +9,8 @@
     "format": "prettier --write .",
     "gql": "graphql-codegen --config codegen.ts",
     "gql:watch": "graphql-codegen --config codegen.ts --watch",
-    "verify": "yarn prepare && yarn gql && yarn typecheck && yarn lint && yarn prettier -c . && yarn test",
+    "patch": "./apply_patch.bash",
+    "verify": "yarn prepare && yarn patch && yarn gql && yarn typecheck && yarn lint && yarn prettier -c . && yarn test",
     "lint": "eslint . --ext .vue,.ts --ignore-pattern model/generated/",
     "test": "jest",
     "typecheck": "nuxt typecheck"

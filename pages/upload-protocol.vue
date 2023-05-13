@@ -119,13 +119,13 @@
 <script setup lang="ts">
 import { mdiClose, mdiFileSendOutline } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
-import { computed, Ref, ref } from "vue";
+import { Ref, computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import NewExaminer from "~/components/uploadProtocol/NewExaminer.vue";
 import NewLecture from "~/components/uploadProtocol/NewLecture.vue";
 import { graphql } from "~/model/generated";
 import { DocumentType } from "~/model/generated/graphql";
-import { getTagsFromData, Tag, TagType } from "~/services/tagService";
+import { Tag, TagData, TagType, getTagsFromData } from "~/services/tagService";
 import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
 import { semesters } from "~/utils/Semesters";
 
@@ -161,12 +161,12 @@ const { result } = useQuery(TagQuery);
 const uploadFile: Ref<File[]> = ref([]);
 
 const tags = computed(() =>
-  result.value ? getTagsFromData(result.value) : []
+  result.value ? getTagsFromData(result.value as TagData) : []
 );
 
-const examTypes = Object.values(DocumentType).map((e) => ({
-  type: e,
-  name: t(DocumentTypeToLocalizationId[e]),
+const examTypes = Object.values(DocumentType).map((examType) => ({
+  type: examType,
+  name: t(DocumentTypeToLocalizationId[examType]),
 }));
 
 const examiners: Ref<Tag[]> = computed(() =>
@@ -327,7 +327,9 @@ function validateAgreeToTerms(agreeToTerms: boolean): string | boolean {
   return true;
 }
 
-function validateExaminers(examiners: Tag[] | undefined): string | boolean {
+function validateExaminers(
+  examiners: (Tag | TemporaryExaminer)[] | undefined
+): string | boolean {
   if (!examiners || examiners.length === 0) {
     return t("uploadProtocol.errorMessages.selectExaminers");
   }
@@ -370,21 +372,32 @@ async function uploadProtocol() {
       }
     }
   `);
+  await createUnvalidatedExaminers();
+
+  await createUnvalidatedLectures();
   const { mutate } = useMutation(createUploadForTagMutation);
 
-  createUnvalidatedExaminers();
-  createUnvalidatedLectures();
   await mutate({
     data: {
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       date: examDate.value!,
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       semester: semester.value!,
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       type: selectedExamType.value!,
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       lectureIds: selectedLectures.value!.map((lecture) => (lecture as Tag).id),
-      examinerIds: selectedExaminers.value!.map(
-        (examiner) => (examiner as Tag).id
-      ),
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      examinerIds: selectedExaminers.value!.map((examiner) => {
+        console.log("Parsing to gql");
+        console.log(examiner);
+        console.log(examiner as Tag);
+        return (examiner as Tag).id;
+      }),
     },
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     tag: depositIdentifier.value!,
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     file: uploadFile.value![0],
   })
     .then((res) => {
@@ -403,66 +416,86 @@ async function uploadProtocol() {
       showErrorAlert.value = true;
     });
 
-  function createUnvalidatedExaminers() {
-    selectedExaminers.value
+  async function createUnvalidatedExaminers() {
+    await selectedExaminers.value
       .filter((e) => !("id" in e))
-      .forEach((e) => {
-        const { mutate } = useMutation(createUnvalidatedExaminerMutation);
-        const temporaryExaminer: TemporaryExaminer = e as TemporaryExaminer;
-        mutate({
-          name: e.name,
-          prename: temporaryExaminer.prename,
-          institute: temporaryExaminer.facultyId,
-        })
-          .then((res) => {
-            if (res?.errors) {
-              errorAlertMessage.value = res.errors[0].message;
-              showErrorAlert.value = true;
-            } else if (
-              res?.data?.createUnvalidatedExaminer.__typename === "Examiner"
-            ) {
-              const newExaminer: Tag = res?.data.createUnvalidatedExaminer;
-              selectedExaminers.value = selectedExaminers.value.filter(
-                (e) => e !== temporaryExaminer
-              );
-              selectedExaminers.value.push(newExaminer);
-            }
+      .forEach(
+        await (async (e) => {
+          const { mutate } = useMutation(createUnvalidatedExaminerMutation);
+          const temporaryExaminer: TemporaryExaminer = e as TemporaryExaminer;
+          await mutate({
+            name: e.name,
+            prename: temporaryExaminer.prename,
+            institute: temporaryExaminer.facultyId,
           })
-          .catch((e) => {
-            //bad thing happen
-            errorAlertMessage.value = e;
-            showErrorAlert.value = true;
-          });
-      });
+            .then((res) => {
+              if (res?.errors) {
+                errorAlertMessage.value = res.errors[0].message;
+                showErrorAlert.value = true;
+              } else if (
+                res &&
+                res.data &&
+                "id" in res.data.createUnvalidatedExaminer
+              ) {
+                const newExaminer: Tag = {
+                  id: res.data.createUnvalidatedExaminer.id,
+                  name: temporaryExaminer.name,
+                  type: TagType.Examiner,
+                };
+                console.log(newExaminer);
+                selectedExaminers.value = selectedExaminers.value.filter(
+                  (e) => e !== temporaryExaminer
+                );
+                selectedExaminers.value.push(newExaminer);
+                console.log(selectedExaminers.value);
+              }
+            })
+            .catch((e) => {
+              //bad thing happen
+              errorAlertMessage.value = e;
+              showErrorAlert.value = true;
+            });
+        })
+      );
   }
-  function createUnvalidatedLectures() {
-    selectedLectures.value
+  async function createUnvalidatedLectures() {
+    await selectedLectures.value
       .filter((e) => !("id" in e))
-      .forEach((e) => {
-        const { mutate } = useMutation(createUnvalidatedLectureMutation);
-        const temporaryLecture: TemporaryLecture = e as TemporaryLecture;
-        mutate({
-          name: e.name,
-          facultyId: temporaryLecture.facultyId,
-        })
-          .then((res) => {
-            if (res?.errors) {
-              errorAlertMessage.value = res.errors[0].message;
-              showErrorAlert.value = true;
-            } else if ("id" in res?.data.createUnvalidatedLecture) {
-              const newLecture: Tag = res?.data.createUnvalidatedLecture;
-              selectedLectures.value = selectedLectures.value.filter(
-                (e) => e !== temporaryLecture
-              );
-              selectedLectures.value.push(newLecture);
-            }
+      .forEach(
+        await (async (e) => {
+          const { mutate } = useMutation(createUnvalidatedLectureMutation);
+          const temporaryLecture: TemporaryLecture = e as TemporaryLecture;
+          await mutate({
+            name: e.name,
+            facultyId: temporaryLecture.facultyId,
           })
-          .catch((e) => {
-            //bad thing happen
-            errorAlertMessage.value = e;
-            showErrorAlert.value = true;
-          });
-      });
+            .then((res) => {
+              if (res?.errors) {
+                errorAlertMessage.value = res.errors[0].message;
+                showErrorAlert.value = true;
+              } else if (
+                res &&
+                res.data &&
+                "id" in res.data.createUnvalidatedLecture
+              ) {
+                const newLecture: Tag = {
+                  id: res.data.createUnvalidatedLecture.id,
+                  name: temporaryLecture.name,
+                  type: TagType.Lecture,
+                };
+                selectedLectures.value = selectedLectures.value.filter(
+                  (e) => e !== temporaryLecture
+                );
+                selectedLectures.value.push(newLecture);
+              }
+            })
+            .catch((e) => {
+              //bad thing happen
+              errorAlertMessage.value = e;
+              showErrorAlert.value = true;
+            });
+        })
+      );
   }
 }
 </script>
