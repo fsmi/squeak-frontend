@@ -374,7 +374,6 @@ async function uploadProtocol() {
 
   createUnvalidatedExaminers();
   createUnvalidatedLectures();
-
   await mutate({
     data: {
       date: examDate.value!,
@@ -386,7 +385,7 @@ async function uploadProtocol() {
       ),
     },
     tag: depositIdentifier.value!,
-    file: new FileList() ///uploadFile.value![0],
+    file: uploadFile.value![0],
   })
     .then((res) => {
       if (res?.errors) {

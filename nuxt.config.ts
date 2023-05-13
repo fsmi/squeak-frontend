@@ -56,6 +56,7 @@ export default defineNuxtConfig({
       default: {
         httpEndpoint: "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
       },
+
     },
   },
   i18n: {

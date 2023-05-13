@@ -18,3 +18,9 @@ html {
   overflow-y: auto;
 }
 </style>
+<script setup>
+  import { createUploadLink } from 'apollo-upload-client';
+  useApollo().clients['default'].setLink(createUploadLink({
+    uri: "https://api.squeak-test.fsmi.uni-karlsruhe.de/"
+  }))
+</script>
