@@ -11,7 +11,7 @@
 </template>
 <style>
 :root {
-  --animation-time: 0.25s
+  --animation-time: 0.25s;
 }
 
 html {

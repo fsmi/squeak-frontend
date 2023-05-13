@@ -43,7 +43,13 @@
             uploadData.state === UploadState.Approved &&
             uploadData.document.rating === Rating.Excellent
           "
-          @click="() => updateData({ rating: Rating.Excellent }, { state: UploadState.Approved })"
+          @click="
+            () =>
+              updateData(
+                { rating: Rating.Excellent },
+                { state: UploadState.Approved }
+              )
+          "
         >
           {{
             $t(
@@ -56,7 +62,13 @@
             uploadData.state === UploadState.Approved &&
             uploadData.document.rating === Rating.Neutral
           "
-          @click="() => updateData({ rating: Rating.Neutral }, { state: UploadState.Approved })"
+          @click="
+            () =>
+              updateData(
+                { rating: Rating.Neutral },
+                { state: UploadState.Approved }
+              )
+          "
         >
           {{
             $t(
@@ -69,7 +81,13 @@
             uploadData.state === UploadState.Approved &&
             uploadData.document.rating === Rating.NeedsImprovement
           "
-          @click="() => updateData({ rating: Rating.NeedsImprovement }, { state: UploadState.Approved })"
+          @click="
+            () =>
+              updateData(
+                { rating: Rating.NeedsImprovement },
+                { state: UploadState.Approved }
+              )
+          "
         >
           {{
             $t(
@@ -105,16 +123,13 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import InlineSelect from "~/components/core/inlineSelect.vue";
-import { useFragment } from "~/model/generated";
 import { graphql } from "~/model/generated/gql";
-import { StringUpdateInput } from "~/model/generated/graphql";
-import { DocumentUpload } from "~/model/generated/graphql";
 import {
-  Document,
   DocumentType,
+  DocumentUpdateInput,
+  DocumentUpload,
   Rating,
   UploadState,
-  DocumentUpdateInput,
   UploadStateInput,
 } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
@@ -161,8 +176,8 @@ const { result, loading } = useQuery(
   { uploadId: props.uploadId }
 );
 const uploadData = computed(() => {
-  let data = result.value?.uploadsById[0] ?? {} as DocumentUpload;
-  return data
+  let data = result.value?.uploadsById[0] ?? ({} as DocumentUpload);
+  return data;
 });
 
 const { mutate, onDone } = useMutation(
@@ -213,7 +228,10 @@ onDone((result) => {
     const resultData = data.updateDocumentData;
     const stateData = data.updateUploadState;
 
-    if (resultData.__typename === "OralExam" || resultData.__typename === "WrittenExam") {
+    if (
+      resultData.__typename === "OralExam" ||
+      resultData.__typename === "WrittenExam"
+    ) {
       //TODO visualize change
       $toast.success(
         t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
@@ -231,7 +249,10 @@ onDone((result) => {
     }
   });
 });
-const updateData = (updatedData: Partial<DocumentUpdateInput>, state: UploadStateInput = {}) => {
+const updateData = (
+  updatedData: Partial<DocumentUpdateInput>,
+  state: UploadStateInput = {}
+) => {
   const uploadedState = {
     state: uploadData.value.state,
     depositAvailable: uploadData.value.depositAvailable,
@@ -307,7 +328,11 @@ const data: DisplayAttribute[] = [
   {
     labelId: "protocolAdministration.protocolOverview.examDateLabel",
     get: (x) => x.document.date,
-    display: { type: "edit", format: "date", update: <T extends string>(x: T) => updateData({ date: x }) },
+    display: {
+      type: "edit",
+      format: "date",
+      update: <T extends string>(x: T) => updateData({ date: x }),
+    },
   },
   {
     labelId: "protocolAdministration.protocolOverview.uploadDateLabel",
@@ -342,7 +367,8 @@ const data: DisplayAttribute[] = [
     md: 12,
     display: {
       type: "edit",
-      update: <T extends string>(x: T) => updateData({ internalComment: { value: x } }),
+      update: <T extends string>(x: T) =>
+        updateData({ internalComment: { value: x } }),
     },
   },
 ];

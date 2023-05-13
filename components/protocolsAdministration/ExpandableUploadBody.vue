@@ -20,12 +20,12 @@
       <td>
         <v-icon
           class="dropdownArrow"
-          :icon="mdiChevronUp" 
+          :icon="mdiChevronUp"
           :class="isExpanded ? 'rotate' : ''"
         />
       </td>
     </tr>
-    <tr v-if="isExpanded"> 
+    <tr v-if="isExpanded">
       <td colspan="100%">
         <ProtocolDetail :upload-id="upload.id" />
       </td>
@@ -63,12 +63,12 @@ const isExpanded = ref<boolean>(false);
 </script>
 
 <style>
-  .dropdownArrow {
-    transform: rotate(180deg);
-    transition: all var(--animation-time);
-  }
+.dropdownArrow {
+  transform: rotate(180deg);
+  transition: all var(--animation-time);
+}
 
-  .rotate {
-    transform: rotate(0deg);
-  }
+.rotate {
+  transform: rotate(0deg);
+}
 </style>
