@@ -347,11 +347,6 @@ const groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
 
     newGroups.oral = rest;
   }
-
-  refetch({
-    numDeposits: deposits.value.length,
-    documents: [...$useCart.get().value.documents.keys()],
-  });
   groups.sort((group1, group2) => {
     return group1.name <= group2.name ? -1 : 1;
   });
