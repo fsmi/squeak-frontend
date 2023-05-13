@@ -16,7 +16,7 @@
         <v-list-item-title
           >{{ order.tag }}
           <v-chip density="compact">
-            {{ new Date(order.created).toLocaleDateString() }}
+            {{ new Date(order.created).toLocaleDateString("de") }}
           </v-chip>
         </v-list-item-title>
         <v-list-item-subtitle class="text-wrap">
@@ -24,6 +24,12 @@
         </v-list-item-subtitle>
         <template #append>
           <ClientOnly>
+            <v-btn
+              v-if="$hasPermission(Permission.DeleteOrders)"
+              :icon="mdiDelete"
+              variant="text"
+              @click="() => deleteOrder(order.id)"
+            />
             <v-btn
               :disabled="$useCart.hasOrder(order.id)"
               :icon="mdiCart"
@@ -45,13 +51,15 @@
 
 <script setup lang="ts">
 import { useNuxtApp } from "#app";
-import { mdiCart, mdiCartPlus } from "@mdi/js";
+import { mdiCart, mdiCartPlus, mdiDelete } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
 import { graphql } from "~/model/generated";
+import { Permission } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 
-const { $useCart } = useNuxtApp();
+const { $useCart, $toast } = useNuxtApp();
+const { t } = useI18n();
 const orderFilter = ref<string>("");
 
 const { result, refetch } = useQuery(
@@ -95,18 +103,54 @@ const { result, refetch } = useQuery(
 const orders = computed(() => result.value?.orders.results || []);
 watch(orderFilter, () => refetch({ tagString: orderFilter.value }));
 
-function addOrderToCartOrReplace(orderId: string) {
+const addOrderToCartOrReplace = (orderId: string) => {
   const order = orders.value.find((order) => order.id == orderId);
   if (order) {
     $useCart.clearCart();
     $useCart.addOrder([orderId, order.documents]);
   }
-}
+};
 
-function addOrderToCart(orderId: string) {
+const addOrderToCart = (orderId: string) => {
   const order = orders.value.find((order) => order.id == orderId);
   if (order) {
     $useCart.addOrder([orderId, order.documents]);
   }
-}
+};
+
+const { mutate: mutateDeleteOrder } = useMutation(
+  graphql(`
+    mutation deleteOrder($orderId: OrderId!) {
+      deleteOrder(orderId: $orderId) {
+        __typename
+        ... on Order {
+          id
+          tag
+        }
+        ... on Error {
+          msg
+          errorCode
+        }
+      }
+    }
+  `)
+);
+const deleteOrder = async (orderId: string) => {
+  const deleteResult = await mutateDeleteOrder({ orderId: orderId });
+  useCatchError(deleteResult, (data) => {
+    if (data.deleteOrder.__typename === "Order") {
+      if (!result.value) return;
+      result.value.orders.results = result.value.orders.results.filter(
+        (order) => order.id !== data.deleteOrder.id
+      );
+      $toast.success(
+        t("orders.deletedOrderToastMessage", {
+          tag: data.deleteOrder.tag,
+        })
+      );
+      return;
+    }
+    $toast.error(`${data.deleteOrder.errorCode} - ${data.deleteOrder.msg}`);
+  });
+};
 </script>

@@ -89,6 +89,7 @@
     "title": "Klausurenverkauf"
   },
   "orders": {
+    "deletedOrderToastMessage": "Bestellung '{tag}' gelöscht",
     "filterLabel": "Vorauswahlfilter",
     "ordersTable": {
       "createDateColumnLabel": "Erstellt",

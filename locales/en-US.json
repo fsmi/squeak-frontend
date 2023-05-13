@@ -89,6 +89,7 @@
     "title": "Exam Shop"
   },
   "orders": {
+    "deletedOrderToastMessage": "Order '{tag}' deleted",
     "filterLabel": "Filter preselection",
     "ordersTable": {
       "createDateColumnLabel": "Created at",
