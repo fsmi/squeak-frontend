@@ -282,7 +282,7 @@ function isWrittenExam(group: DocumentGroup): boolean {
 }
 
 const groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
-  const newGroups = Array.from<PartialDocument>(
+  const cartDocuments = Array.from<PartialDocument>(
     $useCart.get().value.documents.values()
   ).reduce<{
     written: PartialDocument[];
@@ -301,28 +301,28 @@ const groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
     { written: [], oral: [] }
   );
   const writtenGroup: DocumentGroup | undefined =
-    newGroups.written.length !== 0
+    cartDocuments.written.length !== 0
       ? {
-          documents: newGroups.written.map<PartialDocument>((doc) => doc),
-          lectureIds: newGroups.written.flatMap((doc) =>
+          documents: cartDocuments.written.map<PartialDocument>((doc) => doc),
+          lectureIds: cartDocuments.written.flatMap((doc) =>
             getCombinedIds(doc.lectures)
           ),
           name: getCombinedNameString(
-            newGroups.written.flatMap((doc) => doc.lectures)
+            cartDocuments.written.flatMap((doc) => doc.lectures)
           ),
           type: DocumentType.WrittenExam,
         }
       : undefined;
 
-  let groups: DocumentGroup[] = [];
+  let oralGroups: DocumentGroup[] = [];
 
   let oralDocumentCounts = countOccurrences(
-    newGroups.oral.flatMap((doc) => doc.lectures).map((lec) => lec.displayName)
+    cartDocuments.oral.flatMap((doc) => doc.lectures).map((lec) => lec.displayName)
   );
 
   for (const lecture of oralDocumentCounts.keys()) {
     // Split the list of oral documents in two parts based on whether they belong to 'lecture' or not
-    const [hasLecture, rest] = newGroups.oral.reduce<
+    const [hasLecture, rest] = cartDocuments.oral.reduce<
       [PartialDocument[], PartialDocument[]]
     >(
       (result, document: PartialDocument) => {
@@ -338,20 +338,20 @@ const groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
 
     if (hasLecture.length == 0) continue;
 
-    groups.push({
+    oralGroups.push({
       name: lecture,
       lectureIds: hasLecture.flatMap((doc) => getCombinedIds(doc.lectures)),
       type: DocumentType.OralExam,
       documents: hasLecture,
     });
 
-    newGroups.oral = rest;
+    cartDocuments.oral = rest;
   }
-  groups.sort((group1, group2) => {
+  oralGroups.sort((group1, group2) => {
     return group1.name <= group2.name ? -1 : 1;
   });
-  if (writtenGroup) return [writtenGroup, ...groups];
-  return groups;
+  if (writtenGroup) return [writtenGroup, ...oralGroups];
+  return oralGroups
 });
 
 watch(groupedDocuments, (newGroups, oldGroups) => {
