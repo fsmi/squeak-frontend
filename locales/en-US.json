@@ -4,9 +4,18 @@
   },
   "cart": {
     "backToSelection": "Go shopping!",
+    "createdOrderToastMessage": "Created order {tag} ({price})",
+    "depositCheckbox": "Deposit?",
+    "depositLabel": "Deposit:",
     "empty": "Your cart is empty.",
+    "printButton": "Print",
+    "printLabel": "Print:",
+    "printedOrderToastMessage": "Printed order {tag} ({price})",
+    "saveButton": "Save",
     "showCartButtonText": "View cart",
-    "title": "Cart"
+    "tagInputLabel": "Tag",
+    "title": "Cart",
+    "totalLabel": "Total:"
   },
   "depositReturn": {
     "filterLabel": "Filter uploads",

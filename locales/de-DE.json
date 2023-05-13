@@ -4,9 +4,18 @@
   },
   "cart": {
     "backToSelection": "Einkaufen!",
+    "createdOrderToastMessage": "Bestellung {tag} gespeichert ({price}) ",
+    "depositCheckbox": "Pfand?",
+    "depositLabel": "Pfand:",
     "empty": "Dein Einkaufswagen ist leer.",
+    "printButton": "Drucken",
+    "printLabel": "Druck:",
+    "printedOrderToastMessage": "Bestellung {tag} gedruckt ({price})",
+    "saveButton": "Speichern",
     "showCartButtonText": "Warenkorb öffnen",
-    "title": "Warenkorb"
+    "tagInputLabel": "Tag",
+    "title": "Warenkorb",
+    "totalLabel": "Gesamt:"
   },
   "depositReturn": {
     "filterLabel": "Upload Filter",

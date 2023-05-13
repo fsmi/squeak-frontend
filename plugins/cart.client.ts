@@ -28,6 +28,7 @@ export type PartialDocument = DeepPick<
   | "type"
   | "examiners.displayName"
   | "lectures.displayName"
+  | "lectures.id"
 >;
 
 export type PartialDeposit = Pick<Deposit, "id" | "tag" | "value">;

@@ -126,6 +126,7 @@ const { result, refetch } = useQuery(
           id
           type
           lectures {
+            id
             displayName
           }
           examiners {

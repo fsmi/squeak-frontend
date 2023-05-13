@@ -3,8 +3,8 @@
     <v-card
       v-for="group in groupedDocuments"
       :key="group.name"
-      variant="outlined"
       class="ma-2 rounded-lg"
+      elevation="0"
     >
       <v-card-title class="text-wrap">
         {{ group.name }}
@@ -44,23 +44,227 @@
           </template>
         </v-list-item>
       </v-list>
+
+      <v-checkbox
+        v-if="
+          !isWrittenExam(group) && $hasPermission(Permission.PrintDocuments)
+        "
+        v-model="deposits"
+        class="float-right mr-8"
+        :label="$t('cart.depositCheckbox')"
+        :value="group.lectureIds"
+      />
     </v-card>
+
+    <table style="border-collapse: collapse" class="my-4 ml-2">
+      <tr>
+        <td class="pr-2">{{ $t("cart.printLabel") }}</td>
+        <td class="text-right">
+          {{ moneyValueToString(result?.price) }}
+          <!-- todo: print price w/o deposit when implemented in backend -->
+        </td>
+      </tr>
+      <tr>
+        <td class="pr-2">{{ $t("cart.depositLabel") }}</td>
+        <td class="text-right">
+          {{ deposits.length }} ×
+          {{ moneyValueToString(result?.config.price.perOralExamDeposit) }}
+        </td>
+      </tr>
+      <tr style="border-top: 1px solid">
+        <td class="pr-2">{{ $t("cart.totalLabel") }}</td>
+        <td class="text-right">
+          {{ moneyValueToString(result?.price) }}
+        </td>
+      </tr>
+    </table>
+
+    <v-item-group>
+      <v-container>
+        <v-row v-if="$hasPermission(Permission.PrintDocuments)">
+          <accounting />
+        </v-row>
+        <v-row>
+          <v-text-field
+            v-model="tagString"
+            :label="$t('cart.tagInputLabel')"
+            variant="outlined"
+            density="compact"
+            class="mr-2"
+          />
+          <v-btn
+            v-if="$hasPermission(Permission.PrintDocuments)"
+            :prepend-icon="mdiPrinter"
+            variant="tonal"
+            color="primary"
+            @click="printCart"
+          >
+            {{ $t("cart.printButton") }}
+          </v-btn>
+          <v-btn
+            v-else
+            :prepend-icon="mdiFloppy"
+            variant="tonal"
+            color="primary"
+            @click="saveCart"
+          >
+            {{ $t("cart.saveButton") }}
+          </v-btn>
+        </v-row>
+      </v-container>
+    </v-item-group>
   </div>
 </template>
 
 <script setup lang="ts">
-import { mdiCartRemove } from "@mdi/js";
+import { mdiCartRemove, mdiFloppy, mdiPrinter } from "@mdi/js";
 import { ComputedRef } from "vue";
-import { DocumentType } from "~/model/generated/graphql";
+import Accounting from "~/components/accounting/Accounting.vue";
+import { graphql } from "~/model/generated";
+import { DocumentType, Permission } from "~/model/generated/graphql";
 import { PartialDocument } from "~/plugins/cart.client";
 
-const { $useCart } = useNuxtApp();
+const { $useCart, $useAccounting, $toast, $transactions } = useNuxtApp();
+const { t } = useI18n();
+
+const deposits = useState<string[][]>(() => []);
+
+const tagString = useState<string>(() => "");
 
 interface DocumentGroup {
   name: string;
+  lectureIds: string[];
   type: DocumentType;
   documents: PartialDocument[];
 }
+
+const { result, refetch } = useQuery(
+  graphql(`
+    query getPrice($numDeposits: Int!, $documents: [DocumentId!]!) {
+      config {
+        price {
+          perOralExamDeposit
+        }
+      }
+      price(numOralExamDeposits: $numDeposits, documents: $documents)
+    }
+  `),
+  {
+    numDeposits: deposits.value.length,
+    documents: [...$useCart.get().value.documents.keys()],
+  }
+);
+const totalPrice = computed(() => result.value?.price ?? 0);
+
+const { mutate: mutatePrintCart } = useMutation(
+  graphql(`
+    mutation printDocuments(
+      $accountingPositionId: AccountingPositionId!
+      $deposits: [[LectureId!]!]!
+      $documents: [DocumentId!]!
+      $printerId: PrinterId!
+      $tag: String!
+      $totalPrice: Money!
+    ) {
+      printDocuments(
+        accountingPositionId: $accountingPositionId
+        deposits: $deposits
+        documentList: $documents
+        printerId: $printerId
+        tag: $tag
+        totalPrice: $totalPrice
+      ) {
+        __typename
+        ... on Error {
+          msg
+          errorCode
+        }
+        ... on TransactionList {
+          transactions {
+            associatedTag
+            id
+            lectures {
+              displayName
+            }
+            timestamp
+            transactionType
+            value
+          }
+        }
+      }
+    }
+  `)
+);
+const printCart = async () => {
+  const result = await mutatePrintCart({
+    accountingPositionId: $useAccounting.getAccountingPosition(),
+    printerId: $useAccounting.getPrinter(),
+    deposits: deposits.value,
+    tag: tagString.value,
+    documents: getCombinedIds(
+      groupedDocuments.value.flatMap((group) => group.documents)
+    ),
+    totalPrice: totalPrice.value,
+  });
+  useCatchError(result, (data) => {
+    if (data.printDocuments.__typename === "TransactionList") {
+      $transactions.addTransactionBatch(data.printDocuments.transactions);
+      $toast.success(
+        t("cart.printedOrderToastMessage", {
+          tag: tagString.value,
+          price: moneyValueToString(
+            data.printDocuments.transactions.reduce<number>((sum, current) => {
+              return sum + current.value;
+            }, 0)
+          ),
+        })
+      );
+      return;
+    }
+    $toast.error(
+      `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`
+    );
+  });
+};
+
+const { mutate: mutateCreateOrder } = useMutation(
+  graphql(`
+    mutation createOrder($documentIds: [DocumentId!]!, $tag: String) {
+      __typename
+      createOrder(documents: $documentIds, tag: $tag) {
+        __typename
+        ... on Order {
+          tag
+          price
+        }
+        ... on Error {
+          msg
+          errorCode
+        }
+      }
+    }
+  `)
+);
+const saveCart = async () => {
+  const result = await mutateCreateOrder({
+    documentIds: getCombinedIds(
+      groupedDocuments.value.flatMap((group) => group.documents)
+    ),
+    tag: tagString.value,
+  });
+  useCatchError(result, (data) => {
+    if (data.createOrder.__typename === "Order") {
+      $toast.success(
+        t("cart.createdOrderToastMessage", {
+          tag: data.createOrder.tag,
+          price: moneyValueToString(data.createOrder.price),
+        })
+      );
+      return;
+    }
+    $toast.error(`${data.createOrder.errorCode} - ${data.createOrder.msg}`);
+  });
+};
 
 const countOccurrences = (arr: string[]) => {
   let occurrences = new Map<string, number>();
@@ -78,43 +282,47 @@ function isWrittenExam(group: DocumentGroup): boolean {
 }
 
 const groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
+  const newGroups = Array.from<PartialDocument>(
+    $useCart.get().value.documents.values()
+  ).reduce<{
+    written: PartialDocument[];
+    oral: PartialDocument[];
+  }>(
+    (value, doc) => {
+      if (
+        [DocumentType.WrittenExam, DocumentType.WrittenMock].includes(doc.type)
+      ) {
+        value.written.push(doc);
+        return value;
+      }
+      value.oral.push(doc);
+      return value;
+    },
+    { written: [], oral: [] }
+  );
+  const writtenGroup: DocumentGroup | undefined =
+    newGroups.written.length !== 0
+      ? {
+          documents: newGroups.written.map<PartialDocument>((doc) => doc),
+          lectureIds: newGroups.written.flatMap((doc) =>
+            getCombinedIds(doc.lectures)
+          ),
+          name: getCombinedNameString(
+            newGroups.written.flatMap((doc) => doc.lectures)
+          ),
+          type: DocumentType.WrittenExam,
+        }
+      : undefined;
+
   let groups: DocumentGroup[] = [];
 
-  const documentsAsArray = [...$useCart.get().value.documents].map(
-    (doc) => doc[1]
-  );
-
-  let writtenDocuments = documentsAsArray.filter(
-    (doc) =>
-      doc.type == DocumentType.WrittenExam ||
-      doc.type == DocumentType.WrittenMock
-  );
-  let oralDocuments = documentsAsArray.filter(
-    (doc) =>
-      doc.type == DocumentType.OralExam || doc.type == DocumentType.OralReexam
-  );
-
-  // Add a group containing all written and mock exams
-  if (writtenDocuments.length != 0) {
-    // The group name is a combination of all lecture names
-    const groupName = getCombinedNameString(
-      writtenDocuments.flatMap((doc) => doc.lectures)
-    );
-
-    groups.push({
-      name: groupName,
-      type: DocumentType.WrittenExam,
-      documents: writtenDocuments,
-    });
-  }
-
   let oralDocumentCounts = countOccurrences(
-    oralDocuments.flatMap((doc) => doc.lectures).map((lec) => lec.displayName)
+    newGroups.oral.flatMap((doc) => doc.lectures).map((lec) => lec.displayName)
   );
 
   for (const lecture of oralDocumentCounts.keys()) {
     // Split the list of oral documents in two parts based on whether they belong to 'lecture' or not
-    const [hasLecture, rest] = oralDocuments.reduce<
+    const [hasLecture, rest] = newGroups.oral.reduce<
       [PartialDocument[], PartialDocument[]]
     >(
       (result, document: PartialDocument) => {
@@ -132,29 +340,67 @@ const groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
 
     groups.push({
       name: lecture,
+      lectureIds: hasLecture.flatMap((doc) => getCombinedIds(doc.lectures)),
       type: DocumentType.OralExam,
       documents: hasLecture,
     });
 
-    oralDocuments = rest;
+    newGroups.oral = rest;
   }
 
-  return groups.sort((group1, group2) => {
-    // Sort groups based on type (written first)
-    if (
-      group1.type == DocumentType.WrittenExam &&
-      group2.type == DocumentType.OralExam
-    ) {
-      return -1;
-    } else if (
-      group1.type == DocumentType.OralExam &&
-      group2.type == DocumentType.WrittenExam
-    ) {
-      return 1;
-    } else {
-      // Both written or both oral, sort based on name
-      return group1.name <= group2.name ? -1 : 1;
-    }
+  refetch({
+    numDeposits: deposits.value.length,
+    documents: [...$useCart.get().value.documents.keys()],
+  });
+  groups.sort((group1, group2) => {
+    return group1.name <= group2.name ? -1 : 1;
+  });
+  if (writtenGroup) return [writtenGroup, ...groups];
+  return groups;
+});
+
+watch(groupedDocuments, (newGroups, oldGroups) => {
+  const newGroupIds = newGroups
+    .filter(
+      (group) =>
+        group.type === DocumentType.OralExam ||
+        group.type === DocumentType.OralReexam
+    )
+    .map((group) => group.lectureIds);
+  if (newGroups.length <= oldGroups.length) {
+    // a group was removed from the cart, therefore remove this no longer existing
+    // group from 'deposits'
+    deposits.value = deposits.value.filter((ids) =>
+      newGroupIds
+        .map((newIds) => JSON.stringify(newIds))
+        .includes(JSON.stringify(ids))
+    );
+  }
+  if (newGroups.length >= oldGroups.length) {
+    // a new group was added, find out which group exactly so that the deposit can
+    // be added by default
+    const oldGroupIds = oldGroups
+      .filter(
+        (group) =>
+          group.type === DocumentType.OralExam ||
+          group.type === DocumentType.OralReexam
+      )
+      .map((group) => JSON.stringify(group.lectureIds));
+
+    deposits.value = [
+      ...new Set(
+        deposits.value.concat(
+          newGroupIds.filter(
+            (ids) => !oldGroupIds.includes(JSON.stringify(ids))
+          )
+        )
+      ),
+    ];
+  }
+
+  refetch({
+    numDeposits: deposits.value.length,
+    documents: [...$useCart.get().value.documents.keys()],
   });
 });
 </script>

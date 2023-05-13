@@ -1,7 +1,7 @@
 <template>
   <v-container id="container" class="ma-0 pa-0" fluid>
     <v-row justify="space-around" class="ma-0 pa-0">
-      <v-col class="px-0 mx-0" :class="{ 'pt-0': mobile }" sm="12" md="7">
+      <v-col class="px-0 mx-0" :class="{ 'pt-0': mobile }" sm="12" md="8">
         <v-card
           :elevation="mobile ? '0' : '5'"
           class="pa-5 mx-0 mx-md-2 rounded-lg"
@@ -10,7 +10,7 @@
         </v-card>
       </v-col>
 
-      <v-col class="d-none d-md-inline" sm="12" md="5">
+      <v-col class="d-none d-md-inline" sm="12" md="4">
         <CartCard />
       </v-col>
     </v-row>

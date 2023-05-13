@@ -77,6 +77,7 @@ const { result, refetch } = useQuery(
               displayName
             }
             lectures {
+              id
               displayName
             }
           }

@@ -27,6 +27,9 @@
             {{ $t("cart.title") }}
           </v-toolbar-title>
           <v-spacer />
+          <v-btn variant="outlined" @click="$useCart.clearCart()">
+            ∀ <v-icon :icon="mdiDelete" />
+          </v-btn>
           <v-btn
             variant="plain"
             :icon="mdiClose"
@@ -61,7 +64,7 @@
 
 <script setup lang="ts">
 import { navigateTo } from "#app";
-import { mdiBee, mdiCart, mdiCartOutline, mdiClose } from "@mdi/js";
+import { mdiBee, mdiCart, mdiCartOutline, mdiClose, mdiDelete } from "@mdi/js";
 import { ComputedRef } from "vue";
 
 const localePath = useLocalePath();

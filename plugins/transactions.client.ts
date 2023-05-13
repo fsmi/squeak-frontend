@@ -31,6 +31,25 @@ export default defineNuxtPlugin(() => {
       JSON.stringify(useTransactions().value)
     );
   };
+  const addTransactionBatch = (
+    transactions: Omit<StoredTransaction, "undone">[]
+  ) => {
+    useTransactions().value.push(
+      ...transactions.map<StoredTransaction>((trans) => {
+        return {
+          ...trans,
+          undone: false,
+          lectures: trans.lectures?.map((lecture) => {
+            return { displayName: lecture.displayName };
+          }),
+        };
+      })
+    );
+    sessionStorage.setItem(
+      TRANSACTION_STORAGE_IDENTIFIER,
+      JSON.stringify(useTransactions().value)
+    );
+  };
 
   const { mutate } = useMutation(
     graphql(`
@@ -86,6 +105,7 @@ export default defineNuxtPlugin(() => {
       transactions: {
         getValue: useTransactions(),
         addTransaction,
+        addTransactionBatch,
         undoTransaction,
       },
     },

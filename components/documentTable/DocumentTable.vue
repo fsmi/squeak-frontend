@@ -43,7 +43,7 @@
         <td>{{ getCombinedNameString(item.lectures) }}</td>
         <td>{{ getCombinedNameString(item.examiners) }}</td>
         <td>{{ item.semester }}</td>
-        <td>{{ item.numPages }}</td>
+        <td class="text-right">{{ item.numPages }}</td>
         <td>
           <div style="display: flex; gap: 0.25em">
             <ClientOnly>
@@ -122,6 +122,7 @@ const { result, refetch } = useQuery(
           id
           type
           lectures {
+            id
             displayName
           }
           examiners {
