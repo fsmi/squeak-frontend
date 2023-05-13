@@ -126,11 +126,7 @@ import {
   Permission,
   Rating,
 } from "~/model/generated/graphql";
-import {
-  getTagsFromData,
-  TagType,
-  Tag,
-} from "~/services/tagService";
+import { Tag, TagType, getTagsFromData } from "~/services/tagService";
 import {
   DocumentTypeToIcon,
   DocumentTypeToLocalizationId,

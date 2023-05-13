@@ -216,6 +216,19 @@
       "agreeToTerms": "Du musst unseren Bedingungen zustimmen, um ein Protokoll einzureichen.",
       "selectExamDate": "Bitte wähle ein Prüfungsdatum aus.",
       "examDateInFuture": "Das Prüfungsdatum darf nicht in der Zukunft liegen."
-    }
+    },
+    "newLectureName": "Name der Vorlesung",
+    "newLectureTitle": "Neue Vorlesung erstellen",
+    "newExaminerName": "Name des Prüfers",
+    "newExaminerPrename": "First name of examiner",
+    "newExaminerTitle": "Neuen Prüfer erstellen",
+    "mathFaculty": "Mathematik Fakultät",
+    "infoFaculty": "Informatik Fakultät",
+    "selectFaculty": "Fakultät auswählen",
+    "successMessage": "Protokoll erfolgreich hochgeladen. Danke dass du zum Wohle aller Studierenden beiträgst."
+  },
+  "general": {
+    "confirm": "Bestätigen",
+    "cancel": "Abbruch"
   }
 }

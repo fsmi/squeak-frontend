@@ -57,16 +57,10 @@ import { mdiPlus } from "@mdi/js";
 import { Ref } from "vue";
 import { useDisplay } from "vuetify";
 import { graphql } from "~/model/generated";
+import { TemporaryExaminer } from "~/pages/upload-protocol.vue";
 
 const emit = defineEmits<{
-  (
-    e: "newExaminer",
-    examiner: {
-      name: string;
-      prename: string;
-      facultyId: string;
-    }
-  ): void;
+  (e: "newExaminer", examiner: TemporaryExaminer): void;
 }>();
 
 const FacultyQuery = graphql(`

@@ -216,6 +216,19 @@
       "agreeToTerms": "You must agree to the terms to submit an exam.",
       "selectExamDate": "Please select an exam date.",
       "examDateInFuture": "The exam date must not be in the future."
-    }
+    },
+    "newLectureName": "Name of lecture",
+    "newLectureTitle": "Create new lecture",
+    "newExaminerName": "Name of examiner",
+    "newExaminerPrename": "First name of examiner",
+    "newExaminerTitle": "Create new examiner",
+    "mathFaculty": "Faculty of mathematics",
+    "infoFaculty": "Faculty of informatics",
+    "selectFaculty": "Select faculty",
+    "successMessage": "Your protocol has been uploaded successfully. Thank you for your contribution to your fellow students!"
+  },
+  "general": {
+    "confirm": "Confirm",
+    "cancel": "Cancel"
   }
 }

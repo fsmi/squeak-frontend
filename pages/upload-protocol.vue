@@ -18,7 +18,7 @@
       <v-card-title class="text-center text-wrap text-primary ma-2">
         {{ $t("uploadProtocol.uploadProtocolFormHeader") }}
       </v-card-title>
-      <v-form v-model="uploadValid" fast-fail @submit.prevent>
+      <v-form ref="form" v-model="uploadValid" @submit.prevent="uploadProtocol">
         <v-row justify="center">
           <v-col cols="10" style="max-width: 700px">
             <v-select
@@ -61,7 +61,9 @@
               return-object
             >
               <template #append>
-                <NewExaminer @new-examiner="createUnvalidatedExaminer" />
+                <NewExaminer
+                  @new-examiner="(examiner: TemporaryExaminer) => createUnvalidatedExaminer(examiner)"
+                />
               </template>
             </v-autocomplete>
             <v-select
@@ -106,7 +108,6 @@
             color="primary"
             class="pa-6"
             type="submit"
-            @click="uploadProtocol"
           >
             {{ $t("uploadProtocol.submit") }}
           </v-btn>
@@ -121,6 +122,7 @@ import { mdiClose, mdiFileSendOutline } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { Ref, computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { VForm } from "vuetify/components";
 import NewExaminer from "~/components/uploadProtocol/NewExaminer.vue";
 import NewLecture from "~/components/uploadProtocol/NewLecture.vue";
 import { graphql } from "~/model/generated";
@@ -129,18 +131,21 @@ import { Tag, TagData, TagType, getTagsFromData } from "~/services/tagService";
 import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
 import { semesters } from "~/utils/Semesters";
 
-interface TemporaryExaminer {
+export interface TemporaryExaminer {
   name: string;
   prename: string;
   facultyId: string;
 }
 
-interface TemporaryLecture {
+export interface TemporaryLecture {
   name: string;
   facultyId: string;
 }
 
 const { t } = useI18n();
+
+const localePath = useLocalePath();
+const { $toast } = useNuxtApp();
 
 const TagQuery = graphql(`
   query tagDataForUploadProtocol {
@@ -168,6 +173,8 @@ const examTypes = Object.values(DocumentType).map((examType) => ({
   type: examType,
   name: t(DocumentTypeToLocalizationId[examType]),
 }));
+
+const form: Ref<VForm | null> = ref(null);
 
 const examiners: Ref<Tag[]> = computed(() =>
   temporaryExaminers.value.concat(
@@ -201,55 +208,6 @@ const agreeToTerms: Ref<boolean> = ref(false);
 const showErrorAlert: Ref<boolean> = ref(false);
 
 const errorAlertMessage: Ref<string> = ref("");
-
-const createUnvalidatedExaminerMutation = graphql(`
-  mutation createUnvalidatedExaminer(
-    $name: String!
-    $prename: String
-    $institute: String
-  ) {
-    createUnvalidatedExaminer(
-      name: $name
-      prename: $prename
-      institute: $institute
-    ) {
-      ... on Examiner {
-        id
-      }
-      ... on StringTooLargeError {
-        msg
-      }
-      ... on GeneralError {
-        msg
-      }
-      ... on Error {
-        msg
-      }
-    }
-  }
-`);
-
-const createUnvalidatedLectureMutation = graphql(`
-  mutation createUnvalidatedLecture($name: String!, $facultyId: FacultyId!) {
-    createUnvalidatedLecture(name: $name, facultyId: $facultyId) {
-      ... on Lecture {
-        id
-      }
-      ... on InvalidIdError {
-        msg
-      }
-      ... on GeneralError {
-        msg
-      }
-      ... on StringTooLargeError {
-        msg
-      }
-      ... on Error {
-        msg
-      }
-    }
-  }
-`);
 
 function createUnvalidatedExaminer(examiner: TemporaryExaminer) {
   selectedExaminers.value.push(examiner);
@@ -339,6 +297,7 @@ function validateExaminers(
 const uploadValid: Ref<boolean> = ref(false);
 
 async function uploadProtocol() {
+  await form.value?.validate();
   if (!uploadValid.value) {
     return;
   }
@@ -377,125 +336,156 @@ async function uploadProtocol() {
   await createUnvalidatedLectures();
   const { mutate } = useMutation(createUploadForTagMutation);
 
+  // All these values are guaranteed to be defined, because of the form validation. Because some members of the team oppose the use of eslint-disable-next-line, we have to use this workaround.
   await mutate({
     data: {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      date: examDate.value!,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      semester: semester.value!,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      type: selectedExamType.value!,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      lectureIds: selectedLectures.value!.map((lecture) => (lecture as Tag).id),
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      examinerIds: selectedExaminers.value!.map((examiner) => {
-        console.log("Parsing to gql");
-        console.log(examiner);
-        console.log(examiner as Tag);
+      date: examDate.value ?? new Date().toISOString(),
+      semester: semester.value ?? semesters[0],
+      type: selectedExamType.value ?? DocumentType.OralExam,
+      lectureIds: selectedLectures.value.map((lecture) => (lecture as Tag).id),
+      examinerIds: selectedExaminers.value.map((examiner) => {
         return (examiner as Tag).id;
       }),
     },
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    tag: depositIdentifier.value!,
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    file: uploadFile.value![0],
+    tag: depositIdentifier.value ?? "",
+    file: uploadFile.value[0] ?? null,
   })
     .then((res) => {
       if (res?.errors) {
         errorAlertMessage.value = res.errors[0].message;
         showErrorAlert.value = true;
+      } else {
+        $toast.success(t("uploadProtocol.successMessage"));
+        navigateTo(localePath("/"));
       }
-      console.log(uploadFile.value[0]);
-      console.log(res);
     })
     .catch((e) => {
       //bad thing happen
-      console.log(e);
-      console.log(uploadFile.value[0]);
       errorAlertMessage.value = e;
       showErrorAlert.value = true;
     });
-
-  async function createUnvalidatedExaminers() {
-    await selectedExaminers.value
-      .filter((e) => !("id" in e))
-      .forEach(
-        await (async (e) => {
-          const { mutate } = useMutation(createUnvalidatedExaminerMutation);
-          const temporaryExaminer: TemporaryExaminer = e as TemporaryExaminer;
-          await mutate({
-            name: e.name,
-            prename: temporaryExaminer.prename,
-            institute: temporaryExaminer.facultyId,
-          })
-            .then((res) => {
-              if (res?.errors) {
-                errorAlertMessage.value = res.errors[0].message;
-                showErrorAlert.value = true;
-              } else if (
-                res &&
-                res.data &&
-                "id" in res.data.createUnvalidatedExaminer
-              ) {
-                const newExaminer: Tag = {
-                  id: res.data.createUnvalidatedExaminer.id,
-                  name: temporaryExaminer.name,
-                  type: TagType.Examiner,
-                };
-                console.log(newExaminer);
-                selectedExaminers.value = selectedExaminers.value.filter(
-                  (e) => e !== temporaryExaminer
-                );
-                selectedExaminers.value.push(newExaminer);
-                console.log(selectedExaminers.value);
-              }
-            })
-            .catch((e) => {
-              //bad thing happen
-              errorAlertMessage.value = e;
-              showErrorAlert.value = true;
-            });
-        })
-      );
+}
+const createUnvalidatedExaminerMutation = graphql(`
+  mutation createUnvalidatedExaminer(
+    $name: String!
+    $prename: String
+    $institute: String
+  ) {
+    createUnvalidatedExaminer(
+      name: $name
+      prename: $prename
+      institute: $institute
+    ) {
+      ... on Examiner {
+        id
+      }
+      ... on StringTooLargeError {
+        msg
+      }
+      ... on GeneralError {
+        msg
+      }
+      ... on Error {
+        msg
+      }
+    }
   }
-  async function createUnvalidatedLectures() {
-    await selectedLectures.value
-      .filter((e) => !("id" in e))
-      .forEach(
-        await (async (e) => {
-          const { mutate } = useMutation(createUnvalidatedLectureMutation);
-          const temporaryLecture: TemporaryLecture = e as TemporaryLecture;
-          await mutate({
-            name: e.name,
-            facultyId: temporaryLecture.facultyId,
-          })
-            .then((res) => {
-              if (res?.errors) {
-                errorAlertMessage.value = res.errors[0].message;
-                showErrorAlert.value = true;
-              } else if (
-                res &&
-                res.data &&
-                "id" in res.data.createUnvalidatedLecture
-              ) {
-                const newLecture: Tag = {
-                  id: res.data.createUnvalidatedLecture.id,
-                  name: temporaryLecture.name,
-                  type: TagType.Lecture,
-                };
-                selectedLectures.value = selectedLectures.value.filter(
-                  (e) => e !== temporaryLecture
-                );
-                selectedLectures.value.push(newLecture);
-              }
-            })
-            .catch((e) => {
-              //bad thing happen
-              errorAlertMessage.value = e;
-              showErrorAlert.value = true;
-            });
-        })
-      );
+`);
+async function createUnvalidatedExaminers() {
+  for (let e: TemporaryExaminer | Tag of selectedExaminers.value.filter(
+    (e) => !("id" in e)
+  )) {
+    const { mutate } = useMutation(createUnvalidatedExaminerMutation);
+    const temporaryExaminer: TemporaryExaminer = e as TemporaryExaminer;
+    await mutate({
+      name: temporaryExaminer.name,
+      prename: temporaryExaminer.prename,
+      institute: temporaryExaminer.facultyId,
+    })
+      .then((res) => {
+        if (res?.errors) {
+          errorAlertMessage.value = res.errors[0].message;
+          showErrorAlert.value = true;
+        } else if (
+          res &&
+          res.data &&
+          "id" in res.data.createUnvalidatedExaminer
+        ) {
+          const newExaminer: Tag = {
+            id: res.data.createUnvalidatedExaminer.id,
+            name: temporaryExaminer.name,
+            type: TagType.Examiner,
+          };
+          selectedExaminers.value = selectedExaminers.value.filter(
+            (e) => e !== temporaryExaminer
+          );
+          selectedExaminers.value.push(newExaminer);
+        }
+      })
+      .catch((e) => {
+        //bad thing happen
+        errorAlertMessage.value = e;
+        showErrorAlert.value = true;
+      });
+  }
+}
+const createUnvalidatedLectureMutation = graphql(`
+  mutation createUnvalidatedLecture($name: String!, $facultyId: FacultyId!) {
+    createUnvalidatedLecture(name: $name, facultyId: $facultyId) {
+      ... on Lecture {
+        id
+      }
+      ... on InvalidIdError {
+        msg
+      }
+      ... on GeneralError {
+        msg
+      }
+      ... on StringTooLargeError {
+        msg
+      }
+      ... on Error {
+        msg
+      }
+    }
+  }
+`);
+async function createUnvalidatedLectures() {
+  const { mutate } = useMutation(createUnvalidatedLectureMutation);
+
+  for (let e: Tag | TemporaryLecture of selectedLectures.value.filter(
+    (e) => !("id" in e)
+  )) {
+    const temporaryLecture: TemporaryLecture = e as TemporaryLecture;
+    await mutate({
+      name: e.name,
+      facultyId: temporaryLecture.facultyId,
+    })
+      .then((res) => {
+        if (res?.errors) {
+          errorAlertMessage.value = res.errors[0].message;
+          showErrorAlert.value = true;
+        } else if (
+          res &&
+          res.data &&
+          "id" in res.data.createUnvalidatedLecture
+        ) {
+          const newLecture: Tag = {
+            id: res.data.createUnvalidatedLecture.id,
+            name: temporaryLecture.name,
+            type: TagType.Lecture,
+          };
+          selectedLectures.value = selectedLectures.value.filter(
+            (e) => e !== temporaryLecture
+          );
+          selectedLectures.value.push(newLecture);
+        }
+      })
+      .catch((e) => {
+        //bad thing happen
+        errorAlertMessage.value = e;
+        showErrorAlert.value = true;
+      });
   }
 }
 </script>

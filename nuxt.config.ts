@@ -56,9 +56,8 @@ export default defineNuxtConfig({
       default: {
         httpEndpoint: "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
         // This works, just don't change this shit
-        useUploadLink: true
+        useUploadLink: true,
       },
-
     },
   },
   i18n: {

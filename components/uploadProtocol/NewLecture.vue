@@ -50,7 +50,7 @@
 import { mdiPlus } from "@mdi/js";
 import { Ref } from "vue";
 import { useDisplay } from "vuetify";
-import {graphql} from "~/model/generated";
+import { graphql } from "~/model/generated";
 
 const emit = defineEmits<{
   (
@@ -76,10 +76,10 @@ const FacultyQuery = graphql(`
 const { result } = useQuery(FacultyQuery);
 
 const faculties = computed(() => {
-    if (result.value !== undefined) {
-        return result.value.faculties;
-    }
-    return [];
+  if (result.value !== undefined) {
+    return result.value.faculties;
+  }
+  return [];
 });
 
 const dialogOpen: Ref<boolean> = ref(false);
