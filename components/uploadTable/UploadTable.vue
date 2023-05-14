@@ -26,7 +26,7 @@
             <v-icon :icon="DocumentTypeToIcon[upload.document.type]" />
             {{ getCombinedNameString(upload.document.lectures) }}
           </td>
-          <td>{{ new Date(upload.created).toLocaleDateString() }}</td>
+          <td>{{ toCustomLocaleDateString(new Date(upload.created)) }}</td>
           <td>
             <v-icon :icon="UploadStateToIcon[upload.state]" />
           </td>

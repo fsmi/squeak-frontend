@@ -16,7 +16,7 @@
         <v-list-item-title
           >{{ order.tag }}
           <v-chip density="compact">
-            {{ new Date(order.created).toLocaleDateString("de") }}
+            {{ toCustomLocaleDateString(new Date(order.created)) }}
           </v-chip>
         </v-list-item-title>
         <v-list-item-subtitle class="text-wrap">

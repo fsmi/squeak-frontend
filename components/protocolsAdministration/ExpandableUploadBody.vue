@@ -16,7 +16,7 @@
       <td>
         {{ getCombinedNameString(upload.document.examiners) }}
       </td>
-      <td>{{ upload.created }}</td>
+      <td>{{ toCustomLocaleDateTimeString(new Date(upload.created)) }}</td>
       <td>
         <v-icon
           class="dropdownArrow"

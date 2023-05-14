@@ -29,7 +29,7 @@
           <td>
             <v-chip> {{ (deposit.value / 100000).toLocaleString() }}€ </v-chip>
           </td>
-          <td>{{ new Date(deposit.created).toLocaleDateString() }}</td>
+          <td>{{ toCustomLocaleDateString(new Date(deposit.created)) }}</td>
         </tr>
       </tbody>
     </v-table>

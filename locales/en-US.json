@@ -2,6 +2,7 @@
   "accounting": {
     "title": "Accounting position"
   },
+  "bcp47": "en-US",
   "cart": {
     "backToSelection": "Go shopping!",
     "createdOrderToastMessage": "Created order {tag} ({price})",

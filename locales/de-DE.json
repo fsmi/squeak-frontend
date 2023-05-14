@@ -2,6 +2,7 @@
   "accounting": {
     "title": "Abrechnungsposten"
   },
+  "bcp47": "de-DE",
   "cart": {
     "backToSelection": "Einkaufen!",
     "createdOrderToastMessage": "Bestellung {tag} gespeichert ({price}) ",
