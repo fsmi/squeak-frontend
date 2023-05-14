@@ -14,7 +14,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const $t = useNuxtApp().$i18n.t;
 
   const actor = useCookie<Omit<Actor, "__typename">>("userData", {
-    maxAge: secondsInADay * useRuntimeConfig().daysAuthCookieValid,
+    maxAge: secondsInADay * useRuntimeConfig().public.daysAuthCookieValid,
   });
 
   const hasPermission = (permission: Permission) =>
