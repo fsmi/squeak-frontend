@@ -19,7 +19,7 @@
     "totalLabel": "Gesamt:"
   },
   "depositReturn": {
-    "filterLabel": "Upload Filter",
+    "filterLabel": "Uploadfilter",
     "payedOutRewardToastMessage": "Die Erstprotokollentlohnung für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
     "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
     "uploadTable": {
@@ -32,21 +32,20 @@
     }
   },
   "depositSelector": {
-    "dateColumnLabel": "Date",
+    "dateColumnLabel": "Datum",
     "filterLabel": "Bezeichner Filter",
-    "lecturesColumnLabel": "Vorlesung",
-    "moneyValueColumnLabel": "Geldbetrag",
+    "lecturesColumnLabel": "Vorlesung(en)",
+    "moneyValueColumnLabel": "Betrag",
     "tagColumnLabel": "Bezeichner"
   },
   "documentSelection": {
     "documentFilterSettings": {
-      "documentFilterComboboxPlaceholder": "Prüfungen oder PrüferInnen suchen",
-      "downloadableDocumentsLabel": "Nur downloadbar",
-      "hiddenDocumentsLabel": "Verstechte Zeigen",
-      "ratingExcellentLabel": "Nur gute"
+      "documentFilterComboboxPlaceholder": "Prüfungen oder Prüfer suchen",
+      "downloadableDocumentsLabel": "Nur Herunterladbare",
+      "hiddenDocumentsLabel": "Versteckte",
+      "ratingExcellentLabel": "Nur Gute"
     },
     "documentTable": {
-      "actionsColumnLabel": "Aktionen",
       "enumerationColumnLabel": "#",
       "examinersColumnLabel": "Prüfer",
       "excellent": "Sehr gut",
@@ -76,7 +75,7 @@
     "privacyLink": "Datenschutz"
   },
   "login": {
-    "loginPageHeading": "Bitte gib deine Fachschaftsanmeldedaten ein.",
+    "loginPageHeading": "Bitte gib deine FSMI Anmeldedaten ein.",
     "passwordLabel": "Passwort",
     "submitLabel": "Anmelden",
     "usernameLabel": "Benutzername"
@@ -94,7 +93,7 @@
     "filterLabel": "Vorauswahlfilter",
     "ordersTable": {
       "createDateColumnLabel": "Erstellt",
-      "lecturesColumnLabel": "Vorlesungen",
+      "lecturesColumnLabel": "Vorlesung(en)",
       "tagColumnLabel": "Bezeicher"
     }
   },
@@ -111,19 +110,19 @@
   },
   "protocolAdministration": {
     "protocolOverview": {
-      "acceptAsNeedsImprovementButtonLabel": "Nicht Veröffentlichen und Akzeptieren",
+      "acceptAsNeedsImprovementButtonLabel": "Nicht veröffentlichen und akzeptieren",
       "declineButtonLabel": "Ablehnen",
       "documentStateLabel": "Zustand",
       "examDateLabel": "Datum",
       "examTypeLabel": "Art der Prüfung",
       "examinerLabel": "Prüfer",
       "internalCommentLabel": "Interner Kommentar",
-      "lecturesLabel": "Vorlesungen",
+      "lecturesLabel": "Vorlesung(en)",
       "pageCountLabel": "Seiten",
       "publicCommentLabel": "Öffentlicher Kommentar",
-      "publishAsExcellentButtonLabel": "Auszeichnen und Veröffentlichen",
+      "publishAsExcellentButtonLabel": "Auszeichnen und veröffentlichen",
       "publishAsNeutralButtonLabel": "Veröffentlichen",
-      "resetDocumentStateButtonLabel": "Status Zurücksetzen",
+      "resetDocumentStateButtonLabel": "Status zurücksetzen",
       "semesterLabel": "Semester",
       "tagLabel": "Bezeichner",
       "uploadDateLabel": "Hochgeladen",
@@ -153,7 +152,7 @@
       "filterLabel": "Vorlesungen filtern",
       "lectureDeletedToastMessage": "Vorlesung {lectureName} gelöscht",
       "lectureTable": {
-        "aliasesColumnLabel": "Aliasse",
+        "aliasesColumnLabel": "Aliase",
         "commentColumnLabel": "Kommentar",
         "displayNameColumnLabel": "Angezeigter Name",
         "facultyColumnLabel": "Fakultät",
@@ -167,7 +166,7 @@
       "protocolTable": {
         "dateColumnLabel": "Datum",
         "examinersColumnLabel": "Prüfer",
-        "lecturesColumnLabel": "Vorlesungen",
+        "lecturesColumnLabel": "Vorlesung(en)",
         "stateColumnLabel": "Status",
         "tagColumnLabel": "Bezeichner"
       }
@@ -179,11 +178,11 @@
       "tagLabel": "Bezeichner",
       "timestampLabel": "Zeitpunkt",
       "undoButtonLabel": "Rückgängig machen",
-      "valueLabel": "Wert"
+      "valueLabel": "Betrag"
     },
     "transactionUndoneToastMessage": "{transactionType} Transaktion rückgängig gemacht",
     "typeLabels": {
-      "AccountingCorrection": "Abrechnungskorretur",
+      "AccountingCorrection": "Abrechnungskorrektur",
       "DepositReturned": "Pfandrückgabe",
       "DepositTaken": "Pfandeinnahme",
       "Donation": "Spende",

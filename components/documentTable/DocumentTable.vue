@@ -14,7 +14,7 @@
         <th>
           {{ $t("documentSelection.documentTable.pageCountColumnLabel") }}
         </th>
-        <th>{{ $t("documentSelection.documentTable.actionsColumnLabel") }}</th>
+        <th />
         <th />
       </tr>
     </thead>

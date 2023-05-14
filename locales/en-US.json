@@ -20,12 +20,12 @@
   },
   "depositReturn": {
     "filterLabel": "Filter uploads",
-    "payedOutRewardToastMessage": "The Reward for the Lecture(s) {lectures} was payed out ({value})",
-    "returnedUploadToastMessage": "The Deposit for the Lecture(s) {lectures} was payed out ({value})",
+    "payedOutRewardToastMessage": "The reward for the lecture(s) {lectures} was paid out ({value})",
+    "returnedUploadToastMessage": "The deposit for the lecture(s) {lectures} was paid out ({value})",
     "uploadTable": {
       "depositColumnLabel": "Deposit",
       "enumerationColumnLabel": "#",
-      "lectureColumnLabel": "Lecture",
+      "lectureColumnLabel": "Lecture(s)",
       "stateColumnLabel": "State",
       "tagColumnLabel": "Tag",
       "uploadDateColumnLabel": "Date"
@@ -34,23 +34,22 @@
   "depositSelector": {
     "dateColumnLabel": "Date",
     "filterLabel": "Filter by tag",
-    "lecturesColumnLabel": "Lectures",
-    "moneyValueColumnLabel": "Money",
+    "lecturesColumnLabel": "Lecture(s)",
+    "moneyValueColumnLabel": "Amount",
     "tagColumnLabel": "Tag"
   },
   "documentSelection": {
     "documentFilterSettings": {
-      "documentFilterComboboxPlaceholder": "Search Lectures and Examiners",
-      "downloadableDocumentsLabel": "Only downloadable",
-      "hiddenDocumentsLabel": "Show hidden",
-      "ratingExcellentLabel": "Only excellent"
+      "documentFilterComboboxPlaceholder": "Search lectures and examiners",
+      "downloadableDocumentsLabel": "Downloadable only",
+      "hiddenDocumentsLabel": "Hidden",
+      "ratingExcellentLabel": "Excellent only"
     },
     "documentTable": {
-      "actionsColumnLabel": "Actions",
       "enumerationColumnLabel": "#",
-      "examinersColumnLabel": "Examiner",
+      "examinersColumnLabel": "Examiner(s)",
       "excellent": "Excellent",
-      "lecturesColumnLabel": "Lectures",
+      "lecturesColumnLabel": "Lecture(s)",
       "needsImprovement": "Needs improvement",
       "pageCountColumnLabel": "Pages",
       "semesterColumnLabel": "Semester"
@@ -65,7 +64,7 @@
     }
   },
   "error": {
-    "hint": "You can go back to the {link}.",
+    "hint": "Go back to the {link}.",
     "homePage": "Home page",
     "notFound": "Page not found",
     "serverError": "An error occurred"
@@ -76,17 +75,17 @@
     "privacyLink": "Privacy"
   },
   "login": {
-    "loginPageHeading": "Please enter your Fachschaft login credentials.",
+    "loginPageHeading": "Please enter your FSMI credentials.",
     "passwordLabel": "Password",
-    "submitLabel": "Login",
+    "submitLabel": "Sign in",
     "usernameLabel": "Username"
   },
   "navbar": {
-    "examSelectionLink": "Exam Selection",
-    "loginBtn": "Login",
-    "logoutBtn": "Logout",
+    "examSelectionLink": "Exam selection",
+    "loginBtn": "Sign in",
+    "logoutBtn": "Sign out",
     "preorderLink": "Pre-orders",
-    "protocolReturnLink": "Submit Protocol",
+    "protocolReturnLink": "Submit protocol",
     "title": "Exam Shop"
   },
   "orders": {
@@ -94,15 +93,15 @@
     "filterLabel": "Filter preselection",
     "ordersTable": {
       "createDateColumnLabel": "Created at",
-      "lecturesColumnLabel": "Lectures",
+      "lecturesColumnLabel": "Lecture(s)",
       "tagColumnLabel": "Tag"
     }
   },
   "page": {
     "loginFlow": {
-      "loginSuccessfulMessage": "Logged in",
-      "logoutSuccessfulMessage": "Logged out",
-      "serverUnreachableMessage": "The Server couldn't be reached"
+      "loginSuccessfulMessage": "Signed in",
+      "logoutSuccessfulMessage": "Signed out",
+      "serverUnreachableMessage": "The server couldn't be reached"
     },
     "title": "Squeak",
     "toast": {
@@ -116,9 +115,9 @@
       "documentStateLabel": "State",
       "examDateLabel": "Date",
       "examTypeLabel": "Exam type",
-      "examinerLabel": "Examiner",
+      "examinerLabel": "Examiner(s)",
       "internalCommentLabel": "Internal comment",
-      "lecturesLabel": "Lectures",
+      "lecturesLabel": "Lecture(s)",
       "pageCountLabel": "Page count",
       "publicCommentLabel": "Public comment",
       "publishAsExcellentButtonLabel": "Publish as excellent",
@@ -150,7 +149,7 @@
     },
     "lecturePageLink": "Lectures",
     "lectures": {
-      "filterLabel": "Filter Lectures",
+      "filterLabel": "Filter lectures",
       "lectureDeletedToastMessage": "Deleted lecture {lectureName}",
       "lectureTable": {
         "aliasesColumnLabel": "Aliases",
@@ -166,8 +165,8 @@
     "protocols": {
       "protocolTable": {
         "dateColumnLabel": "Date",
-        "examinersColumnLabel": "Examiners",
-        "lecturesColumnLabel": "Lectures",
+        "examinersColumnLabel": "Examiner(s)",
+        "lecturesColumnLabel": "Lecture(s)",
         "stateColumnLabel": "State",
         "tagColumnLabel": "Tag"
       }
@@ -175,11 +174,11 @@
   },
   "transactions": {
     "chip": {
-      "lecturesLabel": "Lectures",
+      "lecturesLabel": "Lecture(s)",
       "tagLabel": "Tag",
       "timestampLabel": "Timestamp",
       "undoButtonLabel": "Undo transaction",
-      "valueLabel": "Value"
+      "valueLabel": "Amount"
     },
     "transactionUndoneToastMessage": "{transactionType} transaction undone",
     "typeLabels": {
