@@ -8,6 +8,19 @@
     >
       <v-card-title class="text-wrap">
         {{ group.name }}
+        <v-btn
+          @click="
+            () => {
+              $useCart.removeDocument(...getCombinedIds(group.documents));
+              if (group.deposit) {
+                $useCart.removeDeposit(group.deposit);
+              }
+            }
+          "
+        >
+          ∀
+          <v-icon :icon="mdiCartRemove" />
+        </v-btn>
       </v-card-title>
       <v-card-subtitle>
         {{ $t(DocumentTypeToLocalizationId[group.type]) }}
@@ -44,22 +57,37 @@
           </template>
         </v-list-item>
       </v-list>
-      <v-checkbox
+      <v-autocomplete
         v-if="
           !isWrittenExam(group) && $hasPermission(Permission.PrintDocuments)
         "
-        class="float-right mr-8"
         :label="$t('cart.depositCheckbox')"
-        :model-value="group.deposit !== undefined"
-        @click="
-          () =>
-            group.deposit !== undefined
-              ? $useCart.removeDeposit(group.deposit)
-              : $useCart.addDeposit(Object.assign(
+        :model-value="
+          Object.entries(group.deposit ?? {}).map((entry) => {
+            return { title: entry[1], value: entry[0] };
+          })
+        "
+        :items="
+          group.documents
+            .flatMap((doc) => doc.lectures)
+            .map((lec) => {
+              return { title: lec.displayName, value: lec.id };
+            })
+        "
+        chips
+        closable-chips
+        clearable
+        multiple
+        return-object
+        @update:model-value="
+          (value) =>
+            $useCart.updateDeposit(
+              Object.assign(
                 {},
-                ...group.documents.flatMap((doc) => doc.lectures).map((lec) => ({ [lec.id]: lec.displayName }))
-              )
-                )
+                ...value.map((entry) => ({ [entry.value]: entry.title }))
+              ),
+              group.deposit
+            )
         "
       />
     </v-card>
@@ -201,7 +229,7 @@ const printCart = async () => {
   const result = await mutatePrintCart({
     accountingPositionId: $useAccounting.getAccountingPosition(),
     printerId: $useAccounting.getPrinter(),
-    deposits: $useCart.get().value.deposits.map(dep => Object.keys(dep)),
+    deposits: $useCart.get().value.deposits.map((dep) => Object.keys(dep)),
     tag: tagString.value,
     donation: $useCart.donation.value,
     documentIds: getCombinedIds(

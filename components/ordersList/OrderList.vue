@@ -10,7 +10,11 @@
       <v-list-item
         v-for="order in orders"
         :key="order.id"
-        :variant="$useCart?.hasDocument(...order.documents.map(doc => doc.id)) ? 'tonal' : 'text'"
+        :variant="
+          $useCart?.hasDocument(...order.documents.map((doc) => doc.id))
+            ? 'tonal'
+            : 'text'
+        "
         class="rounded-lg mb-1"
       >
         <v-list-item-title
@@ -31,13 +35,17 @@
               @click="() => deleteOrder(order.id)"
             />
             <v-btn
-              :disabled="$useCart.hasDocument(...order.documents.map(doc=>doc.id))"
+              :disabled="
+                $useCart.hasDocument(...order.documents.map((doc) => doc.id))
+              "
               :icon="mdiCart"
               variant="text"
               @click="() => addOrderToCartOrReplace(order.id)"
             />
             <v-btn
-              :disabled="$useCart.hasDocument(...order.documents.map(doc=>doc.id))"
+              :disabled="
+                $useCart.hasDocument(...order.documents.map((doc) => doc.id))
+              "
               :icon="mdiCartPlus"
               variant="text"
               @click="() => addOrderToCart(order.id)"

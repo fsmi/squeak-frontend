@@ -192,7 +192,6 @@ const emitFilterValues = () => {
   if (selectedOtherFilters.value.includes(OtherFilters.OnlyExcellent)) {
     result.push({ rating: [Rating.Excellent] });
   }
-  console.log(result);
   emit("filterOptions", result);
 };
 

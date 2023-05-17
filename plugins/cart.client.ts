@@ -161,7 +161,7 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
         .forEach((doc) => {
           if (
             this.groupedDocuments.value.filter((group) =>
-              Object.keys(group.deposit??{}).some((lectureId) =>
+              Object.keys(group.deposit ?? {}).some((lectureId) =>
                 doc.lectures.map((le) => le.id).includes(lectureId)
               )
             ).length === 0
@@ -185,18 +185,19 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
   }
 
   /**
-   * Remove a single document.
-   * @param id the document to be deleted.
+   * Removes documents.
+   * @param ids the documents to be deleted.
    */
-  public removeDocument(id: string) {
+  public removeDocument(...ids: string[]) {
     this.update((state) => {
-      state.value.documents.delete(id);
+      ids.forEach((id) => state.value.documents.delete(id));
       this.#refetchPrices();
       return state;
     });
   }
 
   public addDeposit(deposit: Deposit) {
+    if (Object.keys(deposit).length === 0) return;
     this.update((state) => {
       state.value.deposits.push(deposit);
       this.#refetchPrices();
@@ -217,6 +218,16 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
       }
       return state;
     });
+  }
+
+  public updateDeposit(
+    newDeposit: Deposit,
+    oldDeposit?: LectureId[] | Deposit
+  ) {
+    if (oldDeposit) {
+      this.removeDeposit(oldDeposit);
+    }
+    this.addDeposit(newDeposit);
   }
   /**
    * Clear the entire cart.
@@ -305,9 +316,16 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
 
       if (hasLecture.length == 0) continue;
 
-      const deposit = leftOverDeposits.find((dep) =>
-        Object.keys(dep).includes(lecture)
-      );
+      const deposit =
+        leftOverDeposits.find((dep) => Object.keys(dep).includes(lecture)) ??
+        leftOverDeposits.find((dep) =>
+          Object.keys(dep).every((lecId) =>
+            hasLecture
+              .flatMap((doc) => doc.lectures)
+              .map((lec) => lec.id)
+              .includes(lecId)
+          )
+        );
 
       if (deposit) {
         leftOverDeposits.splice(leftOverDeposits.indexOf(deposit), 1);

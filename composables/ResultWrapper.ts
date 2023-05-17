@@ -6,7 +6,6 @@ export const useCatchError = <T>(
 ) => {
   if (!result) return;
 
-  console.log(result.errors);
   if (result.errors) {
     const { $toast } = useNuxtApp();
     result.errors.forEach((e) => {
