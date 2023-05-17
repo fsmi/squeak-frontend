@@ -44,15 +44,21 @@
           </template>
         </v-list-item>
       </v-list>
-
       <v-checkbox
         v-if="
           !isWrittenExam(group) && $hasPermission(Permission.PrintDocuments)
         "
-        v-model="deposits"
         class="float-right mr-8"
         :label="$t('cart.depositCheckbox')"
-        :value="group.lectureIds"
+        :model-value="group.deposit.length!==0"
+        @click="
+          () =>
+            group.deposit.length!==0
+              ? $useCart.removeDeposit(group.deposit)
+              : $useCart.addDeposit(
+                  getCombinedIds(group.documents.flatMap((doc) => doc.lectures))
+                )
+        "
       />
     </v-card>
 
@@ -67,8 +73,7 @@
       <tr>
         <td class="pr-2">{{ $t("cart.depositLabel") }}</td>
         <td class="text-right">
-          {{ deposits.length }} ×
-          {{ moneyValueToString(result?.config.price.perOralExamDeposit) }}
+          {{ moneyValueToString(prices.deposits) }}
         </td>
       </tr>
       <tr v-if="$hasPermission(Permission.PrintDocuments)">
@@ -76,12 +81,13 @@
         <td>
           <!--TODO validation when the getPrice function supports donations-->
           <v-text-field
-            v-model="donation"
+            :model-value="$useCart.donation.value / 100000"
             type="number"
             step="0.1"
             density="compact"
             suffix="€"
             hide-details
+            @update:model-value="(e) => $useCart.setDonation(e)"
           />
         </td>
       </tr>
@@ -132,19 +138,15 @@
 
 <script setup lang="ts">
 import { mdiCartRemove, mdiFloppy, mdiPrinter } from "@mdi/js";
-import { ComputedRef } from "vue";
 import Accounting from "~/components/accounting/Accounting.vue";
 import { graphql } from "~/model/generated";
-import { DocumentType, Permission, Prices } from "~/model/generated/graphql";
+import { DocumentType, Permission } from "~/model/generated/graphql";
 import { PartialDocument } from "~/plugins/cart.client";
 
 const { $useCart, $useAccounting, $toast, $transactions } = useNuxtApp();
 const { t } = useI18n();
 
-const deposits = useState<string[][]>(() => []);
-
 const tagString = useState<string>(() => "");
-const donation = useState<string>(() => "0");
 
 interface DocumentGroup {
   name: string;
@@ -153,56 +155,6 @@ interface DocumentGroup {
   documents: PartialDocument[];
 }
 
-const { result, refetch } = useQuery(
-  graphql(`
-    query getPrice(
-      $numDeposits: Int!
-      $documentIds: [DocumentId!]!
-      $donation: Money!
-    ) {
-      config {
-        price {
-          perOralExamDeposit
-        }
-      }
-      price(
-        numOralExamDeposits: $numDeposits
-        documentIds: $documentIds
-        donation: $donation
-      ) {
-        __typename
-        ... on Prices {
-          exams
-          deposits
-          donation
-          total
-        }
-        ... on Error {
-          msg
-          errorCode
-        }
-      }
-    }
-  `),
-  {
-    numDeposits: deposits.value.length,
-    documentIds: [...$useCart.get().value.documents.keys()],
-    donation: Number(donation.value) * 100000,
-  }
-);
-const prices = computed<Omit<Prices, "__typename">>(() =>
-  result.value?.price.__typename == "Prices"
-    ? result.value?.price
-    : { deposits: 0, exams: 0, donation: 0, total: 0 }
-);
-
-watch([donation, deposits], () =>
-  refetch({
-    numDeposits: deposits.value.length,
-    documentIds: [...$useCart.get().value.documents.keys()],
-    donation: Number(donation.value) * 100000,
-  })
-);
 const { mutate: mutatePrintCart } = useMutation(
   graphql(`
     mutation printDocuments(
@@ -248,9 +200,9 @@ const printCart = async () => {
   const result = await mutatePrintCart({
     accountingPositionId: $useAccounting.getAccountingPosition(),
     printerId: $useAccounting.getPrinter(),
-    deposits: deposits.value,
+    deposits: $useCart.get().value.deposits,
     tag: tagString.value,
-    donation: Number(donation.value) * 100000,
+    donation: $useCart.donation.value,
     documentIds: getCombinedIds(
       groupedDocuments.value.flatMap((group) => group.documents)
     ),
@@ -318,141 +270,10 @@ const saveCart = async () => {
   });
 };
 
-const countOccurrences = (arr: string[]) => {
-  let occurrences = new Map<string, number>();
-
-  arr.forEach((elem) =>
-    occurrences.set(elem, 1 + (occurrences.get(elem) ?? 0))
-  );
-
-  // Sort in descending order
-  return new Map([...occurrences.entries()].sort((a, b) => b[1] - a[1]));
-};
-
 function isWrittenExam(group: DocumentGroup): boolean {
   return group.type === DocumentType.WrittenExam;
 }
 
-const groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
-  const cartDocuments = Array.from<PartialDocument>(
-    $useCart.get().value.documents.values()
-  ).reduce<{
-    written: PartialDocument[];
-    oral: PartialDocument[];
-  }>(
-    (value, doc) => {
-      if (
-        [DocumentType.WrittenExam, DocumentType.WrittenMock].includes(doc.type)
-      ) {
-        value.written.push(doc);
-        return value;
-      }
-      value.oral.push(doc);
-      return value;
-    },
-    { written: [], oral: [] }
-  );
-  const writtenGroup: DocumentGroup | undefined =
-    cartDocuments.written.length !== 0
-      ? {
-          documents: cartDocuments.written.map<PartialDocument>((doc) => doc),
-          lectureIds: cartDocuments.written.flatMap((doc) =>
-            getCombinedIds(doc.lectures)
-          ),
-          name: getCombinedNameString(
-            cartDocuments.written.flatMap((doc) => doc.lectures)
-          ),
-          type: DocumentType.WrittenExam,
-        }
-      : undefined;
-
-  let oralGroups: DocumentGroup[] = [];
-
-  let oralDocumentCounts = countOccurrences(
-    cartDocuments.oral
-      .flatMap((doc) => doc.lectures)
-      .map((lec) => lec.displayName)
-  );
-
-  for (const lecture of oralDocumentCounts.keys()) {
-    // Split the list of oral documents in two parts based on whether they belong to 'lecture' or not
-    const [hasLecture, rest] = cartDocuments.oral.reduce<
-      [PartialDocument[], PartialDocument[]]
-    >(
-      (result, document: PartialDocument) => {
-        result[
-          document.lectures.map((lec) => lec.displayName).includes(lecture)
-            ? 0
-            : 1
-        ].push(document);
-        return result;
-      },
-      [[], []]
-    );
-
-    if (hasLecture.length == 0) continue;
-
-    oralGroups.push({
-      name: lecture,
-      lectureIds: [
-        ...new Set(hasLecture.flatMap((doc) => getCombinedIds(doc.lectures))),
-      ],
-      type: DocumentType.OralExam,
-      documents: hasLecture,
-    });
-
-    cartDocuments.oral = rest;
-  }
-  oralGroups.sort((group1, group2) => {
-    return group1.name <= group2.name ? -1 : 1;
-  });
-  if (writtenGroup) return [writtenGroup, ...oralGroups];
-  return oralGroups;
-});
-
-watch(groupedDocuments, (newGroups, oldGroups) => {
-  const newGroupIds = newGroups
-    .filter(
-      (group) =>
-        group.type === DocumentType.OralExam ||
-        group.type === DocumentType.OralReexam
-    )
-    .map((group) => group.lectureIds);
-  if (newGroups.length <= oldGroups.length) {
-    // a group was removed from the cart, therefore remove this no longer existing
-    // group from 'deposits'
-    deposits.value = deposits.value.filter((ids) =>
-      newGroupIds
-        .map((newIds) => JSON.stringify(newIds))
-        .includes(JSON.stringify(ids))
-    );
-  }
-  if (newGroups.length >= oldGroups.length) {
-    // a new group was added, find out which group exactly so that the deposit can
-    // be added by default
-    const oldGroupIds = oldGroups
-      .filter(
-        (group) =>
-          group.type === DocumentType.OralExam ||
-          group.type === DocumentType.OralReexam
-      )
-      .map((group) => JSON.stringify(group.lectureIds));
-
-    deposits.value = [
-      ...new Set(
-        deposits.value.concat(
-          newGroupIds.filter(
-            (ids) => !oldGroupIds.includes(JSON.stringify(ids))
-          )
-        )
-      ),
-    ];
-  }
-
-  refetch({
-    numDeposits: deposits.value.length,
-    documentIds: [...$useCart.get().value.documents.keys()],
-    donation: Number(donation.value) * 100000,
-  });
-});
+const groupedDocuments = $useCart.groupedDocuments;
+const prices = $useCart.prices;
 </script>

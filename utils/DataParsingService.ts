@@ -1,13 +1,16 @@
+export const getCombinedNames = (
+  array?: { displayName: string }[] | null
+): string[] => array?.map((entry) => entry.displayName) || [];
+
 export const getCombinedNameString = (
   array?: { displayName: string }[] | null
 ): string =>
-  array
-    ?.map((entry) => entry.displayName)
+  getCombinedNames(array)
     .filter((entry, i, self) => i === self.indexOf(entry))
     .sort()
     .join(", ") || "";
 
-export const getCombinedIds = (array?: { id: string }[]): string[] =>
+export const getCombinedIds = (array?: { id: string }[] | null): string[] =>
   array?.map((entry) => entry.id) || [];
 
 export const moneyValueToString = (moneyValue?: number | null): string =>

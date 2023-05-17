@@ -1,10 +1,17 @@
 import { Ref } from "nuxt/dist/app/compat/capi";
+import { ComputedRef, computed } from "vue";
 import { StoredObservable } from "~/composables/Observer";
-import { Deposit, Document } from "~/model/generated/graphql";
+import { graphql } from "~/model/generated";
+import {
+  Deposit,
+  Document,
+  DocumentType,
+  Prices,
+  Scalars,
+} from "~/model/generated/graphql";
 import { DeepPick } from "~/utils/DeepPick";
 
 const CART_KEY = "cartSelection";
-
 /**
  * The cart stores the selected documents of a user.
  * It automatically shares the selection across all modules and saves and loads its content from the localstorage of the browser,
@@ -32,19 +39,76 @@ export type PartialDocument = DeepPick<
 >;
 
 export type PartialDeposit = Pick<Deposit, "id" | "tag" | "value">;
+type LectureId = Scalars["LectureId"];
 
 interface CartInterior {
   documents: Map<string, PartialDocument>;
-  orders: string[];
+  deposits: LectureId[][];
 }
+interface DocumentGroup {
+  name: string;
+  type: DocumentType;
+  documents: PartialDocument[];
+  deposit: string[];
+}
+
+const variables: {
+  numDeposits: number;
+  documentIds: string[];
+  donation: number;
+} = {
+  numDeposits: 0,
+  documentIds: [],
+  donation: 0,
+};
 
 class Cart extends StoredObservable<Ref<CartInterior>> {
   static #instance: Cart;
 
+  #query = useQuery(
+    graphql(`
+      query getPrice(
+        $numDeposits: Int!
+        $documentIds: [DocumentId!]!
+        $donation: Money!
+      ) {
+        config {
+          price {
+            perOralExamDeposit
+          }
+        }
+        price(
+          numOralExamDeposits: $numDeposits
+          documentIds: $documentIds
+          donation: $donation
+        ) {
+          __typename
+          ... on Prices {
+            exams
+            deposits
+            donation
+            total
+          }
+          ... on Error {
+            msg
+            errorCode
+          }
+        }
+      }
+    `),
+    variables
+  );
+  #refetchPrices = () =>
+    this.#query.refetch({
+      numDeposits: this.get().value.deposits.length,
+      documentIds: [...this.get().value.documents.keys()],
+      donation: this.donation.value,
+    });
+
   private static default(): CartInterior {
     return {
       documents: new Map<string, PartialDocument>(),
-      orders: [],
+      deposits: [],
     };
   }
 
@@ -53,7 +117,11 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
    * @returns the one and only instance
    */
   public static instance(): Cart {
-    return Cart.#instance || new Cart();
+    if (Cart.#instance === undefined) {
+      Cart.#instance = new Cart();
+    }
+    Cart.#instance.#refetchPrices();
+    return Cart.#instance;
   }
 
   private constructor() {
@@ -83,11 +151,31 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
    */
   public addDocument(...documents: PartialDocument[]) {
     this.update((state) => {
+      documents
+        .filter(
+          (doc) =>
+            doc.type === DocumentType.OralExam ||
+            doc.type === DocumentType.OralReexam
+        )
+        .forEach((doc) => {
+          if (
+            this.groupedDocuments.value.filter((group) =>
+              getCombinedIds(
+                group.documents.flatMap((doc) => doc.lectures)
+              ).some((lectureId) =>
+                doc.lectures.map((le) => le.id).includes(lectureId)
+              )
+            ).length === 0
+          ) {
+            state.value.deposits.push(doc.lectures.map((le) => le.id));
+          }
+        });
       documents.forEach((document) => {
         state.value.documents.set(document.id, document);
       });
 
       this.set(state);
+      this.#refetchPrices();
       return state;
     });
   }
@@ -99,44 +187,156 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
   public removeDocument(id: string) {
     this.update((state) => {
       state.value.documents.delete(id);
-
+      this.#refetchPrices();
       return state;
     });
   }
 
+  public addDeposit(lectureIds: LectureId[]) {
+    this.update((state) => {
+      state.value.deposits.push(lectureIds);
+      this.#refetchPrices();
+      return state;
+    });
+  }
+
+  public removeDeposit(lectureIds: LectureId[]) {
+    this.update((state) => {
+      state.value.deposits = state.value.deposits.filter(
+        (ids) => JSON.stringify(ids) !== JSON.stringify(lectureIds)
+      );
+      this.set(state);
+      this.#refetchPrices();
+      return state;
+    });
+  }
   /**
    * Clear the entire cart.
    */
   public clearCart() {
     this.update((interior) => {
       interior.value = Cart.default();
+      this.#refetchPrices();
       return interior;
     });
   }
 
-  /**
-   * Add an order to the cart and save the order id.
-   * @param id the id which identifies the order.
-   * @param documents all documents included in this order.
-   */
-  public addOrder([id, documents]: [string, PartialDocument[]]) {
-    this.update((interior) => {
-      interior.value.orders.push(id);
-      return interior;
-    });
-    this.addDocument(...documents);
+  public setDonation(value: string) {
+    const valueAsNumber = Number(value);
+    this.donation.value =
+      Math.floor((valueAsNumber > 0 ? valueAsNumber : 0) * 100) * 1000;
+    this.#refetchPrices();
   }
 
-  /**
-   * Checks whether a given order is stored inside the cart.
-   * @param id the order to be checked.
-   * @returns `true` if the order is in the cart.
-   */
-  public hasOrder(id: string): boolean {
-    return this.get()?.value.orders.includes(id) ?? false;
-  }
+  groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
+    const countOccurrences = (arr: string[]) => {
+      const occurrences = new Map<string, number>();
+
+      arr.forEach((elem) =>
+        occurrences.set(elem, 1 + (occurrences.get(elem) ?? 0))
+      );
+
+      // Sort in descending order
+      return new Map([...occurrences.entries()].sort((a, b) => b[1] - a[1]));
+    };
+    const leftOverDeposits: string[][] = JSON.parse(
+      JSON.stringify(this.get().value.deposits)
+    );
+    const cartDocuments = Array.from<PartialDocument>(
+      this.get().value.documents.values()
+    ).reduce<{
+      written: PartialDocument[];
+      oral: PartialDocument[];
+    }>(
+      (value, doc) => {
+        if (
+          [DocumentType.WrittenExam, DocumentType.WrittenMock].includes(
+            doc.type
+          )
+        ) {
+          value.written.push(doc);
+          return value;
+        }
+        value.oral.push(doc);
+        return value;
+      },
+      { written: [], oral: [] }
+    );
+    const writtenGroup: DocumentGroup | undefined =
+      cartDocuments.written.length !== 0
+        ? {
+            documents: cartDocuments.written.map<PartialDocument>((doc) => doc),
+
+            name: getCombinedNameString(
+              cartDocuments.written.flatMap((doc) => doc.lectures)
+            ),
+            deposit: [],
+            type: DocumentType.WrittenExam,
+          }
+        : undefined;
+
+    const oralGroups: DocumentGroup[] = [];
+
+    const oralDocumentCounts = countOccurrences(
+      cartDocuments.oral.flatMap((doc) => doc.lectures).map((lec) => lec.id)
+    );
+
+    for (const lecture of oralDocumentCounts.keys()) {
+      // Split the list of oral documents in two parts based on whether they belong to 'lecture' or not
+      const [hasLecture, rest] = cartDocuments.oral.reduce<
+        [PartialDocument[], PartialDocument[]]
+      >(
+        (result, document: PartialDocument) => {
+          result[
+            document.lectures.map((lec) => lec.id).includes(lecture) ? 0 : 1
+          ].push(document);
+          return result;
+        },
+        [[], []]
+      );
+
+      if (hasLecture.length == 0) continue;
+      
+      const deposit =
+        leftOverDeposits.find((ids) => ids.includes(lecture)) ?? [];
+
+      if (deposit.length!==0) {
+       leftOverDeposits.splice(leftOverDeposits.indexOf(deposit), 1);
+      }
+      oralGroups.push({
+        name: getCombinedNameString(hasLecture.flatMap((doc) => doc.lectures)),
+        deposit,
+        type: DocumentType.OralExam,
+        documents: hasLecture,
+      });
+
+      cartDocuments.oral = rest;
+    }
+    oralGroups.sort((group1, group2) => {
+      return group1.name <= group2.name ? -1 : 1;
+    });
+    leftOverDeposits.forEach((ids) =>
+      oralGroups.push({
+        name: JSON.stringify(ids),
+
+        deposit: ids,
+        type: DocumentType.OralExam,
+        documents: [],
+      })
+    );
+
+    if (writtenGroup) return [writtenGroup, ...oralGroups];
+    return oralGroups;
+  });
+
+  donation = useState<number>(() => 0);
+
+  prices = computed<Omit<Prices, "__typename">>(() =>
+    this.#query.result.value?.price.__typename == "Prices"
+      ? this.#query.result.value?.price
+      : { deposits: 0, exams: 0, donation: 0, total: 0 }
+  );
 }
-
 export default defineNuxtPlugin(() => {
   return {
     provide: {
