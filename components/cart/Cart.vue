@@ -50,13 +50,15 @@
         "
         class="float-right mr-8"
         :label="$t('cart.depositCheckbox')"
-        :model-value="group.deposit.length!==0"
+        :model-value="group.deposit !== undefined"
         @click="
           () =>
-            group.deposit.length!==0
+            group.deposit !== undefined
               ? $useCart.removeDeposit(group.deposit)
-              : $useCart.addDeposit(
-                  getCombinedIds(group.documents.flatMap((doc) => doc.lectures))
+              : $useCart.addDeposit(Object.assign(
+                {},
+                ...group.documents.flatMap((doc) => doc.lectures).map((lec) => ({ [lec.id]: lec.displayName }))
+              )
                 )
         "
       />
@@ -150,7 +152,6 @@ const tagString = useState<string>(() => "");
 
 interface DocumentGroup {
   name: string;
-  lectureIds: string[];
   type: DocumentType;
   documents: PartialDocument[];
 }
@@ -200,7 +201,7 @@ const printCart = async () => {
   const result = await mutatePrintCart({
     accountingPositionId: $useAccounting.getAccountingPosition(),
     printerId: $useAccounting.getPrinter(),
-    deposits: $useCart.get().value.deposits,
+    deposits: $useCart.get().value.deposits.map(dep => Object.keys(dep)),
     tag: tagString.value,
     donation: $useCart.donation.value,
     documentIds: getCombinedIds(

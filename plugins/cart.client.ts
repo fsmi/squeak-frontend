@@ -3,7 +3,6 @@ import { ComputedRef, computed } from "vue";
 import { StoredObservable } from "~/composables/Observer";
 import { graphql } from "~/model/generated";
 import {
-  Deposit,
   Document,
   DocumentType,
   Prices,
@@ -40,16 +39,17 @@ export type PartialDocument = DeepPick<
 
 export type PartialDeposit = Pick<Deposit, "id" | "tag" | "value">;
 type LectureId = Scalars["LectureId"];
+type Deposit = { [key: LectureId]: string };
 
 interface CartInterior {
   documents: Map<string, PartialDocument>;
-  deposits: LectureId[][];
+  deposits: Deposit[];
 }
 interface DocumentGroup {
   name: string;
   type: DocumentType;
   documents: PartialDocument[];
-  deposit: string[];
+  deposit?: Deposit;
 }
 
 const variables: {
@@ -141,8 +141,9 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
    * @param id the document to be checked.
    * @returns `true` if the document is in the cart.
    */
-  public hasDocument(id: string): boolean {
-    return this.get().value.documents.has(id);
+  public hasDocument(...ids: string[]): boolean {
+    const documents = this.get().value.documents;
+    return ids.every((id) => documents.has(id));
   }
 
   /**
@@ -160,14 +161,17 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
         .forEach((doc) => {
           if (
             this.groupedDocuments.value.filter((group) =>
-              getCombinedIds(
-                group.documents.flatMap((doc) => doc.lectures)
-              ).some((lectureId) =>
+              Object.keys(group.deposit??{}).some((lectureId) =>
                 doc.lectures.map((le) => le.id).includes(lectureId)
               )
             ).length === 0
           ) {
-            state.value.deposits.push(doc.lectures.map((le) => le.id));
+            state.value.deposits.push(
+              Object.assign(
+                {},
+                ...doc.lectures.map((lec) => ({ [lec.id]: lec.displayName }))
+              )
+            );
           }
         });
       documents.forEach((document) => {
@@ -192,21 +196,25 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
     });
   }
 
-  public addDeposit(lectureIds: LectureId[]) {
+  public addDeposit(deposit: Deposit) {
     this.update((state) => {
-      state.value.deposits.push(lectureIds);
+      state.value.deposits.push(deposit);
       this.#refetchPrices();
       return state;
     });
   }
 
-  public removeDeposit(lectureIds: LectureId[]) {
+  public removeDeposit(deposit: LectureId[] | Deposit) {
+    const lectureIds = Array.isArray(deposit) ? deposit : Object.keys(deposit);
     this.update((state) => {
-      state.value.deposits = state.value.deposits.filter(
-        (ids) => JSON.stringify(ids) !== JSON.stringify(lectureIds)
+      const toRemove = state.value.deposits.find(
+        (ids) => JSON.stringify(Object.keys(ids)) === JSON.stringify(lectureIds)
       );
-      this.set(state);
-      this.#refetchPrices();
+      if (toRemove) {
+        state.value.deposits.splice(state.value.deposits.indexOf(toRemove), 1);
+        this.set(state);
+        this.#refetchPrices();
+      }
       return state;
     });
   }
@@ -239,9 +247,10 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
       // Sort in descending order
       return new Map([...occurrences.entries()].sort((a, b) => b[1] - a[1]));
     };
-    const leftOverDeposits: string[][] = JSON.parse(
+    const leftOverDeposits: Deposit[] = JSON.parse(
       JSON.stringify(this.get().value.deposits)
     );
+
     const cartDocuments = Array.from<PartialDocument>(
       this.get().value.documents.values()
     ).reduce<{
@@ -270,7 +279,6 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
             name: getCombinedNameString(
               cartDocuments.written.flatMap((doc) => doc.lectures)
             ),
-            deposit: [],
             type: DocumentType.WrittenExam,
           }
         : undefined;
@@ -296,12 +304,13 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
       );
 
       if (hasLecture.length == 0) continue;
-      
-      const deposit =
-        leftOverDeposits.find((ids) => ids.includes(lecture)) ?? [];
 
-      if (deposit.length!==0) {
-       leftOverDeposits.splice(leftOverDeposits.indexOf(deposit), 1);
+      const deposit = leftOverDeposits.find((dep) =>
+        Object.keys(dep).includes(lecture)
+      );
+
+      if (deposit) {
+        leftOverDeposits.splice(leftOverDeposits.indexOf(deposit), 1);
       }
       oralGroups.push({
         name: getCombinedNameString(hasLecture.flatMap((doc) => doc.lectures)),
@@ -315,11 +324,10 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
     oralGroups.sort((group1, group2) => {
       return group1.name <= group2.name ? -1 : 1;
     });
-    leftOverDeposits.forEach((ids) =>
+    leftOverDeposits.forEach((dep) =>
       oralGroups.push({
-        name: JSON.stringify(ids),
-
-        deposit: ids,
+        name: Object.values(dep).join(", "),
+        deposit: dep,
         type: DocumentType.OralExam,
         documents: [],
       })
