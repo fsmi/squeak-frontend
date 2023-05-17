@@ -4,9 +4,10 @@
   },
   "bcp47": "en-US",
   "cart": {
+    "addDepositLabel": "Add deposit",
     "backToSelection": "Go shopping!",
     "createdOrderToastMessage": "Created order {tag} ({price})",
-    "depositCheckbox": "Deposit?",
+    "depositCheckbox": "Deposit",
     "depositLabel": "Deposit:",
     "donationLabel": "Donation:",
     "empty": "Your cart is empty.",

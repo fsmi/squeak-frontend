@@ -4,9 +4,10 @@
   },
   "bcp47": "de-DE",
   "cart": {
+    "addDepositLabel": "Pfand hinzufügen",
     "backToSelection": "Einkaufen!",
     "createdOrderToastMessage": "Bestellung {tag} gespeichert ({price}) ",
-    "depositCheckbox": "Pfand?",
+    "depositCheckbox": "Pfand",
     "depositLabel": "Pfand:",
     "donationLabel": "Spende:",
     "empty": "Dein Einkaufswagen ist leer.",

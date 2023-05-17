@@ -68,11 +68,13 @@
           })
         "
         :items="
-          group.documents
-            .flatMap((doc) => doc.lectures)
-            .map((lec) => {
-              return { title: lec.displayName, value: lec.id };
-            })
+          uniq(
+            group.documents
+              .flatMap((doc) => doc.lectures)
+              .map((lec) => {
+                return { title: lec.displayName, value: lec.id };
+              })
+          )
         "
         chips
         closable-chips
@@ -88,6 +90,54 @@
               ),
               group.deposit
             )
+        "
+      />
+    </v-card>
+    <v-card
+      v-if="
+        groupedDocuments.length !== 0 &&
+        $hasPermission(Permission.PrintDocuments)
+      "
+      class="ma-2 rounded-lg"
+      elevation="0"
+    >
+      <v-card-title class="text-wrap">
+        {{ $t("cart.addDepositLabel") }}
+      </v-card-title>
+      <v-card-subtitle>
+        {{ $t(DocumentTypeToLocalizationId[DocumentType.OralExam]) }}
+      </v-card-subtitle>
+      <v-autocomplete
+        v-model="addDepositValue"
+        :label="$t('cart.depositCheckbox')"
+        :items="
+          uniq(
+            groupedDocuments
+              .flatMap((group) => group.documents)
+              .flatMap((doc) => doc.lectures)
+              .map((lec) => {
+                return { title: lec.displayName, value: lec.id };
+              })
+          )
+        "
+        chips
+        closable-chips
+        multiple
+        return-object
+        @update:focused="
+          (value) => {
+            if (value === false) {
+              $useCart.addDeposit(
+                Object.assign(
+                  {},
+                  ...addDepositValue.map((entry) => ({
+                    [entry.value]: entry.title,
+                  }))
+                )
+              );
+              addDepositValue = [];
+            }
+          }
         "
       />
     </v-card>
@@ -177,6 +227,7 @@ const { $useCart, $useAccounting, $toast, $transactions } = useNuxtApp();
 const { t } = useI18n();
 
 const tagString = useState<string>(() => "");
+const addDepositValue = useState<{ title: string; value: string }[]>(() => []);
 
 interface DocumentGroup {
   name: string;
