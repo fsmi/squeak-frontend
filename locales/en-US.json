@@ -11,6 +11,7 @@
     "depositLabel": "Deposit:",
     "donationLabel": "Donation:",
     "empty": "Your cart is empty.",
+    "loadingPricesLabel": "loading...",
     "printButton": "Print",
     "printLabel": "Print:",
     "printedOrderToastMessage": "Printed order {tag} ({price})",

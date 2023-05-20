@@ -2,6 +2,7 @@ import { useQuery } from "@vue/apollo-composable";
 import { Ref } from "nuxt/dist/app/compat/capi";
 import { ComputedRef, computed } from "vue";
 import { StoredObservable } from "~/composables/Observer";
+import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
 import {
   Document,
@@ -99,11 +100,33 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
   );
 
   #refetchPrices = () =>
-    this.#query.refetch({
-      numDeposits: this.get().value.deposits.length,
-      documentIds: [...this.get().value.documents.keys()],
-      donation: this.get().value.donation,
-    });
+    this.#query
+      .refetch({
+        numDeposits: this.get().value.deposits.length,
+        documentIds: [...this.get().value.documents.keys()],
+        donation: this.get().value.donation,
+      })
+      ?.then((result) =>
+        useCatchError(result, (data) => {
+          if (data.price.__typename === "Prices") return;
+          useNuxtApp().$toast.error(
+            `${data.price.errorCode}: ${data.price.msg}`
+          );
+        })
+      );
+
+  /**
+   * Returns the prices, which were calculated by the server.
+   * Returns undefined, when the calculation is pending.
+   * Returns null if the prices couldn't be fetched.
+   */
+  prices = computed<Omit<Prices, "__typename"> | null | undefined>(() =>
+    this.#query.loading.value
+      ? undefined
+      : this.#query.result?.value?.price.__typename == "Prices"
+      ? this.#query.result.value.price
+      : null
+  );
 
   private static default(): CartInterior {
     return {
@@ -388,12 +411,6 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
     if (writtenGroup) return [writtenGroup, ...oralGroups];
     return oralGroups;
   });
-
-  prices = computed<Omit<Prices, "__typename">>(() =>
-    this.#query.result?.value?.price.__typename == "Prices"
-      ? this.#query.result.value.price
-      : { deposits: 0, exams: 0, donation: 0, total: 0 }
-  );
 }
 export default defineNuxtPlugin(() => {
   return {

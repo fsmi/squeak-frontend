@@ -11,6 +11,7 @@
     "depositLabel": "Pfand:",
     "donationLabel": "Spende:",
     "empty": "Dein Einkaufswagen ist leer.",
+    "loadingPricesLabel": "lade...",
     "printButton": "Drucken",
     "printLabel": "Druck:",
     "printedOrderToastMessage": "Bestellung {tag} gedruckt ({price})",

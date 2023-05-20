@@ -141,19 +141,30 @@
         "
       />
     </v-card>
-
-    <table style="border-collapse: collapse" class="my-4 ml-2">
+    <table
+      v-if="prices !== null"
+      style="border-collapse: collapse"
+      class="my-4 ml-2"
+    >
       <tr>
         <td class="pr-2">{{ $t("cart.printLabel") }}</td>
         <td class="text-right">
-          {{ moneyValueToString(prices.exams) }}
+          {{
+            prices === undefined
+              ? $t("cart.loadingPricesLabel")
+              : moneyValueToString(prices.exams)
+          }}
           <!-- todo: print price w/o deposit when implemented in backend -->
         </td>
       </tr>
       <tr>
         <td class="pr-2">{{ $t("cart.depositLabel") }}</td>
         <td class="text-right">
-          {{ moneyValueToString(prices.deposits) }}
+          {{
+            prices === undefined
+              ? $t("cart.loadingPricesLabel")
+              : moneyValueToString(prices.deposits)
+          }}
         </td>
       </tr>
       <tr v-if="$hasPermission(Permission.PrintDocuments)">
@@ -173,7 +184,11 @@
       <tr style="border-top: 1px solid">
         <td class="pr-2">{{ $t("cart.totalLabel") }}</td>
         <td class="text-right">
-          {{ moneyValueToString(prices.total) }}
+          {{
+            prices === undefined
+              ? $t("cart.loadingPricesLabel")
+              : moneyValueToString(prices.total)
+          }}
         </td>
       </tr>
     </table>
@@ -276,6 +291,7 @@ const { mutate: mutatePrintCart } = useMutation(
   `)
 );
 const printCart = async () => {
+  if (!prices.value) return;
   const result = await mutatePrintCart({
     accountingPositionId: $useAccounting.getAccountingPosition(),
     printerId: $useAccounting.getPrinter(),
