@@ -15,6 +15,7 @@
     "printButton": "Drucken",
     "printLabel": "Druck:",
     "printedOrderToastMessage": "Bestellung {tag} gedruckt ({price})",
+    "printingErrorNoPricesToastMessage": "Die Kosten konnten für das Drucken nicht ermittelt werden",
     "saveButton": "Speichern",
     "showCartButtonText": "Warenkorb öffnen",
     "tagInputLabel": "Tag",

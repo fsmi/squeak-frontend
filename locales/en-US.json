@@ -15,6 +15,7 @@
     "printButton": "Print",
     "printLabel": "Print:",
     "printedOrderToastMessage": "Printed order {tag} ({price})",
+    "printingErrorNoPricesToastMessage": "The price couldn't be fetched for printing",
     "saveButton": "Save",
     "showCartButtonText": "View cart",
     "tagInputLabel": "Tag",

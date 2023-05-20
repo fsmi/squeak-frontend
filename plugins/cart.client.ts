@@ -1,8 +1,9 @@
-import { useQuery } from "@vue/apollo-composable";
+import { defineNuxtPlugin, useNuxtApp } from "#app";
+import { useMutation, useQuery } from "@vue/apollo-composable";
 import { Ref } from "nuxt/dist/app/compat/capi";
 import { ComputedRef, computed } from "vue";
 import { StoredObservable } from "~/composables/Observer";
-import { useCatchError } from "~/composables/ResultWrapper";
+import { toastError, useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
 import {
   Document,
@@ -12,7 +13,10 @@ import {
   Prices,
   Scalars,
 } from "~/model/generated/graphql";
-import { getCombinedNameString } from "~/utils/DataParsingService";
+import {
+  getCombinedNameString,
+  moneyValueToString,
+} from "~/utils/DataParsingService";
 import { DeepPick } from "~/utils/DeepPick";
 
 const CART_KEY = "cartSelection";
@@ -51,7 +55,8 @@ interface CartInterior {
   deposits: Deposit[];
   donation: Scalars["Money"];
 }
-interface DocumentGroup {
+
+export interface DocumentGroup {
   name: string;
   type: DocumentType;
   documents: PartialDocument[];
@@ -61,7 +66,7 @@ interface DocumentGroup {
 class Cart extends StoredObservable<Ref<CartInterior>> {
   static #instance: Cart;
 
-  #query = useQuery(
+  #getPriceQuery = useQuery(
     graphql(`
       query getPrice(
         $numDeposits: Int!
@@ -100,7 +105,7 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
   );
 
   #refetchPrices = () =>
-    this.#query
+    this.#getPriceQuery
       .refetch({
         numDeposits: this.get().value.deposits.length,
         documentIds: [...this.get().value.documents.keys()],
@@ -121,10 +126,10 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
    * Returns null if the prices couldn't be fetched.
    */
   prices = computed<Omit<Prices, "__typename"> | null | undefined>(() =>
-    this.#query.loading.value
+    this.#getPriceQuery.loading.value
       ? undefined
-      : this.#query.result?.value?.price.__typename == "Prices"
-      ? this.#query.result.value.price
+      : this.#getPriceQuery.result?.value?.price.__typename == "Prices"
+      ? this.#getPriceQuery.result.value.price
       : null
   );
 
@@ -268,6 +273,7 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
     }
     this.addDeposit(newDeposit);
   }
+
   /**
    * Clear the entire cart.
    */
@@ -411,7 +417,135 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
     if (writtenGroup) return [writtenGroup, ...oralGroups];
     return oralGroups;
   });
+
+  #printCartMutation = useMutation(
+    graphql(`
+      mutation printDocuments(
+        $accountingPositionId: AccountingPositionId!
+        $deposits: [[LectureId!]!]!
+        $documentIds: [DocumentId!]!
+        $printerId: PrinterId!
+        $tag: String!
+        $donation: Money!
+        $totalPrice: Money!
+      ) {
+        printDocuments(
+          accountingPositionId: $accountingPositionId
+          deposits: $deposits
+          donation: $donation
+          documentIds: $documentIds
+          printerId: $printerId
+          tag: $tag
+          totalPrice: $totalPrice
+        ) {
+          __typename
+          ... on Error {
+            msg
+            errorCode
+          }
+          ... on TransactionList {
+            transactions {
+              associatedTag
+              id
+              lectures {
+                displayName
+              }
+              timestamp
+              transactionType
+              value
+            }
+          }
+        }
+      }
+    `)
+  );
+
+  public async printCart(tag: string): Promise<boolean> {
+    const { $toast, $transactions, $useAccounting, $i18n } = useNuxtApp();
+
+    if (!this.prices.value) {
+      $toast.error($i18n.t("cart.printingErrorNoPricesToastMessage"));
+      return false;
+    }
+
+    const result = await this.#printCartMutation.mutate({
+      accountingPositionId: $useAccounting.getAccountingPosition(),
+      printerId: $useAccounting.getPrinter(),
+      deposits: this.get().value.deposits.map((dep) => Object.keys(dep)),
+      tag,
+      donation: this.get().value.donation,
+      documentIds: [...this.get().value.documents.keys()],
+      totalPrice: this.prices.value.total,
+    });
+
+    const data = toastError(result);
+    if (!data) return false;
+    if (data.printDocuments.__typename !== "TransactionList") {
+      $toast.error(
+        `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`
+      );
+      return false;
+    }
+
+    $transactions.addTransactionBatch(data.printDocuments.transactions);
+    $toast.success(
+      $i18n.t("cart.printedOrderToastMessage", {
+        tag,
+        price: moneyValueToString(
+          data.printDocuments.transactions.reduce<number>((sum, current) => {
+            return sum + current.value;
+          }, 0)
+        ),
+      })
+    );
+    this.clearCart();
+    return true;
+  }
+
+  #createOrderMutation = useMutation(
+    graphql(`
+      mutation createOrder($documentIds: [DocumentId!]!, $tag: String) {
+        __typename
+        createOrder(documentIds: $documentIds, tag: $tag) {
+          __typename
+          ... on Order {
+            tag
+            price {
+              total
+            }
+          }
+          ... on Error {
+            msg
+            errorCode
+          }
+        }
+      }
+    `)
+  );
+
+  public async saveCart(tag: string): Promise<boolean> {
+    const { $toast, $i18n } = useNuxtApp();
+    const result = await this.#createOrderMutation.mutate({
+      documentIds: [...this.get().value.documents.keys()],
+      tag,
+    });
+    const data = toastError(result);
+    if (!data) return false;
+
+    if (data.createOrder.__typename !== "Order") {
+      $toast.error(`${data.createOrder.errorCode} - ${data.createOrder.msg}`);
+      return false;
+    }
+    $toast.success(
+      $i18n.t("cart.createdOrderToastMessage", {
+        tag: data.createOrder.tag,
+        price: moneyValueToString(data.createOrder.price.total),
+      })
+    );
+    return true;
+  }
 }
+
 export default defineNuxtPlugin(() => {
   return {
     provide: {

@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card
-      v-for="group in groupedDocuments"
+      v-for="group in $useCart.groupedDocuments.value"
       :key="group.name"
       class="ma-2 rounded-lg"
       elevation="0"
@@ -95,7 +95,7 @@
     </v-card>
     <v-card
       v-if="
-        groupedDocuments.length !== 0 &&
+        $useCart.groupedDocuments.value.length !== 0 &&
         $hasPermission(Permission.PrintDocuments)
       "
       class="ma-2 rounded-lg"
@@ -112,7 +112,7 @@
         :label="$t('cart.depositCheckbox')"
         :items="
           uniq(
-            groupedDocuments
+            $useCart.groupedDocuments.value
               .flatMap((group) => group.documents)
               .flatMap((doc) => doc.lectures)
               .map((lec) => {
@@ -142,7 +142,7 @@
       />
     </v-card>
     <table
-      v-if="prices !== null"
+      v-if="$useCart.prices.value !== null"
       style="border-collapse: collapse"
       class="my-4 ml-2"
     >
@@ -150,9 +150,9 @@
         <td class="pr-2">{{ $t("cart.printLabel") }}</td>
         <td class="text-right">
           {{
-            prices === undefined
+            $useCart.prices.value === undefined
               ? $t("cart.loadingPricesLabel")
-              : moneyValueToString(prices.exams)
+              : moneyValueToString($useCart.prices.value.exams)
           }}
           <!-- todo: print price w/o deposit when implemented in backend -->
         </td>
@@ -161,9 +161,9 @@
         <td class="pr-2">{{ $t("cart.depositLabel") }}</td>
         <td class="text-right">
           {{
-            prices === undefined
+            $useCart.prices.value === undefined
               ? $t("cart.loadingPricesLabel")
-              : moneyValueToString(prices.deposits)
+              : moneyValueToString($useCart.prices.value.deposits)
           }}
         </td>
       </tr>
@@ -185,9 +185,9 @@
         <td class="pr-2">{{ $t("cart.totalLabel") }}</td>
         <td class="text-right">
           {{
-            prices === undefined
+            $useCart.prices.value === undefined
               ? $t("cart.loadingPricesLabel")
-              : moneyValueToString(prices.total)
+              : moneyValueToString($useCart.prices.value.total)
           }}
         </td>
       </tr>
@@ -211,7 +211,7 @@
             :prepend-icon="mdiPrinter"
             variant="tonal"
             color="primary"
-            @click="printCart"
+            @click="$useCart.printCart(tagString)"
           >
             {{ $t("cart.printButton") }}
           </v-btn>
@@ -220,7 +220,7 @@
             :prepend-icon="mdiFloppy"
             variant="tonal"
             color="primary"
-            @click="saveCart"
+            @click="$useCart.saveCart(tagString)"
           >
             {{ $t("cart.saveButton") }}
           </v-btn>
@@ -231,144 +231,17 @@
 </template>
 
 <script setup lang="ts">
+import { useState } from "#app";
 import { mdiCartRemove, mdiFloppy, mdiPrinter } from "@mdi/js";
 import Accounting from "~/components/accounting/Accounting.vue";
-import { graphql } from "~/model/generated";
 import { DocumentType, Permission } from "~/model/generated/graphql";
-import { PartialDocument } from "~/plugins/cart.client";
-
-const { $useCart, $useAccounting, $toast, $transactions } = useNuxtApp();
-const { t } = useI18n();
+import { DocumentGroup } from "~/plugins/cart.client";
+import { getCombinedIds, moneyValueToString } from "~/utils/DataParsingService";
 
 const tagString = useState<string>(() => "");
 const addDepositValue = useState<{ title: string; value: string }[]>(() => []);
 
-interface DocumentGroup {
-  name: string;
-  type: DocumentType;
-  documents: PartialDocument[];
-}
-
-const { mutate: mutatePrintCart } = useMutation(
-  graphql(`
-    mutation printDocuments(
-      $accountingPositionId: AccountingPositionId!
-      $deposits: [[LectureId!]!]!
-      $documentIds: [DocumentId!]!
-      $printerId: PrinterId!
-      $tag: String!
-      $donation: Money!
-      $totalPrice: Money!
-    ) {
-      printDocuments(
-        accountingPositionId: $accountingPositionId
-        deposits: $deposits
-        donation: $donation
-        documentIds: $documentIds
-        printerId: $printerId
-        tag: $tag
-        totalPrice: $totalPrice
-      ) {
-        __typename
-        ... on Error {
-          msg
-          errorCode
-        }
-        ... on TransactionList {
-          transactions {
-            associatedTag
-            id
-            lectures {
-              displayName
-            }
-            timestamp
-            transactionType
-            value
-          }
-        }
-      }
-    }
-  `)
-);
-const printCart = async () => {
-  if (!prices.value) return;
-  const result = await mutatePrintCart({
-    accountingPositionId: $useAccounting.getAccountingPosition(),
-    printerId: $useAccounting.getPrinter(),
-    deposits: $useCart.get().value.deposits.map((dep) => Object.keys(dep)),
-    tag: tagString.value,
-    donation: $useCart.get().value.donation,
-    documentIds: getCombinedIds(
-      groupedDocuments.value.flatMap((group) => group.documents)
-    ),
-    totalPrice: prices.value.total,
-  });
-  useCatchError(result, (data) => {
-    if (data.printDocuments.__typename === "TransactionList") {
-      $transactions.addTransactionBatch(data.printDocuments.transactions);
-      $toast.success(
-        t("cart.printedOrderToastMessage", {
-          tag: tagString.value,
-          price: moneyValueToString(
-            data.printDocuments.transactions.reduce<number>((sum, current) => {
-              return sum + current.value;
-            }, 0)
-          ),
-        })
-      );
-      return;
-    }
-    $toast.error(
-      `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`
-    );
-  });
-};
-
-const { mutate: mutateCreateOrder } = useMutation(
-  graphql(`
-    mutation createOrder($documentIds: [DocumentId!]!, $tag: String) {
-      __typename
-      createOrder(documentIds: $documentIds, tag: $tag) {
-        __typename
-        ... on Order {
-          tag
-          price {
-            total
-          }
-        }
-        ... on Error {
-          msg
-          errorCode
-        }
-      }
-    }
-  `)
-);
-const saveCart = async () => {
-  const result = await mutateCreateOrder({
-    documentIds: getCombinedIds(
-      groupedDocuments.value.flatMap((group) => group.documents)
-    ),
-    tag: tagString.value,
-  });
-  useCatchError(result, (data) => {
-    if (data.createOrder.__typename === "Order") {
-      $toast.success(
-        t("cart.createdOrderToastMessage", {
-          tag: data.createOrder.tag,
-          price: moneyValueToString(data.createOrder.price.total),
-        })
-      );
-      return;
-    }
-    $toast.error(`${data.createOrder.errorCode} - ${data.createOrder.msg}`);
-  });
-};
-
-function isWrittenExam(group: DocumentGroup): boolean {
+const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;
-}
-
-const groupedDocuments = $useCart.groupedDocuments;
-const prices = $useCart.prices;
+};
 </script>
