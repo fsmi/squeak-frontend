@@ -1,3 +1,4 @@
+import { useQuery } from "@vue/apollo-composable";
 import { Ref } from "nuxt/dist/app/compat/capi";
 import { ComputedRef, computed } from "vue";
 import { StoredObservable } from "~/composables/Observer";
@@ -5,9 +6,12 @@ import { graphql } from "~/model/generated";
 import {
   Document,
   DocumentType,
+  GetPriceQueryVariables,
+  Lecture,
   Prices,
   Scalars,
 } from "~/model/generated/graphql";
+import { getCombinedNameString } from "~/utils/DataParsingService";
 import { DeepPick } from "~/utils/DeepPick";
 
 const CART_KEY = "cartSelection";
@@ -37,13 +41,14 @@ export type PartialDocument = DeepPick<
   | "lectures.id"
 >;
 
-export type PartialDeposit = Pick<Deposit, "id" | "tag" | "value">;
 type LectureId = Scalars["LectureId"];
-type Deposit = { [key: LectureId]: string };
+// One Deposit maps LectureIds to LectureNames.
+type Deposit = { [key: LectureId]: Lecture["displayName"] };
 
 interface CartInterior {
   documents: Map<string, PartialDocument>;
   deposits: Deposit[];
+  donation: Scalars["Money"];
 }
 interface DocumentGroup {
   name: string;
@@ -51,16 +56,6 @@ interface DocumentGroup {
   documents: PartialDocument[];
   deposit?: Deposit;
 }
-
-const variables: {
-  numDeposits: number;
-  documentIds: string[];
-  donation: number;
-} = {
-  numDeposits: 0,
-  documentIds: [],
-  donation: 0,
-};
 
 class Cart extends StoredObservable<Ref<CartInterior>> {
   static #instance: Cart;
@@ -96,19 +91,25 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
         }
       }
     `),
-    variables
+    <GetPriceQueryVariables>{
+      numDeposits: 0,
+      documentIds: [],
+      donation: 0,
+    }
   );
+
   #refetchPrices = () =>
     this.#query.refetch({
       numDeposits: this.get().value.deposits.length,
       documentIds: [...this.get().value.documents.keys()],
-      donation: this.donation.value,
+      donation: this.get().value.donation,
     });
 
   private static default(): CartInterior {
     return {
       documents: new Map<string, PartialDocument>(),
       deposits: [],
+      donation: 0,
     };
   }
 
@@ -138,7 +139,7 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
 
   /**
    * Checks whether a given document is stored inside the cart.
-   * @param id the document to be checked.
+   * @param ids the document to be checked.
    * @returns `true` if the document is in the cart.
    */
   public hasDocument(...ids: string[]): boolean {
@@ -148,10 +149,11 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
 
   /**
    * Add one or multiple documents to the cart.
-   * @param entries the documents to be added.
+   * @param documents the documents to be added.
    */
   public addDocument(...documents: PartialDocument[]) {
     this.update((state) => {
+      // Add deposits for new oral groups
       documents
         .filter(
           (doc) =>
@@ -160,11 +162,11 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
         )
         .forEach((doc) => {
           if (
-            this.groupedDocuments.value.filter((group) =>
-              Object.keys(group.deposit ?? {}).some((lectureId) =>
+            !state.value.deposits.find((deposit) =>
+              Object.keys(deposit ?? {}).some((lectureId) =>
                 doc.lectures.map((le) => le.id).includes(lectureId)
               )
-            ).length === 0
+            )
           ) {
             state.value.deposits.push(
               Object.assign(
@@ -174,6 +176,7 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
             );
           }
         });
+      // Add documents
       documents.forEach((document) => {
         state.value.documents.set(document.id, document);
       });
@@ -196,6 +199,10 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
     });
   }
 
+  /**
+   * Adds a deposit to the cart
+   * @param deposit the deposit
+   */
   public addDeposit(deposit: Deposit) {
     if (Object.keys(deposit).length === 0) return;
     this.update((state) => {
@@ -205,6 +212,10 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
     });
   }
 
+  /**
+   * Removes a deposit from the cart
+   * @param deposit the deposit or its lectureIds to be removed
+   */
   public removeDeposit(deposit: LectureId[] | Deposit) {
     const lectureIds = Array.isArray(deposit) ? deposit : Object.keys(deposit);
     this.update((state) => {
@@ -220,7 +231,12 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
     });
   }
 
-  public updateDeposit(
+  /**
+   * Replaces a deposit
+   * @param newDeposit the deposit to be added
+   * @param oldDeposit the deposit or its lectureIds to be removed
+   */
+  public replaceDeposit(
     newDeposit: Deposit,
     oldDeposit?: LectureId[] | Deposit
   ) {
@@ -240,13 +256,23 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
     });
   }
 
+  /**
+   * Sets the donation in the cart
+   * @param value the new deposit value in euro
+   */
   public setDonation(value: string) {
-    const valueAsNumber = Number(value);
-    this.donation.value =
-      Math.floor((valueAsNumber > 0 ? valueAsNumber : 0) * 100) * 1000;
-    this.#refetchPrices();
+    this.update((interior) => {
+      const valueAsNumber = Number(value);
+      interior.value.donation =
+        Math.floor((valueAsNumber > 0 ? valueAsNumber : 0) * 100) * 1000;
+      this.#refetchPrices();
+      return interior;
+    });
   }
 
+  /**
+   * All documents and deposits inside the cart are grouped.
+   */
   groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() => {
     const countOccurrences = (arr: string[]) => {
       const occurrences = new Map<string, number>();
@@ -258,10 +284,13 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
       // Sort in descending order
       return new Map([...occurrences.entries()].sort((a, b) => b[1] - a[1]));
     };
+
+    //All deposits, which still have to be sorted to a group
     const leftOverDeposits: Deposit[] = JSON.parse(
       JSON.stringify(this.get().value.deposits)
     );
 
+    //Documents sorted in written or oral
     const cartDocuments = Array.from<PartialDocument>(
       this.get().value.documents.values()
     ).reduce<{
@@ -286,7 +315,6 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
       cartDocuments.written.length !== 0
         ? {
             documents: cartDocuments.written.map<PartialDocument>((doc) => doc),
-
             name: getCombinedNameString(
               cartDocuments.written.flatMap((doc) => doc.lectures)
             ),
@@ -296,11 +324,12 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
 
     const oralGroups: DocumentGroup[] = [];
 
-    const oralDocumentCounts = countOccurrences(
+    // List of lectureIds sorted by occurrence descending
+    const oralLectureCounts = countOccurrences(
       cartDocuments.oral.flatMap((doc) => doc.lectures).map((lec) => lec.id)
     );
 
-    for (const lecture of oralDocumentCounts.keys()) {
+    for (const lecture of oralLectureCounts.keys()) {
       // Split the list of oral documents in two parts based on whether they belong to 'lecture' or not
       const [hasLecture, rest] = cartDocuments.oral.reduce<
         [PartialDocument[], PartialDocument[]]
@@ -316,6 +345,8 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
 
       if (hasLecture.length == 0) continue;
 
+      // Find a deposit, which includes the current dominant lecture. (The dominant lecture can't appear in any other group, because all documents, that feature this lecture are in the 'hasLecture' group
+      // If no such deposit exists, take the first deposit, which has all its lectures covered by the given group.
       const deposit =
         leftOverDeposits.find((dep) => Object.keys(dep).includes(lecture)) ??
         leftOverDeposits.find((dep) =>
@@ -327,6 +358,7 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
           )
         );
 
+      // remove the selected deposit from the 'leftOverDeposits'
       if (deposit) {
         leftOverDeposits.splice(leftOverDeposits.indexOf(deposit), 1);
       }
@@ -342,6 +374,8 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
     oralGroups.sort((group1, group2) => {
       return group1.name <= group2.name ? -1 : 1;
     });
+
+    //Add all deposits to the groups, which hasn't been sorted to documents yet
     leftOverDeposits.forEach((dep) =>
       oralGroups.push({
         name: Object.values(dep).join(", "),
@@ -355,11 +389,9 @@ class Cart extends StoredObservable<Ref<CartInterior>> {
     return oralGroups;
   });
 
-  donation = useState<number>(() => 0);
-
   prices = computed<Omit<Prices, "__typename">>(() =>
-    this.#query.result.value?.price.__typename == "Prices"
-      ? this.#query.result.value?.price
+    this.#query.result?.value?.price.__typename == "Prices"
+      ? this.#query.result.value.price
       : { deposits: 0, exams: 0, donation: 0, total: 0 }
   );
 }

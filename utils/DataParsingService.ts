@@ -16,7 +16,7 @@ export const getCombinedIds = (array?: { id: string }[] | null): string[] =>
 export const moneyValueToString = (moneyValue?: number | null): string =>
   ((moneyValue ?? 0) / 100000).toFixed(2) + " €";
 
-export const uniq = (array: unknown[]) => {
+export const uniq = <T>(array: T[]): T[] => {
   const seen: { [key: string]: boolean } = {};
   return array.filter(function (item) {
     if (item === undefined || item === null) return false;

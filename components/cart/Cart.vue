@@ -83,7 +83,7 @@
         return-object
         @update:model-value="
           (value) =>
-            $useCart.updateDeposit(
+            $useCart.replaceDeposit(
               Object.assign(
                 {},
                 ...value.map((entry) => ({ [entry.value]: entry.title }))
@@ -159,9 +159,8 @@
       <tr v-if="$hasPermission(Permission.PrintDocuments)">
         <td>{{ $t("cart.donationLabel") }}</td>
         <td>
-          <!--TODO validation when the getPrice function supports donations-->
           <v-text-field
-            :model-value="$useCart.donation.value / 100000"
+            :model-value="$useCart.get().value.donation / 100000"
             type="number"
             step="0.1"
             density="compact"
@@ -282,7 +281,7 @@ const printCart = async () => {
     printerId: $useAccounting.getPrinter(),
     deposits: $useCart.get().value.deposits.map((dep) => Object.keys(dep)),
     tag: tagString.value,
-    donation: $useCart.donation.value,
+    donation: $useCart.get().value.donation,
     documentIds: getCombinedIds(
       groupedDocuments.value.flatMap((group) => group.documents)
     ),
