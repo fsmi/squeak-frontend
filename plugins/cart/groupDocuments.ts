@@ -40,7 +40,7 @@ export const groupDocuments = (
   const writtenGroup: DocumentGroup | undefined =
     cartDocuments.written.length !== 0
       ? {
-          documents: cartDocuments.written.map<PartialDocument>((doc) => doc),
+          documents: cartDocuments.written,
           name: getCombinedNameString(
             cartDocuments.written.flatMap((doc) => doc.lectures)
           ),

@@ -1,5 +1,4 @@
-import { Ref } from "nuxt/dist/app/compat/capi";
-import { ref } from "vue";
+import { ref, Ref } from "vue";
 import { StoredObservable } from "~/composables/Observer";
 import { isObject } from "~/utils/DataParsingService";
 
@@ -27,12 +26,10 @@ class Accounting extends StoredObservable<Ref<AccountingSelection>> {
     return Accounting.#instance || new Accounting();
   }
 
-  private static verifyAndLoadFromJson(
-    value: unknown
-  ): Ref<AccountingSelection> {
+  private static verifyAndLoadFromJson(value: unknown): AccountingSelection {
     const accountingDefault = Accounting.default();
-    if (!isObject(value)) return ref(Accounting.default());
-    return ref({
+    if (!isObject(value)) return Accounting.default();
+    return {
       printer:
         "printer" in value && typeof value.printer === "string"
           ? value.printer
@@ -42,7 +39,7 @@ class Accounting extends StoredObservable<Ref<AccountingSelection>> {
         typeof value.accountingPosition === "string"
           ? value.accountingPosition
           : accountingDefault.accountingPosition,
-    });
+    };
   }
 
   private constructor() {
@@ -50,7 +47,7 @@ class Accounting extends StoredObservable<Ref<AccountingSelection>> {
       ACCOUNTING_KEY,
       ref(Accounting.default()),
       () => window?.localStorage,
-      Accounting.verifyAndLoadFromJson,
+      (value) => ref(Accounting.verifyAndLoadFromJson(value)),
       (v) => v.value
     );
 

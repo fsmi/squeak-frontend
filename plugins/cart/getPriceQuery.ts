@@ -75,7 +75,7 @@ export const priceModule = () => {
   const prices = computed<Omit<Prices, "__typename"> | null | undefined>(() =>
     getPriceQuery.loading.value
       ? undefined
-      : getPriceQuery.result?.value?.price.__typename == "Prices"
+      : getPriceQuery.result.value?.price.__typename === "Prices"
       ? getPriceQuery.result.value.price
       : null
   );

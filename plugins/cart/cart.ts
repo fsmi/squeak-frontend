@@ -12,7 +12,10 @@ import {
   PartialDocument,
 } from "~/plugins/cart/index";
 import { printCartWithTag } from "~/plugins/cart/printCartMutation";
-import { verifyAndWrapCartInterior } from "~/plugins/cart/validateCart";
+import {
+  CART_DEFAULT,
+  verifyAndCompleteCartInterior,
+} from "~/plugins/cart/validateCart";
 
 const CART_KEY = "cartSelection";
 
@@ -20,11 +23,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
   static #instance: Cart;
 
   public static default(): CartInterior {
-    return {
-      documents: {},
-      deposits: [],
-      donation: 0,
-    };
+    return CART_DEFAULT;
   }
 
   /**
@@ -44,7 +43,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
       CART_KEY,
       ref(Cart.default()),
       () => window?.localStorage,
-      verifyAndWrapCartInterior,
+      (value) => ref(verifyAndCompleteCartInterior(value)),
       (v) => v.value
     );
 
