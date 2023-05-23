@@ -98,16 +98,17 @@ export class StoredObservable<T> extends Observable<T> {
 
   /**
    * @param key The key used to store the observed value in the storage.
+   * @param initial The initial value.
    * @param storage The Storage to be used to save the value.
-   * @param extractData A function which given the current value retreives all data which should be saved.
-   * @param buildFromData A function to build a new Observable given the saved data.
+   * @param buildFromLoadedData A function to build a new Observable given the saved data.
+   * @param extractData A function which given the current value retrieves all data which should be saved.
    */
   public constructor(
     key: string,
     initial: T,
     storage: () => Storage | undefined,
-    buildFromLoadedData: (loaded: any) => T,
-    extractData: (value: T) => any
+    buildFromLoadedData: (loaded: unknown) => T,
+    extractData: (value: T) => unknown
   ) {
     const st = storage();
     const saved = st?.getItem(key) ?? undefined;
