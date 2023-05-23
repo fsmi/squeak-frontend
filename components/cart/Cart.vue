@@ -235,7 +235,7 @@ import { useState } from "#app";
 import { mdiCartRemove, mdiFloppy, mdiPrinter } from "@mdi/js";
 import Accounting from "~/components/accounting/Accounting.vue";
 import { DocumentType, Permission } from "~/model/generated/graphql";
-import { DocumentGroup } from "~/plugins/cart.client";
+import { DocumentGroup } from "~/plugins/cart";
 import { getCombinedIds, moneyValueToString } from "~/utils/DataParsingService";
 
 const tagString = useState<string>(() => "");

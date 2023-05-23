@@ -12,6 +12,7 @@
     "donationLabel": "Spende:",
     "empty": "Dein Einkaufswagen ist leer.",
     "loadingPricesLabel": "lade...",
+    "noEmptyTagToastMessage": "Die Bestellung hat keinen Bezeichner",
     "printButton": "Drucken",
     "printLabel": "Druck:",
     "printedOrderToastMessage": "Bestellung {tag} gedruckt ({price})",

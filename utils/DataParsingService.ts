@@ -25,3 +25,7 @@ export const uniq = <T>(array: T[]): T[] => {
       : (seen[JSON.stringify(item)] = true);
   });
 };
+
+export const isObject = (value: unknown): value is object => {
+  return value !== null && value !== undefined && typeof value === "object";
+};

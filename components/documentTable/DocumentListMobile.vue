@@ -105,7 +105,7 @@ import { useQuery } from "@vue/apollo-composable";
 import { watch } from "vue";
 import { graphql } from "~/model/generated";
 import { DocumentFilter, Rating } from "~/model/generated/graphql";
-import { PartialDocument } from "~/plugins/cart.client";
+import { PartialDocument } from "~/plugins/cart";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 import { DocumentTypeToIcon } from "~/utils/DocumentType";
 

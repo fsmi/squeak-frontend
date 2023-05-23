@@ -12,6 +12,7 @@
     "donationLabel": "Donation:",
     "empty": "Your cart is empty.",
     "loadingPricesLabel": "loading...",
+    "noEmptyTagToastMessage": "The order has no Tag",
     "printButton": "Print",
     "printLabel": "Print:",
     "printedOrderToastMessage": "Printed order {tag} ({price})",

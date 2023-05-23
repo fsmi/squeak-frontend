@@ -79,10 +79,10 @@ const { $useCart } = useNuxtApp();
 const showCart = ref(false);
 
 const cartEmpty: ComputedRef<boolean> = computed(() => {
-  return $useCart?.get().value.documents.size == 0;
+  return cartSize.value === 0;
 });
 
 const cartSize: ComputedRef<number> = computed(() => {
-  return $useCart?.get().value.documents.size;
+  return Object.keys($useCart.get().value.documents).length;
 });
 </script>

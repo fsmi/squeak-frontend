@@ -23,7 +23,7 @@ export default defineNuxtConfig({
       __DEV__: false,
     },
   },
-
+  plugins: [{ src: "~/plugins/cart/index.ts", mode: "client" }],
   app: {
     head: {
       //TODO Translate
