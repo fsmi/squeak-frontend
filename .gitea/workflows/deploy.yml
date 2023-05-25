@@ -51,7 +51,7 @@ jobs:
       - name: Prepare build
         run: |
           echo "building for ${{ inputs.env }}"
-          yarn install --forzen-lockfile
+          yarn install --frozen-lockfile
           [[ "${{ inputs.env }}" = "prod" ]] && yarn gql:prod
           [[ "${{ inputs.env }}" = "test" ]] && yarn gql
       - name: Build static html
