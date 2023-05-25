@@ -1,16 +1,13 @@
 name: Test
 on:
   push:
-    branches: [ release, master ]
-    paths-ignore: 
-      - '**.md'
-  pull_request:
+    paths-ignore:
+      - "**.md"
   workflow_dispatch:
-
 
 jobs:
   build:
-    name: "Full build and test of squeak-frontend"
+    name: "Code verification of squeak-frontend"
     runs-on: ubuntu-latest
     container:
       image: git.fsmi.org/shirkanesi/jest-container:latest
@@ -18,22 +15,20 @@ jobs:
         NUXT_TELEMETRY_DISABLED: 1
 
     steps:
-    - uses: actions/checkout@v3
+      - uses: actions/checkout@v3
 
-    - name: Cache dependencies
-      uses: https://github.com/actions/cache@v3
-      # TODO: make this repo available for the runner
-      # uses: https://git.fsmi.org/fsmi-actions/cache@v3
-      with:
-        key: cache-dependencies
-        restore-keys: cache-dependencies2
-        path: |
-          /usr/local/share/.cache/yarn/
-          node_modules
+      - name: Cache dependencies
+        uses: https://github.com/actions/cache@v3
+        # TODO: make this repo available for the runner
+        # uses: https://git.fsmi.org/fsmi-actions/cache@v3
+        with:
+          key: cache-dependencies
+          restore-keys: cache-dependencies2
+          path: |
+            /usr/local/share/.cache/yarn/
+            node_modules
 
-    - name: Prepare build
-      run: | 
-        yarn install
-        npm run gql
-    - name: Testing project
-      run: yarn test
+      - name: Install dependencies
+        run: yarn install --forzen-lockfile
+      - name: Testing project
+        run: yarn verify

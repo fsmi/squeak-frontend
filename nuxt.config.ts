@@ -54,7 +54,9 @@ export default defineNuxtConfig({
   apollo: {
     clients: {
       default: {
-        httpEndpoint: "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
+        httpEndpoint:
+          process.env.BACKEND_URL ??
+          "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
       },
     },
   },
