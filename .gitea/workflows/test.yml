@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  verify:
     name: "Code verification of squeak-frontend"
     runs-on: ubuntu-latest
     container:
