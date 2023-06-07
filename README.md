@@ -34,7 +34,9 @@ npm run gql:watch
 
 ## Production
 
-Build the application for production:
+Build the application for production
+(note that the web application needs to be deployed to its own domain at the
+root path!):
 
 ```bash
 npm run build
