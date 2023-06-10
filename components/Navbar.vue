@@ -44,6 +44,9 @@
       >
         {{ actor.user.displayName }} - {{ $t("navbar.logoutBtn") }}
       </v-btn>
+      <v-btn :to="switchLocalePath(otherLanguage.code)">
+        {{ otherLanguage.label }}
+      </v-btn>
     </div>
     <v-btn
       class="d-md-none"
@@ -136,6 +139,22 @@ import {
 const { $auth } = useNuxtApp();
 const { logout, actor } = $auth;
 const localePath = useLocalePath();
+const switchLocalePath = useSwitchLocalePath();
+const { locale } = useI18n();
+
+const otherLanguage = computed(() => {
+  if (locale.value === "de") {
+    return {
+      code: "en",
+      label: "🇬🇧",
+    };
+  } else {
+    return {
+      code: "de",
+      label: "🇩🇪",
+    };
+  }
+});
 
 const drawer = ref(false);
 
