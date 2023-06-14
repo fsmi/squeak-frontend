@@ -66,7 +66,6 @@
         </td>
         <td>
           <div style="display: flex">
-            <v-btn :icon="mdiSquareEditOutline" variant="flat" rounded="pill" />
             <v-btn
               v-if="item.file"
               :icon="mdiEye"
@@ -88,7 +87,6 @@ import {
   mdiCartRemove,
   mdiDownload,
   mdiEye,
-  mdiSquareEditOutline,
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { watch } from "vue";
