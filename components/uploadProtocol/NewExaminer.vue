@@ -1,6 +1,9 @@
 <template>
-  <v-icon color="primary" :icon="mdiPlus" @click="dialogOpen = true"></v-icon>
-  <v-dialog v-model="dialogOpen" max-width="1000">
+  <v-dialog
+    :model-value="modelValue"
+    @update:model-value="emit('update:modelValue', $event)"
+    max-width="1000"
+  >
     <v-card
       :variant="mobile ? 'flat' : 'elevated'"
       :class="{
@@ -53,14 +56,18 @@
   </v-dialog>
 </template>
 <script setup lang="ts">
-import { mdiPlus } from "@mdi/js";
 import { Ref } from "vue";
 import { useDisplay } from "vuetify";
 import { graphql } from "~/model/generated";
 import { TemporaryExaminer } from "~/pages/upload-protocol.vue";
 
+const props = defineProps<{
+  modelValue: boolean;
+}>();
+
 const emit = defineEmits<{
   (e: "newExaminer", examiner: TemporaryExaminer): void;
+  (e: "update:modelValue", value: boolean): void;
 }>();
 
 const FacultyQuery = graphql(`
@@ -83,15 +90,13 @@ const faculties = computed(() => {
 
 const { mobile } = useDisplay();
 
-const dialogOpen: Ref<boolean> = ref(false);
-
 const selectedFaculty: Ref<{ name: string; id: string } | undefined> =
   ref(undefined);
 const newExaminerName: Ref<string> = ref("");
 const newExaminerPrename: Ref<string> = ref("");
 
 function close() {
-  dialogOpen.value = false;
+  emit("update:modelValue", false);
   selectedFaculty.value = undefined;
   newExaminerName.value = "";
   newExaminerPrename.value = "";

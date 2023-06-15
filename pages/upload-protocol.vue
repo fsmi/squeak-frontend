@@ -31,6 +31,7 @@
               :rules="[validateExamType]"
             />
             <v-autocomplete
+                ref="lectureAutocomplete"
               v-model="selectedLectures"
               chips
               closable-chips
@@ -43,11 +44,21 @@
               :rules="[validateLectures]"
               return-object
             >
-              <template #append>
-                <NewLecture @new-lecture="createUnvalidatedLecture" />
+              <template #no-data>
+                <v-list-item
+                  block
+                  class="bg-primary mx-1 rounded"
+                  :prepend-icon="mdiPlus"
+                  @click="openNewLecture()"
+                  >{{ $refs.lectureAutocomplete.search }}</v-list-item
+                >
+              </template>
+              <template #prepend-inner>
+                <NewLecture v-model="newLectureDialogOpen" @new-lecture="createUnvalidatedLecture" />
               </template>
             </v-autocomplete>
             <v-autocomplete
+              ref="examinerAutocomplete"
               v-model="selectedExaminers"
               chips
               closable-chips
@@ -60,10 +71,21 @@
               :rules="[validateExaminers]"
               return-object
             >
-              <template #append>
-                <NewExaminer
+              <template #no-data>
+                <v-list-item
+                  block
+                  class="bg-primary mx-1 rounded"
+                  :prepend-icon="mdiPlus"
+                  @click="openNewExaminer()"
+                  >{{ $refs.examinerAutocomplete.search }}</v-list-item
+                >
+              </template>
+              <template #prepend-inner>
+              <NewExaminer
+                  v-model="newExaminerDialogOpen"
+                  :initial-name="$refs.examinerAutocomplete.search"
                   @new-examiner="(examiner: TemporaryExaminer) => createUnvalidatedExaminer(examiner)"
-                />
+              />
               </template>
             </v-autocomplete>
             <v-select
@@ -118,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiClose, mdiFileSendOutline } from "@mdi/js";
+import { mdiClose, mdiFileSendOutline, mdiPlus } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { Ref, computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -147,8 +169,8 @@ const localePath = useLocalePath();
 const { $toast } = useNuxtApp();
 
 const examTypes = Object.values(DocumentType).map((examType) => ({
-    type: examType,
-    name: t(DocumentTypeToLocalizationId[examType]),
+  type: examType,
+  name: t(DocumentTypeToLocalizationId[examType]),
 }));
 
 //Get up-to-date examiner and lecture tags
@@ -167,7 +189,7 @@ const TagQuery = graphql(`
 `);
 const { result } = useQuery(TagQuery);
 const tags = computed(() =>
-    result.value ? getTagsFromData(result.value as TagData) : []
+  result.value ? getTagsFromData(result.value as TagData) : []
 );
 
 const temporaryExaminers: Ref<Tag[]> = ref([]);
@@ -183,6 +205,16 @@ const lectures: Ref<Tag[]> = computed(() =>
     tags.value.filter((e) => e.type === TagType.Lecture)
   )
 );
+
+const newExaminerDialogOpen = ref(false);
+function openNewExaminer() {
+  newExaminerDialogOpen.value = true;
+}
+
+const newLectureDialogOpen = ref(false);
+function openNewLecture() {
+  newLectureDialogOpen.value = true;
+}
 
 // error messages
 const showErrorAlert: Ref<boolean> = ref(false);
