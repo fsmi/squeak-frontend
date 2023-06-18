@@ -12,6 +12,7 @@
     v-bind="$attrs"
     @focusout="save"
     @click="() => (isEditing = true)"
+    @click:prependInner="() => (isEditing = true)"
   />
 </template>
 

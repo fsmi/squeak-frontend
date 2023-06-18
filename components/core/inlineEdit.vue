@@ -10,6 +10,7 @@
     @focusout="save"
     @keyup.enter="save"
     @click="() => (isEditing = true)"
+    @click:prependInner="() => (isEditing = true)"
   />
 </template>
 

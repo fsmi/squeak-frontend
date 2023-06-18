@@ -12,6 +12,7 @@
     :readonly="!isEditing"
     @focusout="save"
     @click="() => (isEditing = true)"
+    @click:prependInner="() => (isEditing = true)"
   />
 </template>
 
