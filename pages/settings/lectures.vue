@@ -68,7 +68,7 @@
         </tr>
         <LectureLine
           v-for="(lecture, index) in filteredLectures"
-          :key="index"
+          :key="lecture.id"
           :lecture-data="lecture"
           :faculties="faculties"
           :index="index + 1"
@@ -184,7 +184,11 @@ const faculties = computed(() => result.value?.faculties || []);
 const filteredLectures = computed(
   () =>
     lectures.value.filter((le) =>
-      le.displayName.toLowerCase().includes(lectureFilter.value.toLowerCase())
+      `${le.displayName}, ${le.comment}, ${le.aliases.join(", ")}, ${
+        faculties.value.find((fac) => fac.id == le.faculty.id).displayName
+      }`
+        .toLowerCase()
+        .includes(lectureFilter.value.toLowerCase())
     ) || []
 );
 const updateLecture = (lecture: Lecture) => {

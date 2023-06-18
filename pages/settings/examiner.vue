@@ -73,7 +73,7 @@
         </tr>
         <ExaminerLine
           v-for="(examiner, index) in filteredExaminers"
-          :key="index"
+          :key="examiner.id"
           :examiner-data="examiner"
           :index="index + 1"
           @update:examiner-data="updateExaminer"
