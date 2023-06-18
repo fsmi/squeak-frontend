@@ -29,26 +29,23 @@
         <template #append>
           <ClientOnly>
             <v-btn
-              v-if="$hasPermission(Permission.DeleteOrders)"
-              :icon="mdiDelete"
-              variant="text"
-              @click="() => deleteOrder(order.id)"
-            />
-            <v-btn
-              :disabled="
-                $useCart.hasDocument(...order.documents.map((doc) => doc.id))
-              "
-              :icon="mdiCart"
-              variant="text"
-              @click="() => addOrderToCartOrReplace(order.id)"
-            />
-            <v-btn
               :disabled="
                 $useCart.hasDocument(...order.documents.map((doc) => doc.id))
               "
               :icon="mdiCartPlus"
               variant="text"
               @click="() => addOrderToCart(order.id)"
+            />
+            <v-btn
+              :icon="mdiCart"
+              variant="text"
+              @click="() => addOrderToCartOrReplace(order.id)"
+            />
+            <v-btn
+              v-if="$hasPermission(Permission.DeleteOrders)"
+              :icon="mdiDelete"
+              variant="text"
+              @click="() => deleteConfirmOrder(order)"
             />
           </ClientOnly>
         </template>
@@ -63,10 +60,10 @@ import { mdiCart, mdiCartPlus, mdiDelete } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
 import { graphql } from "~/model/generated";
-import { Permission } from "~/model/generated/graphql";
+import { Order, Permission } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 
-const { $useCart, $toast } = useNuxtApp();
+const { $useCart, $toast, $dialog } = useNuxtApp();
 const { t } = useI18n();
 const orderFilter = ref<string>("");
 
@@ -143,23 +140,33 @@ const { mutate: mutateDeleteOrder } = useMutation(
     }
   `)
 );
-const deleteOrder = async (orderId: string) => {
-  const deleteResult = await mutateDeleteOrder({ orderId: orderId });
-  useCatchError(deleteResult, (data) => {
-    const deleteData = data.deleteOrder;
-    if (deleteData.__typename === "Order") {
-      if (!result.value) return;
-      result.value.orders.results = result.value.orders.results.filter(
-        (order) => order.id !== deleteData.id
-      );
-      $toast.success(
-        t("orders.deletedOrderToastMessage", {
-          tag: deleteData.tag,
-        })
-      );
-      return;
-    }
-    $toast.error(`${deleteData.errorCode} - ${deleteData.msg}`);
+const deleteConfirmOrder = (order: Pick<Order, "tag" | "id">) => {
+  const deleteOrder = async () => {
+    const deleteResult = await mutateDeleteOrder({ orderId: order.id });
+    useCatchError(deleteResult, (data) => {
+      const deleteData = data.deleteOrder;
+      if (deleteData.__typename === "Order") {
+        if (!result.value) return;
+        result.value.orders.results = result.value.orders.results.filter(
+          (order) => order.id !== deleteData.id
+        );
+        $toast.success(
+          t("orders.deletedOrderToastMessage", {
+            tag: deleteData.tag,
+          })
+        );
+        return;
+      }
+      $toast.error(`${deleteData.errorCode} - ${deleteData.msg}`);
+    });
+  };
+  $dialog.show({
+    message: t("orders.deleteOrderDialog.message", {
+      orderTag: order.tag,
+    }),
+    abortLabel: t("orders.deleteOrderDialog.abort"),
+    confirmLabel: t("orders.deleteOrderDialog.confirm"),
+    callbackFn: deleteOrder,
   });
 };
 </script>

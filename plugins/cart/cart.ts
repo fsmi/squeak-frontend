@@ -23,7 +23,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
   static #instance: Cart;
 
   public static default(): CartInterior {
-    return CART_DEFAULT;
+    return JSON.parse(JSON.stringify(CART_DEFAULT));
   }
 
   /**

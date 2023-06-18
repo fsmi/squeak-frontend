@@ -94,6 +94,11 @@
     "title": "Klausurenverkauf"
   },
   "orders": {
+    "deleteOrderDialog": {
+      "abort": "Abbrchen",
+      "confirm": "Löschen",
+      "message": "Soll die Vorbestellung '{orderTag}' gelöscht werden?"
+    },
     "deletedOrderToastMessage": "Bestellung '{tag}' gelöscht",
     "filterLabel": "Vorauswahlfilter",
     "ordersTable": {

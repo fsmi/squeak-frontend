@@ -94,6 +94,11 @@
     "title": "Exam Shop"
   },
   "orders": {
+    "deleteOrderDialog": {
+      "abort": "Abort",
+      "confirm": "Delete",
+      "message": "Do you want to delete the order '{orderTag}'?"
+    },
     "deletedOrderToastMessage": "Order '{tag}' deleted",
     "filterLabel": "Filter preselection",
     "ordersTable": {
@@ -143,7 +148,7 @@
       "deleteExaminerDialog": {
         "abort": "Abort",
         "confirm": "Delete",
-        "message": "Do you want to delete the examiner '{examinerName}'"
+        "message": "Do you want to delete the examiner '{examinerName}'?"
       },
       "examinerDeletedToastMessage": "Deleted examiner {examinerName}",
       "examinerTable": {
@@ -159,7 +164,7 @@
       "validateExaminerDialog": {
         "abort": "Abort",
         "confirm": "Validate",
-        "message": "Do you want to validate the examiner '{examinerName}'"
+        "message": "Do you want to validate the examiner '{examinerName}'?"
       }
     },
     "lecturePageLink": "Lectures",
@@ -167,7 +172,7 @@
       "deleteLectureDialog": {
         "abort": "Abort",
         "confirm": "Delete",
-        "message": "Do you want to delete the lecture '{lectureName}'"
+        "message": "Do you want to delete the lecture '{lectureName}'?"
       },
       "filterLabel": "Filter lectures",
       "lectureDeletedToastMessage": "Deleted lecture {lectureName}",
@@ -183,7 +188,7 @@
       "validateLectureDialog": {
         "abort": "Abort",
         "confirm": "Validate",
-        "message": "Do you want to validate the lecture '{lectureName}'"
+        "message": "Do you want to validate the lecture '{lectureName}'?"
       }
     },
     "protocolAdministrationLink": "Protocols",
