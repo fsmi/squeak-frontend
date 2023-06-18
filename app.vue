@@ -1,6 +1,7 @@
 <template>
   <v-app>
     <Toast />
+    <Dialog />
     <Navbar />
     <v-main>
       <TransactionOverview />

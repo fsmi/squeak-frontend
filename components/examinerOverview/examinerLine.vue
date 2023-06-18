@@ -12,7 +12,7 @@
       <v-btn
         v-if="!examinerData.validated"
         :icon="mdiAccountCheck"
-        @click="validateExaminer"
+        @click="validateConfirmExaminer"
       />
     </td>
     <td>{{ examinerData.displayName }}</td>
@@ -35,7 +35,7 @@
       />
     </td>
     <td>
-      <v-btn :icon="mdiDelete" @click="deleteExaminer" />
+      <v-btn :icon="mdiDelete" @click="deleteConfirmLecture" />
     </td>
   </tr>
 </template>
@@ -67,7 +67,7 @@ const props = defineProps({
   },
   index: { type: Number, required: true },
 });
-const { $toast } = useNuxtApp();
+const { $toast, $dialog } = useNuxtApp();
 const { t } = useI18n();
 const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } = useMutation(
   graphql(`
@@ -120,41 +120,51 @@ const saveExaminer = (updatedData: Partial<ExaminerUpdateInput>) => {
   });
 };
 
-const { mutate: mutateValidateExaminer, onDone: onDoneValidateExaminer } =
-  useMutation(
-    graphql(`
-      mutation validateExaminer($examinerId: ExaminerId!) {
-        validateExaminer(examinerId: $examinerId) {
-          __typename
-          ... on Examiner {
-            displayName
-          }
-          ... on Error {
-            errorCode
-            msg
-          }
+const { mutate: mutateValidateExaminer } = useMutation(
+  graphql(`
+    mutation validateExaminer($examinerId: ExaminerId!) {
+      validateExaminer(examinerId: $examinerId) {
+        __typename
+        ... on Examiner {
+          displayName
+        }
+        ... on Error {
+          errorCode
+          msg
         }
       }
-    `)
-  );
-onDoneValidateExaminer((result) => {
-  useCatchError(result, (data) => {
-    const resultData = data.validateExaminer;
-
-    if (resultData.__typename === "Examiner") {
-      emit("update:examinerData", { ...props.examinerData, validated: true });
-      $toast.success(
-        t("settings.examiners.examinerValidatedToastMessage", {
-          examinerName: resultData.displayName,
-        })
-      );
-    } else {
-      $toast.error(resultData.errorCode + " - " + resultData.msg);
     }
+  `)
+);
+const validateConfirmExaminer = async () => {
+  const validateExaminer = async () => {
+    const result = await mutateValidateExaminer({
+      examinerId: props.examinerData.id,
+    });
+    useCatchError(result, (data) => {
+      const resultData = data.validateExaminer;
+
+      if (resultData.__typename === "Examiner") {
+        emit("update:examinerData", { ...props.examinerData, validated: true });
+        $toast.success(
+          t("settings.examiners.examinerValidatedToastMessage", {
+            examinerName: resultData.displayName,
+          })
+        );
+      } else {
+        $toast.error(resultData.errorCode + " - " + resultData.msg);
+      }
+    });
+  };
+  $dialog.show({
+    message: t("settings.examiners.validateExaminerDialog.message", {
+      examinerName: props.examinerData.displayName,
+    }),
+    abortLabel: t("settings.examiners.validateExaminerDialog.abort"),
+    confirmLabel: t("settings.examiners.validateExaminerDialog.confirm"),
+    callbackFn: validateExaminer,
   });
-});
-const validateExaminer = () =>
-  mutateValidateExaminer({ examinerId: props.examinerData.id });
+};
 
 const { mutate: mutateDeleteExaminer } = useMutation(
   graphql(`
@@ -173,23 +183,34 @@ const { mutate: mutateDeleteExaminer } = useMutation(
     }
   `)
 );
-const deleteExaminer = async () => {
-  const result = await mutateDeleteExaminer({
-    examinerId: props.examinerData.id,
-  });
-  useCatchError(result, (data) => {
-    const resultData = data.deleteExaminer;
 
-    if (resultData.__typename === "Examiner") {
-      emit("delete:examiner", resultData.id);
-      $toast.success(
-        t("settings.examiners.examinerDeletedToastMessage", {
-          examinerName: resultData.displayName,
-        })
-      );
-    } else {
-      $toast.error(`${resultData.errorCode} - ${resultData.msg}`);
-    }
+const deleteConfirmLecture = () => {
+  const deleteExaminer = async () => {
+    const result = await mutateDeleteExaminer({
+      examinerId: props.examinerData.id,
+    });
+    useCatchError(result, (data) => {
+      const resultData = data.deleteExaminer;
+
+      if (resultData.__typename === "Examiner") {
+        emit("delete:examiner", resultData.id);
+        $toast.success(
+          t("settings.examiners.examinerDeletedToastMessage", {
+            examinerName: resultData.displayName,
+          })
+        );
+      } else {
+        $toast.error(`${resultData.errorCode} - ${resultData.msg}`);
+      }
+    });
+  };
+  $dialog.show({
+    message: t("settings.examiners.deleteExaminerDialog.message", {
+      examinerName: props.examinerData.displayName,
+    }),
+    abortLabel: t("settings.examiners.deleteExaminerDialog.abort"),
+    confirmLabel: t("settings.examiners.deleteExaminerDialog.confirm"),
+    callbackFn: deleteExaminer,
   });
 };
 </script>

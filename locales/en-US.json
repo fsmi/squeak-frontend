@@ -140,6 +140,11 @@
   "settings": {
     "examinerPageLink": "Examiners",
     "examiners": {
+      "deleteExaminerDialog": {
+        "abort": "Abort",
+        "confirm": "Delete",
+        "message": "Do you want to delete the examiner '{examinerName}'"
+      },
       "examinerDeletedToastMessage": "Deleted examiner {examinerName}",
       "examinerTable": {
         "displayNameColumnLabel": "Displayed name",
@@ -150,10 +155,20 @@
       },
       "examinerUpdateToastMessage": "Saved examiner {examinerName}",
       "examinerValidatedToastMessage": "Verified examiner {examinerName}",
-      "filterLabel": "Filter examiners"
+      "filterLabel": "Filter examiners",
+      "validateExaminerDialog": {
+        "abort": "Abort",
+        "confirm": "Validate",
+        "message": "Do you want to validate the examiner '{examinerName}'"
+      }
     },
     "lecturePageLink": "Lectures",
     "lectures": {
+      "deleteLectureDialog": {
+        "abort": "Abort",
+        "confirm": "Delete",
+        "message": "Do you want to delete the lecture '{lectureName}'"
+      },
       "filterLabel": "Filter lectures",
       "lectureDeletedToastMessage": "Deleted lecture {lectureName}",
       "lectureTable": {
@@ -164,7 +179,12 @@
         "verifiedColumnLabel": "Verified"
       },
       "lectureUpdateToastMessage": "Saved lecture {lectureName}",
-      "lectureValidatedToastMessage": "Verified lecture {lectureName}"
+      "lectureValidatedToastMessage": "Verified lecture {lectureName}",
+      "validateLectureDialog": {
+        "abort": "Abort",
+        "confirm": "Validate",
+        "message": "Do you want to validate the lecture '{lectureName}'"
+      }
     },
     "protocolAdministrationLink": "Protocols",
     "protocols": {

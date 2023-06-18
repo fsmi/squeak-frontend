@@ -140,6 +140,11 @@
   "settings": {
     "examinerPageLink": "Prüfer",
     "examiners": {
+      "deleteExaminerDialog": {
+        "abort": "Abbrechen",
+        "confirm": "Löschen",
+        "message": "Soll der Prüfer '{examinerName}' gelöscht werden"
+      },
       "examinerDeletedToastMessage": "Prüfer {examinerName} gelöscht",
       "examinerTable": {
         "displayNameColumnLabel": "Angezeigter Name",
@@ -150,10 +155,20 @@
       },
       "examinerUpdateToastMessage": "Prüfer {examinerName} gespeichert",
       "examinerValidatedToastMessage": "Prüfer {examinerName} verifiziert",
-      "filterLabel": "Prüfer filtern"
+      "filterLabel": "Prüfer filtern",
+      "validateExaminerDialog": {
+        "abort": "Abbrechen",
+        "confirm": "Validieren",
+        "message": "Soll der Prüfer '{examinerName}' validiert werden"
+      }
     },
     "lecturePageLink": "Vorlesungen",
     "lectures": {
+      "deleteLectureDialog": {
+        "abort": "Abbrechen",
+        "confirm": "Löschen",
+        "message": "Soll die Vorlesung '{lectureName}' gelöscht werden"
+      },
       "filterLabel": "Vorlesungen filtern",
       "lectureDeletedToastMessage": "Vorlesung {lectureName} gelöscht",
       "lectureTable": {
@@ -164,7 +179,12 @@
         "verifiedColumnLabel": "Verifiziert"
       },
       "lectureUpdateToastMessage": "Vorlesung {lectureName} gespeichert",
-      "lectureValidatedToastMessage": "Vorlesung {lectureName} verifiziert"
+      "lectureValidatedToastMessage": "Vorlesung {lectureName} verifiziert",
+      "validateLectureDialog": {
+        "abort": "Abbrechen",
+        "confirm": "Validieren",
+        "message": "Soll die Vorlesung '{lectureName}' validiert werden'"
+      }
     },
     "protocolAdministrationLink": "Protokolle",
     "protocols": {

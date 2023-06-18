@@ -12,7 +12,7 @@
       <v-btn
         v-if="!lectureData.validated"
         :icon="mdiCalendarCheck"
-        @click="validateLecture"
+        @click="validateConfirmLecture"
       />
     </td>
     <td>
@@ -43,7 +43,7 @@
       />
     </td>
     <td>
-      <v-btn :icon="mdiDelete" @click="deleteLecture" />
+      <v-btn :icon="mdiDelete" @click="deleteConfirmLecture" />
     </td>
   </tr>
 </template>
@@ -81,7 +81,7 @@ const props = defineProps({
     required: true,
   },
 });
-const { $toast } = useNuxtApp();
+const { $toast, $dialog } = useNuxtApp();
 const { t } = useI18n();
 
 const { mutate: mutateLecture, onDone: onDoneMutateLecture } = useMutation(
@@ -192,41 +192,51 @@ const saveAliases = (aliases: string[]) => {
   });
 };
 
-const { mutate: mutateValidateLecture, onDone: onDoneValidateLecture } =
-  useMutation(
-    graphql(`
-      mutation validateLecture($lectureId: LectureId!) {
-        validateLecture(lectureId: $lectureId) {
-          __typename
-          ... on Lecture {
-            displayName
-          }
-          ... on Error {
-            errorCode
-            msg
-          }
+const { mutate: mutateValidateLecture } = useMutation(
+  graphql(`
+    mutation validateLecture($lectureId: LectureId!) {
+      validateLecture(lectureId: $lectureId) {
+        __typename
+        ... on Lecture {
+          displayName
+        }
+        ... on Error {
+          errorCode
+          msg
         }
       }
-    `)
-  );
-onDoneValidateLecture((result) => {
-  useCatchError(result, (data) => {
-    const resultData = data.validateLecture;
-
-    if (resultData.__typename === "Lecture") {
-      emit("update:lectureData", { ...props.lectureData, validated: true });
-      $toast.success(
-        t("settings.lectures.lectureValidatedToastMessage", {
-          lectureName: resultData.displayName,
-        })
-      );
-    } else {
-      $toast.error(resultData.errorCode + " - " + resultData.msg);
     }
+  `)
+);
+const validateConfirmLecture = () => {
+  const validateLecture = async () => {
+    const result = await mutateValidateLecture({
+      lectureId: props.lectureData.id,
+    });
+    useCatchError(result, (data) => {
+      const resultData = data.validateLecture;
+
+      if (resultData.__typename === "Lecture") {
+        emit("update:lectureData", { ...props.lectureData, validated: true });
+        $toast.success(
+          t("settings.lectures.lectureValidatedToastMessage", {
+            lectureName: resultData.displayName,
+          })
+        );
+      } else {
+        $toast.error(resultData.errorCode + " - " + resultData.msg);
+      }
+    });
+  };
+  $dialog.show({
+    message: t("settings.lectures.validateLectureDialog.message", {
+      lectureName: props.lectureData.displayName,
+    }),
+    abortLabel: t("settings.lectures.validateLectureDialog.abort"),
+    confirmLabel: t("settings.lectures.validateLectureDialog.confirm"),
+    callbackFn: validateLecture,
   });
-});
-const validateLecture = () =>
-  mutateValidateLecture({ lectureId: props.lectureData.id });
+};
 
 const { mutate: mutateDeleteLecture } = useMutation(
   graphql(`
@@ -245,21 +255,33 @@ const { mutate: mutateDeleteLecture } = useMutation(
     }
   `)
 );
-const deleteLecture = async () => {
-  const result = await mutateDeleteLecture({ lectureId: props.lectureData.id });
-  useCatchError(result, (data) => {
-    const resultData = data.deleteLecture;
+const deleteConfirmLecture = () => {
+  const deleteLecture = async () => {
+    const result = await mutateDeleteLecture({
+      lectureId: props.lectureData.id,
+    });
+    useCatchError(result, (data) => {
+      const resultData = data.deleteLecture;
 
-    if (resultData.__typename === "Lecture") {
-      emit("delete:lecture", resultData.id);
-      $toast.success(
-        t("settings.lectures.lectureDeletedToastMessage", {
-          lectureName: resultData.displayName,
-        })
-      );
-    } else {
-      $toast.error(`${resultData.errorCode} - ${resultData.msg}`);
-    }
+      if (resultData.__typename === "Lecture") {
+        emit("delete:lecture", resultData.id);
+        $toast.success(
+          t("settings.lectures.lectureDeletedToastMessage", {
+            lectureName: resultData.displayName,
+          })
+        );
+      } else {
+        $toast.error(`${resultData.errorCode} - ${resultData.msg}`);
+      }
+    });
+  };
+  $dialog.show({
+    message: t("settings.lectures.deleteLectureDialog.message", {
+      lectureName: props.lectureData.displayName,
+    }),
+    abortLabel: t("settings.lectures.deleteLectureDialog.abort"),
+    confirmLabel: t("settings.lectures.deleteLectureDialog.confirm"),
+    callbackFn: deleteLecture,
   });
 };
 </script>
