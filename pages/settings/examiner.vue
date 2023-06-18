@@ -29,7 +29,6 @@
           <th>
             {{ $t("settings.examiners.examinerTable.instituteColumnLabel") }}
           </th>
-          <th />
         </tr>
       </thead>
       <tbody>
@@ -69,13 +68,11 @@
               density="compact"
             />
           </td>
-          <td />
         </tr>
         <ExaminerLine
-          v-for="(examiner, index) in filteredExaminers"
+          v-for="examiner in filteredExaminers"
           :key="examiner.id"
           :examiner-data="examiner"
-          :index="index + 1"
           @update:examiner-data="updateExaminer"
           @delete:examiner="deleteExaminer"
         />

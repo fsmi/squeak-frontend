@@ -1,6 +1,13 @@
 <template>
   <tr :key="examinerData.id">
-    <td>{{ index }}</td>
+    <td>
+      <v-btn :icon="mdiDelete" @click="deleteConfirmLecture" />
+      <v-btn
+        v-if="!examinerData.validated"
+        :icon="mdiAccountCheck"
+        @click="validateConfirmExaminer"
+      />
+    </td>
     <td>
       <v-icon
         :icon="
@@ -8,11 +15,6 @@
             ? mdiCheckboxMarkedCircleOutline
             : mdiCloseCircleOutline
         "
-      />
-      <v-btn
-        v-if="!examinerData.validated"
-        :icon="mdiAccountCheck"
-        @click="validateConfirmExaminer"
       />
     </td>
     <td>{{ examinerData.displayName }}</td>
@@ -33,9 +35,6 @@
         :model-value="examinerData.institute"
         @update:model-value="(value) => saveExaminer({ institute: { value } })"
       />
-    </td>
-    <td>
-      <v-btn :icon="mdiDelete" @click="deleteConfirmLecture" />
     </td>
   </tr>
 </template>
@@ -65,7 +64,6 @@ const props = defineProps({
     >,
     required: true,
   },
-  index: { type: Number, required: true },
 });
 const { $toast, $dialog } = useNuxtApp();
 const { t } = useI18n();

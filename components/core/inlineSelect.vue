@@ -7,7 +7,7 @@
     variant="plain"
     :prepend-inner-icon="modelValue ? mdiPencil : mdiPlus"
     @update:model-value="save"
-    @click:prependInner="() => $refs.select.focus()"
+    @click:prepend-inner="() => ($refs.select as HTMLElement).focus()"
   />
 </template>
 

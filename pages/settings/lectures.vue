@@ -23,7 +23,6 @@
           <th>{{ $t("settings.lectures.lectureTable.facultyColumnLabel") }}</th>
           <th>{{ $t("settings.lectures.lectureTable.commentColumnLabel") }}</th>
           <th>{{ $t("settings.lectures.lectureTable.aliasesColumnLabel") }}</th>
-          <th />
         </tr>
       </thead>
       <tbody>
@@ -64,14 +63,12 @@
             />
           </td>
           <td />
-          <td />
         </tr>
         <LectureLine
-          v-for="(lecture, index) in filteredLectures"
+          v-for="lecture in filteredLectures"
           :key="lecture.id"
           :lecture-data="lecture"
           :faculties="faculties"
-          :index="index + 1"
           @update:lecture-data="updateLecture"
           @delete:lecture="deleteLecture"
         />
@@ -88,6 +85,7 @@ import { computed, ref } from "vue";
 import LectureLine from "~/components/lectureOverview/lectureLine.vue";
 import { graphql } from "~/model/generated";
 import { Lecture, Permission } from "~/model/generated/graphql";
+
 definePageMeta({
   access: [Permission.CreateData, Permission.ValidateData],
 });
@@ -179,13 +177,14 @@ const newLectureData = ref<{
   };
   validated: boolean;
 }>(JSON.parse(JSON.stringify(defaultLectureDate)));
-const lectures = computed(() => result.value?.lectures || []);
-const faculties = computed(() => result.value?.faculties || []);
+const lectures = computed(() => result.value?.lectures ?? []);
+const faculties = computed(() => result.value?.faculties ?? []);
 const filteredLectures = computed(
   () =>
     lectures.value.filter((le) =>
       `${le.displayName}, ${le.comment}, ${le.aliases.join(", ")}, ${
-        faculties.value.find((fac) => fac.id == le.faculty.id).displayName
+        faculties.value.find((fac) => fac.id == le.faculty.id)?.displayName ??
+        ""
       }`
         .toLowerCase()
         .includes(lectureFilter.value.toLowerCase())

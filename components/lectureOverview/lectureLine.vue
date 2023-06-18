@@ -1,6 +1,13 @@
 <template>
   <tr>
-    <td>{{ index }}</td>
+    <td>
+      <v-btn :icon="mdiDelete" @click="deleteConfirmLecture" />
+      <v-btn
+        v-if="!lectureData.validated"
+        :icon="mdiCalendarCheck"
+        @click="validateConfirmLecture"
+      />
+    </td>
     <td>
       <v-icon
         :icon="
@@ -8,11 +15,6 @@
             ? mdiCheckboxMarkedCircleOutline
             : mdiCloseCircleOutline
         "
-      />
-      <v-btn
-        v-if="!lectureData.validated"
-        :icon="mdiCalendarCheck"
-        @click="validateConfirmLecture"
       />
     </td>
     <td>
@@ -41,9 +43,6 @@
         :model-value="lectureData.aliases"
         @update:model-value="saveAliases"
       />
-    </td>
-    <td>
-      <v-btn :icon="mdiDelete" @click="deleteConfirmLecture" />
     </td>
   </tr>
 </template>
@@ -75,7 +74,6 @@ const props = defineProps({
     >,
     required: true,
   },
-  index: { type: Number, required: true },
   faculties: {
     type: Object as () => { id: string; displayName: string }[],
     required: true,
