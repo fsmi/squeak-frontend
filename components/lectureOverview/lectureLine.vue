@@ -1,9 +1,13 @@
 <template>
   <tr>
     <td>
-      <v-btn :icon="mdiDelete" @click="deleteConfirmLecture" />
       <v-btn
-        v-if="!lectureData.validated"
+        v-if="$hasPermission(Permission.DeleteData)"
+        :icon="mdiDelete"
+        @click="deleteConfirmLecture"
+      />
+      <v-btn
+        v-if="!lectureData.validated && $hasPermission(Permission.ValidateData)"
         :icon="mdiCalendarCheck"
         @click="validateConfirmLecture"
       />
@@ -62,7 +66,11 @@ import InlineEdit from "~/components/core/inlineEdit.vue";
 import InlineSelect from "~/components/core/inlineSelect.vue";
 import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
-import { Lecture, LectureUpdateInput } from "~/model/generated/graphql";
+import {
+  Lecture,
+  LectureUpdateInput,
+  Permission,
+} from "~/model/generated/graphql";
 import { DeepPick } from "~/utils/DeepPick";
 
 const emit = defineEmits(["update:lectureData", "delete:lecture"]);

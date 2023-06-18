@@ -1,9 +1,15 @@
 <template>
   <tr :key="examinerData.id">
     <td>
-      <v-btn :icon="mdiDelete" @click="deleteConfirmLecture" />
       <v-btn
-        v-if="!examinerData.validated"
+        v-if="$hasPermission(Permission.DeleteData)"
+        :icon="mdiDelete"
+        @click="deleteConfirmLecture"
+      />
+      <v-btn
+        v-if="
+          !examinerData.validated && $hasPermission(Permission.ValidateData)
+        "
         :icon="mdiAccountCheck"
         @click="validateConfirmExaminer"
       />
@@ -52,7 +58,11 @@ import { useI18n } from "vue-i18n";
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
-import { Examiner, ExaminerUpdateInput } from "~/model/generated/graphql";
+import {
+  Examiner,
+  ExaminerUpdateInput,
+  Permission,
+} from "~/model/generated/graphql";
 import { DeepPick } from "~/utils/DeepPick";
 
 const emit = defineEmits(["update:examinerData", "delete:examiner"]);

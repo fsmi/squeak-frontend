@@ -10,6 +10,7 @@
         <tr>
           <th>
             <v-btn
+              v-if="Permission.CreateData"
               :icon="mdiPlaylistPlus"
               @click="() => (isAdding = !isAdding)"
             />
@@ -87,7 +88,7 @@ import { graphql } from "~/model/generated";
 import { Lecture, Permission } from "~/model/generated/graphql";
 
 definePageMeta({
-  access: [Permission.CreateData, Permission.ValidateData],
+  access: [Permission.UpdateData],
 });
 const { $toast } = useNuxtApp();
 const lectureFilter = ref<string>("");
