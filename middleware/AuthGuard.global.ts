@@ -7,6 +7,9 @@ export default defineNuxtRouteMiddleware((to) => {
   const hasAccess = logicPermissionAnd(access, nuxtApp.$auth.hasPermission);
 
   if (!hasAccess) {
-    return navigateTo({ path: nuxtApp.$localePath("/login"), query: { next: to.path } });
+    return navigateTo({
+      path: nuxtApp.$localePath("/login"),
+      query: { next: to.path },
+    });
   }
 });

@@ -169,9 +169,10 @@
       </tr>
       <tr v-if="$hasPermission(Permission.PrintDocuments)">
         <td>{{ $t("cart.donationLabel") }}</td>
-        <td>
+        <td id="donation-input">
           <v-text-field
-            :model-value="$useCart.get().value.donation / 100000"
+            :model-value="($useCart.get().value.donation / 100000).toFixed(2)"
+            variant="plain"
             type="number"
             step="0.1"
             density="compact"
@@ -206,15 +207,22 @@
             density="compact"
             class="mr-2"
           />
-          <v-btn
-            v-if="$hasPermission(Permission.PrintDocuments)"
-            :prepend-icon="mdiPrinter"
-            variant="tonal"
-            color="primary"
-            @click="$useCart.printCart(tagString)"
-          >
-            {{ $t("cart.printButton") }}
-          </v-btn>
+          <v-btn-group v-if="$hasPermission(Permission.PrintDocuments)">
+            <v-btn
+              :prepend-icon="mdiPrinter"
+              color="primary"
+              @click="$useCart.printCart(tagString)"
+            >
+              {{ $t("cart.printButton") }}
+            </v-btn>
+            <v-btn
+              :icon="mdiFloppy"
+              variant="tonal"
+              color="primary"
+              @click="$useCart.saveCart(tagString)"
+            >
+            </v-btn>
+          </v-btn-group>
           <v-btn
             v-else
             :prepend-icon="mdiFloppy"
@@ -246,3 +254,9 @@ const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;
 };
 </script>
+
+<style>
+#donation-input input {
+  text-align: right;
+}
+</style>
