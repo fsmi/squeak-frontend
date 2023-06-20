@@ -1,6 +1,7 @@
 <template>
   <div>
     <v-dialog
+      width="auto"
       v-bind="$attrs"
       @update:model-value="() => emit('update:modelValue', false)"
     >

@@ -75,7 +75,7 @@
     v-slot="{ resolve }"
     v-model="dialogProps.isOpen"
   >
-    <v-card>
+    <v-card max-width="max-content">
       <deposit-selector
         :initial-tag-filter="dialogProps.tagFilter"
         :lecture-ids="dialogProps.lectureIds"

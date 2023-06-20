@@ -1,39 +1,37 @@
 <template>
-  <div>
-    <v-text-field
-      v-model="tagFilter"
-      :label="$t('depositSelector.filterLabel')"
-      clearable
-    />
-    <v-table>
-      <thead>
-        <tr>
-          <th class="text-left">{{ $t("depositSelector.tagColumnLabel") }}</th>
-          <th class="text-left">
-            {{ $t("depositSelector.lecturesColumnLabel") }}
-          </th>
-          <th class="text-left">
-            {{ $t("depositSelector.moneyValueColumnLabel") }}
-          </th>
-          <th class="text-left">{{ $t("depositSelector.dateColumnLabel") }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="deposit in result?.deposits.results"
-          :key="deposit.id"
-          @click="emit('select', deposit.id)"
-        >
-          <td>{{ deposit.tag }}</td>
-          <td>{{ getCombinedNameString(deposit.lectures) }} hi</td>
-          <td>
-            <v-chip> {{ (deposit.value / 100000).toLocaleString() }}€ </v-chip>
-          </td>
-          <td>{{ toCustomLocaleDateString(new Date(deposit.created)) }}</td>
-        </tr>
-      </tbody>
-    </v-table>
-  </div>
+  <v-text-field
+    v-model="tagFilter"
+    :label="$t('depositSelector.filterLabel')"
+    clearable
+  />
+  <v-table>
+    <thead>
+      <tr>
+        <th class="text-left">{{ $t("depositSelector.tagColumnLabel") }}</th>
+        <th class="text-left">
+          {{ $t("depositSelector.lecturesColumnLabel") }}
+        </th>
+        <th class="text-left">
+          {{ $t("depositSelector.moneyValueColumnLabel") }}
+        </th>
+        <th class="text-left">{{ $t("depositSelector.dateColumnLabel") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        v-for="deposit in result?.deposits.results"
+        :key="deposit.id"
+        @click="emit('select', deposit.id)"
+      >
+        <td>{{ deposit.tag }}</td>
+        <td>{{ getCombinedNameString(deposit.lectures) }} hi</td>
+        <td>
+          <v-chip> {{ (deposit.value / 100000).toLocaleString() }}€ </v-chip>
+        </td>
+        <td>{{ toCustomLocaleDateString(new Date(deposit.created)) }}</td>
+      </tr>
+    </tbody>
+  </v-table>
 </template>
 
 <script setup lang="ts">
