@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <NuxtLayout>
     <v-text-field
       v-model="lectureFilter"
       :label="$t('settings.lectures.filterLabel')"
@@ -75,7 +75,7 @@
         />
       </tbody>
     </v-table>
-  </div>
+  </NuxtLayout>
 </template>
 
 <script setup lang="ts">

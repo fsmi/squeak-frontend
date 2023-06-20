@@ -1,57 +1,55 @@
 <template>
-  <div>
-    <v-text-field
-      v-model="orderFilter"
-      variant="outlined"
-      :label="$t('orders.filterLabel')"
-      class="ma-2"
-    />
-    <v-list>
-      <v-list-item
-        v-for="order in orders"
-        :key="order.id"
-        :variant="
-          $useCart?.hasDocument(...order.documents.map((doc) => doc.id))
-            ? 'tonal'
-            : 'text'
-        "
-        class="rounded-lg mb-1"
-      >
-        <v-list-item-title
-          >{{ order.tag }}
-          <v-chip density="compact">
-            {{ toCustomLocaleDateString(new Date(order.created)) }}
-          </v-chip>
-        </v-list-item-title>
-        <v-list-item-subtitle class="text-wrap">
-          {{ getCombinedNameString(order.lectures) }}
-        </v-list-item-subtitle>
-        <template #append>
-          <ClientOnly>
-            <v-btn
-              :disabled="
-                $useCart.hasDocument(...order.documents.map((doc) => doc.id))
-              "
-              :icon="mdiCartPlus"
-              variant="text"
-              @click="() => addOrderToCart(order.id)"
-            />
-            <v-btn
-              :icon="mdiCart"
-              variant="text"
-              @click="() => addOrderToCartOrReplace(order.id)"
-            />
-            <v-btn
-              v-if="$hasPermission(Permission.DeleteOrders)"
-              :icon="mdiDelete"
-              variant="text"
-              @click="() => deleteConfirmOrder(order)"
-            />
-          </ClientOnly>
-        </template>
-      </v-list-item>
-    </v-list>
-  </div>
+  <v-text-field
+    v-model="orderFilter"
+    variant="outlined"
+    :label="$t('orders.filterLabel')"
+    class="ma-2"
+  />
+  <v-list>
+    <v-list-item
+      v-for="order in orders"
+      :key="order.id"
+      :variant="
+        $useCart?.hasDocument(...order.documents.map((doc) => doc.id))
+          ? 'tonal'
+          : 'text'
+      "
+      class="rounded-lg mb-1"
+    >
+      <v-list-item-title
+        >{{ order.tag }}
+        <v-chip density="compact">
+          {{ toCustomLocaleDateString(new Date(order.created)) }}
+        </v-chip>
+      </v-list-item-title>
+      <v-list-item-subtitle class="text-wrap">
+        {{ getCombinedNameString(order.lectures) }}
+      </v-list-item-subtitle>
+      <template #append>
+        <ClientOnly>
+          <v-btn
+            :disabled="
+              $useCart.hasDocument(...order.documents.map((doc) => doc.id))
+            "
+            :icon="mdiCartPlus"
+            variant="text"
+            @click="() => addOrderToCart(order.id)"
+          />
+          <v-btn
+            :icon="mdiCart"
+            variant="text"
+            @click="() => addOrderToCartOrReplace(order.id)"
+          />
+          <v-btn
+            v-if="$hasPermission(Permission.DeleteOrders)"
+            :icon="mdiDelete"
+            variant="text"
+            @click="() => deleteConfirmOrder(order)"
+          />
+        </ClientOnly>
+      </template>
+    </v-list-item>
+  </v-list>
 </template>
 
 <script setup lang="ts">

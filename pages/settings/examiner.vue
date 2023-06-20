@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <NuxtLayout>
     <v-text-field
       v-model="examinerFilter"
       :label="$t('settings.examiners.filterLabel')"
@@ -79,7 +79,7 @@
         />
       </tbody>
     </v-table>
-  </div>
+  </NuxtLayout>
 </template>
 
 <script setup lang="ts">

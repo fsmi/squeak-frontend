@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <NuxtLayout>
     <v-table>
       <thead>
         <tr>
@@ -22,7 +22,7 @@
         :index="index + 1"
       />
     </v-table>
-  </div>
+  </NuxtLayout>
 </template>
 
 <script setup lang="ts">

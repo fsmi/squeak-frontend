@@ -1,9 +1,7 @@
 <template>
-  <v-container fluid>
-    <v-sheet class="pa-1 ma-1">
-      <UploadTable />
-    </v-sheet>
-  </v-container>
+  <NuxtLayout>
+    <UploadTable />
+  </NuxtLayout>
 </template>
 
 <script setup lang="ts">
