@@ -49,7 +49,7 @@ export const priceModule = () => {
 
   const refetchPrices = (
     numDeposits: number,
-    documentIds: Scalars["DocumentId"][],
+    documentIds: Scalars["DocumentId"]["output"][],
     donation: number
   ) =>
     getPriceQuery

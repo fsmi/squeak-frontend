@@ -5,58 +5,60 @@ export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: string;
-  String: string;
-  Boolean: boolean;
-  Int: number;
-  Float: number;
+  ID: { input: string; output: string; }
+  String: { input: string; output: string; }
+  Boolean: { input: boolean; output: boolean; }
+  Int: { input: number; output: number; }
+  Float: { input: number; output: number; }
   /** format: opaque string representation */
-  AccountingPositionId: string;
+  AccountingPositionId: { input: string; output: string; }
   /** format: opaque */
-  Cursor: unknown;
+  Cursor: { input: unknown; output: unknown; }
   /** Date (isoformat) */
-  Date: string;
+  Date: { input: string; output: string; }
   /** Date with time (isoformat) */
-  DateTime: string;
+  DateTime: { input: string; output: string; }
   /** format: opaque string representation */
-  DepositId: string;
+  DepositId: { input: string; output: string; }
   /** format: opaque string representation */
-  DocumentId: string;
+  DocumentId: { input: string; output: string; }
   /** format: opaque string representation */
-  ExaminerId: string;
+  ExaminerId: { input: string; output: string; }
   /** format: opaque string representation */
-  FacultyId: string;
+  FacultyId: { input: string; output: string; }
   /** format: opaque string representation */
-  LectureId: string;
+  LectureId: { input: string; output: string; }
   /**
    * format: Int (signed)
    * unit: Thousandth of a minor currency unit
    */
-  Money: number;
+  Money: { input: number; output: number; }
   /** format: opaque string representation */
-  OrderId: string;
+  OrderId: { input: string; output: string; }
   /** format: opaque string representation */
-  PrinterId: string;
+  PrinterId: { input: string; output: string; }
   /** format: opaque string representation */
-  RequestId: string;
+  RequestId: { input: string; output: string; }
   /** format: (WS|SS) ?(\d{2}|\d{4}) */
-  Semester: string;
+  Semester: { input: string; output: string; }
   /** format: opaque string representation */
-  TransactionId: string;
-  UUID: string;
-  Upload: unknown;
+  TransactionId: { input: string; output: string; }
+  UUID: { input: string; output: string; }
+  Upload: { input: unknown; output: unknown; }
   /** format: opaque string representation */
-  UploadId: string;
+  UploadId: { input: string; output: string; }
   /** format: RFC 3986 URL */
-  Url: string;
+  Url: { input: string; output: string; }
 };
 
 export type AccountingPosition = {
   __typename?: 'AccountingPosition';
-  id: Scalars['AccountingPositionId'];
-  name: Scalars['String'];
+  id: Scalars['AccountingPositionId']['output'];
+  name: Scalars['String']['output'];
 };
 
 export type Actor = {
@@ -71,7 +73,7 @@ export type Config = {
   documents: DocumentsConfig;
   price: PriceConfig;
   printers: Array<Printer>;
-  siteName: Scalars['String'];
+  siteName: Scalars['String']['output'];
 };
 
 export type CreateDepositResult = GeneralError | InvalidIdError | StringTooLargeError | Transaction;
@@ -90,15 +92,15 @@ export type CreatePreviewResult = FileTooLargeError | GeneralError | InvalidIdEr
 export type Credentials = {
   __typename?: 'Credentials';
   permissions: Array<Permission>;
-  token: Scalars['String'];
+  token: Scalars['String']['output'];
   user: User;
 };
 
 export type CurrencyConfig = {
   __typename?: 'CurrencyConfig';
-  code: Scalars['String'];
-  minorDigits: Scalars['Int'];
-  symbol: Scalars['String'];
+  code: Scalars['String']['output'];
+  minorDigits: Scalars['Int']['output'];
+  symbol: Scalars['String']['output'];
 };
 
 /** Different kinds of data that can be referenced in the API. */
@@ -129,21 +131,21 @@ export type DeleteUploadResult = DocumentUpload | GeneralError | InvalidIdError;
 /** A deposit entry for oral exams. */
 export type Deposit = {
   __typename?: 'Deposit';
-  comment?: Maybe<Scalars['String']>;
-  created: Scalars['DateTime'];
-  id: Scalars['DepositId'];
+  comment?: Maybe<Scalars['String']['output']>;
+  created: Scalars['DateTime']['output'];
+  id: Scalars['DepositId']['output'];
   lectures: Array<Lecture>;
   /** The identifier that is entered by the user. */
-  tag: Scalars['String'];
-  value: Scalars['Money'];
+  tag: Scalars['String']['output'];
+  value: Scalars['Money']['output'];
 };
 
 export type DepositCursor = {
   __typename?: 'DepositCursor';
-  cursor?: Maybe<Scalars['Cursor']>;
+  cursor?: Maybe<Scalars['Cursor']['output']>;
   results: Array<Deposit>;
   /** Number of available results (starting with the first result). */
-  totalAvailable: Scalars['Int'];
+  totalAvailable: Scalars['Int']['output'];
 };
 
 /**
@@ -152,24 +154,24 @@ export type DepositCursor = {
  * At least one field must be present.
  */
 export type DepositFilter = {
-  createdAfter?: InputMaybe<Scalars['DateTime']>;
-  createdBefore?: InputMaybe<Scalars['DateTime']>;
+  createdAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  createdBefore?: InputMaybe<Scalars['DateTime']['input']>;
   /** Any deposit where one of its lectures is in this list. */
-  lectureIds?: InputMaybe<Array<Scalars['LectureId']>>;
+  lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
   /** Any deposit where the tag matches the given pattern. */
-  tag?: InputMaybe<Scalars['String']>;
+  tag?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type DepositInput = {
-  comment?: InputMaybe<Scalars['String']>;
-  lectureIds: Array<Scalars['LectureId']>;
-  tag: Scalars['String'];
+  comment?: InputMaybe<Scalars['String']['input']>;
+  lectureIds: Array<Scalars['LectureId']['input']>;
+  tag: Scalars['String']['input'];
 };
 
 export type DepositUpdateInput = {
   comment?: InputMaybe<StringUpdateInput>;
-  lectureIds?: InputMaybe<Array<Scalars['LectureId']>>;
-  tag?: InputMaybe<Scalars['String']>;
+  lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
+  tag?: InputMaybe<Scalars['String']['input']>;
 };
 
 /**
@@ -185,9 +187,9 @@ export type DepositUpdateInput = {
  * examiners and lectures are validated.
  */
 export type Document = {
-  date: Scalars['Date'];
+  date: Scalars['Date']['output'];
   /** Whether the file is publicly downloadable without permissions. */
-  downloadable: Scalars['Boolean'];
+  downloadable: Scalars['Boolean']['output'];
   examiners: Array<Examiner>;
   faculty: Faculty;
   /**
@@ -200,14 +202,14 @@ export type Document = {
    * authentication header as for GQL endpoints in order to gain access to
    * non-downloadable files.
    */
-  file?: Maybe<Scalars['Url']>;
-  id: Scalars['DocumentId'];
-  internalComment?: Maybe<Scalars['String']>;
+  file?: Maybe<Scalars['Url']['output']>;
+  id: Scalars['DocumentId']['output'];
+  internalComment?: Maybe<Scalars['String']['output']>;
   /**
    * Timestamp of last change to the associated file
    * (or the creation of the document, if no file exists).
    */
-  lastUpdated: Scalars['DateTime'];
+  lastUpdated: Scalars['DateTime']['output'];
   lectures: Array<Lecture>;
   /**
    * Metadata of the document. Corresponds to the metadata definition for
@@ -217,38 +219,38 @@ export type Document = {
    */
   metadata: Array<MetadataPair>;
   /** Number of pages of associated file. */
-  numPages?: Maybe<Scalars['Int']>;
+  numPages?: Maybe<Scalars['Int']['output']>;
   /**
    * Link to the original PDF file (i.e., before processing).
    *
    * Note that when accessing the link, the client must include the same
    * authentication header as for GQL endpoints.
    */
-  originalFile?: Maybe<Scalars['Url']>;
+  originalFile?: Maybe<Scalars['Url']['output']>;
   /**
    * If not public, the object is only accessible by
    * users with the necessary permissions.
    */
-  public: Scalars['Boolean'];
-  publicComment?: Maybe<Scalars['String']>;
-  publishedOn?: Maybe<Scalars['Date']>;
+  public: Scalars['Boolean']['output'];
+  publicComment?: Maybe<Scalars['String']['output']>;
+  publishedOn?: Maybe<Scalars['Date']['output']>;
   /** Rating for student-created documents. */
   rating: Rating;
-  semester: Scalars['Semester'];
+  semester: Scalars['Semester']['output'];
   type: DocumentType;
   /**
    * True if all associated lectures and examiners are validated. A
    * document must be validated before it can be published.
    */
-  validated: Scalars['Boolean'];
+  validated: Scalars['Boolean']['output'];
 };
 
 export type DocumentCursor = {
   __typename?: 'DocumentCursor';
-  cursor?: Maybe<Scalars['Cursor']>;
+  cursor?: Maybe<Scalars['Cursor']['output']>;
   results: Array<Document>;
   /** Number of available results (starting with the first result). */
-  totalAvailable: Scalars['Int'];
+  totalAvailable: Scalars['Int']['output'];
 };
 
 /**
@@ -261,15 +263,15 @@ export type DocumentCursor = {
 export type DocumentFilter = {
   documentType?: InputMaybe<Array<DocumentType>>;
   /** Whether the file is publicly downloadable without permissions. */
-  downloadable?: InputMaybe<Scalars['Boolean']>;
-  examAfter?: InputMaybe<Scalars['Date']>;
-  examBefore?: InputMaybe<Scalars['Date']>;
+  downloadable?: InputMaybe<Scalars['Boolean']['input']>;
+  examAfter?: InputMaybe<Scalars['Date']['input']>;
+  examBefore?: InputMaybe<Scalars['Date']['input']>;
   /** Any document where one of its examiners is in this list. */
-  examinerIds?: InputMaybe<Array<Scalars['ExaminerId']>>;
-  faculty?: InputMaybe<Scalars['FacultyId']>;
-  id?: InputMaybe<Scalars['DocumentId']>;
+  examinerIds?: InputMaybe<Array<Scalars['ExaminerId']['input']>>;
+  faculty?: InputMaybe<Scalars['FacultyId']['input']>;
+  id?: InputMaybe<Scalars['DocumentId']['input']>;
   /** Any document where one of its lectures is in this list. */
-  lectureIds?: InputMaybe<Array<Scalars['LectureId']>>;
+  lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
   /**
    * Compares the metadata for the specified key. Note that an error is
    * raised if the provided value is invalid (invalid key or invalid type).
@@ -284,28 +286,28 @@ export type DocumentFilter = {
    */
   metadataGreaterEqual?: InputMaybe<MetadataInputPair>;
   /** Any document where this metadata key is present. */
-  metadataHasKey?: InputMaybe<Scalars['String']>;
+  metadataHasKey?: InputMaybe<Scalars['String']['input']>;
   /**
    * Only applicable to metadata of type: String, Int, Float or Date
    * (see metadataEqual)
    */
   metadataLessEqual?: InputMaybe<MetadataInputPair>;
   /** Any document where this metadata key is not present. */
-  metadataMissesKey?: InputMaybe<Scalars['String']>;
+  metadataMissesKey?: InputMaybe<Scalars['String']['input']>;
   /** Whether the document is publicly visible. */
-  public?: InputMaybe<Scalars['Boolean']>;
-  publishedAfter?: InputMaybe<Scalars['Date']>;
-  publishedBefore?: InputMaybe<Scalars['Date']>;
+  public?: InputMaybe<Scalars['Boolean']['input']>;
+  publishedAfter?: InputMaybe<Scalars['Date']['input']>;
+  publishedBefore?: InputMaybe<Scalars['Date']['input']>;
   rating?: InputMaybe<Array<Rating>>;
   /** Only applied to documents with an associated exam request. */
   requestState?: InputMaybe<Array<RequestState>>;
-  semesterAfter?: InputMaybe<Scalars['Semester']>;
-  semesterBefore?: InputMaybe<Scalars['Semester']>;
+  semesterAfter?: InputMaybe<Scalars['Semester']['input']>;
+  semesterBefore?: InputMaybe<Scalars['Semester']['input']>;
   /**
    * Full text search for documents that contain the provided string. The
    * search includes date, semester, public comments and all metadata.
    */
-  textSearch?: InputMaybe<Scalars['String']>;
+  textSearch?: InputMaybe<Scalars['String']['input']>;
   /** Only applied to documents with an associated upload. */
   uploadState?: InputMaybe<Array<UploadState>>;
   /** Applied to WrittenExams only. */
@@ -318,16 +320,16 @@ export type DocumentFilter = {
  * written exam.
  */
 export type DocumentInput = {
-  date: Scalars['Date'];
-  downloadable: Scalars['Boolean'];
-  examinerIds: Array<Scalars['ExaminerId']>;
-  internalComment?: InputMaybe<Scalars['String']>;
-  lectureIds: Array<Scalars['LectureId']>;
+  date: Scalars['Date']['input'];
+  downloadable: Scalars['Boolean']['input'];
+  examinerIds: Array<Scalars['ExaminerId']['input']>;
+  internalComment?: InputMaybe<Scalars['String']['input']>;
+  lectureIds: Array<Scalars['LectureId']['input']>;
   metadata?: InputMaybe<Array<MetadataInputPair>>;
-  public: Scalars['Boolean'];
-  publicComment?: InputMaybe<Scalars['String']>;
+  public: Scalars['Boolean']['input'];
+  publicComment?: InputMaybe<Scalars['String']['input']>;
   rating: Rating;
-  semester: Scalars['Semester'];
+  semester: Scalars['Semester']['input'];
   type: DocumentType;
   writtenExamData?: InputMaybe<WrittenExamData>;
 };
@@ -346,21 +348,21 @@ export enum DocumentType {
  * used if and only if the type of the document is a written exam.
  */
 export type DocumentUpdateInput = {
-  date?: InputMaybe<Scalars['Date']>;
+  date?: InputMaybe<Scalars['Date']['input']>;
   /**
    * If true, any already existing metadata is deleted when applying the
    * update. Otherwise, only specified keys are updated (default: false).
    */
-  deleteOldMetadata?: InputMaybe<Scalars['Boolean']>;
-  downloadable?: InputMaybe<Scalars['Boolean']>;
-  examinerIds?: InputMaybe<Array<Scalars['ExaminerId']>>;
+  deleteOldMetadata?: InputMaybe<Scalars['Boolean']['input']>;
+  downloadable?: InputMaybe<Scalars['Boolean']['input']>;
+  examinerIds?: InputMaybe<Array<Scalars['ExaminerId']['input']>>;
   internalComment?: InputMaybe<StringUpdateInput>;
-  lectureIds?: InputMaybe<Array<Scalars['LectureId']>>;
+  lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
   metadata?: InputMaybe<Array<MetadataInputPair>>;
-  public?: InputMaybe<Scalars['Boolean']>;
+  public?: InputMaybe<Scalars['Boolean']['input']>;
   publicComment?: InputMaybe<StringUpdateInput>;
   rating?: InputMaybe<Rating>;
-  semester?: InputMaybe<Scalars['Semester']>;
+  semester?: InputMaybe<Scalars['Semester']['input']>;
   type?: InputMaybe<DocumentType>;
   writtenExamData?: InputMaybe<WrittenExamData>;
 };
@@ -376,7 +378,7 @@ export type DocumentUpdateInput = {
  */
 export type DocumentUpload = {
   __typename?: 'DocumentUpload';
-  created: Scalars['DateTime'];
+  created: Scalars['DateTime']['output'];
   /**
    * The associated deposit, or null if none is specified.
    *
@@ -385,17 +387,17 @@ export type DocumentUpload = {
    */
   deposit?: Maybe<Deposit>;
   /** True if a deposit might be returned for this upload. */
-  depositAvailable: Scalars['Boolean'];
+  depositAvailable: Scalars['Boolean']['output'];
   document: Document;
-  id: Scalars['UploadId'];
+  id: Scalars['UploadId']['output'];
   /** True if a reward may be paid out for this upload. */
-  rewardAvailable: Scalars['Boolean'];
+  rewardAvailable: Scalars['Boolean']['output'];
   state: UploadState;
   /**
    * The identifier that is entered by the user,
    * or null if the upload is anonymous.
    */
-  tag?: Maybe<Scalars['String']>;
+  tag?: Maybe<Scalars['String']['output']>;
 };
 
 export type DocumentsConfig = {
@@ -424,7 +426,7 @@ export type DocumentsConfig = {
    * If true, it is allowed to create documents without any metadata
    * although there are required metadata keys for the document type.
    */
-  metadataOptOutAllowed: Scalars['Boolean'];
+  metadataOptOutAllowed: Scalars['Boolean']['output'];
 };
 
 
@@ -449,8 +451,8 @@ export type DocumentsConfigMetadataDefinitionArgs = {
  * this for all queries (instead of e.g. querying `GeneralError`).
  */
 export type Error = {
-  errorCode: Scalars['String'];
-  msg: Scalars['String'];
+  errorCode: Scalars['String']['output'];
+  msg: Scalars['String']['output'];
 };
 
 /**
@@ -462,18 +464,18 @@ export type Error = {
  */
 export type ExamRequest = {
   __typename?: 'ExamRequest';
-  created: Scalars['DateTime'];
+  created: Scalars['DateTime']['output'];
   document: Document;
-  id: Scalars['RequestId'];
+  id: Scalars['RequestId']['output'];
   state: RequestState;
 };
 
 export type ExamRequestCursor = {
   __typename?: 'ExamRequestCursor';
-  cursor?: Maybe<Scalars['Cursor']>;
+  cursor?: Maybe<Scalars['Cursor']['output']>;
   results: Array<ExamRequest>;
   /** Number of available results (starting with the first result). */
-  totalAvailable: Scalars['Int'];
+  totalAvailable: Scalars['Int']['output'];
 };
 
 /**
@@ -484,8 +486,8 @@ export type ExamRequestCursor = {
  * It is possible to filter by document data via the according field.
  */
 export type ExamRequestFilter = {
-  createdAfter?: InputMaybe<Scalars['DateTime']>;
-  createdBefore?: InputMaybe<Scalars['DateTime']>;
+  createdAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  createdBefore?: InputMaybe<Scalars['DateTime']['input']>;
   /** Applies the filter to the associated document of the exam request. */
   document?: InputMaybe<DocumentFilter>;
   state?: InputMaybe<Array<RequestState>>;
@@ -494,48 +496,48 @@ export type ExamRequestFilter = {
 export type Examiner = {
   __typename?: 'Examiner';
   /** Combines prename, surname and institute (if available). */
-  displayName: Scalars['String'];
-  id: Scalars['ExaminerId'];
-  institute?: Maybe<Scalars['String']>;
-  name: Scalars['String'];
-  prename?: Maybe<Scalars['String']>;
-  validated: Scalars['Boolean'];
+  displayName: Scalars['String']['output'];
+  id: Scalars['ExaminerId']['output'];
+  institute?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  prename?: Maybe<Scalars['String']['output']>;
+  validated: Scalars['Boolean']['output'];
 };
 
 export type ExaminerInput = {
-  institute?: InputMaybe<Scalars['String']>;
-  name: Scalars['String'];
-  prename?: InputMaybe<Scalars['String']>;
+  institute?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  prename?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Values that are null are not updated. */
 export type ExaminerUpdateInput = {
   institute?: InputMaybe<StringUpdateInput>;
-  name?: InputMaybe<Scalars['String']>;
+  name?: InputMaybe<Scalars['String']['input']>;
   prename?: InputMaybe<StringUpdateInput>;
 };
 
 /** Represents the faculty where a lecture is located. */
 export type Faculty = {
   __typename?: 'Faculty';
-  displayName: Scalars['String'];
-  id: Scalars['FacultyId'];
+  displayName: Scalars['String']['output'];
+  id: Scalars['FacultyId']['output'];
 };
 
 /** The uploaded file is too large and thus rejected by the server. */
 export type FileTooLargeError = Error & {
   __typename?: 'FileTooLargeError';
-  errorCode: Scalars['String'];
+  errorCode: Scalars['String']['output'];
   /** Maximum allowed file size in kilobytes. */
-  maximumFileSize: Scalars['Int'];
-  msg: Scalars['String'];
+  maximumFileSize: Scalars['Int']['output'];
+  msg: Scalars['String']['output'];
 };
 
 /** General error without specific fields. */
 export type GeneralError = Error & {
   __typename?: 'GeneralError';
-  errorCode: Scalars['String'];
-  msg: Scalars['String'];
+  errorCode: Scalars['String']['output'];
+  msg: Scalars['String']['output'];
 };
 
 /** This error occurs if a provided UUID is not known to the server. */
@@ -546,10 +548,10 @@ export type InvalidIdError = Error & {
    * (e.g. a document).
    */
   dataKind: DataKind;
-  errorCode: Scalars['String'];
+  errorCode: Scalars['String']['output'];
   /** The offending UUID. */
-  invalidId: Scalars['UUID'];
-  msg: Scalars['String'];
+  invalidId: Scalars['UUID']['output'];
+  msg: Scalars['String']['output'];
 };
 
 /**
@@ -560,23 +562,23 @@ export type InvalidIdError = Error & {
  */
 export type Lecture = {
   __typename?: 'Lecture';
-  aliases: Array<Scalars['String']>;
+  aliases: Array<Scalars['String']['output']>;
   /**
    * Returns all document types for which a reward is currently available
    * for this lecture.
    */
   availableRewards: Array<DocumentType>;
-  comment?: Maybe<Scalars['String']>;
-  displayName: Scalars['String'];
+  comment?: Maybe<Scalars['String']['output']>;
+  displayName: Scalars['String']['output'];
   faculty: Faculty;
-  id: Scalars['LectureId'];
-  validated: Scalars['Boolean'];
+  id: Scalars['LectureId']['output'];
+  validated: Scalars['Boolean']['output'];
 };
 
 export type LectureInput = {
-  comment?: InputMaybe<Scalars['String']>;
-  facultyId: Scalars['FacultyId'];
-  name: Scalars['String'];
+  comment?: InputMaybe<Scalars['String']['input']>;
+  facultyId: Scalars['FacultyId']['input'];
+  name: Scalars['String']['input'];
 };
 
 export type LectureResult = GeneralError | InvalidIdError | Lecture | StringTooLargeError;
@@ -584,8 +586,8 @@ export type LectureResult = GeneralError | InvalidIdError | Lecture | StringTooL
 /** Values that are null are not updated. */
 export type LectureUpdateInput = {
   comment?: InputMaybe<StringUpdateInput>;
-  facultyId?: InputMaybe<Scalars['FacultyId']>;
-  name?: InputMaybe<Scalars['String']>;
+  facultyId?: InputMaybe<Scalars['FacultyId']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type LoginResult = Credentials | GeneralError;
@@ -593,9 +595,9 @@ export type LoginResult = Credentials | GeneralError;
 /** Metadata is defined as pairs of keys and associated metadata values. */
 export type MetaDefinition = {
   __typename?: 'MetaDefinition';
-  key: Scalars['String'];
+  key: Scalars['String']['output'];
   /** If true, no value needs to be provided for this key. */
-  optional: Scalars['Boolean'];
+  optional: Scalars['Boolean']['output'];
   /**
    * The type of values associated to this key. Represented as string with a
    * similar syntax as the GraphQL type system uses.
@@ -604,38 +606,38 @@ export type MetaDefinition = {
    * (an empty list/string is considered as if the value is not present).
    * Also, tuples are supported, e.g. (String, Int).
    */
-  type: Scalars['String'];
+  type: Scalars['String']['output'];
 };
 
 /** A metadata value. */
 export type Metadata = {
   /** Returns a JSON representation of the metadata. */
-  json: Scalars['String'];
+  json: Scalars['String']['output'];
 };
 
 export type MetadataBoolean = Metadata & {
   __typename?: 'MetadataBoolean';
-  boolean: Scalars['Boolean'];
+  boolean: Scalars['Boolean']['output'];
   /** Returns a JSON representation of the metadata. */
-  json: Scalars['String'];
+  json: Scalars['String']['output'];
 };
 
 export type MetadataDate = Metadata & {
   __typename?: 'MetadataDate';
-  date: Scalars['Date'];
+  date: Scalars['Date']['output'];
   /** Returns a JSON representation of the metadata. */
-  json: Scalars['String'];
+  json: Scalars['String']['output'];
 };
 
 /** Error that indicates invalid metadata input. */
 export type MetadataError = Error & {
   __typename?: 'MetadataError';
-  errorCode: Scalars['String'];
+  errorCode: Scalars['String']['output'];
   /** Only present if it makes sense for the specific error. */
-  expectedType?: Maybe<Scalars['String']>;
+  expectedType?: Maybe<Scalars['String']['output']>;
   /** The erroneous key. */
-  key: Scalars['String'];
-  msg: Scalars['String'];
+  key: Scalars['String']['output'];
+  msg: Scalars['String']['output'];
 };
 
 /**
@@ -650,52 +652,52 @@ export type MetadataError = Error & {
  * empty strings/lists within another list cause a type error).
  */
 export type MetadataInput = {
-  boolean?: InputMaybe<Scalars['Boolean']>;
-  date?: InputMaybe<Scalars['Date']>;
-  float?: InputMaybe<Scalars['Float']>;
-  int?: InputMaybe<Scalars['Int']>;
+  boolean?: InputMaybe<Scalars['Boolean']['input']>;
+  date?: InputMaybe<Scalars['Date']['input']>;
+  float?: InputMaybe<Scalars['Float']['input']>;
+  int?: InputMaybe<Scalars['Int']['input']>;
   list?: InputMaybe<Array<MetadataInput>>;
-  semester?: InputMaybe<Scalars['Semester']>;
-  string?: InputMaybe<Scalars['String']>;
+  semester?: InputMaybe<Scalars['Semester']['input']>;
+  string?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type MetadataInputPair = {
-  key: Scalars['String'];
+  key: Scalars['String']['input'];
   value: MetadataInput;
 };
 
 export type MetadataInt = Metadata & {
   __typename?: 'MetadataInt';
-  int: Scalars['Int'];
+  int: Scalars['Int']['output'];
   /** Returns a JSON representation of the metadata. */
-  json: Scalars['String'];
+  json: Scalars['String']['output'];
 };
 
 export type MetadataList = Metadata & {
   __typename?: 'MetadataList';
   /** Returns a JSON representation of the metadata. */
-  json: Scalars['String'];
+  json: Scalars['String']['output'];
   values: Array<Metadata>;
 };
 
 export type MetadataPair = {
   __typename?: 'MetadataPair';
-  key: Scalars['String'];
+  key: Scalars['String']['output'];
   value: Metadata;
 };
 
 export type MetadataSemester = Metadata & {
   __typename?: 'MetadataSemester';
   /** Returns a JSON representation of the metadata. */
-  json: Scalars['String'];
-  semester: Scalars['Semester'];
+  json: Scalars['String']['output'];
+  semester: Scalars['Semester']['output'];
 };
 
 export type MetadataString = Metadata & {
   __typename?: 'MetadataString';
   /** Returns a JSON representation of the metadata. */
-  json: Scalars['String'];
-  string: Scalars['String'];
+  json: Scalars['String']['output'];
+  string: Scalars['String']['output'];
 };
 
 export type Mutation = {
@@ -1227,233 +1229,233 @@ export type Mutation = {
 
 
 export type MutationCreateDepositArgs = {
-  accountingPositionId: Scalars['AccountingPositionId'];
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
   data: DepositInput;
 };
 
 
 export type MutationCreateDocumentArgs = {
   data: DocumentInput;
-  file?: InputMaybe<Scalars['Upload']>;
+  file?: InputMaybe<Scalars['Upload']['input']>;
 };
 
 
 export type MutationCreateExamRequestArgs = {
   data: DocumentInput;
-  file?: InputMaybe<Scalars['Upload']>;
+  file?: InputMaybe<Scalars['Upload']['input']>;
   state: RequestState;
 };
 
 
 export type MutationCreateExaminerArgs = {
   data: ExaminerInput;
-  validated?: Scalars['Boolean'];
+  validated?: Scalars['Boolean']['input'];
 };
 
 
 export type MutationCreateLectureArgs = {
   data: LectureInput;
-  validated?: Scalars['Boolean'];
+  validated?: Scalars['Boolean']['input'];
 };
 
 
 export type MutationCreateOrderArgs = {
-  documentIds: Array<Scalars['DocumentId']>;
-  tag?: InputMaybe<Scalars['String']>;
+  documentIds: Array<Scalars['DocumentId']['input']>;
+  tag?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type MutationCreatePreviewArgs = {
   data: RestrictedDocumentInput;
-  file: Scalars['Upload'];
+  file: Scalars['Upload']['input'];
 };
 
 
 export type MutationCreateUnvalidatedExaminerArgs = {
-  institute?: InputMaybe<Scalars['String']>;
-  name: Scalars['String'];
-  prename?: InputMaybe<Scalars['String']>;
+  institute?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  prename?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type MutationCreateUnvalidatedLectureArgs = {
-  facultyId: Scalars['FacultyId'];
-  name: Scalars['String'];
+  facultyId: Scalars['FacultyId']['input'];
+  name: Scalars['String']['input'];
 };
 
 
 export type MutationCreateUploadForDepositArgs = {
   data: RestrictedDocumentInput;
-  depositId: Scalars['DepositId'];
-  file: Scalars['Upload'];
+  depositId: Scalars['DepositId']['input'];
+  file: Scalars['Upload']['input'];
 };
 
 
 export type MutationCreateUploadForTagArgs = {
   data: RestrictedDocumentInput;
-  file: Scalars['Upload'];
-  tag?: InputMaybe<Scalars['String']>;
+  file: Scalars['Upload']['input'];
+  tag?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type MutationDeleteDocumentArgs = {
-  deleteFromOrders?: Scalars['Boolean'];
-  documentId: Scalars['DocumentId'];
+  deleteFromOrders?: Scalars['Boolean']['input'];
+  documentId: Scalars['DocumentId']['input'];
 };
 
 
 export type MutationDeleteExaminerArgs = {
-  examinerId: Scalars['ExaminerId'];
+  examinerId: Scalars['ExaminerId']['input'];
 };
 
 
 export type MutationDeleteLectureArgs = {
-  lectureId: Scalars['LectureId'];
+  lectureId: Scalars['LectureId']['input'];
 };
 
 
 export type MutationDeleteOrderArgs = {
-  orderId: Scalars['OrderId'];
+  orderId: Scalars['OrderId']['input'];
 };
 
 
 export type MutationDeleteUploadArgs = {
-  uploadId: Scalars['UploadId'];
+  uploadId: Scalars['UploadId']['input'];
 };
 
 
 export type MutationLoginArgs = {
-  password: Scalars['String'];
-  username: Scalars['String'];
+  password: Scalars['String']['input'];
+  username: Scalars['String']['input'];
 };
 
 
 export type MutationPayoutRewardArgs = {
-  accountingPositionId: Scalars['AccountingPositionId'];
-  force?: Scalars['Boolean'];
-  uploadId: Scalars['UploadId'];
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  force?: Scalars['Boolean']['input'];
+  uploadId: Scalars['UploadId']['input'];
 };
 
 
 export type MutationPrintDocumentsArgs = {
-  accountingPositionId: Scalars['AccountingPositionId'];
-  deposits: Array<Array<Scalars['LectureId']>>;
-  documentIds: Array<Scalars['DocumentId']>;
-  donation?: Scalars['Money'];
-  printFrontpage?: Scalars['Boolean'];
-  printerId: Scalars['PrinterId'];
-  tag: Scalars['String'];
-  totalPrice: Scalars['Money'];
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  deposits: Array<Array<Scalars['LectureId']['input']>>;
+  documentIds: Array<Scalars['DocumentId']['input']>;
+  donation?: Scalars['Money']['input'];
+  printFrontpage?: Scalars['Boolean']['input'];
+  printerId: Scalars['PrinterId']['input'];
+  tag: Scalars['String']['input'];
+  totalPrice: Scalars['Money']['input'];
 };
 
 
 export type MutationRecordAccountingCorrectionArgs = {
-  accountingPositionId: Scalars['AccountingPositionId'];
-  amount: Scalars['Money'];
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  amount: Scalars['Money']['input'];
 };
 
 
 export type MutationRecordDonationArgs = {
-  accountingPositionId: Scalars['AccountingPositionId'];
-  amount: Scalars['Money'];
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  amount: Scalars['Money']['input'];
 };
 
 
 export type MutationReturnDepositArgs = {
-  accountingPositionId: Scalars['AccountingPositionId'];
-  depositId: Scalars['DepositId'];
-  force?: Scalars['Boolean'];
-  uploadId?: InputMaybe<Scalars['UploadId']>;
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  depositId: Scalars['DepositId']['input'];
+  force?: Scalars['Boolean']['input'];
+  uploadId?: InputMaybe<Scalars['UploadId']['input']>;
 };
 
 
 export type MutationUndoTransactionArgs = {
-  transactionId: Scalars['TransactionId'];
+  transactionId: Scalars['TransactionId']['input'];
 };
 
 
 export type MutationUpdateDepositArgs = {
   data: DepositUpdateInput;
-  depositId: Scalars['DepositId'];
+  depositId: Scalars['DepositId']['input'];
 };
 
 
 export type MutationUpdateDocumentDataArgs = {
   data: DocumentUpdateInput;
-  documentId: Scalars['DocumentId'];
+  documentId: Scalars['DocumentId']['input'];
 };
 
 
 export type MutationUpdateDocumentFileArgs = {
-  documentId: Scalars['DocumentId'];
-  file?: InputMaybe<Scalars['Upload']>;
+  documentId: Scalars['DocumentId']['input'];
+  file?: InputMaybe<Scalars['Upload']['input']>;
 };
 
 
 export type MutationUpdateExamRequestStateArgs = {
-  requestId: Scalars['RequestId'];
+  requestId: Scalars['RequestId']['input'];
   state: RequestState;
 };
 
 
 export type MutationUpdateExaminerArgs = {
   data: ExaminerUpdateInput;
-  examinerId: Scalars['ExaminerId'];
+  examinerId: Scalars['ExaminerId']['input'];
 };
 
 
 export type MutationUpdateLectureArgs = {
   data: LectureUpdateInput;
-  lectureId: Scalars['LectureId'];
+  lectureId: Scalars['LectureId']['input'];
 };
 
 
 export type MutationUpdateLectureAliasesArgs = {
-  aliases: Array<Scalars['String']>;
-  lectureId: Scalars['LectureId'];
-  removeExisting?: Scalars['Boolean'];
+  aliases: Array<Scalars['String']['input']>;
+  lectureId: Scalars['LectureId']['input'];
+  removeExisting?: Scalars['Boolean']['input'];
 };
 
 
 export type MutationUpdateOrderDocumentsArgs = {
-  documentIds: Array<Scalars['DocumentId']>;
-  orderId: Scalars['OrderId'];
+  documentIds: Array<Scalars['DocumentId']['input']>;
+  orderId: Scalars['OrderId']['input'];
 };
 
 
 export type MutationUpdateUploadDataArgs = {
   data?: InputMaybe<RestrictedDocumentUpdateInput>;
-  file?: InputMaybe<Scalars['Upload']>;
-  uploadId: Scalars['UploadId'];
+  file?: InputMaybe<Scalars['Upload']['input']>;
+  uploadId: Scalars['UploadId']['input'];
 };
 
 
 export type MutationUpdateUploadDepositArgs = {
-  depositId: Scalars['DepositId'];
-  uploadId: Scalars['UploadId'];
+  depositId: Scalars['DepositId']['input'];
+  uploadId: Scalars['UploadId']['input'];
 };
 
 
 export type MutationUpdateUploadStateArgs = {
-  public?: InputMaybe<Scalars['Boolean']>;
-  uploadId: Scalars['UploadId'];
+  public?: InputMaybe<Scalars['Boolean']['input']>;
+  uploadId: Scalars['UploadId']['input'];
   uploadInput: UploadStateInput;
 };
 
 
 export type MutationUpdateUploadTagArgs = {
-  tag?: InputMaybe<Scalars['String']>;
-  uploadId: Scalars['UploadId'];
+  tag?: InputMaybe<Scalars['String']['input']>;
+  uploadId: Scalars['UploadId']['input'];
 };
 
 
 export type MutationValidateExaminerArgs = {
-  examinerId: Scalars['ExaminerId'];
+  examinerId: Scalars['ExaminerId']['input'];
 };
 
 
 export type MutationValidateLectureArgs = {
-  lectureId: Scalars['LectureId'];
+  lectureId: Scalars['LectureId']['input'];
 };
 
 /**
@@ -1463,9 +1465,9 @@ export type MutationValidateLectureArgs = {
  */
 export type OralExam = Document & {
   __typename?: 'OralExam';
-  date: Scalars['Date'];
+  date: Scalars['Date']['output'];
   /** Whether the file is publicly downloadable without permissions. */
-  downloadable: Scalars['Boolean'];
+  downloadable: Scalars['Boolean']['output'];
   examiners: Array<Examiner>;
   faculty: Faculty;
   /**
@@ -1478,14 +1480,14 @@ export type OralExam = Document & {
    * authentication header as for GQL endpoints in order to gain access to
    * non-downloadable files.
    */
-  file?: Maybe<Scalars['Url']>;
-  id: Scalars['DocumentId'];
-  internalComment?: Maybe<Scalars['String']>;
+  file?: Maybe<Scalars['Url']['output']>;
+  id: Scalars['DocumentId']['output'];
+  internalComment?: Maybe<Scalars['String']['output']>;
   /**
    * Timestamp of last change to the associated file
    * (or the creation of the document, if no file exists).
    */
-  lastUpdated: Scalars['DateTime'];
+  lastUpdated: Scalars['DateTime']['output'];
   lectures: Array<Lecture>;
   /**
    * Metadata of the document. Corresponds to the metadata definition for
@@ -1495,7 +1497,7 @@ export type OralExam = Document & {
    */
   metadata: Array<MetadataPair>;
   /** Number of pages of associated file. */
-  numPages?: Maybe<Scalars['Int']>;
+  numPages?: Maybe<Scalars['Int']['output']>;
   oralType: OralExamType;
   /**
    * Link to the original PDF file (i.e., before processing).
@@ -1503,23 +1505,23 @@ export type OralExam = Document & {
    * Note that when accessing the link, the client must include the same
    * authentication header as for GQL endpoints.
    */
-  originalFile?: Maybe<Scalars['Url']>;
+  originalFile?: Maybe<Scalars['Url']['output']>;
   /**
    * If not public, the object is only accessible by
    * users with the necessary permissions.
    */
-  public: Scalars['Boolean'];
-  publicComment?: Maybe<Scalars['String']>;
-  publishedOn?: Maybe<Scalars['Date']>;
+  public: Scalars['Boolean']['output'];
+  publicComment?: Maybe<Scalars['String']['output']>;
+  publishedOn?: Maybe<Scalars['Date']['output']>;
   /** Rating for student-created documents. */
   rating: Rating;
-  semester: Scalars['Semester'];
+  semester: Scalars['Semester']['output'];
   type: DocumentType;
   /**
    * True if all associated lectures and examiners are validated. A
    * document must be validated before it can be published.
    */
-  validated: Scalars['Boolean'];
+  validated: Scalars['Boolean']['output'];
 };
 
 export enum OralExamType {
@@ -1540,19 +1542,19 @@ export enum OralExamType {
  */
 export type Order = {
   __typename?: 'Order';
-  created: Scalars['DateTime'];
+  created: Scalars['DateTime']['output'];
   documents: Array<Document>;
   examiners: Array<Examiner>;
-  id: Scalars['OrderId'];
+  id: Scalars['OrderId']['output'];
   /** Timestamp of last change of the selected documents or the state. */
-  lastUpdated: Scalars['DateTime'];
+  lastUpdated: Scalars['DateTime']['output'];
   lectures: Array<Lecture>;
-  numPages: Scalars['Int'];
+  numPages: Scalars['Int']['output'];
   /** The current price for the order. */
   price: Prices;
   state: OrderState;
   /** The identifier that is entered by the user. */
-  tag?: Maybe<Scalars['String']>;
+  tag?: Maybe<Scalars['String']['output']>;
 };
 
 
@@ -1564,16 +1566,16 @@ export type Order = {
  * of the order.
  */
 export type OrderPriceArgs = {
-  donation?: Scalars['Money'];
-  numOralExamDeposits?: Scalars['Int'];
+  donation?: Scalars['Money']['input'];
+  numOralExamDeposits?: Scalars['Int']['input'];
 };
 
 export type OrderCursor = {
   __typename?: 'OrderCursor';
-  cursor?: Maybe<Scalars['Cursor']>;
+  cursor?: Maybe<Scalars['Cursor']['output']>;
   results: Array<Order>;
   /** Number of available results (starting with the first result). */
-  totalAvailable: Scalars['Int'];
+  totalAvailable: Scalars['Int']['output'];
 };
 
 /**
@@ -1582,19 +1584,19 @@ export type OrderCursor = {
  * At least one field must be present.
  */
 export type OrderFilter = {
-  createdAfter?: InputMaybe<Scalars['DateTime']>;
-  createdBefore?: InputMaybe<Scalars['DateTime']>;
+  createdAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  createdBefore?: InputMaybe<Scalars['DateTime']['input']>;
   /** Any order where one of its examiners is in this list. */
-  examinerIds?: InputMaybe<Array<Scalars['ExaminerId']>>;
+  examinerIds?: InputMaybe<Array<Scalars['ExaminerId']['input']>>;
   /** Any order where one of its lectures is in this list. */
-  lectureIds?: InputMaybe<Array<Scalars['LectureId']>>;
+  lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
   state?: InputMaybe<Array<OrderState>>;
   /** Any order where the tag matches the given pattern. */
-  tag?: InputMaybe<Scalars['String']>;
+  tag?: InputMaybe<Scalars['String']['input']>;
   /** Whether the tag is null. */
-  tagIsPresent?: InputMaybe<Scalars['Boolean']>;
-  updatedAfter?: InputMaybe<Scalars['DateTime']>;
-  updatedBefore?: InputMaybe<Scalars['DateTime']>;
+  tagIsPresent?: InputMaybe<Scalars['Boolean']['input']>;
+  updatedAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  updatedBefore?: InputMaybe<Scalars['DateTime']['input']>;
 };
 
 export enum OrderState {
@@ -1644,37 +1646,37 @@ export enum Permission {
 
 export type Preview = {
   __typename?: 'Preview';
-  file: Scalars['Url'];
+  file: Scalars['Url']['output'];
 };
 
 export type PriceConfig = {
   __typename?: 'PriceConfig';
-  perDocument: Scalars['Money'];
+  perDocument: Scalars['Money']['output'];
   /** Price of deposit that is taken for transcripts of oral exams. */
-  perOralExamDeposit: Scalars['Money'];
-  perOrder: Scalars['Money'];
-  perPage: Scalars['Money'];
+  perOralExamDeposit: Scalars['Money']['output'];
+  perOrder: Scalars['Money']['output'];
+  perPage: Scalars['Money']['output'];
   roundingMode: RoundingMode;
   /** We round to a multiple of this value. */
-  roundingTarget: Scalars['Money'];
+  roundingTarget: Scalars['Money']['output'];
 };
 
 /** Returned by print endpoints if the provided price is wrong. */
 export type PriceError = Error & {
   __typename?: 'PriceError';
-  correctPrice: Scalars['Money'];
-  errorCode: Scalars['String'];
-  msg: Scalars['String'];
+  correctPrice: Scalars['Money']['output'];
+  errorCode: Scalars['String']['output'];
+  msg: Scalars['String']['output'];
 };
 
 export type PriceResult = GeneralError | InvalidIdError | Prices;
 
 export type Prices = {
   __typename?: 'Prices';
-  deposits: Scalars['Money'];
-  donation: Scalars['Money'];
-  exams: Scalars['Money'];
-  total: Scalars['Money'];
+  deposits: Scalars['Money']['output'];
+  donation: Scalars['Money']['output'];
+  exams: Scalars['Money']['output'];
+  total: Scalars['Money']['output'];
 };
 
 export type PrintResult = GeneralError | InvalidIdError | PriceError | StringTooLargeError | TransactionList;
@@ -1683,8 +1685,8 @@ export type Printer = {
   __typename?: 'Printer';
   /** Accounting positions that can be used with this printer. */
   accountingPositions: Array<AccountingPosition>;
-  id: Scalars['PrinterId'];
-  name: Scalars['String'];
+  id: Scalars['PrinterId']['output'];
+  name: Scalars['String']['output'];
 };
 
 export type Query = {
@@ -1808,79 +1810,79 @@ export type Query = {
 
 
 export type QueryDepositsArgs = {
-  count?: Scalars['Int'];
-  cursor?: InputMaybe<Scalars['Cursor']>;
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
   filters: Array<DepositFilter>;
 };
 
 
 export type QueryDepositsByIdArgs = {
-  ids: Array<Scalars['DepositId']>;
+  ids: Array<Scalars['DepositId']['input']>;
 };
 
 
 export type QueryDocumentsArgs = {
-  count?: Scalars['Int'];
-  cursor?: InputMaybe<Scalars['Cursor']>;
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
   filters: Array<DocumentFilter>;
 };
 
 
 export type QueryDocumentsByIdArgs = {
-  ids: Array<Scalars['DocumentId']>;
+  ids: Array<Scalars['DocumentId']['input']>;
 };
 
 
 export type QueryExamRequestsArgs = {
-  count?: Scalars['Int'];
-  cursor?: InputMaybe<Scalars['Cursor']>;
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
   filters: Array<ExamRequestFilter>;
 };
 
 
 export type QueryExamRequestsByIdArgs = {
-  ids: Array<Scalars['RequestId']>;
+  ids: Array<Scalars['RequestId']['input']>;
 };
 
 
 export type QueryExaminersArgs = {
-  validated?: InputMaybe<Scalars['Boolean']>;
+  validated?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
 export type QueryLecturesArgs = {
-  validated?: InputMaybe<Scalars['Boolean']>;
+  validated?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
 export type QueryOrdersArgs = {
-  count?: Scalars['Int'];
-  cursor?: InputMaybe<Scalars['Cursor']>;
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
   filters: Array<OrderFilter>;
 };
 
 
 export type QueryOrdersByIdArgs = {
-  ids: Array<Scalars['OrderId']>;
+  ids: Array<Scalars['OrderId']['input']>;
 };
 
 
 export type QueryPriceArgs = {
-  documentIds: Array<Scalars['DocumentId']>;
-  donation?: Scalars['Money'];
-  numOralExamDeposits?: Scalars['Int'];
+  documentIds: Array<Scalars['DocumentId']['input']>;
+  donation?: Scalars['Money']['input'];
+  numOralExamDeposits?: Scalars['Int']['input'];
 };
 
 
 export type QueryUploadsArgs = {
-  count?: Scalars['Int'];
-  cursor?: InputMaybe<Scalars['Cursor']>;
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
   filters: Array<UploadFilter>;
 };
 
 
 export type QueryUploadsByIdArgs = {
-  ids: Array<Scalars['UploadId']>;
+  ids: Array<Scalars['UploadId']['input']>;
 };
 
 /**
@@ -1922,11 +1924,11 @@ export enum RequestState {
  * written exam.
  */
 export type RestrictedDocumentInput = {
-  date: Scalars['Date'];
-  examinerIds: Array<Scalars['ExaminerId']>;
-  lectureIds: Array<Scalars['LectureId']>;
+  date: Scalars['Date']['input'];
+  examinerIds: Array<Scalars['ExaminerId']['input']>;
+  lectureIds: Array<Scalars['LectureId']['input']>;
   metadata?: InputMaybe<Array<MetadataInputPair>>;
-  semester: Scalars['Semester'];
+  semester: Scalars['Semester']['input'];
   type: DocumentType;
   writtenExamData?: InputMaybe<WrittenExamData>;
 };
@@ -1937,16 +1939,16 @@ export type RestrictedDocumentInput = {
  * used if and only if the type of the document is a written exam.
  */
 export type RestrictedDocumentUpdateInput = {
-  date?: InputMaybe<Scalars['Date']>;
+  date?: InputMaybe<Scalars['Date']['input']>;
   /**
    * If true, any already existing metadata is deleted when applying the
    * update. Otherwise, only specified keys are updated (default: false).
    */
-  deleteOldMetadata?: InputMaybe<Scalars['Boolean']>;
-  examinerIds?: InputMaybe<Array<Scalars['ExaminerId']>>;
-  lectureIds?: InputMaybe<Array<Scalars['LectureId']>>;
+  deleteOldMetadata?: InputMaybe<Scalars['Boolean']['input']>;
+  examinerIds?: InputMaybe<Array<Scalars['ExaminerId']['input']>>;
+  lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
   metadata?: InputMaybe<Array<MetadataInputPair>>;
-  semester?: InputMaybe<Scalars['Semester']>;
+  semester?: InputMaybe<Scalars['Semester']['input']>;
   type?: InputMaybe<DocumentType>;
   writtenExamData?: InputMaybe<WrittenExamData>;
 };
@@ -1973,10 +1975,10 @@ export enum SolutionType {
 /** This error occurs if a provided string is longer than allowed. */
 export type StringTooLargeError = Error & {
   __typename?: 'StringTooLargeError';
-  errorCode: Scalars['String'];
+  errorCode: Scalars['String']['output'];
   /** Maximum allowed number of chars for this input. */
-  maximumNumChars: Scalars['Int'];
-  msg: Scalars['String'];
+  maximumNumChars: Scalars['Int']['output'];
+  msg: Scalars['String']['output'];
 };
 
 /**
@@ -1984,7 +1986,7 @@ export type StringTooLargeError = Error & {
  * null, the string is deleted.
  */
 export type StringUpdateInput = {
-  value?: InputMaybe<Scalars['String']>;
+  value?: InputMaybe<Scalars['String']['input']>;
 };
 
 /**
@@ -1995,21 +1997,21 @@ export type StringUpdateInput = {
 export type Transaction = {
   __typename?: 'Transaction';
   /** Tag of the order or deposit that is associated to the transaction. */
-  associatedTag?: Maybe<Scalars['String']>;
-  id: Scalars['TransactionId'];
+  associatedTag?: Maybe<Scalars['String']['output']>;
+  id: Scalars['TransactionId']['output'];
   /**
    * If the transaction is deposit taken/returned, contains the lectures
    * associated to the deposit. This might be useful to distinguish
    * between multiple deposits associated to the same order.
    */
   lectures?: Maybe<Array<Lecture>>;
-  timestamp: Scalars['DateTime'];
+  timestamp: Scalars['DateTime']['output'];
   transactionType: TransactionType;
   /**
    * The monetary value of the transaction. A positive sign represents
    * revenue, a negative sign represents expenditure.
    */
-  value: Scalars['Money'];
+  value: Scalars['Money']['output'];
 };
 
 /**
@@ -2056,10 +2058,10 @@ export type UpdateUploadTagResult = DocumentUpload | GeneralError | InvalidIdErr
 
 export type UploadCursor = {
   __typename?: 'UploadCursor';
-  cursor?: Maybe<Scalars['Cursor']>;
+  cursor?: Maybe<Scalars['Cursor']['output']>;
   results: Array<DocumentUpload>;
   /** Number of available results (starting with the first result). */
-  totalAvailable: Scalars['Int'];
+  totalAvailable: Scalars['Int']['output'];
 };
 
 /**
@@ -2070,17 +2072,17 @@ export type UploadCursor = {
  * It is possible to filter by document data via the according field.
  */
 export type UploadFilter = {
-  createdAfter?: InputMaybe<Scalars['DateTime']>;
-  createdBefore?: InputMaybe<Scalars['DateTime']>;
-  depositAvailable?: InputMaybe<Scalars['Boolean']>;
+  createdAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  createdBefore?: InputMaybe<Scalars['DateTime']['input']>;
+  depositAvailable?: InputMaybe<Scalars['Boolean']['input']>;
   /** Applies the filter to the associated document of the upload. */
   document?: InputMaybe<DocumentFilter>;
-  rewardAvailable?: InputMaybe<Scalars['Boolean']>;
+  rewardAvailable?: InputMaybe<Scalars['Boolean']['input']>;
   state?: InputMaybe<Array<UploadState>>;
   /** Any upload where the tag matches the given pattern. */
-  tag?: InputMaybe<Scalars['String']>;
+  tag?: InputMaybe<Scalars['String']['input']>;
   /** Whether the tag is null. */
-  tagIsPresent?: InputMaybe<Scalars['Boolean']>;
+  tagIsPresent?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type UploadResult = DocumentUpload | FileTooLargeError | GeneralError | InvalidIdError | MetadataError;
@@ -2104,13 +2106,13 @@ export enum UploadState {
  * Values that are null are not updated.
  */
 export type UploadStateInput = {
-  depositAvailable?: InputMaybe<Scalars['Boolean']>;
+  depositAvailable?: InputMaybe<Scalars['Boolean']['input']>;
   /**
    * Warning: Setting rewardAvailable to true might be ignored (i.e., the
    * reward might still not be available) depending on the reward policy of
    * the server.
    */
-  rewardAvailable?: InputMaybe<Scalars['Boolean']>;
+  rewardAvailable?: InputMaybe<Scalars['Boolean']['input']>;
   state?: InputMaybe<UploadState>;
 };
 
@@ -2118,8 +2120,8 @@ export type UploadWithTagResult = DocumentUpload | FileTooLargeError | GeneralEr
 
 export type User = {
   __typename?: 'User';
-  displayName: Scalars['String'];
-  username: Scalars['String'];
+  displayName: Scalars['String']['output'];
+  username: Scalars['String']['output'];
 };
 
 export type ValidateExaminer = Examiner | InvalidIdError;
@@ -2134,9 +2136,9 @@ export type ValidateLecture = InvalidIdError | Lecture;
  */
 export type WrittenExam = Document & {
   __typename?: 'WrittenExam';
-  date: Scalars['Date'];
+  date: Scalars['Date']['output'];
   /** Whether the file is publicly downloadable without permissions. */
-  downloadable: Scalars['Boolean'];
+  downloadable: Scalars['Boolean']['output'];
   examiners: Array<Examiner>;
   faculty: Faculty;
   /**
@@ -2149,14 +2151,14 @@ export type WrittenExam = Document & {
    * authentication header as for GQL endpoints in order to gain access to
    * non-downloadable files.
    */
-  file?: Maybe<Scalars['Url']>;
-  id: Scalars['DocumentId'];
-  internalComment?: Maybe<Scalars['String']>;
+  file?: Maybe<Scalars['Url']['output']>;
+  id: Scalars['DocumentId']['output'];
+  internalComment?: Maybe<Scalars['String']['output']>;
   /**
    * Timestamp of last change to the associated file
    * (or the creation of the document, if no file exists).
    */
-  lastUpdated: Scalars['DateTime'];
+  lastUpdated: Scalars['DateTime']['output'];
   lectures: Array<Lecture>;
   /**
    * Metadata of the document. Corresponds to the metadata definition for
@@ -2166,31 +2168,31 @@ export type WrittenExam = Document & {
    */
   metadata: Array<MetadataPair>;
   /** Number of pages of associated file. */
-  numPages?: Maybe<Scalars['Int']>;
+  numPages?: Maybe<Scalars['Int']['output']>;
   /**
    * Link to the original PDF file (i.e., before processing).
    *
    * Note that when accessing the link, the client must include the same
    * authentication header as for GQL endpoints.
    */
-  originalFile?: Maybe<Scalars['Url']>;
+  originalFile?: Maybe<Scalars['Url']['output']>;
   /**
    * If not public, the object is only accessible by
    * users with the necessary permissions.
    */
-  public: Scalars['Boolean'];
-  publicComment?: Maybe<Scalars['String']>;
-  publishedOn?: Maybe<Scalars['Date']>;
+  public: Scalars['Boolean']['output'];
+  publicComment?: Maybe<Scalars['String']['output']>;
+  publishedOn?: Maybe<Scalars['Date']['output']>;
   /** Rating for student-created documents. */
   rating: Rating;
-  semester: Scalars['Semester'];
+  semester: Scalars['Semester']['output'];
   solution: SolutionType;
   type: DocumentType;
   /**
    * True if all associated lectures and examiners are validated. A
    * document must be validated before it can be published.
    */
-  validated: Scalars['Boolean'];
+  validated: Scalars['Boolean']['output'];
   writtenType: WrittenExamType;
 };
 
@@ -2213,8 +2215,8 @@ export type PrintersAndAccoutingPositionsQueryVariables = Exact<{ [key: string]:
 export type PrintersAndAccoutingPositionsQuery = { __typename?: 'Query', config: { __typename?: 'Config', printers: Array<{ __typename?: 'Printer', id: string, name: string, accountingPositions: Array<{ __typename?: 'AccountingPosition', id: string, name: string }> }> } };
 
 export type GetDepositsQueryVariables = Exact<{
-  tagString?: InputMaybe<Scalars['String']>;
-  lectureIds: Array<Scalars['LectureId']> | Scalars['LectureId'];
+  tagString?: InputMaybe<Scalars['String']['input']>;
+  lectureIds: Array<Scalars['LectureId']['input']> | Scalars['LectureId']['input'];
 }>;
 
 
@@ -2233,7 +2235,7 @@ export type DocumentDataQueryVariables = Exact<{
 export type DocumentDataQuery = { __typename?: 'Query', documents: { __typename?: 'DocumentCursor', results: Array<{ __typename?: 'OralExam', id: string, type: DocumentType, numPages?: number | null, semester: string, rating: Rating, downloadable: boolean, file?: string | null, public: boolean, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string }>, examiners: Array<{ __typename?: 'Examiner', displayName: string }> } | { __typename?: 'WrittenExam', id: string, type: DocumentType, numPages?: number | null, semester: string, rating: Rating, downloadable: boolean, file?: string | null, public: boolean, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string }>, examiners: Array<{ __typename?: 'Examiner', displayName: string }> }> } };
 
 export type UpdateExaminerMutationVariables = Exact<{
-  examinerId: Scalars['ExaminerId'];
+  examinerId: Scalars['ExaminerId']['input'];
   examinerData: ExaminerUpdateInput;
 }>;
 
@@ -2241,21 +2243,21 @@ export type UpdateExaminerMutationVariables = Exact<{
 export type UpdateExaminerMutation = { __typename?: 'Mutation', updateExaminer: { __typename: 'Examiner', id: string, displayName: string, name: string, prename?: string | null, institute?: string | null, validated: boolean } | { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'StringTooLargeError', errorCode: string, msg: string } };
 
 export type ValidateExaminerMutationVariables = Exact<{
-  examinerId: Scalars['ExaminerId'];
+  examinerId: Scalars['ExaminerId']['input'];
 }>;
 
 
 export type ValidateExaminerMutation = { __typename?: 'Mutation', validateExaminer: { __typename: 'Examiner', displayName: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } };
 
 export type DeleteExaminerMutationVariables = Exact<{
-  examinerId: Scalars['ExaminerId'];
+  examinerId: Scalars['ExaminerId']['input'];
 }>;
 
 
 export type DeleteExaminerMutation = { __typename?: 'Mutation', deleteExaminer: { __typename: 'Examiner', id: string, displayName: string } | { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } };
 
 export type UpdateLectureMutationVariables = Exact<{
-  lectureId: Scalars['LectureId'];
+  lectureId: Scalars['LectureId']['input'];
   lectureData: LectureUpdateInput;
 }>;
 
@@ -2263,51 +2265,51 @@ export type UpdateLectureMutationVariables = Exact<{
 export type UpdateLectureMutation = { __typename?: 'Mutation', updateLecture: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Lecture', displayName: string, id: string, aliases: Array<string>, comment?: string | null, validated: boolean, faculty: { __typename?: 'Faculty', id: string } } | { __typename: 'StringTooLargeError', errorCode: string, msg: string } };
 
 export type UpdateAliasesMutationVariables = Exact<{
-  lectureId: Scalars['LectureId'];
-  lectureAliases: Array<Scalars['String']> | Scalars['String'];
+  lectureId: Scalars['LectureId']['input'];
+  lectureAliases: Array<Scalars['String']['input']> | Scalars['String']['input'];
 }>;
 
 
 export type UpdateAliasesMutation = { __typename?: 'Mutation', updateLectureAliases: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Lecture', displayName: string, id: string, aliases: Array<string>, comment?: string | null, validated: boolean, faculty: { __typename?: 'Faculty', id: string } } | { __typename: 'StringTooLargeError', errorCode: string, msg: string } };
 
 export type ValidateLectureMutationVariables = Exact<{
-  lectureId: Scalars['LectureId'];
+  lectureId: Scalars['LectureId']['input'];
 }>;
 
 
 export type ValidateLectureMutation = { __typename?: 'Mutation', validateLecture: { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Lecture', displayName: string } };
 
 export type DeleteLectureMutationVariables = Exact<{
-  lectureId: Scalars['LectureId'];
+  lectureId: Scalars['LectureId']['input'];
 }>;
 
 
 export type DeleteLectureMutation = { __typename?: 'Mutation', deleteLecture: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'Lecture', id: string, displayName: string } };
 
 export type OrdersQueryVariables = Exact<{
-  tagString?: InputMaybe<Scalars['String']>;
+  tagString?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
 export type OrdersQuery = { __typename?: 'Query', orders: { __typename?: 'OrderCursor', results: Array<{ __typename?: 'Order', id: string, tag?: string | null, state: OrderState, created: string, numPages: number, documents: Array<{ __typename?: 'OralExam', id: string, public: boolean, rating: Rating, downloadable: boolean, file?: string | null, type: DocumentType, semester: string, numPages?: number | null, examiners: Array<{ __typename?: 'Examiner', displayName: string }>, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string }> } | { __typename?: 'WrittenExam', id: string, public: boolean, rating: Rating, downloadable: boolean, file?: string | null, type: DocumentType, semester: string, numPages?: number | null, examiners: Array<{ __typename?: 'Examiner', displayName: string }>, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string }> }>, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string }> }> } };
 
 export type DeleteOrderMutationVariables = Exact<{
-  orderId: Scalars['OrderId'];
+  orderId: Scalars['OrderId']['input'];
 }>;
 
 
 export type DeleteOrderMutation = { __typename?: 'Mutation', deleteOrder: { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'Order', id: string, tag?: string | null } };
 
 export type GetUploadDetailBaseDataQueryVariables = Exact<{
-  uploadId: Scalars['UploadId'];
+  uploadId: Scalars['UploadId']['input'];
 }>;
 
 
 export type GetUploadDetailBaseDataQuery = { __typename?: 'Query', uploadsById: Array<{ __typename?: 'DocumentUpload', tag?: string | null, id: string, state: UploadState, created: string, depositAvailable: boolean, rewardAvailable: boolean, deposit?: { __typename?: 'Deposit', id: string } | null, document: { __typename?: 'OralExam', id: string, date: string, numPages?: number | null, type: DocumentType, publicComment?: string | null, rating: Rating, internalComment?: string | null, semester: string, examiners: Array<{ __typename?: 'Examiner', displayName: string, id: string }>, lectures: Array<{ __typename?: 'Lecture', displayName: string, id: string }> } | { __typename?: 'WrittenExam', id: string, date: string, numPages?: number | null, type: DocumentType, publicComment?: string | null, rating: Rating, internalComment?: string | null, semester: string, examiners: Array<{ __typename?: 'Examiner', displayName: string, id: string }>, lectures: Array<{ __typename?: 'Lecture', displayName: string, id: string }> } } | null> };
 
 export type UpdateDocumentMutationVariables = Exact<{
-  uploadId: Scalars['UploadId'];
-  documentId: Scalars['DocumentId'];
+  uploadId: Scalars['UploadId']['input'];
+  documentId: Scalars['DocumentId']['input'];
   data: DocumentUpdateInput;
   state: UploadStateInput;
 }>;
@@ -2316,34 +2318,34 @@ export type UpdateDocumentMutationVariables = Exact<{
 export type UpdateDocumentMutation = { __typename?: 'Mutation', updateDocumentData: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'MetadataError', errorCode: string, msg: string } | { __typename: 'OralExam', id: string, date: string, numPages?: number | null, type: DocumentType, publicComment?: string | null, rating: Rating, internalComment?: string | null, semester: string, examiners: Array<{ __typename?: 'Examiner', displayName: string, id: string }>, lectures: Array<{ __typename?: 'Lecture', displayName: string, id: string }> } | { __typename: 'WrittenExam', id: string, date: string, numPages?: number | null, type: DocumentType, publicComment?: string | null, rating: Rating, internalComment?: string | null, semester: string, examiners: Array<{ __typename?: 'Examiner', displayName: string, id: string }>, lectures: Array<{ __typename?: 'Lecture', displayName: string, id: string }> }, updateUploadState: { __typename: 'DocumentUpload' } | { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } };
 
 export type UploadsQueryVariables = Exact<{
-  tagString?: InputMaybe<Scalars['String']>;
+  tagString?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
 export type UploadsQuery = { __typename?: 'Query', uploads: { __typename?: 'UploadCursor', results: Array<{ __typename?: 'DocumentUpload', id: string, tag?: string | null, created: string, state: UploadState, rewardAvailable: boolean, depositAvailable: boolean, document: { __typename?: 'OralExam', file?: string | null, type: DocumentType, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string }> } | { __typename?: 'WrittenExam', file?: string | null, type: DocumentType, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string }> }, deposit?: { __typename?: 'Deposit', id: string, tag: string, value: number } | null }> } };
 
 export type ReturnDepositMutationVariables = Exact<{
-  accountingPositionId: Scalars['AccountingPositionId'];
-  depositId: Scalars['DepositId'];
-  force: Scalars['Boolean'];
-  uploadId?: InputMaybe<Scalars['UploadId']>;
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  depositId: Scalars['DepositId']['input'];
+  force: Scalars['Boolean']['input'];
+  uploadId?: InputMaybe<Scalars['UploadId']['input']>;
 }>;
 
 
 export type ReturnDepositMutation = { __typename?: 'Mutation', returnDeposit: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Transaction', associatedTag?: string | null, id: string, timestamp: string, transactionType: TransactionType, value: number, lectures?: Array<{ __typename?: 'Lecture', displayName: string }> | null } };
 
 export type PayoutRewardMutationVariables = Exact<{
-  accountingPositionId: Scalars['AccountingPositionId'];
-  uploadId: Scalars['UploadId'];
-  force: Scalars['Boolean'];
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  uploadId: Scalars['UploadId']['input'];
+  force: Scalars['Boolean']['input'];
 }>;
 
 
 export type PayoutRewardMutation = { __typename?: 'Mutation', payoutReward: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Transaction', associatedTag?: string | null, id: string, timestamp: string, transactionType: TransactionType, value: number, lectures?: Array<{ __typename?: 'Lecture', displayName: string }> | null } };
 
 export type LoginMutationVariables = Exact<{
-  username: Scalars['String'];
-  password: Scalars['String'];
+  username: Scalars['String']['input'];
+  password: Scalars['String']['input'];
 }>;
 
 
@@ -2356,7 +2358,7 @@ export type ExaminersQuery = { __typename?: 'Query', examiners: Array<{ __typena
 
 export type CreateExaminerMutationVariables = Exact<{
   data: ExaminerInput;
-  validated: Scalars['Boolean'];
+  validated: Scalars['Boolean']['input'];
 }>;
 
 
@@ -2369,7 +2371,7 @@ export type LecturesQuery = { __typename?: 'Query', lectures: Array<{ __typename
 
 export type CreateLectureMutationVariables = Exact<{
   data: LectureInput;
-  validated: Scalars['Boolean'];
+  validated: Scalars['Boolean']['input'];
 }>;
 
 
@@ -2386,37 +2388,37 @@ export type GetCurrentActorQueryVariables = Exact<{ [key: string]: never; }>;
 export type GetCurrentActorQuery = { __typename: 'Query', me: { __typename?: 'Actor', permissions: Array<Permission>, user?: { __typename?: 'User', displayName: string, username: string } | null } };
 
 export type CreateOrderMutationVariables = Exact<{
-  documentIds: Array<Scalars['DocumentId']> | Scalars['DocumentId'];
-  tag?: InputMaybe<Scalars['String']>;
+  documentIds: Array<Scalars['DocumentId']['input']> | Scalars['DocumentId']['input'];
+  tag?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
 export type CreateOrderMutation = { __typename: 'Mutation', createOrder: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'Order', tag?: string | null, price: { __typename?: 'Prices', total: number } } | { __typename: 'StringTooLargeError', msg: string, errorCode: string } };
 
 export type GetPriceQueryVariables = Exact<{
-  numDeposits: Scalars['Int'];
-  documentIds: Array<Scalars['DocumentId']> | Scalars['DocumentId'];
-  donation: Scalars['Money'];
+  numDeposits: Scalars['Int']['input'];
+  documentIds: Array<Scalars['DocumentId']['input']> | Scalars['DocumentId']['input'];
+  donation: Scalars['Money']['input'];
 }>;
 
 
 export type GetPriceQuery = { __typename?: 'Query', config: { __typename?: 'Config', price: { __typename?: 'PriceConfig', perOralExamDeposit: number } }, price: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'Prices', exams: number, deposits: number, donation: number, total: number } };
 
 export type PrintDocumentsMutationVariables = Exact<{
-  accountingPositionId: Scalars['AccountingPositionId'];
-  deposits: Array<Array<Scalars['LectureId']> | Scalars['LectureId']> | Array<Scalars['LectureId']> | Scalars['LectureId'];
-  documentIds: Array<Scalars['DocumentId']> | Scalars['DocumentId'];
-  printerId: Scalars['PrinterId'];
-  tag: Scalars['String'];
-  donation: Scalars['Money'];
-  totalPrice: Scalars['Money'];
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  deposits: Array<Array<Scalars['LectureId']['input']> | Scalars['LectureId']['input']> | Array<Scalars['LectureId']['input']> | Scalars['LectureId']['input'];
+  documentIds: Array<Scalars['DocumentId']['input']> | Scalars['DocumentId']['input'];
+  printerId: Scalars['PrinterId']['input'];
+  tag: Scalars['String']['input'];
+  donation: Scalars['Money']['input'];
+  totalPrice: Scalars['Money']['input'];
 }>;
 
 
 export type PrintDocumentsMutation = { __typename?: 'Mutation', printDocuments: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'PriceError', msg: string, errorCode: string } | { __typename: 'StringTooLargeError', msg: string, errorCode: string } | { __typename: 'TransactionList', transactions: Array<{ __typename?: 'Transaction', associatedTag?: string | null, id: string, timestamp: string, transactionType: TransactionType, value: number, lectures?: Array<{ __typename?: 'Lecture', displayName: string }> | null }> } };
 
 export type UndoTransactionMutationVariables = Exact<{
-  transactionId: Scalars['TransactionId'];
+  transactionId: Scalars['TransactionId']['input'];
 }>;
 
 

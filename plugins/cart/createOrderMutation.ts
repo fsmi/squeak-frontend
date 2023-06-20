@@ -5,7 +5,7 @@ import { graphql } from "~/model/generated";
 import { Scalars } from "~/model/generated/graphql";
 import { moneyValueToString } from "~/utils/DataParsingService";
 export const createOrder = async (
-  documentIds: Scalars["DocumentId"][],
+  documentIds: Scalars["DocumentId"]["output"][],
   tag: string
 ) => {
   const createOrderMutation = useMutation(

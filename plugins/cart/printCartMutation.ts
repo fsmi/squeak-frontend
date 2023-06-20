@@ -9,7 +9,7 @@ export const printCartWithTag = async (
   tag: string,
   deposits: string[][],
   donation: number,
-  documentIds: Scalars["DocumentId"][],
+  documentIds: Scalars["DocumentId"]["output"][],
   totalPrice: number
 ) => {
   const printCartMutation = useMutation(
