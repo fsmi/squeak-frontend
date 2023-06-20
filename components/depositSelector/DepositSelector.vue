@@ -68,12 +68,12 @@ const { result, refetch } = useQuery(
     }
   `),
   {
-    tagString: tagFilter.value,
+    tagString: tagFilter.value ?? "",
     lectureIds: props.lectureIds,
   }
 );
 
 watch(tagFilter, () =>
-  refetch({ tagString: tagFilter.value, lectureIds: props.lectureIds })
+  refetch({ tagString: tagFilter.value ?? "", lectureIds: props.lectureIds })
 );
 </script>
