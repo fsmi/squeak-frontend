@@ -1,6 +1,6 @@
 <template>
   <NuxtLayout>
-    <UploadTable />
+    <UploadList />
   </NuxtLayout>
 </template>
 

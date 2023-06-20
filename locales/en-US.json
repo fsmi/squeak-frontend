@@ -26,15 +26,7 @@
   "depositReturn": {
     "filterLabel": "Filter uploads",
     "payedOutRewardToastMessage": "The reward for the lecture(s) {lectures} was paid out ({value})",
-    "returnedUploadToastMessage": "The deposit for the lecture(s) {lectures} was paid out ({value})",
-    "uploadTable": {
-      "depositColumnLabel": "Deposit",
-      "enumerationColumnLabel": "#",
-      "lectureColumnLabel": "Lecture(s)",
-      "stateColumnLabel": "State",
-      "tagColumnLabel": "Tag",
-      "uploadDateColumnLabel": "Date"
-    }
+    "returnedUploadToastMessage": "The deposit for the lecture(s) {lectures} was paid out ({value})"
   },
   "depositSelector": {
     "dateColumnLabel": "Date",
@@ -90,7 +82,7 @@
     "loginBtn": "Sign in",
     "logoutBtn": "Sign out",
     "preorderLink": "Pre-orders",
-    "protocolReturnLink": "Submit protocol",
+    "protocolReturnLink": "Return protocol",
     "title": "Exam Shop"
   },
   "orders": {
@@ -218,6 +210,13 @@
       "Donation": "Donation",
       "ExamPrinted": "Exam printed",
       "Reward": "Reward"
+    }
+  },
+  "uploads": {
+    "stateLabels": {
+      "Approved": "Upload approved",
+      "Pending": "Approval pending",
+      "Rejected": "Upload rejected"
     }
   }
 }

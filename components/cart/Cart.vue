@@ -82,14 +82,14 @@
         multiple
         return-object
         @update:model-value="
-          (value) =>
+          (value) =>{
             $useCart.replaceDeposit(
               Object.assign(
                 {},
-                ...value.map((entry) => ({ [entry.value]: entry.title }))
+                ...(value as DepositItemList).map((entry) => ({ [entry.value]: entry.title }))
               ),
               group.deposit
-            )
+            )}
         "
       />
     </v-card>
@@ -238,8 +238,9 @@ import { DocumentType, Permission } from "~/model/generated/graphql";
 import { DocumentGroup } from "~/plugins/cart";
 import { getCombinedIds, moneyValueToString } from "~/utils/DataParsingService";
 
+type DepositItemList = { title: string; value: string }[];
 const tagString = useState<string>(() => "");
-const addDepositValue = useState<{ title: string; value: string }[]>(() => []);
+const addDepositValue = useState<DepositItemList>(() => []);
 
 const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;

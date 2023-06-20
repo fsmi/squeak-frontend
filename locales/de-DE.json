@@ -26,15 +26,7 @@
   "depositReturn": {
     "filterLabel": "Uploadfilter",
     "payedOutRewardToastMessage": "Die Erstprotokollentlohnung für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
-    "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
-    "uploadTable": {
-      "depositColumnLabel": "Pfandeintrag",
-      "enumerationColumnLabel": "#",
-      "lectureColumnLabel": "Prüfung",
-      "stateColumnLabel": "Status",
-      "tagColumnLabel": "Bezeichner",
-      "uploadDateColumnLabel": "Datum"
-    }
+    "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})"
   },
   "depositSelector": {
     "dateColumnLabel": "Datum",
@@ -218,6 +210,13 @@
       "Donation": "Spende",
       "ExamPrinted": "Druck",
       "Reward": "Erstprotokollentlohnung"
+    }
+  },
+  "uploads": {
+    "stateLabels": {
+      "Approved": "Upload akzeptiert",
+      "Pending": "Überprüfung steht aus",
+      "Rejected": "Upload nicht akzeptiert"
     }
   }
 }

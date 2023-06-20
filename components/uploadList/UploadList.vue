@@ -1,55 +1,46 @@
 <template>
-  <div>
-    <v-text-field
-      v-model="uploadFilter"
-      :label="$t('depositReturn.filterLabel')"
-      :disabled="$hasPermission(Permission.QueryDocumentsById)"
-    />
-    <Accounting />
-    <v-table>
-      <thead>
-        <tr>
-          <th>{{ $t("depositReturn.uploadTable.enumerationColumnLabel") }}</th>
-          <th>{{ $t("depositReturn.uploadTable.tagColumnLabel") }}</th>
-          <th>{{ $t("depositReturn.uploadTable.lectureColumnLabel") }}</th>
-          <th>{{ $t("depositReturn.uploadTable.uploadDateColumnLabel") }}</th>
-          <th>{{ $t("depositReturn.uploadTable.stateColumnLabel") }}</th>
-          <th>{{ $t("depositReturn.uploadTable.depositColumnLabel") }}</th>
-          <th />
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(upload, index) in uploads" :key="upload.id">
-          <td>{{ index + 1 }}</td>
-          <td>{{ upload.tag }}</td>
-          <td>
-            <v-icon :icon="DocumentTypeToIcon[upload.document.type]" />
-            {{ getCombinedNameString(upload.document.lectures) }}
-          </td>
-          <td>{{ toCustomLocaleDateString(new Date(upload.created)) }}</td>
-          <td>
-            <v-icon :icon="UploadStateToIcon[upload.state]" />
-          </td>
-          <td>
-            <v-icon :icon="!!upload.deposit ? mdiLink : mdiLinkOff" />
-            <v-chip v-if="upload.deposit">
-              {{ moneyValueToString(upload.deposit.value) }}
-            </v-chip>
-          </td>
-          <td>
-            <div style="display: flex; gap: 0.25em">
-              <v-btn
-                v-if="upload.document.file"
-                :icon="mdiEye"
-                :href="upload.document.file"
-                variant="flat"
-              />
+  <v-text-field
+    v-model="uploadFilter"
+    :label="$t('depositReturn.filterLabel')"
+  />
+  <Accounting />
+  <v-list>
+    <v-list-item
+      v-for="upload in uploads"
+      :key="upload.id"
+      class="rounded-lg mb-1"
+    >
+      <v-list-item-title>
+        <upload-state-icon :upload-state="upload.state" />
+        {{ upload.tag ?? upload.deposit?.tag }}
+        <v-chip density="compact">
+          {{ toCustomLocaleDateString(new Date(upload.created)) }}
+        </v-chip>
 
-              <v-btn
-                :icon="mdiCashRefund"
-                variant="flat"
-                :disabled="!upload.depositAvailable"
-                @click="
+        <v-chip v-if="upload.deposit" density="compact">
+          <v-icon :icon="mdiLink" />
+          {{ moneyValueToString(upload.deposit.value) }}
+        </v-chip>
+      </v-list-item-title>
+      <v-list-item-subtitle class="text-wrap">
+        <ClientOnly>
+          <document-type-icon :document-type="upload.document.type" />
+        </ClientOnly>
+        {{ getCombinedNameString(upload.document.lectures) }}
+      </v-list-item-subtitle>
+      <template #append>
+        <v-btn
+          v-if="upload.document.file"
+          :icon="mdiEye"
+          :href="upload.document.file"
+          variant="flat"
+        />
+
+        <v-btn
+          :icon="mdiCashRefund"
+          variant="flat"
+          :disabled="!upload.depositAvailable"
+          @click="
                     () => {
                       if (upload.deposit) {
                         returnDeposit(upload.deposit.id, upload.id);
@@ -69,57 +60,47 @@
                       }
                     }
                   "
-              />
-              <v-btn
-                :icon="mdiCashPlus"
-                variant="flat"
-                :disabled="!upload.rewardAvailable"
-                @click="payoutReward(upload.id)"
-              />
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </v-table>
-    <await-dialog
-      ref="selectDepositDialog"
-      v-slot="{ resolve }"
-      v-model="dialogProps.isOpen"
-    >
-      <v-card>
-        <deposit-selector
-          :initial-tag-filter="dialogProps.tagFilter"
-          :lecture-ids="dialogProps.lectureIds"
-          @select="(depositId) => resolve(depositId)"
         />
-      </v-card>
-    </await-dialog>
-  </div>
+        <v-btn
+          :icon="mdiCashPlus"
+          variant="flat"
+          :disabled="!upload.rewardAvailable"
+          @click="payoutReward(upload.id)"
+        />
+      </template>
+    </v-list-item>
+  </v-list>
+  <await-dialog
+    ref="selectDepositDialog"
+    v-slot="{ resolve }"
+    v-model="dialogProps.isOpen"
+  >
+    <v-card>
+      <deposit-selector
+        :initial-tag-filter="dialogProps.tagFilter"
+        :lecture-ids="dialogProps.lectureIds"
+        @select="(depositId) => resolve(depositId)"
+      />
+    </v-card>
+  </await-dialog>
 </template>
 
 <script setup lang="ts">
 import { useNuxtApp, useState } from "#app";
-import {
-  mdiCashPlus,
-  mdiCashRefund,
-  mdiEye,
-  mdiLink,
-  mdiLinkOff,
-} from "@mdi/js";
+import { mdiCashPlus, mdiCashRefund, mdiEye, mdiLink } from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import AwaitDialog from "~/components/core/awaitDialog.vue";
 import DepositSelector from "~/components/depositSelector/DepositSelector.vue";
+import DocumentTypeIcon from "~/components/iconsWithTooltip/DocumentTypeIcon.vue";
+import UploadStateIcon from "~/components/iconsWithTooltip/UploadStateIcon.vue";
 import { graphql } from "~/model/generated";
-import { Permission } from "~/model/generated/graphql";
 import {
   getCombinedIds,
   getCombinedNameString,
   moneyValueToString,
 } from "~/utils/DataParsingService";
-import { DocumentTypeToIcon } from "~/utils/DocumentType";
-import { UploadStateToIcon } from "~/utils/UploadState";
 
 const { $toast, $transactions, $useAccounting } = useNuxtApp();
 const { t } = useI18n();
