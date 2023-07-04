@@ -6,6 +6,7 @@
 .output
 .env
 .idea
+.gitea/workflows
 
 node_modules
 dist
