@@ -1522,7 +1522,6 @@ export type OralExam = Document & {
   validated: Scalars['Boolean'];
 };
 
-/** An enumeration. */
 export enum OralExamType {
   Exam = 'EXAM',
   /**
@@ -1598,7 +1597,6 @@ export type OrderFilter = {
   updatedBefore?: InputMaybe<Scalars['DateTime']>;
 };
 
-/** An enumeration. */
 export enum OrderState {
   Paid = 'PAID',
   Pending = 'PENDING',
@@ -1966,7 +1964,6 @@ export enum RoundingMode {
   TowardsZero = 'TOWARDS_ZERO'
 }
 
-/** An enumeration. */
 export enum SolutionType {
   None = 'NONE',
   Official = 'OFFICIAL',
@@ -2205,7 +2202,6 @@ export type WrittenExamData = {
   solutionType: SolutionType;
 };
 
-/** An enumeration. */
 export enum WrittenExamType {
   Exam = 'EXAM',
   Mock = 'MOCK'

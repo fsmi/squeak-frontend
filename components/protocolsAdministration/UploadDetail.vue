@@ -290,7 +290,7 @@ type DisplaySelect = {
 type DisplayEdit = {
   type: "edit";
   format?: string;
-  update: (e: any) => void;
+  update: (value: string) => void;
 };
 type DisplayStyle = DisplayField | DisplaySelect | DisplayEdit;
 type DisplayAttribute = {
@@ -298,7 +298,7 @@ type DisplayAttribute = {
   display: DisplayStyle;
   sm?: number;
   md?: number;
-  get: (value: (typeof uploadData)["value"]) => any;
+  get: (value: (typeof uploadData)["value"]) => unknown;
 };
 const data: DisplayAttribute[] = [
   {
@@ -335,7 +335,7 @@ const data: DisplayAttribute[] = [
     display: {
       type: "edit",
       format: "date",
-      update: <T extends string>(x: T) => updateData({ date: x }),
+      update: (value: string) => updateData({ date: value }),
     },
   },
   {
@@ -353,7 +353,7 @@ const data: DisplayAttribute[] = [
     get: (value) => value.document.semester,
     display: {
       type: "edit",
-      update: <T extends string>(x: T) => updateData({ semester: x }),
+      update: (value: string) => updateData({ semester: value }),
     },
   },
   {
@@ -362,7 +362,7 @@ const data: DisplayAttribute[] = [
     md: 12,
     display: {
       type: "edit",
-      update: (x: string) => updateData({ publicComment: { value: x } }),
+      update: (value: string) => updateData({ publicComment: { value } }),
     },
   },
   {
@@ -371,8 +371,7 @@ const data: DisplayAttribute[] = [
     md: 12,
     display: {
       type: "edit",
-      update: <T extends string>(x: T) =>
-        updateData({ internalComment: { value: x } }),
+      update: (value: string) => updateData({ internalComment: { value } }),
     },
   },
 ];
