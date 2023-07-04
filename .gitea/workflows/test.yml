@@ -29,6 +29,6 @@ jobs:
             node_modules
 
       - name: Install dependencies
-        run: yarn install --forzen-lockfile
+        run: yarn install --frozen-lockfile
       - name: Testing project
         run: yarn verify

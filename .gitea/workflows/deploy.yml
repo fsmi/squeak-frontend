@@ -8,9 +8,17 @@
 name: Deployment
 on:
   push:
-    branches: [release, master]
+    branches:
+      - release
+      - master
     paths-ignore:
       - "**.md"
+  pull_request:
+    types: 
+      - closed
+    branches:
+      - release
+      - master
   workflow_dispatch:
     inputs:
       env:
