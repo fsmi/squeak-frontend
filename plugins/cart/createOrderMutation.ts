@@ -2,10 +2,10 @@ import { useNuxtApp } from "#app";
 import { useMutation } from "@vue/apollo-composable";
 import { toastError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
-import { Scalars } from "~/model/generated/graphql";
+import { CreateOrderMutationVariables } from "~/model/generated/graphql";
 import { moneyValueToString } from "~/utils/DataParsingService";
 export const createOrder = async (
-  documentIds: Scalars["DocumentId"]["output"][],
+  documentIds: CreateOrderMutationVariables["documentIds"],
   tag: string
 ) => {
   const createOrderMutation = useMutation(

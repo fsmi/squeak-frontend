@@ -144,10 +144,7 @@ const deleteConfirmOrder = (order: Pick<Order, "tag" | "id">) => {
     useCatchError(deleteResult, (data) => {
       const deleteData = data.deleteOrder;
       if (deleteData.__typename === "Order") {
-        if (!result.value) return;
-        result.value.orders.results = result.value.orders.results.filter(
-          (order) => order.id !== deleteData.id
-        );
+        refetch({ tagString: orderFilter.value });
         $toast.success(
           t("orders.deletedOrderToastMessage", {
             tag: deleteData.tag,

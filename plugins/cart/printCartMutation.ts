@@ -2,14 +2,14 @@ import { useNuxtApp } from "#app";
 import { useMutation } from "@vue/apollo-composable";
 import { toastError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
-import { Scalars } from "~/model/generated/graphql";
+import { PrintDocumentsMutationVariables } from "~/model/generated/graphql";
 import { moneyValueToString } from "~/utils/DataParsingService";
 
 export const printCartWithTag = async (
   tag: string,
   deposits: string[][],
   donation: number,
-  documentIds: Scalars["DocumentId"]["output"][],
+  documentIds: PrintDocumentsMutationVariables["documentIds"],
   totalPrice: number
 ) => {
   const printCartMutation = useMutation(

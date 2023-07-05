@@ -169,7 +169,7 @@
       </tr>
       <tr v-if="$hasPermission(Permission.PrintDocuments)">
         <td>{{ $t("cart.donationLabel") }}</td>
-        <td id="donation-input">
+        <td>
           <v-text-field
             :model-value="($useCart.get().value.donation / 100000).toFixed(2)"
             variant="plain"
@@ -178,6 +178,7 @@
             density="compact"
             suffix="€"
             hide-details
+            reverse
             @update:model-value="(e) => $useCart.setDonation(e)"
           />
         </td>
@@ -254,9 +255,3 @@ const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;
 };
 </script>
-
-<style>
-#donation-input input {
-  text-align: right;
-}
-</style>
