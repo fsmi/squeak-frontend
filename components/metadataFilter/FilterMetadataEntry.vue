@@ -6,6 +6,7 @@
           :items="Object.entries(ValidFilterOperation)"
           :item-title="(item) => item[1]"
           :model-value="model.operation"
+          density="compact"
           @update:model-value="
             (item) => (model.operation = clone(item))
           "
@@ -17,6 +18,7 @@
           :item-title="(item) => item.key"
           :model-value="model.metadata"
           return-object
+          density="compact"
           @update:model-value="
             (item) => (model.metadata = clone(item))
           "
@@ -29,7 +31,9 @@
             : 4
         "
       >
-        <MetadataAny v-if="!!model.metadata" :metadata="model.metadata" />
+        <MetadataAny 
+          v-if="!!model.metadata" :metadata="model.metadata" 
+        />
       </v-col>
     </v-row>
   </v-container>

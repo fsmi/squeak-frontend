@@ -128,6 +128,12 @@ const props = defineProps({
   },
 });
 
+const emit = defineEmits<{
+  (e: "update:value", filter: DocumentMetadataFilterOperation): void;
+}>();
+
+watch(props.model, () => emit('update:value', props.model))
+
 type DocumentTypeMetadata = {
   [key in DocumentType]?: {
     documentType: DocumentType;

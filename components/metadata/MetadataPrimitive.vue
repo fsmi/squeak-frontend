@@ -4,14 +4,12 @@
     :label="metadata.key"
     variant="outlined"
     :model-value="metadata.value"
-    @update:model-value="(value) => (metadata.value = value)"
   />
   <inline-edit
     v-if="metadata.type === 'Int'"
     :label="metadata.key"
     variant="outlined"
     :model-value="metadata.value"
-    @update:model-value="(value) => (metadata.value = value)"
     type="number"
   />
   <inline-edit
@@ -19,7 +17,6 @@
     :label="metadata.key"
     variant="outlined"
     :model-value="metadata.value"
-    @update:model-value="(value) => (metadata.value = value)"
     type="number"
   />
   <v-switch
@@ -27,7 +24,6 @@
     :label="metadata.key"
     variant="outlined"
     :model-value="metadata.value"
-    @update:model-value="(value) => (metadata.value = value)"
   />
 </template>
 
@@ -40,4 +36,5 @@ const props = defineProps({
     required: true,
   },
 });
+
 </script>

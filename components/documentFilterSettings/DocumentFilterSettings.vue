@@ -124,6 +124,7 @@
             <FilterMetadata
               :document-type="selectedDocTypes"
               :model="selectedMetadataFilter"
+              @update:value="(m) => console.log('update-value', m)"
             />
           </v-expansion-panel-text>
         </v-expansion-panel>

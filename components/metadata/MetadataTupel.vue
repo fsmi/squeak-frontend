@@ -1,7 +1,9 @@
 <template>
   <v-row>
     <v-col v-for="(item, index) in items.value" :key="index">
-      <metadata-any :metadata="item" />
+      <metadata-any 
+        :metadata="item" 
+        />
     </v-col>
   </v-row>
 </template>
