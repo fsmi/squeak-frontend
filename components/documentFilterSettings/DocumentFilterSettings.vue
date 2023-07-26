@@ -122,7 +122,7 @@
           </v-expansion-panel-title>
           <v-expansion-panel-text>
             <FilterMetadata
-              :document-type="[DocumentType.OralExam, DocumentType.OralReexam]"
+              :document-type="selectedDocTypes"
               :model="selectedMetadataFilter"
             />
           </v-expansion-panel-text>

@@ -1,5 +1,7 @@
 <template>
-  <v-card>
+  <v-card
+    v-if="metadatas.common.value.length > 0"
+  >
     <v-card-title>
       COMMON
       <v-btn
@@ -7,16 +9,15 @@
         variant="text"
         style="float: right"
         @click="
-          () => filters.common.push({ operation: ValidFilterOperation.NONE })
+          () => model.common.push({ operation: ValidFilterOperation.NONE })
         "
       />
     </v-card-title>
     <v-expansion-panels
-      v-if="metadatas.common.value.length > 0"
       class="text-left"
       variant="accordion"
     >
-      <v-expansion-panel v-for="(filter, index) in filters.common" :key="index">
+      <v-expansion-panel v-for="(filter, index) in model.common" :key="index">
         <v-expansion-panel-title>
           <template v-slot:actions="{ expanded }">
             <v-btn
@@ -24,7 +25,7 @@
               variant="text"
               @click.capture="
                 () =>
-                  (filters.common = filters.common.filter(
+                  (model.common = model.common.filter(
                     (_, i) => i !== index
                   ))
               "
@@ -47,11 +48,14 @@
       </v-expansion-panel>
     </v-expansion-panels>
   </v-card>
-  <v-card
+  <div
     v-for="([documentType, documentFilters], index) in Object.entries(
-      filters.documents
+      model.documents
     )"
     :key="index"
+  >
+  <v-card
+    v-if="(metadatas.documents[documentType as DocumentType]?.metadata.metadata.value ?? []).length > 0"
     class="mt-4"
   >
     <v-card-title>
@@ -66,7 +70,6 @@
       />
     </v-card-title>
     <v-expansion-panels
-      v-if="(metadatas.documents[documentType as DocumentType]?.metadata.metadata.value ?? []).length > 0"
       variant="accordion"
     >
       <v-expansion-panel
@@ -80,7 +83,7 @@
               variant="text"
               @click.capture="
                 () =>
-                  (filters.common = filters.common.filter(
+                  (model.common = model.common.filter(
                     (_, i) => i !== index
                   ))
               "
@@ -103,6 +106,7 @@
       </v-expansion-panel>
     </v-expansion-panels>
   </v-card>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -124,43 +128,43 @@ const props = defineProps({
   },
 });
 
-const filters: DocumentMetadataFilterOperation = props.model;
-
 type DocumentTypeMetadata = {
   [key in DocumentType]?: {
     documentType: DocumentType;
     metadata: { loading: Ref<boolean>; metadata: Ref<Metadata[]> };
   };
 };
-const metadataStates = props.documentType
-  .map((documentType) => {
-    return {
-      documentType,
-      ...$useMetadata.get(documentType),
-    };
-  })
-  .reduce<DocumentTypeMetadata>((acc, { documentType, loading, metadata }) => {
-    acc[documentType] = {
-      documentType,
-      metadata: {
-        loading,
-        metadata,
-      },
-    };
-    return acc;
-  }, {});
+const metadataStates = computed(() => 
+  props.documentType
+    .map((documentType) => {
+      return {
+        documentType,
+        ...$useMetadata.get(documentType),
+      };
+    })
+    .reduce<DocumentTypeMetadata>((acc, { documentType, loading, metadata }) => {
+      acc[documentType] = {
+        documentType,
+        metadata: {
+          loading,
+          metadata,
+        },
+      };
+      return acc;
+    }, {})
+);
 
 const metadatas = computed(() => {
   const commonMetadata = [];
   let finalMetadata: DocumentTypeMetadata = {};
-  if (Object.entries(metadataStates).length > 1) {
+  if (Object.entries(metadataStates.value).length > 1) {
     for (let [
       _,
       {
         documentType,
         metadata: { loading, metadata },
       },
-    ] of Object.entries(metadataStates)) {
+    ] of Object.entries(metadataStates.value)) {
       finalMetadata[documentType] = {
         documentType,
         metadata: {
@@ -169,7 +173,7 @@ const metadatas = computed(() => {
         },
       };
       for (let data of metadata.value) {
-        const isCommon = Object.values(metadataStates).reduce<boolean>(
+        const isCommon = Object.values(metadataStates.value).reduce<boolean>(
           (acc, { metadata: { metadata: m } }) =>
             acc && !!m.value.find((d) => d.key == data.key),
           true
@@ -185,7 +189,7 @@ const metadatas = computed(() => {
       }
     }
   } else {
-    finalMetadata = metadataStates;
+    finalMetadata = metadataStates.value;
   }
   return {
     common: ref(commonMetadata),
