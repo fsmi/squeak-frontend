@@ -43,68 +43,91 @@
           </v-chip>
         </template>
       </v-autocomplete>
-      <div>
-        <v-chip-group
-          v-model="selectedDocTypes"
-          multiple
-          filter
-          selected-class="text-primary"
-          class="d-inline"
-          @update:model-value="emitFilterValues()"
-        >
-          <v-chip
-            v-for="docType in Object.values(DocumentType)"
-            :key="docType as string"
-            hide-details
-            :text="$t(DocumentTypeToLocalizationId[docType])"
-            :prepend-icon="DocumentTypeToIcon[docType]"
-            :value="docType"
-          />
-        </v-chip-group>
-        <v-chip-group
-          v-model="selectedOtherFilters"
-          multiple
-          filter
-          selected-class="text-primary"
-          class="d-inline"
-          @update:model-value="emitFilterValues()"
-        >
-          <v-chip
-            v-if="$auth.hasPermission(Permission.QueryNonPublicDocuments)"
-            key="hidden"
-            :value="OtherFilters.ShowHidden"
-            hide-details
-            :prepend-icon="mdiEyeOff"
-            :text="
-              $t(
-                'documentSelection.documentFilterSettings.hiddenDocumentsLabel'
-              )
-            "
-          ></v-chip>
-          <v-chip
-            key="downloadable"
-            :value="OtherFilters.OnlyDownloadable"
-            hide-details
-            :prepend-icon="mdiDownload"
-            :text="
-              $t(
-                'documentSelection.documentFilterSettings.downloadableDocumentsLabel'
-              )
-            "
-          />
-          <v-chip
-            key="excellent"
-            :value="OtherFilters.OnlyExcellent"
-            hide-details
-            :prepend-icon="mdiSeal"
-            :text="
-              $t(
-                'documentSelection.documentFilterSettings.ratingExcellentLabel'
-              )
-            "
-          />
-        </v-chip-group>
-      </div>
+      <v-expansion-panels>
+        <v-expansion-panel>
+          <v-expansion-panel-title>
+            <template v-slot:actions="{ expanded }">
+              <v-icon
+                class="dropdownArrow"
+                :icon="mdiChevronUp"
+                :class="expanded ? 'rotate' : ''"
+              />
+            </template>
+            <div>
+              <v-chip-group
+                v-model="selectedDocTypes"
+                multiple
+                filter
+                selected-class="text-primary"
+                class="d-inline"
+                @update:model-value="emitFilterValues()"
+              >
+                <v-chip
+                  v-for="docType in Object.values(DocumentType)"
+                  :key="docType as string"
+                  hide-details
+                  :text="$t(DocumentTypeToLocalizationId[docType])"
+                  :prepend-icon="DocumentTypeToIcon[docType]"
+                  :value="docType"
+                  @click.stop
+                />
+              </v-chip-group>
+              <v-chip-group
+                v-model="selectedOtherFilters"
+                multiple
+                filter
+                selected-class="text-primary"
+                class="d-inline"
+                @update:model-value="emitFilterValues()"
+              >
+                <v-chip
+                  v-if="$auth.hasPermission(Permission.QueryNonPublicDocuments)"
+                  key="hidden"
+                  :value="OtherFilters.ShowHidden"
+                  hide-details
+                  :prepend-icon="mdiEyeOff"
+                  :text="
+                    $t(
+                      'documentSelection.documentFilterSettings.hiddenDocumentsLabel'
+                    )
+                  "
+                  @click.stop
+                ></v-chip>
+                <v-chip
+                  key="downloadable"
+                  :value="OtherFilters.OnlyDownloadable"
+                  hide-details
+                  :prepend-icon="mdiDownload"
+                  :text="
+                    $t(
+                      'documentSelection.documentFilterSettings.downloadableDocumentsLabel'
+                    )
+                  "
+                  @click.stop
+                />
+                <v-chip
+                  key="excellent"
+                  :value="OtherFilters.OnlyExcellent"
+                  hide-details
+                  :prepend-icon="mdiSeal"
+                  :text="
+                    $t(
+                      'documentSelection.documentFilterSettings.ratingExcellentLabel'
+                    )
+                  "
+                  @click.stop
+                />
+              </v-chip-group>
+            </div>
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
+            <FilterMetadata
+              :document-type="[DocumentType.OralExam, DocumentType.OralReexam]"
+              :model="selectedMetadataFilter"
+            />
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+      </v-expansion-panels>
     </v-form>
   </ClientOnly>
 </template>
@@ -112,6 +135,7 @@
 <script setup lang="ts">
 import {
   mdiAccount,
+  mdiChevronUp,
   mdiDownload,
   mdiEyeOff,
   mdiFileDocument,
@@ -135,6 +159,9 @@ import {
   DocumentTypeToIcon,
   DocumentTypeToLocalizationId,
 } from "~/utils/DocumentType";
+import FilterMetadata, {
+  DocumentMetadataFilterOperation,
+} from "../metadataFilter/FilterMetadata.vue";
 
 enum OtherFilters {
   OnlyDownloadable = "OnlyDownloadable",
@@ -203,6 +230,14 @@ const selectedDocTypes: Ref<DocumentType[]> = ref([]);
 const selectedTags: Ref<TagSearchOption[]> = ref([]);
 
 const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
+
+const selectedMetadataFilter = ref<DocumentMetadataFilterOperation>({
+  common: [],
+  documents: {
+    ORAL_EXAM: [],
+    ORAL_REEXAM: [],
+  },
+});
 
 const getIcon = (tag: TagSearchOption) => {
   const iconFromTag: { [tagType in SearchOptionType]: string } = {

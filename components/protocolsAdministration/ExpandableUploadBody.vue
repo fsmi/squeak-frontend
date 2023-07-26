@@ -61,14 +61,3 @@ defineProps({
 });
 const isExpanded = ref<boolean>(false);
 </script>
-
-<style>
-.dropdownArrow {
-  transform: rotate(180deg);
-  transition: all var(--animation-time);
-}
-
-.rotate {
-  transform: rotate(0deg);
-}
-</style>

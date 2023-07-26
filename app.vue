@@ -18,4 +18,13 @@
 html {
   overflow-y: auto;
 }
+
+.dropdownArrow {
+  transform: rotate(180deg);
+  transition: all var(--animation-time);
+}
+
+.rotate {
+  transform: rotate(0deg);
+}
 </style>
