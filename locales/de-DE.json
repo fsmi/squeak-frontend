@@ -77,6 +77,17 @@
     "submitLabel": "Anmelden",
     "usernameLabel": "Benutzername"
   },
+  "metadataFilter": {
+    "common": "Allgemein",
+    "operator": {
+      "eq": "Gleich",
+      "gt": "Größer gleich",
+      "has": "Hat",
+      "lt": "Kleiner gleich",
+      "misses": "Hat nicht",
+      "none": "-"
+    }
+  },
   "navbar": {
     "examSelectionLink": "Prüfungsauswahl",
     "loginBtn": "Anmelden",

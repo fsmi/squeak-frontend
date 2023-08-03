@@ -1,28 +1,44 @@
 import { graphql } from "~/model/generated";
-import { DocumentType } from "~/model/generated/graphql";
+import {
+  DocumentFilter,
+  DocumentType,
+  MetadataInput,
+} from "~/model/generated/graphql";
+
+const metadataQuery = graphql(`
+  query getMetadata($documentType: DocumentType!) {
+    config {
+      documents {
+        metadataDefinition(documentType: $documentType) {
+          key
+          optional
+          type
+          supportsComparison
+        }
+      }
+    }
+  }
+`);
+
+type BasicMetadata = {
+  key: string;
+  supportsComparison: boolean;
+};
 
 export type MetadataString = {
   type: "String";
-  key?: string;
-  optional?: boolean;
   value?: string;
 };
 export type MetadataBool = {
   type: "Boolean";
-  key?: string;
-  optional?: boolean;
   value?: boolean;
 };
 export type MetadataNumber = {
   type: "Float" | "Int";
-  key?: string;
-  optional?: boolean;
   value?: number;
 };
 export type MetadataDate = {
   type: "Date";
-  key?: string;
-  optional?: boolean;
   value?: Date;
 };
 
@@ -33,17 +49,127 @@ export type PrimitiveMetadata =
   | MetadataNumber;
 export type MetadataTupel = {
   type: "Tupel";
-  key?: string;
-  optional?: boolean;
-  value: Metadata[];
+  value: InnerMetadata[];
 };
 export type MetadataList = {
   type: "List";
-  key?: string;
-  optional?: boolean;
-  value: Metadata[];
+  value: InnerMetadata[];
 };
-export type Metadata = PrimitiveMetadata | MetadataTupel | MetadataList;
+export type InnerMetadata = PrimitiveMetadata | MetadataTupel | MetadataList;
+export type Metadata = InnerMetadata & BasicMetadata;
+
+export interface FilterOperation {
+  display: string;
+  needs_data: boolean;
+  toDocumentFilter: (metadata: Metadata) => Result<DocumentFilter, void>;
+}
+
+export const NoFilterOperation: FilterOperation = {
+  display: "none",
+  needs_data: false,
+  toDocumentFilter: () => {
+    return {
+      state: "Error",
+      result: undefined,
+    };
+  },
+};
+
+export const EqualFilterOperation: FilterOperation = {
+  display: "eq",
+  needs_data: true,
+  toDocumentFilter: (metadata) => {
+    if (!!metadata.value) {
+      return {
+        state: "Success",
+        result: {
+          metadataEqual: {
+            key: metadata.key,
+            value: metadataToInput(metadata),
+          },
+        },
+      };
+    } else {
+      return {
+        state: "Error",
+        result: undefined,
+      };
+    }
+  },
+};
+
+export const HasFilterOperation: FilterOperation = {
+  display: "has",
+  needs_data: false,
+  toDocumentFilter: (metadata) => {
+    return {
+      state: "Success",
+      result: {
+        metadataHasKey: metadata.key,
+      },
+    };
+  },
+};
+
+export const MissesFilterOperation: FilterOperation = {
+  display: "misses",
+  needs_data: false,
+  toDocumentFilter: (metadata) => {
+    return {
+      state: "Success",
+      result: {
+        metadataMissesKey: metadata.key,
+      },
+    };
+  },
+};
+
+export const GreaterEqualFilterOperation: FilterOperation = {
+  display: "gt",
+  needs_data: true,
+  toDocumentFilter: (metadata) => {
+    if (!!metadata.value) {
+      return {
+        state: "Success",
+        result: {
+          metadataGreaterEqual: {
+            key: metadata.key,
+            value: metadataToInput(metadata),
+          },
+        },
+      };
+    } else {
+      return {
+        state: "Error",
+        result: undefined,
+      };
+    }
+  },
+};
+
+export const LessEqualFilterOperation: FilterOperation = {
+  display: "lt",
+  needs_data: true,
+  toDocumentFilter: (metadata) => {
+    if (!!metadata.value) {
+      return {
+        state: "Success",
+        result: {
+          metadataLessEqual: {
+            key: metadata.key,
+            value: metadataToInput(metadata),
+          },
+        },
+      };
+    } else {
+      return {
+        state: "Error",
+        result: undefined,
+      };
+    }
+  },
+};
+
 export type Result<Success, Error> =
   | {
       state: "Success";
@@ -94,17 +220,16 @@ function parseMetadataTupel(
   metadata: string
 ): Result<[string, MetadataTupel], string> {
   let data = metadata.substring(1);
-  let tupel = [];
+  const tupel = [];
   while (data[0] !== ")") {
-    let result = parseMetadata(data);
+    const result = parseMetadata(data);
     if (result.state === "Error") {
-      console.log(metadata);
       return {
         result: metadata,
         state: result.state,
       };
     }
-    let [_data, type] = result.result;
+    const [_data, type] = result.result;
     if (_data[0] === ",") {
       data = _data.substring(1);
     } else {
@@ -129,17 +254,16 @@ function parseMetadataList(
   metadata: string
 ): Result<[string, MetadataList], string> {
   let data = metadata.substring(1);
-  let list = [];
+  const list = [];
   while (data[0] !== "]") {
-    let result = parseMetadata(data);
+    const result = parseMetadata(data);
     if (result.state === "Error") {
-      console.log(metadata);
       return {
         result: metadata,
         state: result.state,
       };
     }
-    let [_data, type] = result.result;
+    const [_data, type] = result.result;
     if (_data[0] === ",") {
       data = _data.substring(1);
     } else {
@@ -160,7 +284,9 @@ function parseMetadataList(
   };
 }
 
-function parseMetadata(metadata: string): Result<[string, Metadata], string> {
+function parseMetadata(
+  metadata: string
+): Result<[string, InnerMetadata], string> {
   let parse;
   if (metadata[0] === "(") {
     parse = parseMetadataTupel;
@@ -172,33 +298,25 @@ function parseMetadata(metadata: string): Result<[string, Metadata], string> {
   return parse(metadata);
 }
 
-function parse(metadata: string): Result<Metadata, string> {
-  let result = parseMetadata(metadata.replaceAll(/\s/g, ""));
+function parse(metadata: string): Result<InnerMetadata, string> {
+  const result = parseMetadata(metadata.replaceAll(/\s/g, ""));
   if (result.state === "Error") {
     return result;
   }
-  let [, type] = result.result;
+  const [, type] = result.result;
   return {
     state: result.state,
     result: type,
   };
 }
 
-export type GroupedMetadata = { [key in Metadata["type"]]?: Metadata[] };
+function metadataToInput(metadata: Metadata): MetadataInput {
+  return {
+    [metadata.type.toLowerCase()]: metadata.value,
+  };
+}
 
-const metadataQuery = graphql(`
-  query getMetadata($documentType: DocumentType!) {
-    config {
-      documents {
-        metadataDefinition(documentType: $documentType) {
-          key
-          optional
-          type
-        }
-      }
-    }
-  }
-`);
+export type GroupedMetadata = { [key in Metadata["type"]]?: Metadata[] };
 
 function fetchAndParseMetadata(documentType: DocumentType): {
   loading: Ref<boolean>;
@@ -207,23 +325,12 @@ function fetchAndParseMetadata(documentType: DocumentType): {
   const { result, loading } = useQuery(metadataQuery, { documentType });
   const metadata = computed<Metadata[]>(() => {
     const metadata = result.value?.config.documents.metadataDefinition ?? [];
-    metadata.push({
-      __typename: "MetaDefinition",
-      key: "course_list",
-      optional: true,
-      type: "[(String,String,Int,String)]",
-    });
-    metadata.push({
-      __typename: "MetaDefinition",
-      key: "Test",
-      optional: true,
-      type: "[([Int,String],String,[Int,Int])]",
-    });
     const data: Metadata[] = metadata
       .map((data) => {
         return {
           key: data.key,
           optional: data.optional,
+          supportsComparison: data.supportsComparison,
           parsed: parse(data.type),
         };
       })
@@ -234,11 +341,12 @@ function fetchAndParseMetadata(documentType: DocumentType): {
         return data;
       })
       .filter((data) => data.parsed.state === "Success")
-      .map(({ key, optional, parsed }) => {
+      .map(({ key, optional, parsed, supportsComparison }) => {
         return {
           key,
           optional,
-          ...(parsed.result as Metadata),
+          supportsComparison,
+          ...(parsed.result as InnerMetadata),
         };
       });
     return data;
@@ -247,30 +355,6 @@ function fetchAndParseMetadata(documentType: DocumentType): {
     loading,
     metadata,
   };
-}
-
-class MetadataVisitor {
-  visit(data: Metadata) {
-    switch (data.type) {
-      case "List":
-        this.visitMetadataList(data);
-        break;
-      case "Tupel":
-        this.visitMetadataTuple(data);
-        break;
-      default:
-        this.visitMetadataPrimitive(data);
-        break;
-    }
-  }
-
-  visitMetadataList(list: MetadataList) {
-    list.value.forEach((data) => this.visit(data));
-  }
-  visitMetadataTuple(list: MetadataTupel) {
-    list.value.forEach((data) => this.visit(data));
-  }
-  visitMetadataPrimitive(list: Metadata) {}
 }
 
 export default defineNuxtPlugin(() => {
@@ -296,7 +380,6 @@ export default defineNuxtPlugin(() => {
           };
         },
       },
-      count: (metadata: Metadata) => {},
     },
   };
 });

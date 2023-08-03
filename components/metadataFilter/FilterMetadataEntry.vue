@@ -3,12 +3,18 @@
     <v-row>
       <v-col :md="4">
         <v-select
-          :items="Object.entries(ValidFilterOperation)"
-          :item-title="(item) => item[1]"
-          :model-value="model.operation"
+          :items="
+            filterOperation.metadata?.supportsComparison ?? false
+              ? ExtendedFilterOperation
+              : NormalFilterOperation
+          "
+          :item-title="(item) => $t(`metadataFilter.operator.${item.display}`)"
+          :model-value="filterOperation.operation"
+          return-object
           density="compact"
           @update:model-value="
-            (item) => (model.operation = clone(item))
+            filterOperation.operation = $event;
+            updateEvent();
           "
         />
       </v-col>
@@ -16,23 +22,32 @@
         <v-select
           :items="metadatas"
           :item-title="(item) => item.key"
-          :model-value="model.metadata"
+          :model-value="filterOperation.metadata"
           return-object
           density="compact"
           @update:model-value="
-            (item) => (model.metadata = clone(item))
+            filterOperation.metadata = $event;
+            updateEvent();
           "
         />
       </v-col>
       <v-col
         :md="
-          model.metadata?.type === 'List' || model.metadata?.type === 'Tupel'
+          filterOperation.metadata?.type === 'List' ||
+          filterOperation.metadata?.type === 'Tupel'
             ? 12
             : 4
         "
       >
-        <MetadataAny 
-          v-if="!!model.metadata" :metadata="model.metadata" 
+        <MetadataAny
+          v-if="
+            !!filterOperation.metadata && filterOperation.operation.needs_data
+          "
+          :metadata="filterOperation.metadata"
+          @update="
+            filterOperation.metadata.value = $event.value;
+            updateEvent();
+          "
         />
       </v-col>
     </v-row>
@@ -40,21 +55,38 @@
 </template>
 
 <script setup lang="ts">
-import { Metadata } from "~/plugins/metadata";
+import { Metadata, NoFilterOperation } from "~/plugins/metadata";
 import {
+  ExtendedFilterOperation,
   MetadataFilterOperation,
-  ValidFilterOperation,
+  NormalFilterOperation,
 } from "./FilterMetadata.vue";
-import clone from "nanoclone";
 
 const props = defineProps({
   metadatas: {
     type: Object as () => Metadata[],
     required: true,
   },
-  model: {
+  value: {
     type: Object as () => MetadataFilterOperation,
-    required: true,
+    default: undefined,
+    required: false,
   },
 });
+
+const emit = defineEmits<{
+  (event: "update", data: MetadataFilterOperation): void;
+}>();
+let filterOperation: Ref<MetadataFilterOperation> = ref(
+  props.value ?? { operation: NoFilterOperation }
+);
+
+const updateEvent = () => {
+  if (
+    !!filterOperation.value.metadata &&
+    filterOperation.value.operation !== NoFilterOperation
+  ) {
+    emit("update", filterOperation.value);
+  }
+};
 </script>

@@ -46,8 +46,9 @@
       <v-expansion-panels>
         <v-expansion-panel>
           <v-expansion-panel-title>
-            <template v-slot:actions="{ expanded }">
+            <template #actions="{ expanded }">
               <v-icon
+                v-if="selectedDocTypes.length > 0"
                 class="dropdownArrow"
                 :icon="mdiChevronUp"
                 :class="expanded ? 'rotate' : ''"
@@ -64,7 +65,7 @@
               >
                 <v-chip
                   v-for="docType in Object.values(DocumentType)"
-                  :key="docType as string"
+                  :key="(docType as string)"
                   hide-details
                   :text="$t(DocumentTypeToLocalizationId[docType])"
                   :prepend-icon="DocumentTypeToIcon[docType]"
@@ -120,11 +121,14 @@
               </v-chip-group>
             </div>
           </v-expansion-panel-title>
-          <v-expansion-panel-text>
+          <v-expansion-panel-text v-if="selectedDocTypes.length > 0">
             <FilterMetadata
-              :document-type="selectedDocTypes"
-              :model="selectedMetadataFilter"
-              @update:value="(m) => console.log('update-value', m)"
+              :document-types="selectedDocTypes"
+              :filters="selectedMetadataFilter"
+              @update="
+                selectedMetadataFilter = $event;
+                emitFilterValues();
+              "
             />
           </v-expansion-panel-text>
         </v-expansion-panel>
@@ -161,7 +165,8 @@ import {
   DocumentTypeToLocalizationId,
 } from "~/utils/DocumentType";
 import FilterMetadata, {
-  DocumentMetadataFilterOperation,
+  MetadataFilterOperation,
+  type DocumentMetadataFilterOperation,
 } from "../metadataFilter/FilterMetadata.vue";
 
 enum OtherFilters {
@@ -220,6 +225,14 @@ const emitFilterValues = () => {
   if (selectedOtherFilters.value.includes(OtherFilters.OnlyExcellent)) {
     result.push({ rating: [Rating.Excellent] });
   }
+  if (!!selectedMetadataFilter.value) {
+    const metadataFilter = metadataToDocumentFilter(
+      selectedMetadataFilter.value
+    );
+    if (metadataFilter.length > 0) {
+      result.push(...metadataFilter);
+    }
+  }
   emit("filterOptions", result);
 };
 
@@ -232,13 +245,9 @@ const selectedTags: Ref<TagSearchOption[]> = ref([]);
 
 const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
 
-const selectedMetadataFilter = ref<DocumentMetadataFilterOperation>({
-  common: [],
-  documents: {
-    ORAL_EXAM: [],
-    ORAL_REEXAM: [],
-  },
-});
+const selectedMetadataFilter = ref<DocumentMetadataFilterOperation | undefined>(
+  undefined
+);
 
 const getIcon = (tag: TagSearchOption) => {
   const iconFromTag: { [tagType in SearchOptionType]: string } = {
@@ -254,5 +263,41 @@ const getColor = (tag: TagSearchOption) => {
     [SearchOptionType.Examiner]: "secondary",
   };
   return colorFromTag[tag.type];
+};
+
+function isValidMetadataFilterOperation(
+  op: MetadataFilterOperation
+): op is Required<MetadataFilterOperation> {
+  return !!op.metadata;
+}
+const metadataFilterToDocumentFilter: (
+  filters: MetadataFilterOperation[]
+) => DocumentFilter[] = (filters) => {
+  return filters
+    .filter(isValidMetadataFilterOperation)
+    .map(({ operation, metadata }) => operation.toDocumentFilter(metadata))
+    .filter((result) => result.state === "Success")
+    .map((result) => result.result as DocumentFilter);
+};
+
+const metadataToDocumentFilter: (
+  metadata: DocumentMetadataFilterOperation
+) => DocumentFilter[] = (metadata) => {
+  let commonFilters = metadataFilterToDocumentFilter(metadata.common);
+  let filters = Object.entries(metadata.documents).flatMap(
+    ([document, value]) => {
+      let filters = metadataFilterToDocumentFilter(value);
+      return filters;
+    }
+  );
+  filters.push(...commonFilters);
+  return filters;
+};
+</script>
+
+<script lang="ts">
+export type DocumentFilterByType = {
+  type: DocumentType;
+  filters: DocumentFilter[];
 };
 </script>

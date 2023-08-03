@@ -1,40 +1,38 @@
 <template>
-  <inline-edit
+  <metadata-string
     v-if="metadata.type === 'String'"
-    :label="metadata.key"
-    variant="outlined"
-    :model-value="metadata.value"
+    :label="label"
+    :metadata="metadata"
+    @update="emit('update', $event)"
   />
-  <inline-edit
-    v-if="metadata.type === 'Int'"
-    :label="metadata.key"
-    variant="outlined"
-    :model-value="metadata.value"
-    type="number"
+  <metadata-number
+    v-if="metadata.type === 'Int' || metadata.type === 'Float'"
+    :label="label"
+    :metadata="metadata"
+    @update="emit('update', $event)"
   />
-  <inline-edit
-    v-if="metadata.type === 'Float'"
-    :label="metadata.key"
-    variant="outlined"
-    :model-value="metadata.value"
-    type="number"
-  />
-  <v-switch
+  <metadata-boolean
     v-else-if="metadata.type === 'Boolean'"
-    :label="metadata.key"
-    variant="outlined"
-    :model-value="metadata.value"
+    :label="label"
+    :metadata="metadata"
+    @update="emit('update', $event)"
   />
 </template>
 
 <script setup lang="ts">
-import inlineEdit from "~/components/core/inlineEdit.vue";
 import { PrimitiveMetadata } from "~/plugins/metadata";
 const props = defineProps({
   metadata: {
     type: Object as () => PrimitiveMetadata,
     required: true,
   },
+  label: {
+    type: Object as () => string,
+    default: undefined,
+    required: false,
+  },
 });
-
+const emit = defineEmits<{
+  (event: "update", data: Required<typeof props.metadata>): void;
+}>();
 </script>

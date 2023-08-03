@@ -1,138 +1,115 @@
 <template>
-  <v-card
-    v-if="metadatas.common.value.length > 0"
-  >
-    <v-card-title>
-      COMMON
-      <v-btn
-        :icon="mdiPlus"
-        variant="text"
-        style="float: right"
-        @click="
-          () => model.common.push({ operation: ValidFilterOperation.NONE })
-        "
-      />
-    </v-card-title>
-    <v-expansion-panels
-      class="text-left"
-      variant="accordion"
-    >
-      <v-expansion-panel v-for="(filter, index) in model.common" :key="index">
-        <v-expansion-panel-title>
-          <template v-slot:actions="{ expanded }">
-            <v-btn
-              :icon="mdiDelete"
-              variant="text"
-              @click.capture="
-                () =>
-                  (model.common = model.common.filter(
-                    (_, i) => i !== index
-                  ))
-              "
-            />
-            <v-btn
-              class="dropdownArrow"
-              :icon="mdiChevronUp"
-              :class="expanded ? 'rotate' : ''"
-              variant="text"
-            />
-          </template>
-          {{ `${filter.operation} ${filter.metadata?.key}` }}
-        </v-expansion-panel-title>
-        <v-expansion-panel-text>
-          <FilterMetadataEntry
-            :metadatas="metadatas.common.value"
-            :model="filter"
-          />
-        </v-expansion-panel-text>
-      </v-expansion-panel>
-    </v-expansion-panels>
-  </v-card>
   <div
-    v-for="([documentType, documentFilters], index) in Object.entries(
-      model.documents
-    )"
+    v-for="(
+      [documentType, metadata, documentFilter], index
+    ) in filterCategories"
     :key="index"
   >
-  <v-card
-    v-if="(metadatas.documents[documentType as DocumentType]?.metadata.metadata.value ?? []).length > 0"
-    class="mt-4"
-  >
-    <v-card-title>
-      {{ $t(DocumentTypeToLocalizationId[documentType as DocumentType]) }}
-      <v-btn
-        :icon="mdiPlus"
-        variant="text"
-        style="float: right"
-        @click="
-          () => documentFilters.push({ operation: ValidFilterOperation.NONE })
-        "
-      />
-    </v-card-title>
-    <v-expansion-panels
-      variant="accordion"
-    >
-      <v-expansion-panel
-        v-for="(filter, index) in documentFilters"
-        :key="index"
-      >
-        <v-expansion-panel-title>
-          <template v-slot:actions="{ expanded }">
-            <v-btn
-              :icon="mdiDelete"
-              variant="text"
-              @click.capture="
-                () =>
-                  (model.common = model.common.filter(
-                    (_, i) => i !== index
-                  ))
+    <v-card v-if="metadata.length > 0" class="mt-4">
+      <v-card-title>
+        {{
+          $t(
+            !!documentType
+              ? DocumentTypeToLocalizationId[documentType]
+              : "metadataFilter.common"
+          )
+        }}
+        <v-btn
+          :icon="mdiPlus"
+          variant="text"
+          style="float: right"
+          @click="documentFilter.push({ operation: NoFilterOperation })"
+        />
+      </v-card-title>
+      <v-expansion-panels variant="accordion">
+        <v-expansion-panel
+          v-for="(filter, filterIndex) in documentFilter"
+          :key="filterIndex"
+        >
+          <v-expansion-panel-title>
+            <template #actions="{ expanded }">
+              <v-btn
+                :icon="mdiDelete"
+                variant="text"
+                @click.capture="
+                  () =>
+                    (filters.common = filters.common.filter(
+                      (_, i) => i !== filterIndex
+                    ))
+                "
+              />
+              <v-btn
+                class="dropdownArrow"
+                :icon="mdiChevronUp"
+                :class="expanded ? 'rotate' : ''"
+                variant="text"
+              />
+            </template>
+            {{
+              $t(
+                `metadataFilter.operator.${documentFilter[filterIndex].operation.display}`
+              ) +
+              " " +
+              `${documentFilter[filterIndex].metadata?.key}`
+            }}
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
+            <FilterMetadataEntry
+              :metadatas="metadata"
+              :value="filter"
+              @update="
+                documentFilter[filterIndex] = $event;
+                emit('update', filters);
               "
             />
-            <v-btn
-              class="dropdownArrow"
-              :icon="mdiChevronUp"
-              :class="expanded ? 'rotate' : ''"
-              variant="text"
-            />
-          </template>
-          {{ `${filter.operation} ${filter.metadata?.key}` }}
-        </v-expansion-panel-title>
-        <v-expansion-panel-text>
-          <FilterMetadataEntry
-            :metadatas="metadatas.documents[documentType as DocumentType]?.metadata.metadata.value ?? []"
-            :model="filter"
-          />
-        </v-expansion-panel-text>
-      </v-expansion-panel>
-    </v-expansion-panels>
-  </v-card>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+      </v-expansion-panels>
+    </v-card>
   </div>
 </template>
 
 <script setup lang="ts">
 import { mdiChevronUp, mdiDelete, mdiPlus } from "@mdi/js";
 import { DocumentType } from "~/model/generated/graphql";
-import { Metadata } from "~/plugins/metadata";
+import {
+  EqualFilterOperation,
+  FilterOperation,
+  GreaterEqualFilterOperation,
+  HasFilterOperation,
+  LessEqualFilterOperation,
+  Metadata,
+  MissesFilterOperation,
+  NoFilterOperation,
+} from "~/plugins/metadata";
 import FilterMetadataEntry from "./FilterMetadataEntry.vue";
 
 const { $useMetadata } = useNuxtApp();
 
 const props = defineProps({
-  documentType: {
+  documentTypes: {
     type: Object as () => DocumentType[],
     required: true,
   },
-  model: {
+  filters: {
     type: Object as () => DocumentMetadataFilterOperation,
-    required: true,
+    default: undefined,
+    required: false,
   },
 });
 
 const emit = defineEmits<{
-  (e: "update:value", filter: DocumentMetadataFilterOperation): void;
+  (e: "update", filter: DocumentMetadataFilterOperation): void;
 }>();
 
-watch(props.model, () => emit('update:value', props.model))
+let filters: Ref<DocumentMetadataFilterOperation> = ref(
+  props.filters ?? {
+    common: [],
+    documents: Object.values(DocumentType).reduce((acc, k) => {
+      return { [k]: [], ...acc };
+    }, {}) as DocumentMetadataFilterOperation["documents"],
+  }
+);
 
 type DocumentTypeMetadata = {
   [key in DocumentType]?: {
@@ -140,24 +117,27 @@ type DocumentTypeMetadata = {
     metadata: { loading: Ref<boolean>; metadata: Ref<Metadata[]> };
   };
 };
-const metadataStates = computed(() => 
-  props.documentType
+const metadataStates = computed(() =>
+  props.documentTypes
     .map((documentType) => {
       return {
         documentType,
         ...$useMetadata.get(documentType),
       };
     })
-    .reduce<DocumentTypeMetadata>((acc, { documentType, loading, metadata }) => {
-      acc[documentType] = {
-        documentType,
-        metadata: {
-          loading,
-          metadata,
-        },
-      };
-      return acc;
-    }, {})
+    .reduce<DocumentTypeMetadata>(
+      (acc, { documentType, loading, metadata }) => {
+        acc[documentType] = {
+          documentType,
+          metadata: {
+            loading,
+            metadata,
+          },
+        };
+        return acc;
+      },
+      {}
+    )
 );
 
 const metadatas = computed(() => {
@@ -204,26 +184,57 @@ const metadatas = computed(() => {
     },
   };
 });
+
+const splitMetadataAndFilters: (
+  metadata: (typeof metadatas)["value"],
+  filters: DocumentMetadataFilterOperation
+) => [DocumentType | undefined, Metadata[], MetadataFilterOperation[]][] = (
+  metadata,
+  filters
+) => {
+  let common: [
+    DocumentType | undefined,
+    Metadata[],
+    MetadataFilterOperation[]
+  ] = [undefined, metadata.common.value, filters.common];
+  let documents: [
+    DocumentType | undefined,
+    Metadata[],
+    MetadataFilterOperation[]
+  ][] = Object.values(DocumentType).map((type) => [
+    type,
+    metadata.documents[type]?.metadata.metadata.value ?? [],
+    filters.documents[type],
+  ]);
+  return [common, ...documents];
+};
+
+const filterCategories = computed(() =>
+  splitMetadataAndFilters(metadatas.value, filters.value)
+);
 </script>
 
 <script lang="ts">
-export enum ValidFilterOperation {
-  NONE = "-",
-  EQUAL = "=",
-  GREATER_EQUAL = ">=",
-  LESS_EQUAL = "<=",
-  HAS = "has",
-  MISSES = "misses",
-}
+export const NormalFilterOperation = [
+  EqualFilterOperation,
+  HasFilterOperation,
+  MissesFilterOperation,
+];
+export const ExtendedFilterOperation = [
+  GreaterEqualFilterOperation,
+  LessEqualFilterOperation,
+  ...NormalFilterOperation,
+];
+
 export type MetadataFilterOperation = {
-  operation: ValidFilterOperation;
+  operation: FilterOperation;
   metadata?: Metadata;
 };
 
 export type DocumentMetadataFilterOperation = {
   common: MetadataFilterOperation[];
   documents: {
-    [key in DocumentType]?: MetadataFilterOperation[];
+    [key in DocumentType]: MetadataFilterOperation[];
   };
 };
 </script>
