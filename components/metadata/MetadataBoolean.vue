@@ -18,12 +18,12 @@ const props = defineProps({
     required: true,
   },
   label: {
-    type: Object as () => string,
+    type: String,
     default: undefined,
     required: false,
   },
 });
-let data: Ref<typeof props.metadata> = ref({
+const data: Ref<typeof props.metadata> = ref({
   type: props.metadata.type,
   value: props.metadata.value ?? true,
 });

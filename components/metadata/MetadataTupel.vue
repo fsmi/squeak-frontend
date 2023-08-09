@@ -24,12 +24,12 @@ const props = defineProps({
     required: true,
   },
   label: {
-    type: Object as () => string,
+    type: String,
     default: undefined,
     required: false,
   },
 });
-let data: Ref<typeof props.items> = ref({
+const data: Ref<typeof props.items> = ref({
   type: props.items.type,
   value: clone(props.items.value),
 });

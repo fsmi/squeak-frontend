@@ -11,7 +11,7 @@
     :label="key"
     @update="emit('update', $event)"
   />
-  <MetadataPrimitive
+  <metadata-primitive
     v-else
     :metadata="metadata"
     :label="key"
@@ -25,7 +25,6 @@ import {
   ValueInnerMetadata,
   WithValueMetadata,
 } from "~/utils/MetadataOperation";
-import MetadataPrimitive from "./MetadataPrimitive.vue";
 
 const props = defineProps({
   metadata: {
@@ -40,5 +39,5 @@ const emit = defineEmits<{
   ): void;
 }>();
 
-let key = computed(() => (props.metadata as Metadata).key);
+const key = computed(() => (props.metadata as Metadata).key);
 </script>

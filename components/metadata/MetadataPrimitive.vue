@@ -31,7 +31,7 @@ defineProps({
     required: true,
   },
   label: {
-    type: Object as () => string,
+    type: String,
     default: undefined,
     required: false,
   },

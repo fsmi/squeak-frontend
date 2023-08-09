@@ -39,8 +39,8 @@
                 "
               />
               <v-btn
-                class="dropdownArrow"
-                :icon="mdiChevronUp"
+                class="animate"
+                :icon="mdiChevronDown"
                 :class="expanded ? 'rotate' : ''"
                 variant="text"
               />
@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiChevronUp, mdiDelete, mdiPlus } from "@mdi/js";
+import { mdiChevronDown, mdiDelete, mdiPlus } from "@mdi/js";
 import { DocumentType } from "~/model/generated/graphql";
 import {
   FilterValue,
@@ -98,7 +98,7 @@ const emit = defineEmits<{
   (e: "update", filter: DocumentMetadataFilterOperation): void;
 }>();
 
-let filters: Ref<DocumentMetadataFilterOperation> = ref(
+const filters: Ref<DocumentMetadataFilterOperation> = ref(
   props.filters ?? {
     common: [],
     documents: Object.values(DocumentType).reduce((acc, k) => {
@@ -157,7 +157,7 @@ const metadatas = computed(() => {
       for (let data of metadata.value) {
         const isCommon = Object.values(metadataStates.value).reduce<boolean>(
           (acc, { metadata: { metadata: m } }) =>
-            acc && !!m.value.find((d) => d.key == data.key),
+            acc && !!m.value.find((d) => d.key === data.key),
           true
         );
         if (
@@ -188,12 +188,12 @@ const splitMetadataAndFilters: (
   metadata,
   filters
 ) => {
-  let common: [DocumentType | undefined, Metadata[], FilterValue<true>[]] = [
+  const common: [DocumentType | undefined, Metadata[], FilterValue<true>[]] = [
     undefined,
     metadata.common.value,
     filters.common,
   ];
-  let documents: [DocumentType | undefined, Metadata[], FilterValue<true>[]][] =
+  const documents: [DocumentType | undefined, Metadata[], FilterValue<true>[]][] =
     Object.values(DocumentType).map((type) => [
       type,
       metadata.documents[type]?.metadata.metadata.value ?? [],

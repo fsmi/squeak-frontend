@@ -62,12 +62,12 @@ const props = defineProps({
     required: true,
   },
   label: {
-    type: Object as () => string,
+    type: String,
     default: undefined,
     required: false,
   },
 });
-let data: ComputedRef<MetadataList<true, true>> = computed(() => {
+const data: ComputedRef<MetadataList<true, true>> = computed(() => {
   return {
     type: props.items.type,
     value: clone(props.items.value),

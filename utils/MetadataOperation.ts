@@ -91,12 +91,10 @@ export function isValidMetadata(
     return (
       !!m.value &&
       m.value
-        .map((v) => (!!v ? isValidMetadata(v as ValueInnerMetadata) : false))
-        .reduce((acc, b) => acc && b, true)
+        .every((v) => (!!v ? isValidMetadata(v as ValueInnerMetadata) : false))
     );
-  } else {
-    return !!m.value;
   }
+  return !!m.value;
 }
 
 export function removeValue(

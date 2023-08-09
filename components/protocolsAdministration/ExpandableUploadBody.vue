@@ -19,8 +19,8 @@
       <td>{{ toCustomLocaleDateTimeString(new Date(upload.created)) }}</td>
       <td>
         <v-icon
-          class="dropdownArrow"
-          :icon="mdiChevronUp"
+          class="animate"
+          :icon="mdiChevronDown"
           :class="isExpanded ? 'rotate' : ''"
         />
       </td>
@@ -34,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiChevronUp, mdiCurrencyEur, mdiCurrencyEurOff } from "@mdi/js";
+import { mdiChevronDown, mdiCurrencyEur, mdiCurrencyEurOff } from "@mdi/js";
 import { ref } from "vue";
 import ProtocolDetail from "~/components/protocolsAdministration/UploadDetail.vue";
 import { DocumentUpload } from "~/model/generated/graphql";

@@ -49,8 +49,8 @@
             <template #actions="{ expanded }">
               <v-icon
                 v-if="selectedDocTypes.length > 0"
-                class="dropdownArrow"
-                :icon="mdiChevronUp"
+                class="animate"
+                :icon="mdiChevronDown"
                 :class="expanded ? 'rotate' : ''"
               />
             </template>
@@ -140,7 +140,7 @@
 <script setup lang="ts">
 import {
   mdiAccount,
-  mdiChevronUp,
+  mdiChevronDown,
   mdiDownload,
   mdiEyeOff,
   mdiFileDocument,
