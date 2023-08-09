@@ -6,7 +6,7 @@
     @update="emit('update', $event)"
   />
   <metadata-tupel
-    v-else-if="metadata.type === 'Tupel'"
+    v-else-if="metadata.type === 'Tuple'"
     :items="metadata"
     :label="key"
     @update="emit('update', $event)"
@@ -20,20 +20,20 @@
 </template>
 
 <script setup lang="ts">
-import { InnerMetadata, Metadata } from "~/plugins/metadata";
+import { Metadata, ValueInnerMetadata, WithValueMetadata } from "~/utils/MetadataOperation";
 import MetadataPrimitive from "./MetadataPrimitive.vue";
 
 const props = defineProps({
   metadata: {
-    type: Object as () => Metadata | InnerMetadata,
+    type: Object as () => WithValueMetadata | ValueInnerMetadata<boolean>,
     required: true,
   },
 });
 const emit = defineEmits<{
-  (event: "update", data: Required<typeof props.metadata>): void;
+  (event: "update", data: WithValueMetadata | ValueInnerMetadata<boolean>): void;
 }>();
 
 let key = computed(() =>
-  Object.hasOwn(props.metadata, "key") ? (props.metadata as Metadata).key : ""
+  (props.metadata as Metadata).key
 );
 </script>

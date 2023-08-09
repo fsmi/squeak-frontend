@@ -165,9 +165,9 @@ import {
   DocumentTypeToLocalizationId,
 } from "~/utils/DocumentType";
 import FilterMetadata, {
-  MetadataFilterOperation,
   type DocumentMetadataFilterOperation,
 } from "../metadataFilter/FilterMetadata.vue";
+import { FilterValue, Metadata } from "~/utils/MetadataOperation";
 
 enum OtherFilters {
   OnlyDownloadable = "OnlyDownloadable",
@@ -265,16 +265,11 @@ const getColor = (tag: TagSearchOption) => {
   return colorFromTag[tag.type];
 };
 
-function isValidMetadataFilterOperation(
-  op: MetadataFilterOperation
-): op is Required<MetadataFilterOperation> {
-  return !!op.metadata;
-}
 const metadataFilterToDocumentFilter: (
-  filters: MetadataFilterOperation[]
+  filters: FilterValue<true>[]
 ) => DocumentFilter[] = (filters) => {
   return filters
-    .filter(isValidMetadataFilterOperation)
+    .filter(isValidFilterValue)
     .map(({ operation, metadata }) => operation.toDocumentFilter(metadata))
     .filter((result) => result.state === "Success")
     .map((result) => result.result as DocumentFilter);

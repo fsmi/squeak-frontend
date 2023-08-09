@@ -11,10 +11,10 @@
 </template>
 
 <script setup lang="ts">
-import { MetadataBool } from "~/plugins/metadata";
+import { MetadataBool, WithValue } from "~/utils/MetadataOperation";
 const props = defineProps({
   metadata: {
-    type: Object as () => MetadataBool,
+    type: Object as () => WithValue<MetadataBool, true>,
     required: true,
   },
   label: {
@@ -23,11 +23,11 @@ const props = defineProps({
     required: false,
   },
 });
-let data: Ref<Required<typeof props.metadata>> = ref({
+let data: Ref<typeof props.metadata> = ref({
   type: props.metadata.type,
-  value: true,
+  value: props.metadata.value ?? true,
 });
 const emit = defineEmits<{
-  (event: "update", data: Required<typeof props.metadata>): void;
+  (event: "update", data: typeof props.metadata): void;
 }>();
 </script>

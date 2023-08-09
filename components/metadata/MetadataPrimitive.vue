@@ -3,27 +3,28 @@
     v-if="metadata.type === 'String'"
     :label="label"
     :metadata="metadata"
-    @update="emit('update', $event)"
+    @update="emitUpdate"
   />
   <metadata-number
     v-if="metadata.type === 'Int' || metadata.type === 'Float'"
     :label="label"
     :metadata="metadata"
-    @update="emit('update', $event)"
+    @update="emitUpdate"
   />
   <metadata-boolean
     v-else-if="metadata.type === 'Boolean'"
     :label="label"
     :metadata="metadata"
-    @update="emit('update', $event)"
+    @update="emitUpdate"
   />
 </template>
 
 <script setup lang="ts">
-import { PrimitiveMetadata } from "~/plugins/metadata";
+import {MetadataPrimitive, WithValueMetadataPrimitive } from "~/utils/MetadataOperation";
+
 const props = defineProps({
   metadata: {
-    type: Object as () => PrimitiveMetadata,
+    type: Object as () => WithValueMetadataPrimitive<true>,
     required: true,
   },
   label: {
@@ -32,7 +33,14 @@ const props = defineProps({
     required: false,
   },
 });
+
+const emitUpdate = (data: MetadataPrimitive | WithValueMetadataPrimitive) => {
+  if (isValidMetadata(data)) {
+    emit('update', data)
+  } 
+}
+
 const emit = defineEmits<{
-  (event: "update", data: Required<typeof props.metadata>): void;
+  (event: "update", data: WithValueMetadataPrimitive): void;
 }>();
 </script>

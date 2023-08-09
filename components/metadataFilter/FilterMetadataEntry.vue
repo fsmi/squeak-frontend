@@ -34,19 +34,22 @@
       <v-col
         :md="
           filterOperation.metadata?.type === 'List' ||
-          filterOperation.metadata?.type === 'Tupel'
+          filterOperation.metadata?.type === 'Tuple'
             ? 12
             : 4
         "
       >
         <MetadataAny
           v-if="
-            !!filterOperation.metadata && filterOperation.operation.needs_data
+            !!filterOperation.metadata && filterOperation.operation.needsData
           "
           :metadata="filterOperation.metadata"
-          @update="
-            filterOperation.metadata.value = $event.value;
+          @update="(data) => {
+            if (!!filterOperation.metadata && !!data.value) {
+              filterOperation.metadata.value = data.value;
+            }
             updateEvent();
+          }
           "
         />
       </v-col>
@@ -55,12 +58,7 @@
 </template>
 
 <script setup lang="ts">
-import { Metadata, NoFilterOperation } from "~/plugins/metadata";
-import {
-  ExtendedFilterOperation,
-  MetadataFilterOperation,
-  NormalFilterOperation,
-} from "./FilterMetadata.vue";
+import { FilterValue, Metadata, NoFilterOperation, ExtendedFilterOperation, NormalFilterOperation, isValidFilterValue } from "~/utils/MetadataOperation";
 
 const props = defineProps({
   metadatas: {
@@ -68,22 +66,23 @@ const props = defineProps({
     required: true,
   },
   value: {
-    type: Object as () => MetadataFilterOperation,
+    type: Object as () => FilterValue<true>,
     default: undefined,
     required: false,
   },
 });
 
+let a: typeof props.value
+
 const emit = defineEmits<{
-  (event: "update", data: MetadataFilterOperation): void;
+  (event: "update", data: FilterValue): void;
 }>();
-let filterOperation: Ref<MetadataFilterOperation> = ref(
+let filterOperation: Ref<FilterValue<true>> = ref(
   props.value ?? { operation: NoFilterOperation }
 );
-
 const updateEvent = () => {
   if (
-    !!filterOperation.value.metadata &&
+    isValidFilterValue(filterOperation.value) &&
     filterOperation.value.operation !== NoFilterOperation
   ) {
     emit("update", filterOperation.value);

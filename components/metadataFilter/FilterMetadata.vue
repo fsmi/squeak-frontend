@@ -72,16 +72,8 @@
 <script setup lang="ts">
 import { mdiChevronUp, mdiDelete, mdiPlus } from "@mdi/js";
 import { DocumentType } from "~/model/generated/graphql";
-import {
-  EqualFilterOperation,
-  FilterOperation,
-  GreaterEqualFilterOperation,
-  HasFilterOperation,
-  LessEqualFilterOperation,
-  Metadata,
-  MissesFilterOperation,
-  NoFilterOperation,
-} from "~/plugins/metadata";
+import { FilterValue, Metadata, NoFilterOperation } from "~/utils/MetadataOperation";
+
 import FilterMetadataEntry from "./FilterMetadataEntry.vue";
 
 const { $useMetadata } = useNuxtApp();
@@ -188,19 +180,19 @@ const metadatas = computed(() => {
 const splitMetadataAndFilters: (
   metadata: (typeof metadatas)["value"],
   filters: DocumentMetadataFilterOperation
-) => [DocumentType | undefined, Metadata[], MetadataFilterOperation[]][] = (
+) => [DocumentType | undefined, Metadata[], FilterValue<true>[]][] = (
   metadata,
   filters
 ) => {
   let common: [
     DocumentType | undefined,
     Metadata[],
-    MetadataFilterOperation[]
+    FilterValue<true>[]
   ] = [undefined, metadata.common.value, filters.common];
   let documents: [
     DocumentType | undefined,
     Metadata[],
-    MetadataFilterOperation[]
+    FilterValue<true>[]
   ][] = Object.values(DocumentType).map((type) => [
     type,
     metadata.documents[type]?.metadata.metadata.value ?? [],
@@ -215,26 +207,10 @@ const filterCategories = computed(() =>
 </script>
 
 <script lang="ts">
-export const NormalFilterOperation = [
-  EqualFilterOperation,
-  HasFilterOperation,
-  MissesFilterOperation,
-];
-export const ExtendedFilterOperation = [
-  GreaterEqualFilterOperation,
-  LessEqualFilterOperation,
-  ...NormalFilterOperation,
-];
-
-export type MetadataFilterOperation = {
-  operation: FilterOperation;
-  metadata?: Metadata;
-};
-
 export type DocumentMetadataFilterOperation = {
-  common: MetadataFilterOperation[];
+  common: FilterValue<true>[];
   documents: {
-    [key in DocumentType]: MetadataFilterOperation[];
+    [key in DocumentType]: FilterValue<true>[];
   };
 };
 </script>

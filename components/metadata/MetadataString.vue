@@ -12,10 +12,11 @@
 
 <script setup lang="ts">
 import inlineEdit from "~/components/core/inlineEdit.vue";
-import { MetadataString } from "~/plugins/metadata";
+import { MetadataString, WithValue } from "~/utils/MetadataOperation";
+
 const props = defineProps({
   metadata: {
-    type: Object as () => MetadataString,
+    type: Object as () => WithValue<MetadataString, true>,
     required: true,
   },
   label: {
@@ -24,11 +25,11 @@ const props = defineProps({
     required: false,
   },
 });
-let data: Ref<Required<typeof props.metadata>> = ref({
+let data: Ref<typeof props.metadata> = ref({
   type: props.metadata.type,
-  value: "",
+  value: props.metadata.value ?? "",
 });
 const emit = defineEmits<{
-  (event: "update", data: Required<typeof props.metadata>): void;
+  (event: "update", data: typeof props.metadata): void;
 }>();
 </script>

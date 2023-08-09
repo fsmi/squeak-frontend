@@ -16,11 +16,11 @@
 
 <script setup lang="ts">
 import clone from "nanoclone";
-import { MetadataTupel } from "~/plugins/metadata";
+import { MetadataTuple } from "~/utils/MetadataOperation";
 
 const props = defineProps({
   items: {
-    type: Object as () => MetadataTupel,
+    type: Object as () => MetadataTuple<true>,
     required: true,
   },
   label: {
@@ -29,11 +29,11 @@ const props = defineProps({
     required: false,
   },
 });
-let data: Ref<Required<typeof props.items>> = ref({
+let data: Ref<typeof props.items> = ref({
   type: props.items.type,
   value: clone(props.items.value),
 });
 const emit = defineEmits<{
-  (event: "update", data: Required<typeof props.items>): void;
+  (event: "update", data: typeof props.items): void;
 }>();
 </script>
