@@ -20,7 +20,11 @@
 </template>
 
 <script setup lang="ts">
-import { Metadata, ValueInnerMetadata, WithValueMetadata } from "~/utils/MetadataOperation";
+import {
+  Metadata,
+  ValueInnerMetadata,
+  WithValueMetadata,
+} from "~/utils/MetadataOperation";
 import MetadataPrimitive from "./MetadataPrimitive.vue";
 
 const props = defineProps({
@@ -30,10 +34,11 @@ const props = defineProps({
   },
 });
 const emit = defineEmits<{
-  (event: "update", data: WithValueMetadata | ValueInnerMetadata<boolean>): void;
+  (
+    event: "update",
+    data: WithValueMetadata | ValueInnerMetadata<boolean>
+  ): void;
 }>();
 
-let key = computed(() =>
-  (props.metadata as Metadata).key
-);
+let key = computed(() => (props.metadata as Metadata).key);
 </script>

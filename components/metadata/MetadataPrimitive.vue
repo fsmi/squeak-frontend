@@ -20,9 +20,12 @@
 </template>
 
 <script setup lang="ts">
-import {MetadataPrimitive, WithValueMetadataPrimitive } from "~/utils/MetadataOperation";
+import {
+  MetadataPrimitive,
+  WithValueMetadataPrimitive,
+} from "~/utils/MetadataOperation";
 
-const props = defineProps({
+defineProps({
   metadata: {
     type: Object as () => WithValueMetadataPrimitive<true>,
     required: true,
@@ -36,9 +39,9 @@ const props = defineProps({
 
 const emitUpdate = (data: MetadataPrimitive | WithValueMetadataPrimitive) => {
   if (isValidMetadata(data)) {
-    emit('update', data)
-  } 
-}
+    emit("update", data);
+  }
+};
 
 const emit = defineEmits<{
   (event: "update", data: WithValueMetadataPrimitive): void;

@@ -44,12 +44,13 @@
             !!filterOperation.metadata && filterOperation.operation.needsData
           "
           :metadata="filterOperation.metadata"
-          @update="(data) => {
-            if (!!filterOperation.metadata && !!data.value) {
-              filterOperation.metadata.value = data.value;
+          @update="
+            (data) => {
+              if (!!filterOperation.metadata && !!data.value) {
+                filterOperation.metadata.value = data.value;
+              }
+              updateEvent();
             }
-            updateEvent();
-          }
           "
         />
       </v-col>
@@ -58,7 +59,14 @@
 </template>
 
 <script setup lang="ts">
-import { FilterValue, Metadata, NoFilterOperation, ExtendedFilterOperation, NormalFilterOperation, isValidFilterValue } from "~/utils/MetadataOperation";
+import {
+  ExtendedFilterOperation,
+  FilterValue,
+  Metadata,
+  NoFilterOperation,
+  NormalFilterOperation,
+  isValidFilterValue,
+} from "~/utils/MetadataOperation";
 
 const props = defineProps({
   metadatas: {
@@ -71,8 +79,6 @@ const props = defineProps({
     required: false,
   },
 });
-
-let a: typeof props.value
 
 const emit = defineEmits<{
   (event: "update", data: FilterValue): void;

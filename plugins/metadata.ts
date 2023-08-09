@@ -1,7 +1,5 @@
 import { graphql } from "~/model/generated";
-import {
-  DocumentType,
-} from "~/model/generated/graphql";
+import { DocumentType } from "~/model/generated/graphql";
 import { InnerMetadata, Metadata, parse } from "~/utils/MetadataOperation";
 
 export type GroupedMetadata = { [key in Metadata["type"]]?: Metadata[] };

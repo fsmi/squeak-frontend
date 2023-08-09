@@ -164,10 +164,10 @@ import {
   DocumentTypeToIcon,
   DocumentTypeToLocalizationId,
 } from "~/utils/DocumentType";
+import { FilterValue } from "~/utils/MetadataOperation";
 import FilterMetadata, {
   type DocumentMetadataFilterOperation,
 } from "../metadataFilter/FilterMetadata.vue";
-import { FilterValue, Metadata } from "~/utils/MetadataOperation";
 
 enum OtherFilters {
   OnlyDownloadable = "OnlyDownloadable",

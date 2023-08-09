@@ -1,50 +1,68 @@
 import { DocumentFilter, MetadataInput } from "~/model/generated/graphql";
-import { Optional } from "./Optional";
 
 type BaseMetadata = {
   type: string;
-  _marker?: any
-}
+  _marker?: unknown;
+};
 
 interface TypedMetadata<T, S extends string> extends BaseMetadata {
   type: S;
-  _marker?: T | never
+  _marker?: T | never;
 }
 
-export type MetadataString = TypedMetadata<string, 'String'>;
-export type MetadataBool = TypedMetadata<boolean, 'Boolean'>;
-export type MetadataNumber = TypedMetadata<number, 'Float' | 'Int'>;
-export type MetadataDate = TypedMetadata<Date, 'Date'>;
-export type MetadataPrimitive = MetadataString | MetadataBool | MetadataNumber | MetadataDate;
-export type WithValueMetadataPrimitive<O extends boolean = false> = WithValue<MetadataString, O> | WithValue<MetadataBool, O> | WithValue<MetadataNumber, O> | WithValue<MetadataDate, O>;
+export type MetadataString = TypedMetadata<string, "String">;
+export type MetadataBool = TypedMetadata<boolean, "Boolean">;
+export type MetadataNumber = TypedMetadata<number, "Float" | "Int">;
+export type MetadataDate = TypedMetadata<Date, "Date">;
+export type MetadataPrimitive =
+  | MetadataString
+  | MetadataBool
+  | MetadataNumber
+  | MetadataDate;
+export type WithValueMetadataPrimitive<O extends boolean = false> =
+  | WithValue<MetadataString, O>
+  | WithValue<MetadataBool, O>
+  | WithValue<MetadataNumber, O>
+  | WithValue<MetadataDate, O>;
 
-export type MetadataList<B extends boolean = false, O extends boolean = false> = WithValue<TypedMetadata<(B extends true ? ValueInnerMetadata<O> : InnerMetadata)[], 'List'>>;
-export type MetadataTuple<B extends boolean = false> = WithValue<TypedMetadata<(B extends true ? ValueInnerMetadata<true> : InnerMetadata)[], 'Tuple'>>;
-let a: MetadataTuple<true> = {
-  type: 'Tuple',
-  value: [{
-    type: 'List',
-    value: [{
-        type: 'Boolean',
-    }
-    ]
-  }]
-}
+export type MetadataList<
+  B extends boolean = false,
+  O extends boolean = false
+> = WithValue<
+  TypedMetadata<
+    (B extends true ? ValueInnerMetadata<O> : InnerMetadata)[],
+    "List"
+  >
+>;
+export type MetadataTuple<B extends boolean = false> = WithValue<
+  TypedMetadata<
+    (B extends true ? ValueInnerMetadata<true> : InnerMetadata)[],
+    "Tuple"
+  >
+>;
 export type InnerMetadata = MetadataPrimitive | MetadataList | MetadataTuple;
-export type ValueInnerMetadata<O extends boolean = false> = WithValueMetadataPrimitive<O> | MetadataList<true, O> | MetadataTuple<true>;
+export type ValueInnerMetadata<O extends boolean = false> =
+  | WithValueMetadataPrimitive<O>
+  | MetadataList<true, O>
+  | MetadataTuple<true>;
 type MetadataInfo = {
   key: string;
   supportsComparison: boolean;
-}
+};
 export type Metadata = InnerMetadata & MetadataInfo;
 export type WithValueMetadata = ValueInnerMetadata & MetadataInfo;
 
-export type WithValue<M extends BaseMetadata, O extends boolean = false> = M & (O extends true ? { value?: M['_marker'] } : { value: NonNullable<M['_marker']>});
+export type WithValue<M extends BaseMetadata, O extends boolean = false> = M &
+  (O extends true
+    ? { value?: M["_marker"] }
+    : { value: NonNullable<M["_marker"]> });
 export type FilterValue<O extends boolean = false> = {
-  operation: FilterOperation,
-} & (O extends true ? { metadata?: WithValueMetadata } : {metadata: WithValueMetadata });
+  operation: FilterOperation;
+} & (O extends true
+  ? { metadata?: WithValueMetadata }
+  : { metadata: WithValueMetadata });
 export function isValidFilterValue(f: FilterValue<boolean>): f is FilterValue {
-  return !!f.metadata
+  return !!f.metadata;
 }
 
 export type Result<Success, Error> =
@@ -61,19 +79,30 @@ export type FilterDisplay = "none" | "eq" | "lt" | "gt" | "has" | "misses";
 export interface FilterOperation {
   display: FilterDisplay;
   needsData: boolean;
-  toDocumentFilter: (metadata: WithValueMetadata) => Result<DocumentFilter, void>;
+  toDocumentFilter: (
+    metadata: WithValueMetadata
+  ) => Result<DocumentFilter, void>;
 }
 
-export function isValidMetadata(m: WithValueMetadata | ValueInnerMetadata<boolean>): m is NonNullable<WithValueMetadata | ValueInnerMetadata> {
-  if (m.type === "Tuple" || m.type === "List") { 
-    return !!m.value && m.value.map(v => !!v ? isValidMetadata(v as ValueInnerMetadata) : false).reduce((acc, b) => acc && b, true)
+export function isValidMetadata(
+  m: WithValueMetadata | ValueInnerMetadata<boolean>
+): m is NonNullable<WithValueMetadata | ValueInnerMetadata> {
+  if (m.type === "Tuple" || m.type === "List") {
+    return (
+      !!m.value &&
+      m.value
+        .map((v) => (!!v ? isValidMetadata(v as ValueInnerMetadata) : false))
+        .reduce((acc, b) => acc && b, true)
+    );
   } else {
-    return !!m.value
+    return !!m.value;
   }
 }
 
-export function removeValue(m: ValueInnerMetadata<boolean>): ValueInnerMetadata<true> {
-  if (m.type === 'Tuple' || m.type === 'List') {
+export function removeValue(
+  m: ValueInnerMetadata<boolean>
+): ValueInnerMetadata<true> {
+  if (m.type === "Tuple" || m.type === "List") {
     m.value.map(removeValue);
   } else {
     m.value = undefined;
@@ -205,8 +234,8 @@ export const ExtendedFilterOperation = [
 ];
 
 type Parsed<M extends BaseMetadata> = {
-  parse: string,
-  type: M
+  parse: string;
+  type: M;
 };
 
 function parsePrimitiveMetadata(
@@ -216,8 +245,8 @@ function parsePrimitiveMetadata(
     return {
       state: "Success",
       result: {
-        parse: metadata.substring(6), 
-        type: { type: "String" }
+        parse: metadata.substring(6),
+        type: { type: "String" },
       },
     };
   } else if (metadata[0] === "B") {
@@ -225,7 +254,7 @@ function parsePrimitiveMetadata(
       state: "Success",
       result: {
         parse: metadata.substring(7),
-        type: { type: "Boolean" }
+        type: { type: "Boolean" },
       },
     };
   } else if (metadata[0] === "F") {
@@ -233,7 +262,7 @@ function parsePrimitiveMetadata(
       state: "Success",
       result: {
         parse: metadata.substring(5),
-        type: { type: "Float" }
+        type: { type: "Float" },
       },
     };
   } else if (metadata[0] === "I") {
@@ -241,7 +270,7 @@ function parsePrimitiveMetadata(
       state: "Success",
       result: {
         parse: metadata.substring(3),
-        type: { type: "Int" }
+        type: { type: "Int" },
       },
     };
   } else if (metadata[0] === "D") {
@@ -249,7 +278,7 @@ function parsePrimitiveMetadata(
       state: "Success",
       result: {
         parse: metadata.substring(4),
-        type: { type: "Date" }
+        type: { type: "Date" },
       },
     };
   } else {
@@ -273,7 +302,7 @@ function parseMetadataTupel(
         state: result.state,
       };
     }
-    const { parse, type} = result.result;
+    const { parse, type } = result.result;
     if (parse[0] === ",") {
       data = parse.substring(1);
     } else {
@@ -307,7 +336,7 @@ function parseMetadataList(
         state: result.state,
       };
     }
-    const { parse, type} = result.result;
+    const { parse, type } = result.result;
     if (parse[0] === ",") {
       data = parse.substring(1);
     } else {
@@ -347,7 +376,7 @@ export function parse(metadata: string): Result<InnerMetadata, string> {
   if (result.state === "Error") {
     return result;
   }
-  const {type} = result.result;
+  const { type } = result.result;
   return {
     state: result.state,
     result: type,

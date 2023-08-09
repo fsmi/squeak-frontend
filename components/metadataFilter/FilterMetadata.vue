@@ -72,7 +72,11 @@
 <script setup lang="ts">
 import { mdiChevronUp, mdiDelete, mdiPlus } from "@mdi/js";
 import { DocumentType } from "~/model/generated/graphql";
-import { FilterValue, Metadata, NoFilterOperation } from "~/utils/MetadataOperation";
+import {
+  FilterValue,
+  Metadata,
+  NoFilterOperation,
+} from "~/utils/MetadataOperation";
 
 import FilterMetadataEntry from "./FilterMetadataEntry.vue";
 
@@ -184,20 +188,17 @@ const splitMetadataAndFilters: (
   metadata,
   filters
 ) => {
-  let common: [
-    DocumentType | undefined,
-    Metadata[],
-    FilterValue<true>[]
-  ] = [undefined, metadata.common.value, filters.common];
-  let documents: [
-    DocumentType | undefined,
-    Metadata[],
-    FilterValue<true>[]
-  ][] = Object.values(DocumentType).map((type) => [
-    type,
-    metadata.documents[type]?.metadata.metadata.value ?? [],
-    filters.documents[type],
-  ]);
+  let common: [DocumentType | undefined, Metadata[], FilterValue<true>[]] = [
+    undefined,
+    metadata.common.value,
+    filters.common,
+  ];
+  let documents: [DocumentType | undefined, Metadata[], FilterValue<true>[]][] =
+    Object.values(DocumentType).map((type) => [
+      type,
+      metadata.documents[type]?.metadata.metadata.value ?? [],
+      filters.documents[type],
+    ]);
   return [common, ...documents];
 };
 
