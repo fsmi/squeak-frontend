@@ -5,7 +5,7 @@
         :metadata="item"
         @update="
           {
-            data.value[index] = $event;
+            data.value[index] = $event as InnerMetadata<true>;
             emit('update', data);
           }
         "
@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import clone from "nanoclone";
-import { MetadataTuple } from "~/utils/MetadataOperation";
+import { InnerMetadata, MetadataTuple } from "~/utils/MetadataOperation";
 
 const props = defineProps({
   items: {

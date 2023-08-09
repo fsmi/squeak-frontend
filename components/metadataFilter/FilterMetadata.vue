@@ -184,19 +184,20 @@ const metadatas = computed(() => {
 const splitMetadataAndFilters: (
   metadata: (typeof metadatas)["value"],
   filters: DocumentMetadataFilterOperation
-) => [DocumentType | undefined, Metadata[], FilterValue<true>[]][] = (
-  metadata,
-  filters
-) => {
-  const common: [DocumentType | undefined, Metadata[], FilterValue<true>[]] = [
-    undefined,
-    metadata.common.value,
-    filters.common,
-  ];
+) => [
+  DocumentType | undefined,
+  Metadata[],
+  FilterValue<Metadata<true>, true>[]
+][] = (metadata, filters) => {
+  const common: [
+    DocumentType | undefined,
+    Metadata[],
+    FilterValue<Metadata<true>, true>[]
+  ] = [undefined, metadata.common.value, filters.common];
   const documents: [
     DocumentType | undefined,
     Metadata[],
-    FilterValue<true>[]
+    FilterValue<Metadata<true>, true>[]
   ][] = Object.values(DocumentType).map((type) => [
     type,
     metadata.documents[type]?.metadata.metadata.value ?? [],
@@ -212,9 +213,9 @@ const filterCategories = computed(() =>
 
 <script lang="ts">
 export type DocumentMetadataFilterOperation = {
-  common: FilterValue<true>[];
+  common: FilterValue<Metadata<true>, true>[];
   documents: {
-    [key in DocumentType]: FilterValue<true>[];
+    [key in DocumentType]: FilterValue<Metadata<true>, true>[];
   };
 };
 </script>

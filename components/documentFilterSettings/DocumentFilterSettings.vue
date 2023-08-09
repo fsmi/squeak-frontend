@@ -164,7 +164,7 @@ import {
   DocumentTypeToIcon,
   DocumentTypeToLocalizationId,
 } from "~/utils/DocumentType";
-import { FilterValue } from "~/utils/MetadataOperation";
+import { FilterValue, Metadata } from "~/utils/MetadataOperation";
 import FilterMetadata, {
   type DocumentMetadataFilterOperation,
 } from "../metadataFilter/FilterMetadata.vue";
@@ -266,7 +266,7 @@ const getColor = (tag: TagSearchOption) => {
 };
 
 const metadataFilterToDocumentFilter: (
-  filters: FilterValue<true>[]
+  filters: FilterValue<Metadata<true>, true>[]
 ) => DocumentFilter[] = (filters) => {
   return filters
     .filter(isValidFilterValue)

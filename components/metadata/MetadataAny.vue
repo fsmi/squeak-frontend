@@ -20,22 +20,20 @@
 </template>
 
 <script setup lang="ts">
-import {
-  Metadata,
-  ValueInnerMetadata,
-  WithValueMetadata,
-} from "~/utils/MetadataOperation";
+import { InnerMetadata, Metadata, WithValue } from "~/utils/MetadataOperation";
 
 const props = defineProps({
   metadata: {
-    type: Object as () => WithValueMetadata | ValueInnerMetadata<boolean>,
+    type: Object as () =>
+      | WithValue<Metadata<true>>
+      | InnerMetadata<true, boolean>,
     required: true,
   },
 });
 const emit = defineEmits<{
   (
     event: "update",
-    data: WithValueMetadata | ValueInnerMetadata<boolean>
+    data: WithValue<Metadata<true>> | InnerMetadata<true, boolean>
   ): void;
 }>();
 

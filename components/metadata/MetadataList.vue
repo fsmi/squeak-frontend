@@ -7,7 +7,7 @@
             :metadata="item"
             @update="
               {
-                data.value[index] = $event;
+                data.value[index] = $event as InnerMetadata<true>;
                 emitUpdate();
               }
             "
@@ -34,13 +34,9 @@
           () => {
             let cloned = clone(items.value[0]);
             if (cloned.type === 'List' || cloned.type === 'Tuple') {
-              data.value.push({
-                type: cloned.type,
-                value: cloned.value.map((v) => removeValue(v)),
-              });
-            } else {
-              data.value.push({ type: cloned.type });
+              cloned.value = cloned.value.map(removeValue);
             }
+            data.value.push(cloned);
             emitUpdate();
           }
         "
@@ -54,7 +50,7 @@
 <script setup lang="ts">
 import { mdiDelete, mdiPlus } from "@mdi/js";
 import clone from "nanoclone";
-import { MetadataList } from "~/utils/MetadataOperation";
+import { InnerMetadata, MetadataList } from "~/utils/MetadataOperation";
 
 const props = defineProps({
   items: {

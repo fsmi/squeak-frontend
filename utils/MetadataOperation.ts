@@ -1,67 +1,65 @@
 import { DocumentFilter, MetadataInput } from "~/model/generated/graphql";
 
-type BaseMetadata = {
-  type: string;
-  _marker?: unknown;
+export interface BaseMetadata<T, S extends string> {
+  type: S;
+}
+type MetadataInfo = {
+  key: string;
+  supportsComparison: boolean;
 };
 
-interface TypedMetadata<T, S extends string> extends BaseMetadata {
-  type: S;
-  _marker?: T | never;
-}
-
-export type MetadataString = TypedMetadata<string, "String">;
-export type MetadataBool = TypedMetadata<boolean, "Boolean">;
-export type MetadataNumber = TypedMetadata<number, "Float" | "Int">;
-export type MetadataDate = TypedMetadata<Date, "Date">;
+export type MetadataString = BaseMetadata<string, "String">;
+export type MetadataBool = BaseMetadata<boolean, "Boolean">;
+export type MetadataNumber = BaseMetadata<number, "Float" | "Int">;
+export type MetadataDate = BaseMetadata<Date, "Date">;
 export type MetadataPrimitive =
   | MetadataString
   | MetadataBool
   | MetadataNumber
   | MetadataDate;
-export type WithValueMetadataPrimitive<O extends boolean = false> =
-  | WithValue<MetadataString, O>
-  | WithValue<MetadataBool, O>
-  | WithValue<MetadataNumber, O>
-  | WithValue<MetadataDate, O>;
 
 export type MetadataList<
   B extends boolean = false,
   O extends boolean = false
 > = WithValue<
-  TypedMetadata<
-    (B extends true ? ValueInnerMetadata<O> : InnerMetadata)[],
+  BaseMetadata<
+    (B extends true ? WithValue<InnerMetadata<B, O>> : InnerMetadata<B, O>)[],
     "List"
   >
 >;
 export type MetadataTuple<B extends boolean = false> = WithValue<
-  TypedMetadata<
-    (B extends true ? ValueInnerMetadata<true> : InnerMetadata)[],
+  BaseMetadata<
+    (B extends true ? WithValue<InnerMetadata<B>> : InnerMetadata<B>)[],
     "Tuple"
   >
 >;
-export type InnerMetadata = MetadataPrimitive | MetadataList | MetadataTuple;
-export type ValueInnerMetadata<O extends boolean = false> =
-  | WithValueMetadataPrimitive<O>
-  | MetadataList<true, O>
-  | MetadataTuple<true>;
-type MetadataInfo = {
-  key: string;
-  supportsComparison: boolean;
-};
-export type Metadata = InnerMetadata & MetadataInfo;
-export type WithValueMetadata = ValueInnerMetadata & MetadataInfo;
+export type InnerMetadata<
+  B extends boolean = false,
+  O extends boolean = false
+> =
+  | (B extends true ? WithValue<MetadataPrimitive, O> : MetadataPrimitive)
+  | MetadataList<B, O>
+  | MetadataTuple<B>;
+export type Metadata<
+  B extends boolean = false,
+  O extends boolean = false
+> = InnerMetadata<B, O> & MetadataInfo;
 
-export type WithValue<M extends BaseMetadata, O extends boolean = false> = M &
-  (O extends true
-    ? { value?: M["_marker"] }
-    : { value: NonNullable<M["_marker"]> });
-export type FilterValue<O extends boolean = false> = {
+export type WithValue<
+  M extends BaseMetadata<any, string>,
+  O extends boolean = false
+> = M extends BaseMetadata<infer T, string>
+  ? M & (O extends true ? { value?: T } : { value: T })
+  : never;
+export type FilterValue<
+  M extends BaseMetadata<any, string>,
+  O extends boolean = false
+> = {
   operation: FilterOperation;
-} & (O extends true
-  ? { metadata?: WithValueMetadata }
-  : { metadata: WithValueMetadata });
-export function isValidFilterValue(f: FilterValue<boolean>): f is FilterValue {
+} & (O extends true ? { metadata?: WithValue<M> } : { metadata: WithValue<M> });
+export function isValidFilterValue<M extends BaseMetadata<any, string>>(
+  f: FilterValue<M, boolean>
+): f is FilterValue<M> {
   return !!f.metadata;
 }
 
@@ -80,18 +78,18 @@ export interface FilterOperation {
   display: FilterDisplay;
   needsData: boolean;
   toDocumentFilter: (
-    metadata: WithValueMetadata
+    metadata: WithValue<Metadata>
   ) => Result<DocumentFilter, void>;
 }
 
 export function isValidMetadata(
-  m: WithValueMetadata | ValueInnerMetadata<boolean>
-): m is NonNullable<WithValueMetadata | ValueInnerMetadata> {
+  m: WithValue<Metadata> | InnerMetadata<true, boolean>
+): m is NonNullable<WithValue<Metadata> | WithValue<InnerMetadata<true>>> {
   if (m.type === "Tuple" || m.type === "List") {
     return (
       !!m.value &&
       m.value.every((v) =>
-        !!v ? isValidMetadata(v as ValueInnerMetadata) : false
+        !!v ? isValidMetadata(v as WithValue<InnerMetadata<true>>) : false
       )
     );
   }
@@ -99,12 +97,10 @@ export function isValidMetadata(
 }
 
 export function removeValue(
-  m: ValueInnerMetadata<boolean>
-): ValueInnerMetadata<true> {
+  m: WithValue<InnerMetadata<true, boolean>>
+): InnerMetadata<true, true> {
   if (m.type === "Tuple" || m.type === "List") {
     m.value.map(removeValue);
-  } else {
-    m.value = undefined;
   }
   return m;
 }
@@ -232,7 +228,7 @@ export const ExtendedFilterOperation = [
   ...NormalFilterOperation,
 ];
 
-type Parsed<M extends BaseMetadata> = {
+type Parsed<M> = {
   parse: string;
   type: M;
 };

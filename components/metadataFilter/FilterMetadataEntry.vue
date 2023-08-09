@@ -39,7 +39,7 @@
             : 4
         "
       >
-        <MetadataAny
+        <metadata-any
           v-if="
             !!filterOperation.metadata && filterOperation.operation.needsData
           "
@@ -47,7 +47,7 @@
           @update="
             (data) => {
               if (!!filterOperation.metadata && !!data.value) {
-                filterOperation.metadata.value = data.value;
+                filterOperation.metadata.value = (data.value as typeof filterOperation.metadata.value);
               }
               updateEvent();
             }
@@ -74,16 +74,16 @@ const props = defineProps({
     required: true,
   },
   value: {
-    type: Object as () => FilterValue<true>,
+    type: Object as () => FilterValue<Metadata<true>, true>,
     default: undefined,
     required: false,
   },
 });
 
 const emit = defineEmits<{
-  (event: "update", data: FilterValue): void;
+  (event: "update", data: FilterValue<Metadata<true>>): void;
 }>();
-let filterOperation: Ref<FilterValue<true>> = ref(
+const filterOperation: Ref<FilterValue<Metadata<true>, true>> = ref(
   props.value ?? { operation: NoFilterOperation }
 );
 const updateEvent = () => {
