@@ -193,12 +193,15 @@ const splitMetadataAndFilters: (
     metadata.common.value,
     filters.common,
   ];
-  const documents: [DocumentType | undefined, Metadata[], FilterValue<true>[]][] =
-    Object.values(DocumentType).map((type) => [
-      type,
-      metadata.documents[type]?.metadata.metadata.value ?? [],
-      filters.documents[type],
-    ]);
+  const documents: [
+    DocumentType | undefined,
+    Metadata[],
+    FilterValue<true>[]
+  ][] = Object.values(DocumentType).map((type) => [
+    type,
+    metadata.documents[type]?.metadata.metadata.value ?? [],
+    filters.documents[type],
+  ]);
   return [common, ...documents];
 };
 

@@ -90,8 +90,9 @@ export function isValidMetadata(
   if (m.type === "Tuple" || m.type === "List") {
     return (
       !!m.value &&
-      m.value
-        .every((v) => (!!v ? isValidMetadata(v as ValueInnerMetadata) : false))
+      m.value.every((v) =>
+        !!v ? isValidMetadata(v as ValueInnerMetadata) : false
+      )
     );
   }
   return !!m.value;
