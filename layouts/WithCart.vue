@@ -10,7 +10,8 @@
         </v-card>
       </v-col>
 
-      <ShowCartButton />
+      <ClientOnly><ShowCartButton /></ClientOnly>
+
       <v-col class="d-none d-md-inline" sm="12" md="4">
         <CartCard />
       </v-col>
