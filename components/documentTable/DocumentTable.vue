@@ -140,13 +140,13 @@ const { result, refetch } = useQuery(
   `),
   {
     filters: props.filterData,
-  }
+  },
 );
 watch(
   () => props.filterData,
   () => {
     refetch({ filters: props.filterData });
-  }
+  },
 );
 const documents = computed(() => result.value?.documents.results || []);
 </script>

@@ -23,7 +23,7 @@ interface AccountingPrinterPosition {
   accounting: AccountingPosition;
 }
 const displayAccountingPrinterPosition = (
-  position: AccountingPrinterPosition
+  position: AccountingPrinterPosition,
 ) => {
   if (!!position.accounting) {
     return `${position.accounting.name} (${position.printer.name})`;
@@ -48,7 +48,7 @@ const PrinterAccountingQuery = graphql(`
 `);
 const { result, loading } = useQuery(PrinterAccountingQuery);
 const printers = computed(() =>
-  result.value ? result.value.config.printers : []
+  result.value ? result.value.config.printers : [],
 );
 const accountings = computed<AccountingPrinterPosition[]>(() =>
   printers.value.flatMap((printer) =>
@@ -57,8 +57,8 @@ const accountings = computed<AccountingPrinterPosition[]>(() =>
         printer: printer,
         accounting,
       };
-    })
-  )
+    }),
+  ),
 );
 const selectedAccountingPosition = computed<
   AccountingPrinterPosition | undefined

@@ -8,7 +8,7 @@
         variant="outlined"
         :label="
           $t(
-            'documentSelection.documentFilterSettings.documentFilterComboboxPlaceholder'
+            'documentSelection.documentFilterSettings.documentFilterComboboxPlaceholder',
           )
         "
         chips
@@ -77,7 +77,7 @@
             :prepend-icon="mdiEyeOff"
             :text="
               $t(
-                'documentSelection.documentFilterSettings.hiddenDocumentsLabel'
+                'documentSelection.documentFilterSettings.hiddenDocumentsLabel',
               )
             "
           ></v-chip>
@@ -88,7 +88,7 @@
             :prepend-icon="mdiDownload"
             :text="
               $t(
-                'documentSelection.documentFilterSettings.downloadableDocumentsLabel'
+                'documentSelection.documentFilterSettings.downloadableDocumentsLabel',
               )
             "
           />
@@ -99,7 +99,7 @@
             :prepend-icon="mdiSeal"
             :text="
               $t(
-                'documentSelection.documentFilterSettings.ratingExcellentLabel'
+                'documentSelection.documentFilterSettings.ratingExcellentLabel',
               )
             "
           />
@@ -164,7 +164,7 @@ const emitFilterValues = () => {
     ...new Set(
       selectedTags.value
         .filter((x) => x.type === SearchOptionType.Lecture)
-        .map((x) => x.id)
+        .map((x) => x.id),
     ),
   ];
   if (lectureIds.length !== 0) {
@@ -174,7 +174,7 @@ const emitFilterValues = () => {
     ...new Set(
       selectedTags.value
         .filter((x) => x.type === SearchOptionType.Examiner)
-        .map((x) => x.id)
+        .map((x) => x.id),
     ),
   ];
   if (examinerIds.length !== 0) {
@@ -197,7 +197,7 @@ const emitFilterValues = () => {
 
 const { result, loading } = useQuery(TagQuery);
 const tags = computed(() =>
-  result.value ? getTagsFromData(result.value) : []
+  result.value ? getTagsFromData(result.value) : [],
 );
 const selectedDocTypes: Ref<DocumentType[]> = ref([]);
 const selectedTags: Ref<TagSearchOption[]> = ref([]);

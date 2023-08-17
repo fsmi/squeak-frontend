@@ -1,6 +1,3 @@
-import * as translationsDe from "./locales/de-DE.json";
-import * as translationsEn from "./locales/en-US.json";
-
 const runtimeConfig = {
   public: {
     daysAuthCookieValid: 7,
@@ -63,12 +60,5 @@ export default defineNuxtConfig({
   i18n: {
     locales: ["en", "de"],
     defaultLocale: "en",
-    vueI18n: {
-      fallbackLocale: "en",
-      messages: {
-        en: translationsEn,
-        de: translationsDe,
-      },
-    },
   },
 });

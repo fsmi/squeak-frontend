@@ -13,7 +13,7 @@ type OptionalKeys<T> = Exclude<keyof T, RequiredKeys<T>>;
 type DeepPickInternal<
   T extends object,
   K extends string,
-  P extends keyof T & Head<K>
+  P extends keyof T & Head<K>,
 > =
   //Check if type is an Array
   T[P] extends readonly unknown[]

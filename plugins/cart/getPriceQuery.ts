@@ -40,13 +40,13 @@ export const priceModule = () => {
       numDeposits: 0,
       documentIds: [],
       donation: 0,
-    }
+    },
   );
 
   const refetchPrices = (
     numDeposits: number,
     documentIds: GetPriceQueryVariables["documentIds"],
-    donation: number
+    donation: number,
   ) =>
     getPriceQuery
       .refetch({
@@ -58,9 +58,9 @@ export const priceModule = () => {
         useCatchError(result, (data) => {
           if (data.price.__typename === "Prices") return;
           useNuxtApp().$toast.error(
-            `${data.price.errorCode}: ${data.price.msg}`
+            `${data.price.errorCode}: ${data.price.msg}`,
           );
-        })
+        }),
       );
 
   /**
@@ -73,7 +73,7 @@ export const priceModule = () => {
       ? undefined
       : getPriceQuery.result.value?.price.__typename === "Prices"
       ? getPriceQuery.result.value.price
-      : null
+      : null,
   );
   return { prices, refetchPrices };
 };

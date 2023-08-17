@@ -1,5 +1,9 @@
+import { ErrorResponse } from "@nuxtjs/apollo";
+import { defineNuxtPlugin } from "#app";
+
 export default defineNuxtPlugin((nuxtApp) => {
-  nuxtApp.hook("apollo:error", (error) => {
+  // @ts-ignore: The hook does not get registered properly and therefore is not in the allowed RuntimeNuxtHooks
+  nuxtApp.hook("apollo:error", (error: ErrorResponse) => {
     const { $toast } = useNuxtApp();
     console.error(error.graphQLErrors);
     error.graphQLErrors?.forEach((err) => $toast.error(err.message));

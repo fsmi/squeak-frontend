@@ -599,6 +599,13 @@ export type MetaDefinition = {
   /** If true, no value needs to be provided for this key. */
   optional: Scalars['Boolean']['output'];
   /**
+   * Whether comparisons on this metadatum are supported.
+   *
+   * More precisely, if true, the fields `metadataLessEqual` and
+   * `metadataGreaterEqual` of `DocumentFilter` can be used with this key.
+   */
+  supportsComparison: Scalars['Boolean']['output'];
+  /**
    * The type of values associated to this key. Represented as string with a
    * similar syntax as the GraphQL type system uses.
    *

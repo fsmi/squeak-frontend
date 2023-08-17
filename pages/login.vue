@@ -100,7 +100,7 @@ const loginMutation = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 loginMutation.onDone(
   async (res) =>
@@ -113,7 +113,7 @@ loginMutation.onDone(
           await navigateTo(localePath("/"));
         }
       })
-      .catch()
+      .catch(),
 );
 
 const loading = loginMutation.loading;

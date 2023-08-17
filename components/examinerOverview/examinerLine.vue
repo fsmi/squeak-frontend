@@ -99,7 +99,7 @@ const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 
 onDoneMutateExaminer((result) => {
@@ -111,7 +111,7 @@ onDoneMutateExaminer((result) => {
       $toast.success(
         t("settings.examiners.examinerUpdateToastMessage", {
           examinerName: resultData.displayName,
-        })
+        }),
       );
     } else {
       $toast.error(resultData.errorCode + " - " + resultData.msg);
@@ -142,7 +142,7 @@ const { mutate: mutateValidateExaminer } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 const validateConfirmExaminer = async () => {
   const validateExaminer = async () => {
@@ -157,7 +157,7 @@ const validateConfirmExaminer = async () => {
         $toast.success(
           t("settings.examiners.examinerValidatedToastMessage", {
             examinerName: resultData.displayName,
-          })
+          }),
         );
       } else {
         $toast.error(resultData.errorCode + " - " + resultData.msg);
@@ -189,7 +189,7 @@ const { mutate: mutateDeleteExaminer } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 
 const deleteConfirmLecture = () => {
@@ -205,7 +205,7 @@ const deleteConfirmLecture = () => {
         $toast.success(
           t("settings.examiners.examinerDeletedToastMessage", {
             examinerName: resultData.displayName,
-          })
+          }),
         );
       } else {
         $toast.error(`${resultData.errorCode} - ${resultData.msg}`);

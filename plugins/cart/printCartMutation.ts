@@ -10,7 +10,7 @@ export const printCartWithTag = async (
   deposits: string[][],
   donation: number,
   documentIds: PrintDocumentsMutationVariables["documentIds"],
-  totalPrice: number
+  totalPrice: number,
 ) => {
   const printCartMutation = useMutation(
     graphql(`
@@ -51,7 +51,7 @@ export const printCartWithTag = async (
           }
         }
       }
-    `)
+    `),
   );
 
   const { $toast, $transactions, $useAccounting, $i18n } = useNuxtApp();
@@ -70,7 +70,7 @@ export const printCartWithTag = async (
   if (!data) return false;
   if (data.printDocuments.__typename !== "TransactionList") {
     $toast.error(
-      `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`
+      `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
     );
     return false;
   }
@@ -82,9 +82,9 @@ export const printCartWithTag = async (
       price: moneyValueToString(
         data.printDocuments.transactions.reduce<number>((sum, current) => {
           return sum + current.value;
-        }, 0)
+        }, 0),
       ),
-    })
+    }),
   );
   return true;
 };

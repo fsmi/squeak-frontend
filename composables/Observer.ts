@@ -108,7 +108,7 @@ export class StoredObservable<T> extends Observable<T> {
     initial: T,
     storage: () => Storage | undefined,
     buildFromLoadedData: (loaded: unknown) => T,
-    extractData: (value: T) => unknown
+    extractData: (value: T) => unknown,
   ) {
     const st = storage();
     const saved = st?.getItem(key) ?? undefined;
@@ -143,7 +143,7 @@ export class StoredObservable<T> extends Observable<T> {
           } else {
             return entry;
           }
-        })
+        }),
       );
     });
     this.#key = key;

@@ -41,25 +41,25 @@
           variant="flat"
           :disabled="!upload.depositAvailable"
           @click="
-                    () => {
-                      if (upload.deposit) {
-                        returnDeposit(upload.deposit.id, upload.id);
-                      } else {
-                        dialogProps = {
-                          isOpen: true,
-                          lectureIds: getCombinedIds(upload.document.lectures),
-                          tagFilter: upload.tag ?? '',
-                          uploadId: upload.id,
-                        };
-                        //@ts-ignore
-                        return $refs.selectDepositDialog
-                          .open()
-                          .then((depositId:string) =>
-                            returnDeposit(depositId, upload.id)
-                          );
-                      }
-                    }
-                  "
+            () => {
+              if (upload.deposit) {
+                returnDeposit(upload.deposit.id, upload.id);
+              } else {
+                dialogProps = {
+                  isOpen: true,
+                  lectureIds: getCombinedIds(upload.document.lectures),
+                  tagFilter: upload.tag ?? '',
+                  uploadId: upload.id,
+                };
+                //@ts-ignore
+                return $refs.selectDepositDialog
+                  .open()
+                  .then((depositId: string) =>
+                    returnDeposit(depositId, upload.id),
+                  );
+              }
+            }
+          "
         />
         <v-btn
           :icon="mdiCashPlus"
@@ -139,7 +139,7 @@ const { result, refetch } = useQuery(
       }
     }
   `),
-  { tagString: uploadFilter.value }
+  { tagString: uploadFilter.value },
 );
 
 watch(uploadFilter, () => refetch({ tagString: uploadFilter.value }));
@@ -184,7 +184,7 @@ const { mutate: mutateReturnDeposit } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 const returnDeposit = async (depositId: string, uploadId: string) => {
   //TODO fetch accountingPositionId from cookie after #14
@@ -202,11 +202,11 @@ const returnDeposit = async (depositId: string, uploadId: string) => {
         t("depositReturn.returnedUploadToastMessage", {
           lectures: getCombinedNameString(data.returnDeposit.lectures),
           value: moneyValueToString(data.returnDeposit.value),
-        })
+        }),
       );
     } else {
       $toast.error(
-        data.returnDeposit.errorCode + ": " + data.returnDeposit.msg
+        data.returnDeposit.errorCode + ": " + data.returnDeposit.msg,
       );
     }
   });
@@ -241,7 +241,7 @@ const { mutate: mutatePayoutReward } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 const payoutReward = async (uploadId: string) => {
   //TODO fetch accountingPositionId from cookie after #14
@@ -258,7 +258,7 @@ const payoutReward = async (uploadId: string) => {
         t("depositReturn.payedOutRewardToastMessage", {
           lectures: getCombinedNameString(data.payoutReward.lectures),
           value: moneyValueToString(data.payoutReward.value),
-        })
+        }),
       );
     } else {
       $toast.error(data.payoutReward.errorCode + ": " + data.payoutReward.msg);

@@ -6,7 +6,7 @@ import { CreateOrderMutationVariables } from "~/model/generated/graphql";
 import { moneyValueToString } from "~/utils/DataParsingService";
 export const createOrder = async (
   documentIds: CreateOrderMutationVariables["documentIds"],
-  tag: string
+  tag: string,
 ) => {
   const createOrderMutation = useMutation(
     graphql(`
@@ -26,7 +26,7 @@ export const createOrder = async (
           }
         }
       }
-    `)
+    `),
   );
 
   const { $toast, $i18n } = useNuxtApp();
@@ -45,7 +45,7 @@ export const createOrder = async (
     $i18n.t("cart.createdOrderToastMessage", {
       tag: data.createOrder.tag,
       price: moneyValueToString(data.createOrder.price.total),
-    })
+    }),
   );
   return true;
 };

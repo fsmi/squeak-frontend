@@ -59,7 +59,7 @@ const { result } = useQuery(
         }
       }
     }
-  `)
+  `),
 );
 const uploads = computed(() => result.value?.uploads.results ?? []);
 </script>

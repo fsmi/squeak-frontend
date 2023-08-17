@@ -109,7 +109,7 @@ const { result } = useQuery(
         validated
       }
     }
-  `)
+  `),
 );
 
 const { mutate: addExaminer, onDone } = useMutation(
@@ -131,7 +131,7 @@ const { mutate: addExaminer, onDone } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 onDone((result) => {
   useCatchError(result, (data) => {
@@ -167,8 +167,8 @@ const examiners = computed(() => result.value?.examiners || []);
 const filteredExaminers = computed(
   () =>
     examiners.value.filter((ex) =>
-      ex.displayName.toLowerCase().includes(examinerFilter.value.toLowerCase())
-    ) || []
+      ex.displayName.toLowerCase().includes(examinerFilter.value.toLowerCase()),
+    ) || [],
 );
 const updateExaminer = (examiner: Examiner) => {
   examiners.value[
@@ -178,7 +178,7 @@ const updateExaminer = (examiner: Examiner) => {
 const deleteExaminer = (examinerId: string) => {
   if (!result.value) return;
   result.value.examiners = examiners.value.filter(
-    (examiner) => examiner.id != examinerId
+    (examiner) => examiner.id != examinerId,
   );
   examiners.value.map((examiner) => examiner.id).indexOf(examinerId);
 };

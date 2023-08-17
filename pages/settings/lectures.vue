@@ -110,7 +110,7 @@ const { result } = useQuery(
         id
       }
     }
-  `)
+  `),
 );
 
 const addLecture = () => {
@@ -146,7 +146,7 @@ const { mutate, onDone } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 onDone((result) => {
   useCatchError(result, (data) => {
@@ -188,8 +188,8 @@ const filteredLectures = computed(
         ""
       }`
         .toLowerCase()
-        .includes(lectureFilter.value.toLowerCase())
-    ) || []
+        .includes(lectureFilter.value.toLowerCase()),
+    ) || [],
 );
 const updateLecture = (lecture: Lecture) => {
   lectures.value[lectures.value.map((le) => le.id).indexOf(lecture.id)] =
@@ -198,7 +198,7 @@ const updateLecture = (lecture: Lecture) => {
 const deleteLecture = (lectureId: string) => {
   if (!result.value) return;
   result.value.lectures = lectures.value.filter(
-    (lecture) => lecture.id != lectureId
+    (lecture) => lecture.id != lectureId,
   );
   lectures.value.map((lecture) => lecture.id).indexOf(lectureId);
 };

@@ -73,7 +73,7 @@
               .flatMap((doc) => doc.lectures)
               .map((lec) => {
                 return { title: lec.displayName, value: lec.id };
-              })
+              }),
           )
         "
         chips
@@ -82,14 +82,17 @@
         multiple
         return-object
         @update:model-value="
-          (value) =>{
+          (value) => {
             $useCart.replaceDeposit(
               Object.assign(
                 {},
-                ...(value as DepositItemList).map((entry) => ({ [entry.value]: entry.title }))
+                ...(value as DepositItemList).map((entry) => ({
+                  [entry.value]: entry.title,
+                })),
               ),
-              group.deposit
-            )}
+              group.deposit,
+            );
+          }
         "
       />
     </v-card>
@@ -117,7 +120,7 @@
               .flatMap((doc) => doc.lectures)
               .map((lec) => {
                 return { title: lec.displayName, value: lec.id };
-              })
+              }),
           )
         "
         chips
@@ -132,8 +135,8 @@
                   {},
                   ...addDepositValue.map((entry) => ({
                     [entry.value]: entry.title,
-                  }))
-                )
+                  })),
+                ),
               );
               addDepositValue = [];
             }

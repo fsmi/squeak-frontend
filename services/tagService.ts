@@ -22,7 +22,7 @@ type LectureTagData = Pick<Lecture, "id" | "displayName" | "aliases">;
 type ExaminerTagData = Pick<Examiner, "id" | "displayName">;
 
 export const getTagsFromLectures = (
-  lectures: LectureTagData[]
+  lectures: LectureTagData[],
 ): TagSearchOption[] => {
   return lectures.map((lecture) => ({
     name: lecture.displayName,
@@ -33,7 +33,7 @@ export const getTagsFromLectures = (
 };
 
 export const getTagsFromExaminers = (
-  examiners: ExaminerTagData[]
+  examiners: ExaminerTagData[],
 ): TagSearchOption[] => {
   return examiners.map((examiner) => ({
     name: examiner.displayName,

@@ -27,7 +27,7 @@ export default defineNuxtPlugin(() => {
     });
     setTimeout(() => {
       useToasts().value = useToasts().value.filter(
-        (ele) => ele.deleteAt >= Date.now()
+        (ele) => ele.deleteAt >= Date.now(),
       );
     }, visibleTime + 100);
   };

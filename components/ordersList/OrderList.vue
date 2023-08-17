@@ -100,7 +100,7 @@ const { result, refetch } = useQuery(
       }
     }
   `),
-  { tagString: orderFilter.value }
+  { tagString: orderFilter.value },
 );
 
 const orders = computed(() => result.value?.orders.results || []);
@@ -136,7 +136,7 @@ const { mutate: mutateDeleteOrder } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 const deleteConfirmOrder = (order: Pick<Order, "tag" | "id">) => {
   const deleteOrder = async () => {
@@ -148,7 +148,7 @@ const deleteConfirmOrder = (order: Pick<Order, "tag" | "id">) => {
         $toast.success(
           t("orders.deletedOrderToastMessage", {
             tag: deleteData.tag,
-          })
+          }),
         );
         return;
       }

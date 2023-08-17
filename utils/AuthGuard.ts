@@ -8,7 +8,7 @@ export type AuthGuardPageMeta = {
 
 export const logicPermissionAnd = (
   permissions: Permission[],
-  checker: (permission: Permission) => boolean | undefined
+  checker: (permission: Permission) => boolean | undefined,
 ) => {
   return permissions
     .map((permission) => checker(permission))

@@ -6,7 +6,7 @@ const countOccurrences = (arr: string[]) => {
   const occurrences = new Map<string, number>();
 
   arr.forEach((elem) =>
-    occurrences.set(elem, 1 + (occurrences.get(elem) ?? 0))
+    occurrences.set(elem, 1 + (occurrences.get(elem) ?? 0)),
   );
 
   // Sort in descending order
@@ -15,7 +15,7 @@ const countOccurrences = (arr: string[]) => {
 
 export const groupDocuments = (
   documents: PartialDocument[],
-  deposits: Deposit[]
+  deposits: Deposit[],
 ): DocumentGroup[] => {
   //All deposits, which still have to be sorted to a group
   const leftOverDeposits: Deposit[] = JSON.parse(JSON.stringify(deposits));
@@ -35,14 +35,14 @@ export const groupDocuments = (
       value.oral.push(doc);
       return value;
     },
-    { written: [], oral: [] }
+    { written: [], oral: [] },
   );
   const writtenGroup: DocumentGroup | undefined =
     cartDocuments.written.length !== 0
       ? {
           documents: cartDocuments.written,
           name: getCombinedNameString(
-            cartDocuments.written.flatMap((doc) => doc.lectures)
+            cartDocuments.written.flatMap((doc) => doc.lectures),
           ),
           type: DocumentType.WrittenExam,
         }
@@ -52,7 +52,7 @@ export const groupDocuments = (
 
   // List of lectureIds sorted by occurrence descending
   const oralLectureCounts = countOccurrences(
-    cartDocuments.oral.flatMap((doc) => doc.lectures).map((lec) => lec.id)
+    cartDocuments.oral.flatMap((doc) => doc.lectures).map((lec) => lec.id),
   );
 
   for (const lecture of oralLectureCounts.keys()) {
@@ -66,7 +66,7 @@ export const groupDocuments = (
         ].push(document);
         return result;
       },
-      [[], []]
+      [[], []],
     );
 
     if (hasLecture.length == 0) continue;
@@ -80,8 +80,8 @@ export const groupDocuments = (
           hasLecture
             .flatMap((doc) => doc.lectures)
             .map((lec) => lec.id)
-            .includes(lecId)
-        )
+            .includes(lecId),
+        ),
       );
 
     // remove the selected deposit from the 'leftOverDeposits'
@@ -108,7 +108,7 @@ export const groupDocuments = (
       deposit: dep,
       type: DocumentType.OralExam,
       documents: [],
-    })
+    }),
   );
 
   if (writtenGroup) return [writtenGroup, ...oralGroups];

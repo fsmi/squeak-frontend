@@ -41,7 +41,7 @@ describe("verifyAndCompleteCartInterior", () => {
 
   it("does not filters correct documents", () => {
     expect(
-      verifyAndCompleteCartInterior({ documents: { testId: testDocument } })
+      verifyAndCompleteCartInterior({ documents: { testId: testDocument } }),
     ).toEqual({ ...CART_DEFAULT, documents: { testId: testDocument } });
   });
 
@@ -54,9 +54,9 @@ describe("verifyAndCompleteCartInterior", () => {
       expect(
         verifyAndCompleteCartInterior({
           documents: { testId: mockTestDocument },
-        })
+        }),
       ).toEqual(CART_DEFAULT);
-    }
+    },
   );
 
   it.each([
@@ -73,7 +73,7 @@ describe("verifyAndCompleteCartInterior", () => {
     expect(
       verifyAndCompleteCartInterior({
         deposits: [deposit],
-      })
+      }),
     ).toEqual(CART_DEFAULT);
   });
 
@@ -84,7 +84,7 @@ describe("verifyAndCompleteCartInterior", () => {
       { id1: "name1", id2: "name2" },
     ];
     expect(
-      verifyAndCompleteCartInterior({ deposits: correctDeposits })
+      verifyAndCompleteCartInterior({ deposits: correctDeposits }),
     ).toEqual({ ...CART_DEFAULT, deposits: correctDeposits });
   });
 });

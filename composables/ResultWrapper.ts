@@ -3,7 +3,7 @@ import { FetchResult } from "@apollo/client";
 
 export const useCatchError = <T>(
   result: FetchResult<T> | null,
-  callback: (data: NonNullable<FetchResult<T>["data"]>) => void
+  callback: (data: NonNullable<FetchResult<T>["data"]>) => void,
 ) => {
   toastError(result);
 

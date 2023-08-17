@@ -114,7 +114,7 @@ const { mutate: mutateLecture, onDone: onDoneMutateLecture } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 
 onDoneMutateLecture((result) => {
@@ -126,7 +126,7 @@ onDoneMutateLecture((result) => {
       $toast.success(
         t("settings.lectures.lectureUpdateToastMessage", {
           lectureName: resultData.displayName,
-        })
+        }),
       );
     } else {
       $toast.error(resultData.errorCode + " - " + resultData.msg);
@@ -171,7 +171,7 @@ const { mutate: mutateAliases, onDone: onDoneMutateAliases } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 
 onDoneMutateAliases((result) => {
@@ -183,7 +183,7 @@ onDoneMutateAliases((result) => {
       $toast.success(
         t("settings.lectures.lectureUpdateToastMessage", {
           lectureName: resultData.displayName,
-        })
+        }),
       );
     } else {
       $toast.error(resultData.errorCode + " - " + resultData.msg);
@@ -212,7 +212,7 @@ const { mutate: mutateValidateLecture } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 const validateConfirmLecture = () => {
   const validateLecture = async () => {
@@ -227,7 +227,7 @@ const validateConfirmLecture = () => {
         $toast.success(
           t("settings.lectures.lectureValidatedToastMessage", {
             lectureName: resultData.displayName,
-          })
+          }),
         );
       } else {
         $toast.error(resultData.errorCode + " - " + resultData.msg);
@@ -259,7 +259,7 @@ const { mutate: mutateDeleteLecture } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 const deleteConfirmLecture = () => {
   const deleteLecture = async () => {
@@ -274,7 +274,7 @@ const deleteConfirmLecture = () => {
         $toast.success(
           t("settings.lectures.lectureDeletedToastMessage", {
             lectureName: resultData.displayName,
-          })
+          }),
         );
       } else {
         $toast.error(`${resultData.errorCode} - ${resultData.msg}`);

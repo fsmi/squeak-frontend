@@ -22,7 +22,7 @@ describe("locales", () => {
   it("has same ids", () => {
     const checkForSameIds = (
       trans1: translation | string,
-      trans2: translation | string
+      trans2: translation | string,
     ) => {
       if (typeof trans1 === "string" || typeof trans2 === "string") {
         expect(typeof trans2).toBe(typeof trans1);

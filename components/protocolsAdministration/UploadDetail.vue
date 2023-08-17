@@ -46,13 +46,13 @@
             () =>
               updateData(
                 { rating: Rating.Excellent },
-                { state: UploadState.Approved }
+                { state: UploadState.Approved },
               )
           "
         >
           {{
             $t(
-              "protocolAdministration.protocolOverview.publishAsExcellentButtonLabel"
+              "protocolAdministration.protocolOverview.publishAsExcellentButtonLabel",
             )
           }}
         </v-btn>
@@ -65,13 +65,13 @@
             () =>
               updateData(
                 { rating: Rating.Neutral },
-                { state: UploadState.Approved }
+                { state: UploadState.Approved },
               )
           "
         >
           {{
             $t(
-              "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel"
+              "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel",
             )
           }}
         </v-btn>
@@ -84,13 +84,13 @@
             () =>
               updateData(
                 { rating: Rating.NeedsImprovement },
-                { state: UploadState.Approved }
+                { state: UploadState.Approved },
               )
           "
         >
           {{
             $t(
-              "protocolAdministration.protocolOverview.acceptAsNeedsImprovementButtonLabel"
+              "protocolAdministration.protocolOverview.acceptAsNeedsImprovementButtonLabel",
             )
           }}
         </v-btn>
@@ -106,7 +106,7 @@
         >
           {{
             $t(
-              "protocolAdministration.protocolOverview.resetDocumentStateButtonLabel"
+              "protocolAdministration.protocolOverview.resetDocumentStateButtonLabel",
             )
           }}
         </v-btn>
@@ -172,10 +172,10 @@ const { result, loading } = useQuery(
       }
     }
   `),
-  { uploadId: props.uploadId }
+  { uploadId: props.uploadId },
 );
 const uploadData = computed(
-  () => result.value?.uploadsById[0] ?? ({} as DocumentUpload)
+  () => result.value?.uploadsById[0] ?? ({} as DocumentUpload),
 );
 
 const { mutate, onDone } = useMutation(
@@ -219,7 +219,7 @@ const { mutate, onDone } = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 onDone((result) => {
   useCatchError(result, (data) => {
@@ -235,7 +235,7 @@ onDone((result) => {
       $toast.success(
         t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
           uploadTag: uploadData.value?.tag,
-        })
+        }),
       );
     } else {
       if (
@@ -255,7 +255,7 @@ onDone((result) => {
 });
 const updateData = (
   updatedData: DocumentUpdateInput,
-  state: UploadStateInput = {}
+  state: UploadStateInput = {},
 ) => {
   const uploadedState = {
     state: uploadData.value.state,

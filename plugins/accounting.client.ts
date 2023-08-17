@@ -48,7 +48,7 @@ class Accounting extends StoredObservable<Ref<AccountingSelection>> {
       ref(Accounting.default()),
       () => window?.localStorage,
       (value) => ref(Accounting.verifyAndLoadFromJson(value)),
-      (v) => v.value
+      (v) => v.value,
     );
 
     Accounting.#instance = this;

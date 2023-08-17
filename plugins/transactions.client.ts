@@ -14,13 +14,13 @@ export default defineNuxtPlugin(() => {
   const useTransactions = () =>
     useState<StoredTransaction[]>(TRANSACTION_STORAGE_IDENTIFIER, () => {
       return JSON.parse(
-        sessionStorage.getItem(TRANSACTION_STORAGE_IDENTIFIER) || "[]"
+        sessionStorage.getItem(TRANSACTION_STORAGE_IDENTIFIER) || "[]",
       );
     });
   const persistTransactions = () =>
     sessionStorage.setItem(
       TRANSACTION_STORAGE_IDENTIFIER,
-      JSON.stringify(useTransactions().value)
+      JSON.stringify(useTransactions().value),
     );
 
   const addTransaction = (transaction: Omit<StoredTransaction, "undone">) => {
@@ -34,7 +34,7 @@ export default defineNuxtPlugin(() => {
     persistTransactions();
   };
   const addTransactionBatch = (
-    transactions: Omit<StoredTransaction, "undone">[]
+    transactions: Omit<StoredTransaction, "undone">[],
   ) => {
     useTransactions().value.push(
       ...transactions.map<StoredTransaction>((trans) => {
@@ -45,7 +45,7 @@ export default defineNuxtPlugin(() => {
             return { displayName: lecture.displayName };
           }),
         };
-      })
+      }),
     );
     persistTransactions();
   };
@@ -69,7 +69,7 @@ export default defineNuxtPlugin(() => {
           }
         }
       }
-    `)
+    `),
   );
 
   const undoTransaction = (transactionId: string) => {
@@ -86,20 +86,20 @@ export default defineNuxtPlugin(() => {
             transaction.undone = true;
             sessionStorage.setItem(
               TRANSACTION_STORAGE_IDENTIFIER,
-              JSON.stringify(useTransactions().value)
+              JSON.stringify(useTransactions().value),
             );
           }
           $toast.success(
             $i18n.t("transactions.transactionUndoneToastMessage", {
               transactionType: $i18n.t(
-                TransactionTypeToLocalizationId[resultData.transactionType]
+                TransactionTypeToLocalizationId[resultData.transactionType],
               ),
-            })
+            }),
           );
         } else {
           $toast.error(resultData.errorCode + " - " + resultData.msg);
         }
-      })
+      }),
     );
   };
 

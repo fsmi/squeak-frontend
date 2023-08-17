@@ -1,9 +1,9 @@
 export const getCombinedNames = (
-  array?: { displayName: string }[] | null
+  array?: { displayName: string }[] | null,
 ): string[] => array?.map((entry) => entry.displayName) || [];
 
 export const getCombinedNameString = (
-  array?: { displayName: string }[] | null
+  array?: { displayName: string }[] | null,
 ): string =>
   getCombinedNames(array)
     .filter((entry, i, self) => i === self.indexOf(entry))

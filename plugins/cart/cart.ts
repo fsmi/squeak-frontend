@@ -44,7 +44,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
       ref(Cart.default()),
       () => window?.localStorage,
       (value) => ref(verifyAndCompleteCartInterior(value)),
-      (v) => v.value
+      (v) => v.value,
     );
 
     Cart.#instance = this;
@@ -56,7 +56,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
     this.#priceModule.refetchPrices(
       this.get().value.deposits.length,
       Object.keys(this.get().value.documents),
-      this.get().value.donation
+      this.get().value.donation,
     );
 
   /**
@@ -80,21 +80,21 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
         .filter(
           (doc) =>
             doc.type === DocumentType.OralExam ||
-            doc.type === DocumentType.OralReexam
+            doc.type === DocumentType.OralReexam,
         )
         .forEach((doc) => {
           if (
             !state.value.deposits.find((deposit) =>
               Object.keys(deposit ?? {}).some((lectureId) =>
-                doc.lectures.map((le) => le.id).includes(lectureId)
-              )
+                doc.lectures.map((le) => le.id).includes(lectureId),
+              ),
             )
           ) {
             state.value.deposits.push(
               Object.assign(
                 {},
-                ...doc.lectures.map((lec) => ({ [lec.id]: lec.displayName }))
-              )
+                ...doc.lectures.map((lec) => ({ [lec.id]: lec.displayName })),
+              ),
             );
           }
         });
@@ -142,7 +142,8 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
     const lectureIds = Array.isArray(deposit) ? deposit : Object.keys(deposit);
     this.update((state) => {
       const toRemove = state.value.deposits.find(
-        (ids) => JSON.stringify(Object.keys(ids)) === JSON.stringify(lectureIds)
+        (ids) =>
+          JSON.stringify(Object.keys(ids)) === JSON.stringify(lectureIds),
       );
       if (toRemove) {
         state.value.deposits.splice(state.value.deposits.indexOf(toRemove), 1);
@@ -160,7 +161,7 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
    */
   public replaceDeposit(
     newDeposit: Deposit,
-    oldDeposit?: Scalars["LectureId"][] | Deposit
+    oldDeposit?: Scalars["LectureId"][] | Deposit,
   ) {
     if (oldDeposit) {
       this.removeDeposit(oldDeposit);
@@ -199,14 +200,14 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
   groupedDocuments: ComputedRef<DocumentGroup[]> = computed(() =>
     groupDocuments(
       [...Object.values(this.get().value.documents)],
-      JSON.parse(JSON.stringify(this.get().value.deposits))
-    )
+      JSON.parse(JSON.stringify(this.get().value.deposits)),
+    ),
   );
 
   printCart = async (tag: string): Promise<boolean> => {
     if (!this.prices.value) {
       useNuxtApp().$toast.error(
-        useNuxtApp().$i18n.t("cart.printingErrorNoPricesToastMessage")
+        useNuxtApp().$i18n.t("cart.printingErrorNoPricesToastMessage"),
       );
       return false;
     }
@@ -216,13 +217,13 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
       this.get().value.deposits.map((dep) => Object.keys(dep)),
       this.get().value.donation,
       Object.keys(this.get().value.documents),
-      this.prices.value.total
+      this.prices.value.total,
     );
   };
   saveCart = async (tag: string): Promise<boolean> => {
     if (tag === "") {
       useNuxtApp().$toast.error(
-        useNuxtApp().$i18n.t("cart.noEmptyTagToastMessage")
+        useNuxtApp().$i18n.t("cart.noEmptyTagToastMessage"),
       );
       return false;
     }
