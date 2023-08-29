@@ -37,79 +37,124 @@
         </v-row>
       </v-container>
       <v-container class="actions w-25 d-flex flex-column align-self-center">
-        <v-btn
-          :disabled="
-            uploadData.state === UploadState.Approved &&
-            uploadData.document.rating === Rating.Excellent
-          "
-          @click="
-            () =>
-              updateData(
-                { rating: Rating.Excellent },
-                { state: UploadState.Approved },
+        <v-btn-group>
+          <v-btn
+            v-if="uploadData.state !== UploadState.Pending"
+            @click="() => updateData({}, { state: UploadState.Pending })"
+          >
+            {{
+              $t(
+                "protocolAdministration.protocolOverview.resetDocumentStateButtonLabel",
               )
-          "
-        >
-          {{
-            $t(
-              "protocolAdministration.protocolOverview.publishAsExcellentButtonLabel",
-            )
-          }}
-        </v-btn>
-        <v-btn
-          :disabled="
-            uploadData.state === UploadState.Approved &&
-            uploadData.document.rating === Rating.Neutral
-          "
-          @click="
-            () =>
-              updateData(
-                { rating: Rating.Neutral },
-                { state: UploadState.Approved },
+            }}
+          </v-btn>
+          <v-btn
+            v-else
+            @click="
+              () =>
+                updateData(
+                  { rating: Rating.Neutral },
+                  { state: UploadState.Approved },
+                )
+            "
+          >
+            {{
+              $t(
+                "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel",
               )
-          "
-        >
-          {{
-            $t(
-              "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel",
-            )
-          }}
-        </v-btn>
-        <v-btn
-          :disabled="
-            uploadData.state === UploadState.Approved &&
-            uploadData.document.rating === Rating.NeedsImprovement
-          "
-          @click="
-            () =>
-              updateData(
-                { rating: Rating.NeedsImprovement },
-                { state: UploadState.Approved },
-              )
-          "
-        >
-          {{
-            $t(
-              "protocolAdministration.protocolOverview.acceptAsNeedsImprovementButtonLabel",
-            )
-          }}
-        </v-btn>
-        <v-btn
-          :disabled="uploadData.state === UploadState.Rejected"
-          @click="() => updateData({}, { state: UploadState.Rejected })"
-        >
-          {{ $t("protocolAdministration.protocolOverview.declineButtonLabel") }}
-        </v-btn>
-        <v-btn
-          :disabled="uploadData.state === UploadState.Pending"
-          @click="() => updateData({}, { state: UploadState.Pending })"
-        >
-          {{
-            $t(
-              "protocolAdministration.protocolOverview.resetDocumentStateButtonLabel",
-            )
-          }}
-        </v-btn>
+            }}
+          </v-btn>
+          <v-btn color="primary">
+            <v-icon :icon="mdiChevronDown"></v-icon>
+
+            <v-menu activator="parent">
+              <v-list>
+                <v-list-item
+                  v-if="
+                    uploadData.state !== UploadState.Approved ||
+                    uploadData.document.rating !== Rating.Excellent
+                  "
+                >
+                  <v-btn
+                    @click="
+                      () =>
+                        updateData(
+                          { rating: Rating.Excellent },
+                          { state: UploadState.Approved },
+                        )
+                    "
+                  >
+                    {{
+                      $t(
+                        "protocolAdministration.protocolOverview.publishAsExcellentButtonLabel",
+                      )
+                    }}
+                  </v-btn>
+                </v-list-item>
+                <v-list-item
+                  v-if="
+                    uploadData.state !== UploadState.Pending &&
+                    (uploadData.state !== UploadState.Approved ||
+                      uploadData.document.rating !== Rating.Neutral)
+                  "
+                >
+                  <v-btn
+                    @click="
+                      () =>
+                        updateData(
+                          { rating: Rating.Neutral },
+                          { state: UploadState.Approved },
+                        )
+                    "
+                  >
+                    {{
+                      $t(
+                        "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel",
+                      )
+                    }}
+                  </v-btn>
+                </v-list-item>
+
+                <v-list-item
+                  v-if="
+                    uploadData.state !== UploadState.Approved ||
+                    uploadData.document.rating !== Rating.NeedsImprovement
+                  "
+                >
+                  <v-btn
+                    @click="
+                      () =>
+                        updateData(
+                          { rating: Rating.NeedsImprovement },
+                          { state: UploadState.Approved },
+                        )
+                    "
+                  >
+                    {{
+                      $t(
+                        "protocolAdministration.protocolOverview.acceptAsNeedsImprovementButtonLabel",
+                      )
+                    }}
+                  </v-btn>
+                </v-list-item>
+
+                <v-list-item v-if="uploadData.state !== UploadState.Rejected">
+                  <v-btn
+                    @click="
+                      () => updateData({}, { state: UploadState.Rejected })
+                    "
+                  >
+                    {{
+                      $t(
+                        "protocolAdministration.protocolOverview.declineButtonLabel",
+                      )
+                    }}
+                  </v-btn>
+                </v-list-item>
+              </v-list>
+            </v-menu>
+          </v-btn>
+        </v-btn-group>
       </v-container>
     </div>
   </div>
@@ -133,6 +178,7 @@ import {
 } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
+import { mdiChevronDown } from "@mdi/js";
 
 const props = defineProps({ uploadId: { type: String, required: true } });
 const { $toast } = useNuxtApp();
