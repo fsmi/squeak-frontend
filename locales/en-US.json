@@ -77,6 +77,17 @@
     "submitLabel": "Sign in",
     "usernameLabel": "Username"
   },
+  "metadataFilter": {
+    "common": "Common",
+    "operator": {
+      "eq": "equal",
+      "gt": "greater or equal",
+      "has": "has",
+      "lt": "less or equal",
+      "misses": "misses",
+      "none": "-"
+    }
+  },
   "navbar": {
     "examSelectionLink": "Exam selection",
     "loginBtn": "Sign in",

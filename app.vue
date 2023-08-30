@@ -18,4 +18,12 @@
 html {
   overflow-y: auto;
 }
+
+.animate {
+  transition: all var(--animation-time);
+}
+
+.rotate {
+  transform: rotate(180deg);
+}
 </style>
