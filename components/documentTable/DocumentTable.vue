@@ -3,6 +3,9 @@
     <thead>
       <tr>
         <th>
+          <input v-model="allSelected" type="checkbox" />
+        </th>
+        <th>
           {{ $t("documentSelection.documentTable.enumerationColumnLabel") }}
         </th>
         <th />
@@ -24,6 +27,13 @@
         :key="item.id"
         :class="{ 'public-doc': !item.public }"
       >
+        <td>
+          <input
+            v-model="selectedDocumentsIds"
+            :value="item.id"
+            type="checkbox"
+          />
+        </td>
         <td>{{ index + 1 }}</td>
         <td class="d-flex align-center">
           <DocumentTypeIcon :document-type="item.type" />
@@ -95,6 +105,26 @@ import RatingIcon from "~/components/iconsWithTooltip/RatingIcon.vue";
 import { graphql } from "~/model/generated";
 import { DocumentFilter, Rating } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
+
+const selectedDocumentsIds = useState<string[]>(() => []);
+
+const allSelected = computed({
+  get: () =>
+    documents.value.filter((document) => !isSelected(document.id)).length == 0,
+  set(newAllSelected) {
+    if (newAllSelected) {
+      selectedDocumentsIds.value = documents.value.map(
+        (document) => document.id,
+      );
+    } else {
+      selectedDocumentsIds.value = [];
+    }
+  },
+});
+
+function isSelected(documentId: string): boolean {
+  return selectedDocumentsIds.value.includes(documentId);
+}
 
 const props = defineProps({
   filterData: {
