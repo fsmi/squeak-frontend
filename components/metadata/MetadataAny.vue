@@ -33,7 +33,7 @@ const props = defineProps({
 const emit = defineEmits<{
   (
     event: "update",
-    data: WithValue<Metadata<true>> | InnerMetadata<true, boolean>
+    data: WithValue<Metadata<true>> | InnerMetadata<true, boolean>,
   ): void;
 }>();
 

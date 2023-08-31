@@ -20,7 +20,7 @@ export type MetadataPrimitive =
 
 export type MetadataList<
   B extends boolean = false,
-  O extends boolean = false
+  O extends boolean = false,
 > = WithValue<
   BaseMetadata<
     (B extends true ? WithValue<InnerMetadata<B, O>> : InnerMetadata<B, O>)[],
@@ -35,30 +35,30 @@ export type MetadataTuple<B extends boolean = false> = WithValue<
 >;
 export type InnerMetadata<
   B extends boolean = false,
-  O extends boolean = false
+  O extends boolean = false,
 > =
   | (B extends true ? WithValue<MetadataPrimitive, O> : MetadataPrimitive)
   | MetadataList<B, O>
   | MetadataTuple<B>;
 export type Metadata<
   B extends boolean = false,
-  O extends boolean = false
+  O extends boolean = false,
 > = InnerMetadata<B, O> & MetadataInfo;
 
 export type WithValue<
   M extends BaseMetadata<any, string>,
-  O extends boolean = false
+  O extends boolean = false,
 > = M extends BaseMetadata<infer T, string>
   ? M & (O extends true ? { value?: T } : { value: T })
   : never;
 export type FilterValue<
   M extends BaseMetadata<any, string>,
-  O extends boolean = false
+  O extends boolean = false,
 > = {
   operation: FilterOperation;
 } & (O extends true ? { metadata?: WithValue<M> } : { metadata: WithValue<M> });
 export function isValidFilterValue<M extends BaseMetadata<any, string>>(
-  f: FilterValue<M, boolean>
+  f: FilterValue<M, boolean>,
 ): f is FilterValue<M> {
   return !!f.metadata;
 }
@@ -78,18 +78,18 @@ export interface FilterOperation {
   display: FilterDisplay;
   needsData: boolean;
   toDocumentFilter: (
-    metadata: WithValue<Metadata>
+    metadata: WithValue<Metadata>,
   ) => Result<DocumentFilter, void>;
 }
 
 export function isValidMetadata(
-  m: WithValue<Metadata> | InnerMetadata<true, boolean>
+  m: WithValue<Metadata> | InnerMetadata<true, boolean>,
 ): m is NonNullable<WithValue<Metadata> | WithValue<InnerMetadata<true>>> {
   if (m.type === "Tuple" || m.type === "List") {
     return (
       !!m.value &&
       m.value.every((v) =>
-        !!v ? isValidMetadata(v as WithValue<InnerMetadata<true>>) : false
+        !!v ? isValidMetadata(v as WithValue<InnerMetadata<true>>) : false,
       )
     );
   }
@@ -97,7 +97,7 @@ export function isValidMetadata(
 }
 
 export function removeValue(
-  m: WithValue<InnerMetadata<true, boolean>>
+  m: WithValue<InnerMetadata<true, boolean>>,
 ): InnerMetadata<true, true> {
   if (m.type === "Tuple" || m.type === "List") {
     m.value.map(removeValue);
@@ -234,7 +234,7 @@ type Parsed<M> = {
 };
 
 function parsePrimitiveMetadata(
-  metadata: string
+  metadata: string,
 ): Result<Parsed<MetadataPrimitive>, string> {
   if (metadata[0] === "S") {
     return {
@@ -285,7 +285,7 @@ function parsePrimitiveMetadata(
 }
 
 function parseMetadataTupel(
-  metadata: string
+  metadata: string,
 ): Result<Parsed<MetadataTuple>, string> {
   let data = metadata.substring(1);
   const tupel: InnerMetadata[] = [];
@@ -319,7 +319,7 @@ function parseMetadataTupel(
 }
 
 function parseMetadataList(
-  metadata: string
+  metadata: string,
 ): Result<Parsed<MetadataList>, string> {
   let data = metadata.substring(1);
   const list = [];
@@ -353,7 +353,7 @@ function parseMetadataList(
 }
 
 function parseMetadata(
-  metadata: string
+  metadata: string,
 ): Result<Parsed<InnerMetadata>, string> {
   let parse;
   if (metadata[0] === "(") {

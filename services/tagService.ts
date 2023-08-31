@@ -1,8 +1,16 @@
 import { Examiner, Lecture } from "~/model/generated/graphql";
+import {
+  mdiAccount,
+  mdiFileDocument,
+  mdiAccountRemove,
+  mdiFileDocumentRemove,
+} from "@mdi/js";
 
 export enum SearchOptionType {
   Examiner = "Examiner",
   Lecture = "Lecture",
+  ExaminerUnvalidated = "ExaminerUnvalidated",
+  LectureUnvalidated = "LectureUnvalidated",
 }
 
 export type TagSearchOption = {
@@ -17,9 +25,11 @@ export interface TagData {
   lectures: LectureTagData[];
 }
 
-type LectureTagData = Pick<Lecture, "id" | "displayName" | "aliases">;
+type LectureTagData = Pick<Lecture, "id" | "displayName" | "aliases"> &
+  Partial<Pick<Lecture, "validated">>;
 
-type ExaminerTagData = Pick<Examiner, "id" | "displayName">;
+type ExaminerTagData = Pick<Examiner, "id" | "displayName"> &
+  Partial<Pick<Examiner, "validated">>;
 
 export const getTagsFromLectures = (
   lectures: LectureTagData[],
@@ -27,7 +37,9 @@ export const getTagsFromLectures = (
   return lectures.map((lecture) => ({
     name: lecture.displayName,
     id: lecture.id,
-    type: SearchOptionType.Lecture,
+    type: lecture.validated
+      ? SearchOptionType.Lecture
+      : SearchOptionType.LectureUnvalidated,
     aliases: lecture.aliases,
   }));
 };
@@ -38,7 +50,9 @@ export const getTagsFromExaminers = (
   return examiners.map((examiner) => ({
     name: examiner.displayName,
     id: examiner.id,
-    type: SearchOptionType.Examiner,
+    type: examiner.validated
+      ? SearchOptionType.Examiner
+      : SearchOptionType.ExaminerUnvalidated,
   }));
 };
 
@@ -47,4 +61,24 @@ export const getTagsFromData = (data: TagData): TagSearchOption[] => {
     ...getTagsFromLectures(data.lectures),
     ...getTagsFromExaminers(data.examiners),
   ];
+};
+
+export const getIconForTag = (tag: TagSearchOption) => {
+  const iconFromTag: { [tagType in SearchOptionType]: string } = {
+    [SearchOptionType.Lecture]: mdiFileDocument,
+    [SearchOptionType.Examiner]: mdiAccount,
+    [SearchOptionType.LectureUnvalidated]: mdiFileDocumentRemove,
+    [SearchOptionType.ExaminerUnvalidated]: mdiAccountRemove,
+  };
+  return iconFromTag[tag.type];
+};
+
+export const getColorForTag = (tag: TagSearchOption) => {
+  const colorFromTag: { [tagType in SearchOptionType]: string } = {
+    [SearchOptionType.Lecture]: "primary",
+    [SearchOptionType.Examiner]: "secondary",
+    [SearchOptionType.LectureUnvalidated]: "red",
+    [SearchOptionType.ExaminerUnvalidated]: "red",
+  };
+  return colorFromTag[tag.type];
 };

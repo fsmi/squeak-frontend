@@ -71,7 +71,7 @@ export default defineNuxtPlugin(() => {
               }
               acc[data.type]?.push(data);
               return acc;
-            }, {})
+            }, {}),
           );
 
           return {

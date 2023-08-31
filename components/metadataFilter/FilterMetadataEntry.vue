@@ -47,7 +47,8 @@
           @update="
             (data) => {
               if (!!filterOperation.metadata && !!data.value) {
-                filterOperation.metadata.value = (data.value as typeof filterOperation.metadata.value);
+                filterOperation.metadata.value =
+                  data.value as typeof filterOperation.metadata.value;
               }
               updateEvent();
             }
@@ -84,7 +85,7 @@ const emit = defineEmits<{
   (event: "update", data: FilterValue<Metadata<true>>): void;
 }>();
 const filterOperation: Ref<FilterValue<Metadata<true>, true>> = ref(
-  props.value ?? { operation: NoFilterOperation }
+  props.value ?? { operation: NoFilterOperation },
 );
 const updateEvent = () => {
   if (

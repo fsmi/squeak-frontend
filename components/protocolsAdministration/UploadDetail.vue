@@ -1,7 +1,7 @@
 <template>
   <div v-if="!loading">
-    <div class="d-flex flex-column flex-sm-row">
-      <v-container class="w-50 d-block">
+    <div class="d-flex flex-column">
+      <v-container class="w-100 d-block">
         <v-row class="d-flex flex-column flex-sm-row attributes">
           <v-col
             v-for="(a, index) in data"
@@ -9,15 +9,8 @@
             :sm="a.sm ?? 12"
             :md="a.md ?? 4"
           >
-            <v-text-field
-              v-if="a.display.type === 'field'"
-              :label="$t(a.labelId)"
-              variant="outlined"
-              disabled
-              :model-value="a.get(uploadData)"
-            />
             <inline-edit
-              v-else-if="a.display.type === 'edit'"
+              v-if="a.display.type === 'edit'"
               :label="$t(a.labelId)"
               variant="outlined"
               :type="a.display.format"
@@ -31,15 +24,42 @@
               :items="a.display.items"
               :model-value="a.get(uploadData)"
               variant="outlined"
-              @update:model-value="(e) => updateData({ type: e })"
+              @update:model-value="a.display.update"
             />
+            <inline-autocomplete
+              v-else-if="a.display.type === 'autocomplete'"
+              :label="$t(a.labelId)"
+              :model-value="a.get(uploadData)"
+              :items="a.display.items"
+              item-title="name"
+              item-value="id"
+              :filter-keys="['value.name', 'value.aliases']"
+              return-object
+              @update:model-value="a.display.update"
+            >
+              <template #chip="{ props: chipProps, item }">
+                <v-chip
+                  v-bind="chipProps"
+                  :color="getColorForTag(item.raw)"
+                  style="min-width: max-content"
+                >
+                  <v-icon :icon="getIconForTag(item.raw)" />
+                  {{ item.raw.name }}
+                </v-chip>
+              </template>
+            </inline-autocomplete>
           </v-col>
         </v-row>
       </v-container>
-      <v-container class="actions w-25 d-flex flex-column align-self-center">
-        <v-btn-group>
+      <v-container
+        class="actions w-100 d-flex flex-column align-self-center"
+        style="min-width: max-content"
+      >
+        <v-btn-group style="min-width: max-content">
           <v-btn
             v-if="uploadData.state !== UploadState.Pending"
+            style="min-width: max-content"
+            color="primary"
             @click="() => updateData({}, { state: UploadState.Pending })"
           >
             {{
@@ -50,6 +70,8 @@
           </v-btn>
           <v-btn
             v-else
+            style="min-width: max-content"
+            color="primary"
             @click="
               () =>
                 updateData(
@@ -64,7 +86,7 @@
               )
             }}
           </v-btn>
-          <v-btn color="primary">
+          <v-btn color="primary" variant="tonal" style="min-width: max-content">
             <v-icon :icon="mdiChevronDown"></v-icon>
 
             <v-menu activator="parent">
@@ -74,22 +96,19 @@
                     uploadData.state !== UploadState.Approved ||
                     uploadData.document.rating !== Rating.Excellent
                   "
-                >
-                  <v-btn
-                    @click="
-                      () =>
-                        updateData(
-                          { rating: Rating.Excellent },
-                          { state: UploadState.Approved },
-                        )
-                    "
-                  >
-                    {{
-                      $t(
-                        "protocolAdministration.protocolOverview.publishAsExcellentButtonLabel",
+                  @click="
+                    () =>
+                      updateData(
+                        { rating: Rating.Excellent },
+                        { state: UploadState.Approved },
                       )
-                    }}
-                  </v-btn>
+                  "
+                >
+                  {{
+                    $t(
+                      "protocolAdministration.protocolOverview.publishAsExcellentButtonLabel",
+                    )
+                  }}
                 </v-list-item>
                 <v-list-item
                   v-if="
@@ -97,22 +116,19 @@
                     (uploadData.state !== UploadState.Approved ||
                       uploadData.document.rating !== Rating.Neutral)
                   "
-                >
-                  <v-btn
-                    @click="
-                      () =>
-                        updateData(
-                          { rating: Rating.Neutral },
-                          { state: UploadState.Approved },
-                        )
-                    "
-                  >
-                    {{
-                      $t(
-                        "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel",
+                  @click="
+                    () =>
+                      updateData(
+                        { rating: Rating.Neutral },
+                        { state: UploadState.Approved },
                       )
-                    }}
-                  </v-btn>
+                  "
+                >
+                  {{
+                    $t(
+                      "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel",
+                    )
+                  }}
                 </v-list-item>
 
                 <v-list-item
@@ -120,36 +136,30 @@
                     uploadData.state !== UploadState.Approved ||
                     uploadData.document.rating !== Rating.NeedsImprovement
                   "
-                >
-                  <v-btn
-                    @click="
-                      () =>
-                        updateData(
-                          { rating: Rating.NeedsImprovement },
-                          { state: UploadState.Approved },
-                        )
-                    "
-                  >
-                    {{
-                      $t(
-                        "protocolAdministration.protocolOverview.acceptAsNeedsImprovementButtonLabel",
+                  @click="
+                    () =>
+                      updateData(
+                        { rating: Rating.NeedsImprovement },
+                        { state: UploadState.Approved },
                       )
-                    }}
-                  </v-btn>
+                  "
+                >
+                  {{
+                    $t(
+                      "protocolAdministration.protocolOverview.acceptAsNeedsImprovementButtonLabel",
+                    )
+                  }}
                 </v-list-item>
 
-                <v-list-item v-if="uploadData.state !== UploadState.Rejected">
-                  <v-btn
-                    @click="
-                      () => updateData({}, { state: UploadState.Rejected })
-                    "
-                  >
-                    {{
-                      $t(
-                        "protocolAdministration.protocolOverview.declineButtonLabel",
-                      )
-                    }}
-                  </v-btn>
+                <v-list-item
+                  v-if="uploadData.state !== UploadState.Rejected"
+                  @click="() => updateData({}, { state: UploadState.Rejected })"
+                >
+                  {{
+                    $t(
+                      "protocolAdministration.protocolOverview.declineButtonLabel",
+                    )
+                  }}
                 </v-list-item>
               </v-list>
             </v-menu>
@@ -176,11 +186,20 @@ import {
   UploadState,
   UploadStateInput,
 } from "~/model/generated/graphql";
-import { getCombinedNameString } from "~/utils/DataParsingService";
 import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
 import { mdiChevronDown } from "@mdi/js";
+import InlineAutocomplete from "~/components/core/inlineAutocomplete.vue";
+import {
+  TagSearchOption,
+  getIconForTag,
+  getColorForTag,
+} from "~/services/tagService";
 
-const props = defineProps({ uploadId: { type: String, required: true } });
+const props = defineProps({
+  uploadId: { type: String, required: true },
+  lectureTags: { type: Object as () => TagSearchOption[], required: true },
+  examinerTags: { type: Object as () => TagSearchOption[], required: true },
+});
 const { $toast } = useNuxtApp();
 const { t } = useI18n();
 
@@ -326,19 +345,22 @@ const updateData = (
   });
 };
 
-type DisplayField = {
-  type: "field";
-};
 type DisplaySelect = {
   type: "select";
   items: { value: DocumentType; title: string }[];
+  update: (value: DocumentType) => void;
+};
+type DisplayAutocomplete = {
+  type: "autocomplete";
+  items: TagSearchOption[];
+  update: (value: TagSearchOption[]) => void;
 };
 type DisplayEdit = {
   type: "edit";
   format?: string;
   update: (value: string) => void;
 };
-type DisplayStyle = DisplayField | DisplaySelect | DisplayEdit;
+type DisplayStyle = DisplayAutocomplete | DisplaySelect | DisplayEdit;
 type DisplayAttribute = {
   labelId: string;
   display: DisplayStyle;
@@ -348,9 +370,32 @@ type DisplayAttribute = {
 };
 const data: DisplayAttribute[] = [
   {
-    labelId: "protocolAdministration.protocolOverview.tagLabel",
-    get: (value) => value.tag,
-    display: { type: "field" },
+    labelId: "protocolAdministration.protocolOverview.lecturesLabel",
+    get: (value) =>
+      value.document.lectures.map((lec) =>
+        props.lectureTags.find((tag) => tag.id === lec.id),
+      ),
+    md: 12,
+    display: {
+      type: "autocomplete",
+      items: props.lectureTags,
+      update: (value: TagSearchOption[]) =>
+        updateData({ lectureIds: value.map((tag) => tag.id) }),
+    },
+  },
+  {
+    labelId: "protocolAdministration.protocolOverview.examinerLabel",
+    get: (value) =>
+      value.document.examiners.map((ex) =>
+        props.examinerTags.find((tag) => tag.id === ex.id),
+      ),
+    md: 12,
+    display: {
+      type: "autocomplete",
+      items: props.examinerTags,
+      update: (value: TagSearchOption[]) =>
+        updateData({ examinerIds: value.map((tag) => tag.id) }),
+    },
   },
   {
     labelId: "protocolAdministration.protocolOverview.examTypeLabel",
@@ -363,17 +408,8 @@ const data: DisplayAttribute[] = [
           title: t(DocumentTypeToLocalizationId[type]),
         };
       }),
+      update: (value: DocumentType) => updateData({ type: value }),
     },
-  },
-  {
-    labelId: "protocolAdministration.protocolOverview.lecturesLabel",
-    get: (value) => getCombinedNameString(value.document.lectures),
-    display: { type: "field" },
-  },
-  {
-    labelId: "protocolAdministration.protocolOverview.examinerLabel",
-    get: (value) => getCombinedNameString(value.document.examiners),
-    display: { type: "field" },
   },
   {
     labelId: "protocolAdministration.protocolOverview.examDateLabel",
@@ -383,16 +419,6 @@ const data: DisplayAttribute[] = [
       format: "date",
       update: (value: string) => updateData({ date: value }),
     },
-  },
-  {
-    labelId: "protocolAdministration.protocolOverview.uploadDateLabel",
-    get: (value) => value.created,
-    display: { type: "field" },
-  },
-  {
-    labelId: "protocolAdministration.protocolOverview.pageCountLabel",
-    get: (value) => value.document.numPages,
-    display: { type: "field" },
   },
   {
     labelId: "protocolAdministration.protocolOverview.semesterLabel",

@@ -11,7 +11,7 @@
           $t(
             !!documentType
               ? DocumentTypeToLocalizationId[documentType]
-              : "metadataFilter.common"
+              : "metadataFilter.common",
           )
         }}
         <v-btn
@@ -34,7 +34,7 @@
                 @click.capture="
                   () =>
                     (filters.common = filters.common.filter(
-                      (_, i) => i !== filterIndex
+                      (_, i) => i !== filterIndex,
                     ))
                 "
               />
@@ -47,7 +47,7 @@
             </template>
             {{
               $t(
-                `metadataFilter.operator.${documentFilter[filterIndex].operation.display}`
+                `metadataFilter.operator.${documentFilter[filterIndex].operation.display}`,
               ) +
               " " +
               `${documentFilter[filterIndex].metadata?.key}`
@@ -104,7 +104,7 @@ const filters: Ref<DocumentMetadataFilterOperation> = ref(
     documents: Object.values(DocumentType).reduce((acc, k) => {
       return { [k]: [], ...acc };
     }, {}) as DocumentMetadataFilterOperation["documents"],
-  }
+  },
 );
 
 type DocumentTypeMetadata = {
@@ -132,8 +132,8 @@ const metadataStates = computed(() =>
         };
         return acc;
       },
-      {}
-    )
+      {},
+    ),
 );
 
 const metadatas = computed(() => {
@@ -158,7 +158,7 @@ const metadatas = computed(() => {
         const isCommon = Object.values(metadataStates.value).reduce<boolean>(
           (acc, { metadata: { metadata: m } }) =>
             acc && !!m.value.find((d) => d.key === data.key),
-          true
+          true,
         );
         if (
           isCommon &&
@@ -183,21 +183,21 @@ const metadatas = computed(() => {
 
 const splitMetadataAndFilters: (
   metadata: (typeof metadatas)["value"],
-  filters: DocumentMetadataFilterOperation
+  filters: DocumentMetadataFilterOperation,
 ) => [
   DocumentType | undefined,
   Metadata[],
-  FilterValue<Metadata<true>, true>[]
+  FilterValue<Metadata<true>, true>[],
 ][] = (metadata, filters) => {
   const common: [
     DocumentType | undefined,
     Metadata[],
-    FilterValue<Metadata<true>, true>[]
+    FilterValue<Metadata<true>, true>[],
   ] = [undefined, metadata.common.value, filters.common];
   const documents: [
     DocumentType | undefined,
     Metadata[],
-    FilterValue<Metadata<true>, true>[]
+    FilterValue<Metadata<true>, true>[],
   ][] = Object.values(DocumentType).map((type) => [
     type,
     metadata.documents[type]?.metadata.metadata.value ?? [],
@@ -207,7 +207,7 @@ const splitMetadataAndFilters: (
 };
 
 const filterCategories = computed(() =>
-  splitMetadataAndFilters(metadatas.value, filters.value)
+  splitMetadataAndFilters(metadatas.value, filters.value),
 );
 </script>
 

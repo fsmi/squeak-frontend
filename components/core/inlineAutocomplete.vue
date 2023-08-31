@@ -13,7 +13,11 @@
     @focusout="save"
     @click="() => (isEditing = true)"
     @click:prepend-inner="() => (isEditing = true)"
-  />
+  >
+    <template #chip="scope">
+      <slot name="chip" v-bind="scope" />
+    </template>
+  </v-autocomplete>
 </template>
 
 <script setup lang="ts">
@@ -25,7 +29,12 @@ const props = defineProps({ modelValue: { type: null, required: true } });
 const newValue = ref(props.modelValue);
 const emit = defineEmits(["update:modelValue"]);
 const save = () => {
-  if (newValue.value === props.modelValue) return;
+  isEditing.value = false;
+  if (
+    JSON.stringify(newValue.value.sort()) ===
+    JSON.stringify(Array.of(...props.modelValue).sort())
+  )
+    return;
   emit("update:modelValue", newValue.value);
 };
 </script>

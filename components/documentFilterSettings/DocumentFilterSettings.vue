@@ -31,14 +31,18 @@
         <template #item="{ props, item }">
           <v-list-item
             v-bind="props"
-            :prepend-icon="getIcon(item.raw)"
+            :prepend-icon="getIconForTag(item.raw)"
             :title="item.raw.name"
             :subtitle="item.raw.aliases?.join(', ')"
           />
         </template>
         <template #chip="{ props, item }">
-          <v-chip v-bind="props" :color="getColor(item.raw)">
-            <v-icon :icon="getIcon(item.raw)" />
+          <v-chip
+            v-bind="props"
+            :color="getColorForTag(item.raw)"
+            style="min-width: max-content"
+          >
+            <v-icon :icon="getIconForTag(item.raw)" />
             {{ item.raw.name }}
           </v-chip>
         </template>
@@ -65,7 +69,7 @@
               >
                 <v-chip
                   v-for="docType in Object.values(DocumentType)"
-                  :key="(docType as string)"
+                  :key="docType as string"
                   hide-details
                   :text="$t(DocumentTypeToLocalizationId[docType])"
                   :prepend-icon="DocumentTypeToIcon[docType]"
@@ -139,11 +143,9 @@
 
 <script setup lang="ts">
 import {
-  mdiAccount,
   mdiChevronDown,
   mdiDownload,
   mdiEyeOff,
-  mdiFileDocument,
   mdiSeal,
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
@@ -159,6 +161,8 @@ import {
   SearchOptionType,
   TagSearchOption,
   getTagsFromData,
+  getIconForTag,
+  getColorForTag,
 } from "~/services/tagService";
 import {
   DocumentTypeToIcon,
@@ -227,7 +231,7 @@ const emitFilterValues = () => {
   }
   if (!!selectedMetadataFilter.value) {
     const metadataFilter = metadataToDocumentFilter(
-      selectedMetadataFilter.value
+      selectedMetadataFilter.value,
     );
     if (metadataFilter.length > 0) {
       result.push(...metadataFilter);
@@ -246,27 +250,11 @@ const selectedTags: Ref<TagSearchOption[]> = ref([]);
 const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
 
 const selectedMetadataFilter = ref<DocumentMetadataFilterOperation | undefined>(
-  undefined
+  undefined,
 );
 
-const getIcon = (tag: TagSearchOption) => {
-  const iconFromTag: { [tagType in SearchOptionType]: string } = {
-    [SearchOptionType.Lecture]: mdiFileDocument,
-    [SearchOptionType.Examiner]: mdiAccount,
-  };
-  return iconFromTag[tag.type];
-};
-
-const getColor = (tag: TagSearchOption) => {
-  const colorFromTag: { [tagType in SearchOptionType]: string } = {
-    [SearchOptionType.Lecture]: "primary",
-    [SearchOptionType.Examiner]: "secondary",
-  };
-  return colorFromTag[tag.type];
-};
-
 const metadataFilterToDocumentFilter: (
-  filters: FilterValue<Metadata<true>, true>[]
+  filters: FilterValue<Metadata<true>, true>[],
 ) => DocumentFilter[] = (filters) => {
   return filters
     .filter(isValidFilterValue)
@@ -276,14 +264,14 @@ const metadataFilterToDocumentFilter: (
 };
 
 const metadataToDocumentFilter: (
-  metadata: DocumentMetadataFilterOperation
+  metadata: DocumentMetadataFilterOperation,
 ) => DocumentFilter[] = (metadata) => {
   let commonFilters = metadataFilterToDocumentFilter(metadata.common);
   let filters = Object.entries(metadata.documents).flatMap(
     ([document, value]) => {
       let filters = metadataFilterToDocumentFilter(value);
       return filters;
-    }
+    },
   );
   filters.push(...commonFilters);
   return filters;
