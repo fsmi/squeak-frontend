@@ -69,7 +69,7 @@
               >
                 <v-chip
                   v-for="docType in Object.values(DocumentType)"
-                  :key="docType as string"
+                  :key="docType"
                   hide-details
                   :text="$t(DocumentTypeToLocalizationId[docType])"
                   :prepend-icon="DocumentTypeToIcon[docType]"
@@ -142,12 +142,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiChevronDown,
-  mdiDownload,
-  mdiEyeOff,
-  mdiSeal,
-} from "@mdi/js";
+import { mdiChevronDown, mdiDownload, mdiEyeOff, mdiSeal } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { Ref, computed, ref } from "vue";
 import { graphql } from "~/model/generated";
