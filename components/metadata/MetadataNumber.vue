@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import inlineEdit from "~/components/core/inlineEdit.vue";
+import InlineEdit from "~/components/core/inlineEdit.vue";
 import { MetadataNumber, WithValue } from "~/utils/MetadataOperation";
 
 const props = defineProps({

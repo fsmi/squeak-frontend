@@ -5,7 +5,7 @@
     :label="key"
     @update="emit('update', $event)"
   />
-  <metadata-tupel
+  <metadata-tuple
     v-else-if="metadata.type === 'Tuple'"
     :items="metadata"
     :label="key"

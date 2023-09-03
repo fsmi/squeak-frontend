@@ -46,18 +46,18 @@ export type Metadata<
 > = InnerMetadata<B, O> & MetadataInfo;
 
 export type WithValue<
-  M extends BaseMetadata<any, string>,
+  M extends BaseMetadata<unknown, string>,
   O extends boolean = false,
 > = M extends BaseMetadata<infer T, string>
   ? M & (O extends true ? { value?: T } : { value: T })
   : never;
 export type FilterValue<
-  M extends BaseMetadata<any, string>,
+  M extends BaseMetadata<unknown, string>,
   O extends boolean = false,
 > = {
   operation: FilterOperation;
 } & (O extends true ? { metadata?: WithValue<M> } : { metadata: WithValue<M> });
-export function isValidFilterValue<M extends BaseMetadata<any, string>>(
+export function isValidFilterValue<M extends BaseMetadata<unknown, string>>(
   f: FilterValue<M, boolean>,
 ): f is FilterValue<M> {
   return !!f.metadata;
@@ -284,11 +284,11 @@ function parsePrimitiveMetadata(
   }
 }
 
-function parseMetadataTupel(
+function parseMetadataTuple(
   metadata: string,
 ): Result<Parsed<MetadataTuple>, string> {
   let data = metadata.substring(1);
-  const tupel: InnerMetadata[] = [];
+  const tuple: InnerMetadata[] = [];
   while (data[0] !== ")") {
     const result = parseMetadata(data);
     if (result.state === "Error") {
@@ -303,7 +303,7 @@ function parseMetadataTupel(
     } else {
       data = parse;
     }
-    tupel.push(type);
+    tuple.push(type);
   }
   data = data.substring(1);
   return {
@@ -312,7 +312,7 @@ function parseMetadataTupel(
       parse: data,
       type: {
         type: "Tuple",
-        value: tupel,
+        value: tuple,
       },
     },
   };
@@ -357,7 +357,7 @@ function parseMetadata(
 ): Result<Parsed<InnerMetadata>, string> {
   let parse;
   if (metadata[0] === "(") {
-    parse = parseMetadataTupel;
+    parse = parseMetadataTuple;
   } else if (metadata[0] === "[") {
     parse = parseMetadataList;
   } else {
