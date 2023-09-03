@@ -25,19 +25,11 @@
         :class="{ 'public-doc': !item.public }"
       >
         <td>{{ index + 1 }}</td>
-        <td>
-          <v-icon :icon="DocumentTypeToIcon[item.type]" />
-          <v-icon
-            v-if="item.rating === Rating.Excellent"
-            large
-            color="yellow darken-2"
-            :icon="RatingToIcon[Rating.Excellent]"
-          />
-          <v-icon
-            v-else-if="item.rating === Rating.NeedsImprovement"
-            large
-            color="red darken-2"
-            :icon="RatingToIcon[Rating.NeedsImprovement]"
+        <td class="d-flex align-center">
+          <DocumentTypeIcon :document-type="item.type" />
+          <RatingIcon
+            v-if="item.rating !== Rating.Neutral"
+            :rating="item.rating"
           />
         </td>
         <td>{{ getCombinedNameString(item.lectures) }}</td>
@@ -100,10 +92,11 @@ import {
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { watch } from "vue";
+import DocumentTypeIcon from "~/components/iconsWithTooltip/DocumentTypeIcon.vue";
+import RatingIcon from "~/components/iconsWithTooltip/RatingIcon.vue";
 import { graphql } from "~/model/generated";
 import { DocumentFilter, Rating } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
-import { DocumentTypeToIcon } from "~/utils/DocumentType";
 
 const props = defineProps({
   filterData: {

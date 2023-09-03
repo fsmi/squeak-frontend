@@ -1,10 +1,10 @@
-import { Examiner, Lecture } from "~/model/generated/graphql";
 import {
   mdiAccount,
-  mdiFileDocument,
   mdiAccountRemove,
+  mdiFileDocument,
   mdiFileDocumentRemove,
 } from "@mdi/js";
+import { Examiner, Lecture } from "~/model/generated/graphql";
 
 export enum SearchOptionType {
   Examiner = "Examiner",

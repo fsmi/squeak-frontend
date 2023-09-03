@@ -96,9 +96,11 @@
 </template>
 
 <script setup lang="ts">
+import { useState } from "#app";
 import { useQuery } from "@vue/apollo-composable";
 import { computed, onMounted, Ref, watch } from "vue";
 import ExpandableUploadBody from "~/components/protocolsAdministration/ExpandableUploadBody.vue";
+import ProtocolDetail from "~/components/protocolsAdministration/UploadDetail.vue";
 import { graphql } from "~/model/generated/gql";
 import {
   Faculty,
@@ -114,8 +116,6 @@ import {
   SearchOptionType,
   TagSearchOption,
 } from "~/services/tagService";
-import ProtocolDetail from "~/components/protocolsAdministration/UploadDetail.vue";
-import { useState } from "#app";
 
 definePageMeta({
   access: [Permission.ValidateData],

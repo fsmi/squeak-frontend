@@ -3,8 +3,8 @@
     <v-expansion-panel-title
       ><v-list-item class="rounded-lg mb-1">
         <v-list-item-title>
-          <v-icon :icon="DocumentTypeToIcon[upload.document.type]" />
-          <v-icon :icon="UploadStateToIcon[upload.state]" />
+          <DocumentTypeIcon :document-type="upload.document.type" />
+          <UploadStateIcon :upload-state="upload.state" />
           {{ upload.tag }}
           <v-chip density="compact">
             {{ toCustomLocaleDateString(new Date(upload.created)) }}
@@ -21,10 +21,11 @@
 </template>
 
 <script setup lang="ts">
+import DocumentTypeIcon from "~/components/iconsWithTooltip/DocumentTypeIcon.vue";
+import UploadStateIcon from "~/components/iconsWithTooltip/UploadStateIcon.vue";
 import { DocumentUpload } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 import { DeepPick } from "~/utils/DeepPick";
-import { DocumentTypeToIcon } from "~/utils/DocumentType";
 
 defineProps({
   upload: {

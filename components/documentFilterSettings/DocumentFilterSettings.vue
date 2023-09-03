@@ -155,9 +155,9 @@ import {
 import {
   SearchOptionType,
   TagSearchOption,
-  getTagsFromData,
-  getIconForTag,
   getColorForTag,
+  getIconForTag,
+  getTagsFromData,
 } from "~/services/tagService";
 import {
   DocumentTypeToIcon,

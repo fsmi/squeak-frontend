@@ -1,5 +1,5 @@
-import { ErrorResponse } from "@nuxtjs/apollo";
 import { defineNuxtPlugin } from "#app";
+import { ErrorResponse } from "@nuxtjs/apollo";
 
 export default defineNuxtPlugin((nuxtApp) => {
   // @ts-ignore: The hook does not get registered properly and therefore is not in the allowed RuntimeNuxtHooks

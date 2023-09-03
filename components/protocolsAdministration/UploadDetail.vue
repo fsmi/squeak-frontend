@@ -116,11 +116,14 @@
 
 <script setup lang="ts">
 import { useNuxtApp } from "#app";
+import { mdiChevronDown } from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import InlineAutocomplete from "~/components/core/inlineAutocomplete.vue";
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import InlineSelect from "~/components/core/inlineSelect.vue";
+import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated/gql";
 import {
   DocumentType,
@@ -129,15 +132,12 @@ import {
   Rating,
   UploadState,
 } from "~/model/generated/graphql";
-import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
-import { mdiChevronDown } from "@mdi/js";
-import InlineAutocomplete from "~/components/core/inlineAutocomplete.vue";
 import {
   TagSearchOption,
-  getIconForTag,
   getColorForTag,
+  getIconForTag,
 } from "~/services/tagService";
-import { useCatchError } from "~/composables/ResultWrapper";
+import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
 
 const props = defineProps({
   uploadId: { type: String, required: true },

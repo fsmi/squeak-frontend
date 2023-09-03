@@ -52,6 +52,11 @@
       "^~/(.*)$": "<rootDir>/$1"
     }
   },
+  "prettier": {
+    "plugins": [
+      "prettier-plugin-organize-imports"
+    ]
+  },
   "eslintConfig": {
     "env": {
       "browser": true,
