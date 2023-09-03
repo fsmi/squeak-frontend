@@ -80,7 +80,7 @@
     <v-expansion-panels>
       <expandable-upload-body
         v-for="(upload, index) in uploads"
-        :key="index"
+        :key="upload.id"
         :upload="upload"
         :index="index + 1"
       >
@@ -88,6 +88,7 @@
           :upload-id="upload.id"
           :lecture-tags="lectureTags"
           :examiner-tags="examinerTags"
+          @update:state-change="() => refetch({ filters })"
         />
       </expandable-upload-body>
     </v-expansion-panels>

@@ -123,9 +123,6 @@
   },
   "protocolAdministration": {
     "protocolOverview": {
-      "acceptAsNeedsImprovementButtonLabel": "Don't publish but accept",
-      "declineButtonLabel": "Decline",
-      "documentStateLabel": "State",
       "examDateLabel": "Date",
       "examTypeLabel": "Exam type",
       "examinerLabel": "Examiner(s)",
@@ -133,16 +130,23 @@
       "lecturesLabel": "Lecture(s)",
       "pageCountLabel": "Page count",
       "publicCommentLabel": "Public comment",
-      "publishAsExcellentButtonLabel": "Publish as excellent",
-      "publishAsNeutralButtonLabel": "Publish",
-      "resetDocumentStateButtonLabel": "Reset document state",
+      "ratingLabel": "Rating",
       "semesterLabel": "Semester",
-      "tagLabel": "Tag",
-      "uploadDateLabel": "Uploaded",
-      "uploadUpdatedToastMessage": "Upload {uploadTag} saved"
+      "uploadUpdatedToastMessage": "Upload '{uploadTag}' saved"
     },
-    "protocolTable": {
-      "expandLabel": "Expand"
+    "stateChange": {
+      "acceptAndDontPublish": "Accept but don't publish",
+
+      "acceptAndPublish": "Accept and publish",
+      "declineButtonLabel": "Decline",
+      "resetState": "Reset state"
+    }
+  },
+  "rating": {
+    "typeLabels": {
+      "Excellent": "Excellent",
+      "NeedsImprovement": "Needs improvement",
+      "Neutral": "Neutral"
     }
   },
   "settings": {

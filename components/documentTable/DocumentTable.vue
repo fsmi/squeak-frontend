@@ -31,13 +31,13 @@
             v-if="item.rating === Rating.Excellent"
             large
             color="yellow darken-2"
-            :icon="mdiSeal"
+            :icon="RatingToIcon[Rating.Excellent]"
           />
           <v-icon
             v-else-if="item.rating === Rating.NeedsImprovement"
             large
             color="red darken-2"
-            :icon="mdiThumbDown"
+            :icon="RatingToIcon[Rating.NeedsImprovement]"
           />
         </td>
         <td>{{ getCombinedNameString(item.lectures) }}</td>
@@ -96,9 +96,7 @@ import {
   mdiCartRemove,
   mdiDownload,
   mdiEye,
-  mdiSeal,
   mdiSquareEditOutline,
-  mdiThumbDown,
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { watch } from "vue";

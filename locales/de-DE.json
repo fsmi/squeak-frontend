@@ -123,9 +123,6 @@
   },
   "protocolAdministration": {
     "protocolOverview": {
-      "acceptAsNeedsImprovementButtonLabel": "Nicht veröffentlichen und akzeptieren",
-      "declineButtonLabel": "Ablehnen",
-      "documentStateLabel": "Zustand",
       "examDateLabel": "Datum",
       "examTypeLabel": "Art der Prüfung",
       "examinerLabel": "Prüfer",
@@ -133,16 +130,22 @@
       "lecturesLabel": "Vorlesung(en)",
       "pageCountLabel": "Seiten",
       "publicCommentLabel": "Öffentlicher Kommentar",
-      "publishAsExcellentButtonLabel": "Auszeichnen und veröffentlichen",
-      "publishAsNeutralButtonLabel": "Veröffentlichen",
-      "resetDocumentStateButtonLabel": "Status zurücksetzen",
+      "ratingLabel": "Bewertung",
       "semesterLabel": "Semester",
-      "tagLabel": "Bezeichner",
-      "uploadDateLabel": "Hochgeladen",
       "uploadUpdatedToastMessage": "Upload {uploadTag} gespeichert"
     },
-    "protocolTable": {
-      "expandLabel": "Ausklappen"
+    "stateChange": {
+      "acceptAndDontPublish": "Akzeptieren und nicht veröffentlichen",
+      "acceptAndPublish": "Akzeptieren und veröffentlichen",
+      "declineButtonLabel": "Ablehnen",
+      "resetState": "Zurücksetzen"
+    }
+  },
+  "rating": {
+    "typeLabels": {
+      "Excellent": "Ausgezeichnet",
+      "NeedsImprovement": "Verbesserungswürdig",
+      "Neutral": "Neutral"
     }
   },
   "settings": {

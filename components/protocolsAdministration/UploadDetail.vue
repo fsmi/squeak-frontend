@@ -57,34 +57,23 @@
       >
         <v-btn-group style="min-width: max-content">
           <v-btn
-            v-if="uploadData.state !== UploadState.Pending"
+            v-if="
+              uploadData.state === UploadState.Approved &&
+              uploadData.document.public === true
+            "
             style="min-width: max-content"
             color="primary"
-            @click="() => updateData({}, { state: UploadState.Pending })"
+            @click="() => updateUploadState(UploadState.Approved, false)"
           >
-            {{
-              $t(
-                "protocolAdministration.protocolOverview.resetDocumentStateButtonLabel",
-              )
-            }}
+            {{ $t("protocolAdministration.stateChange.acceptAndDontPublish") }}
           </v-btn>
           <v-btn
             v-else
             style="min-width: max-content"
             color="primary"
-            @click="
-              () =>
-                updateData(
-                  { rating: Rating.Neutral },
-                  { state: UploadState.Approved },
-                )
-            "
+            @click="() => updateUploadState(UploadState.Approved, true)"
           >
-            {{
-              $t(
-                "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel",
-              )
-            }}
+            {{ $t("protocolAdministration.stateChange.acceptAndPublish") }}
           </v-btn>
           <v-btn color="primary" variant="tonal" style="min-width: max-content">
             <v-icon :icon="mdiChevronDown"></v-icon>
@@ -92,73 +81,28 @@
             <v-menu activator="parent">
               <v-list>
                 <v-list-item
-                  v-if="
-                    uploadData.state !== UploadState.Approved ||
-                    uploadData.document.rating !== Rating.Excellent
-                  "
-                  @click="
-                    () =>
-                      updateData(
-                        { rating: Rating.Excellent },
-                        { state: UploadState.Approved },
-                      )
-                  "
+                  v-if="uploadData.state !== UploadState.Approved"
+                  @click="() => updateUploadState(UploadState.Approved, false)"
                 >
                   {{
                     $t(
-                      "protocolAdministration.protocolOverview.publishAsExcellentButtonLabel",
+                      "protocolAdministration.stateChange.acceptAndDontPublish",
                     )
                   }}
                 </v-list-item>
                 <v-list-item
-                  v-if="
-                    uploadData.state !== UploadState.Pending &&
-                    (uploadData.state !== UploadState.Approved ||
-                      uploadData.document.rating !== Rating.Neutral)
-                  "
-                  @click="
-                    () =>
-                      updateData(
-                        { rating: Rating.Neutral },
-                        { state: UploadState.Approved },
-                      )
-                  "
+                  v-if="uploadData.state !== UploadState.Pending"
+                  @click="() => updateUploadState(UploadState.Pending, false)"
                 >
-                  {{
-                    $t(
-                      "protocolAdministration.protocolOverview.publishAsNeutralButtonLabel",
-                    )
-                  }}
-                </v-list-item>
-
-                <v-list-item
-                  v-if="
-                    uploadData.state !== UploadState.Approved ||
-                    uploadData.document.rating !== Rating.NeedsImprovement
-                  "
-                  @click="
-                    () =>
-                      updateData(
-                        { rating: Rating.NeedsImprovement },
-                        { state: UploadState.Approved },
-                      )
-                  "
-                >
-                  {{
-                    $t(
-                      "protocolAdministration.protocolOverview.acceptAsNeedsImprovementButtonLabel",
-                    )
-                  }}
+                  {{ $t("protocolAdministration.stateChange.resetState") }}
                 </v-list-item>
 
                 <v-list-item
                   v-if="uploadData.state !== UploadState.Rejected"
-                  @click="() => updateData({}, { state: UploadState.Rejected })"
+                  @click="() => updateUploadState(UploadState.Rejected, false)"
                 >
                   {{
-                    $t(
-                      "protocolAdministration.protocolOverview.declineButtonLabel",
-                    )
+                    $t("protocolAdministration.stateChange.declineButtonLabel")
                   }}
                 </v-list-item>
               </v-list>
@@ -184,7 +128,6 @@ import {
   DocumentUpload,
   Rating,
   UploadState,
-  UploadStateInput,
 } from "~/model/generated/graphql";
 import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
 import { mdiChevronDown } from "@mdi/js";
@@ -194,6 +137,7 @@ import {
   getIconForTag,
   getColorForTag,
 } from "~/services/tagService";
+import { useCatchError } from "~/composables/ResultWrapper";
 
 const props = defineProps({
   uploadId: { type: String, required: true },
@@ -203,7 +147,7 @@ const props = defineProps({
 const { $toast } = useNuxtApp();
 const { t } = useI18n();
 
-const { result, loading } = useQuery(
+const { result, loading, refetch } = useQuery(
   graphql(`
     query getUploadDetailBaseData($uploadId: UploadId!) {
       uploadsById(ids: [$uploadId]) {
@@ -221,6 +165,7 @@ const { result, loading } = useQuery(
           date
           numPages
           type
+          public
           publicComment
           rating
           internalComment
@@ -242,42 +187,19 @@ const { result, loading } = useQuery(
 const uploadData = computed(
   () => result.value?.uploadsById[0] ?? ({} as DocumentUpload),
 );
-
-const { mutate, onDone } = useMutation(
+const emits = defineEmits(["update:stateChange"]);
+const { mutate: updateDocumentDataMutation } = useMutation(
   graphql(`
-    mutation updateDocument(
-      $uploadId: UploadId!
+    mutation updateDocumentData(
       $documentId: DocumentId!
-      $data: DocumentUpdateInput!
-      $state: UploadStateInput!
+      $documentData: DocumentUpdateInput!
     ) {
-      updateDocumentData(documentId: $documentId, data: $data) {
+      updateDocumentData(documentId: $documentId, data: $documentData) {
         __typename
         ... on Document {
           id
-          date
-          numPages
           type
-          publicComment
-          rating
-          internalComment
-          semester
-          examiners {
-            displayName
-            id
-          }
-          lectures {
-            displayName
-            id
-          }
         }
-        ... on Error {
-          errorCode
-          msg
-        }
-      }
-      updateUploadState(uploadId: $uploadId, uploadInput: $state) {
-        __typename
         ... on Error {
           errorCode
           msg
@@ -286,69 +208,81 @@ const { mutate, onDone } = useMutation(
     }
   `),
 );
-onDone((result) => {
+const updateDocumentData = async (update: DocumentUpdateInput) => {
+  const result = await updateDocumentDataMutation({
+    documentId: uploadData.value.document.id,
+    documentData: update,
+  });
   useCatchError(result, (data) => {
     const resultData = data.updateDocumentData;
-    const stateData = data.updateUploadState;
 
-    if (
-      (resultData.__typename === "OralExam" ||
-        resultData.__typename === "WrittenExam") &&
-      stateData.__typename === "DocumentUpload"
-    ) {
-      //TODO visualize change
+    if ("type" in resultData) {
+      refetch();
       $toast.success(
         t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
           uploadTag: uploadData.value?.tag,
         }),
       );
     } else {
-      if (
-        resultData.__typename === "GeneralError" ||
-        resultData.__typename === "InvalidIdError"
-      ) {
-        $toast.error(`${resultData.errorCode} - ${resultData.msg}`);
-      }
-      if (
-        stateData.__typename === "GeneralError" ||
-        stateData.__typename === "InvalidIdError"
-      ) {
-        $toast.error(`${stateData.errorCode} - ${stateData.msg}`);
-      }
+      $toast.error(resultData.errorCode + " - " + resultData.msg);
     }
   });
-});
-const updateData = (
-  updatedData: DocumentUpdateInput,
-  state: UploadStateInput = {},
+};
+
+const { mutate: updateUploadMutation } = useMutation(
+  graphql(`
+    mutation updateUploadState(
+      $uploadId: UploadId!
+      $public: Boolean!
+      $state: UploadStateInput!
+    ) {
+      updateUploadState(
+        public: $public
+        uploadId: $uploadId
+        uploadInput: $state
+      ) {
+        __typename
+        ... on DocumentUpload {
+          tag
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+    }
+  `),
+);
+const updateUploadState = async (
+  state: UploadState,
+  isPublic: boolean = false,
 ) => {
-  const uploadedState = {
-    state: uploadData.value.state,
-    depositAvailable: uploadData.value.depositAvailable,
-    rewardAvailable: uploadData.value.rewardAvailable,
-  };
-  mutate({
-    uploadId: props.uploadId,
-    documentId: uploadData.value.document.id,
-    data: {
-      date: uploadData.value.document.date,
-      examinerIds: getCombinedIds(uploadData.value.document.examiners),
-      lectureIds: getCombinedIds(uploadData.value.document.lectures),
-      semester: uploadData.value.document.semester,
-      type: uploadData.value.document.type,
-      ...updatedData,
-    },
-    state: {
-      ...uploadedState,
-      ...state,
-    },
+  const result = await updateUploadMutation({
+    uploadId: uploadData.value.id,
+    public: isPublic,
+    state: { state },
+  });
+  useCatchError(result, (data) => {
+    const resultData = data.updateUploadState;
+
+    if (resultData.__typename === "DocumentUpload") {
+      emits("update:stateChange");
+      refetch();
+      $toast.success(
+        t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
+          uploadTag: uploadData.value?.tag,
+        }),
+      );
+    } else {
+      $toast.error(resultData.errorCode + " - " + resultData.msg);
+    }
   });
 };
 
 type DisplaySelect = {
   type: "select";
-  items: { value: DocumentType; title: string }[];
-  update: (value: DocumentType) => void;
+  items: { value: string; title: string }[];
+  update: (value: string) => void;
 };
 type DisplayAutocomplete = {
   type: "autocomplete";
@@ -380,7 +314,7 @@ const data: DisplayAttribute[] = [
       type: "autocomplete",
       items: props.lectureTags,
       update: (value: TagSearchOption[]) =>
-        updateData({ lectureIds: value.map((tag) => tag.id) }),
+        updateDocumentData({ lectureIds: value.map((tag) => tag.id) }),
     },
   },
   {
@@ -394,7 +328,7 @@ const data: DisplayAttribute[] = [
       type: "autocomplete",
       items: props.examinerTags,
       update: (value: TagSearchOption[]) =>
-        updateData({ examinerIds: value.map((tag) => tag.id) }),
+        updateDocumentData({ examinerIds: value.map((tag) => tag.id) }),
     },
   },
   {
@@ -408,7 +342,8 @@ const data: DisplayAttribute[] = [
           title: t(DocumentTypeToLocalizationId[type]),
         };
       }),
-      update: (value: DocumentType) => updateData({ type: value }),
+      update: (value: string) =>
+        updateDocumentData({ type: value as DocumentType }),
     },
   },
   {
@@ -417,7 +352,7 @@ const data: DisplayAttribute[] = [
     display: {
       type: "edit",
       format: "date",
-      update: (value: string) => updateData({ date: value }),
+      update: (value: string) => updateDocumentData({ date: value }),
     },
   },
   {
@@ -425,7 +360,22 @@ const data: DisplayAttribute[] = [
     get: (value) => value.document.semester,
     display: {
       type: "edit",
-      update: (value: string) => updateData({ semester: value }),
+      update: (value: string) => updateDocumentData({ semester: value }),
+    },
+  },
+  {
+    labelId: "protocolAdministration.protocolOverview.ratingLabel",
+    get: (value) => value.document.rating,
+    display: {
+      type: "select",
+      items: Object.values(Rating).map((type) => {
+        return {
+          value: type,
+          title: t(RatingToLocalizationId[type]),
+        };
+      }),
+      update: (value: string) =>
+        updateDocumentData({ rating: value as Rating }),
     },
   },
   {
@@ -434,7 +384,8 @@ const data: DisplayAttribute[] = [
     md: 12,
     display: {
       type: "edit",
-      update: (value: string) => updateData({ publicComment: { value } }),
+      update: (value: string) =>
+        updateDocumentData({ publicComment: { value } }),
     },
   },
   {
@@ -443,7 +394,8 @@ const data: DisplayAttribute[] = [
     md: 12,
     display: {
       type: "edit",
-      update: (value: string) => updateData({ internalComment: { value } }),
+      update: (value: string) =>
+        updateDocumentData({ internalComment: { value } }),
     },
   },
 ];
