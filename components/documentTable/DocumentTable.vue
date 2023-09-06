@@ -54,14 +54,14 @@
                 :icon="mdiCart"
                 variant="flat"
                 rounded="pill"
-                @click="$useCart.addDocument(item)"
+                @click="() => addToCart(item.id)"
               />
               <v-btn
                 v-else
                 :icon="mdiCartRemove"
                 variant="flat"
                 rounded="pill"
-                @click="$useCart.removeDocument(item.id)"
+                @click="() => removeFromCart(item.id)"
               />
             </ClientOnly>
             <v-btn
@@ -106,6 +106,8 @@ import { graphql } from "~/model/generated";
 import { DocumentFilter, Rating } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 
+const { $useCart } = useNuxtApp();
+
 const selectedDocumentsIds = useState<string[]>(() => []);
 
 const allSelected = computed({
@@ -124,6 +126,42 @@ const allSelected = computed({
 
 function isSelected(documentId: string): boolean {
   return selectedDocumentsIds.value.includes(documentId);
+}
+
+function addToCart(documentId: string): void {
+  function addOne(documentId: string) {
+    if (!$useCart.hasDocument(documentId)) {
+      const document = documents.value.find(
+        (someDoc) => someDoc.id === documentId,
+      );
+
+      if (document === undefined) {
+        throw new Error(
+          `Document with id=${documentId} is selected but unavailable!`,
+        );
+      }
+
+      $useCart.addDocument(document);
+    }
+  }
+
+  if (isSelected(documentId)) {
+    for (let selectedDocId of selectedDocumentsIds.value) {
+      addOne(selectedDocId);
+    }
+  } else {
+    addOne(documentId);
+  }
+}
+
+function removeFromCart(documentId: string): void {
+  if (isSelected(documentId)) {
+    for (let selectedDocId of selectedDocumentsIds.value) {
+      $useCart.removeDocument(selectedDocId);
+    }
+  } else {
+    $useCart.removeDocument(documentId);
+  }
 }
 
 const props = defineProps({
