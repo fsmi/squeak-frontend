@@ -64,21 +64,13 @@
                 @click="() => removeFromCart(item.id)"
               />
             </ClientOnly>
-            <v-btn
-              v-if="item.downloadable && item.file"
-              :icon="mdiDownload"
-              :href="item.file"
-              variant="flat"
-              rounded="pill"
-              target="_blank"
-            />
           </div>
         </td>
         <td>
           <div style="display: flex">
             <v-btn
               v-if="item.file"
-              :icon="mdiEye"
+              :icon="item.downloadable ? mdiDownload : mdiEye"
               :href="item.file"
               variant="flat"
               rounded="pill"
