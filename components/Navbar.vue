@@ -12,7 +12,7 @@
     <v-app-bar-title class="pointer" @click="navigateTo(localePath('/'))">
       {{ $t("navbar.title") }}
     </v-app-bar-title>
-    <div class="mr-2 d-none d-md-inline">
+    <div class="mr-2 d-none d-lg-inline">
       <v-btn :to="localePath('/')" :prepend-icon="mdiFileDocumentOutline">
         {{ $t("navbar.examSelectionLink") }}
       </v-btn>
@@ -49,7 +49,7 @@
       </v-btn>
     </div>
     <v-btn
-      class="d-md-none"
+      class="d-lg-none"
       variant="text"
       :icon="drawer ? mdiClose : mdiMenu"
       @click="drawer = !drawer"
@@ -57,7 +57,7 @@
   </v-app-bar>
   <v-navigation-drawer
     v-model="drawer"
-    class="h-auto d-md-none"
+    class="h-auto d-lg-none"
     location="top"
     temporary
   >
