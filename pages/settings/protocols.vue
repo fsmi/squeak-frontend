@@ -96,18 +96,13 @@
 </template>
 
 <script setup lang="ts">
-import { useState } from "#app";
-import { useQuery } from "@vue/apollo-composable";
-import { computed, onMounted, Ref, watch } from "vue";
+import {useState} from "#app";
+import {useQuery} from "@vue/apollo-composable";
+import {computed, onMounted, Ref, watch} from "vue";
 import ExpandableUploadBody from "~/components/protocolsAdministration/ExpandableUploadBody.vue";
 import ProtocolDetail from "~/components/protocolsAdministration/UploadDetail.vue";
-import { graphql } from "~/model/generated/gql";
-import {
-  Faculty,
-  Permission,
-  UploadFilter,
-  UploadState,
-} from "~/model/generated/graphql";
+import {graphql} from "~/model/generated/gql";
+import {Faculty, Permission, UploadFilter, UploadState,} from "~/model/generated/graphql";
 import {
   getColorForTag,
   getIconForTag,
@@ -165,7 +160,7 @@ const filters = computed<UploadFilter[]>(() => {
   const lectureIds = [
     ...new Set(
       selectedTags.value
-        .filter((x) => x.type === SearchOptionType.Lecture)
+        .filter((x) => x.type === SearchOptionType.Lecture || x.type === SearchOptionType.LectureUnvalidated)
         .map((x) => x.id),
     ),
   ];
@@ -175,7 +170,7 @@ const filters = computed<UploadFilter[]>(() => {
   const examinerIds = [
     ...new Set(
       selectedTags.value
-        .filter((x) => x.type === SearchOptionType.Examiner)
+        .filter((x) => x.type === SearchOptionType.Examiner || x.type ===SearchOptionType.ExaminerUnvalidated)
         .map((x) => x.id),
     ),
   ];
