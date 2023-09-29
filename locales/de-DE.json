@@ -24,6 +24,7 @@
     "totalLabel": "Gesamt:"
   },
   "depositReturn": {
+    "deleteDepositButtonLabel": "Pfandeintrag löschen",
     "filterLabel": "Uploadfilter",
     "payedOutRewardToastMessage": "Die Erstprotokollentlohnung für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
     "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})"

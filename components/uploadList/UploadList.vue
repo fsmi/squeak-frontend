@@ -1,4 +1,21 @@
 <template>
+  <v-btn
+    class="mb-2"
+    color="primary"
+    variant="outlined"
+    :text="$t('depositReturn.deleteDepositButtonLabel')"
+    @click="
+      () => {
+        dialogProps = {
+          isOpen: true,
+        };
+        //@ts-ignore
+        return $refs.selectDepositDialog
+          .open()
+          .then((depositId: string) => returnDeposit(depositId, null, true));
+      }
+    "
+  />
   <v-text-field
     v-model="uploadFilter"
     :label="$t('depositReturn.filterLabel')"
@@ -49,7 +66,6 @@
                   isOpen: true,
                   lectureIds: getCombinedIds(upload.document.lectures),
                   tagFilter: upload.tag ?? '',
-                  uploadId: upload.id,
                 };
                 //@ts-ignore
                 return $refs.selectDepositDialog
@@ -146,11 +162,10 @@ watch(uploadFilter, () => refetch({ tagString: uploadFilter.value }));
 const uploads = computed(() => result.value?.uploads.results || []);
 const dialogProps = useState<{
   isOpen: boolean;
-  lectureIds: string[];
+  lectureIds?: string[];
   tagFilter?: string;
-  uploadId: string;
 }>(() => {
-  return { isOpen: false, lectureIds: [], uploadId: "" };
+  return { isOpen: false };
 });
 
 const { mutate: mutateReturnDeposit } = useMutation(
@@ -186,12 +201,16 @@ const { mutate: mutateReturnDeposit } = useMutation(
     }
   `),
 );
-const returnDeposit = async (depositId: string, uploadId: string) => {
+const returnDeposit = async (
+  depositId: string,
+  uploadId: string | null,
+  force = false,
+) => {
   //TODO fetch accountingPositionId from cookie after #14
   const result = await mutateReturnDeposit({
     depositId,
     uploadId,
-    force: false,
+    force,
     accountingPositionId: $useAccounting.getAccountingPosition(),
   });
   useCatchError(result, (data) => {
