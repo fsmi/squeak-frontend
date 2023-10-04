@@ -24,7 +24,7 @@
     "totalLabel": "Total:"
   },
   "depositReturn": {
-    "deleteDepositButtonLabel": "Delete Deposit",
+    "deleteDepositButtonLabel": "Delete deposit",
     "filterLabel": "Filter uploads",
     "payedOutRewardToastMessage": "The reward for the lecture(s) {lectures} was paid out ({value})",
     "returnedUploadToastMessage": "The deposit for the lecture(s) {lectures} was paid out ({value})"
