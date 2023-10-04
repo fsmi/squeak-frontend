@@ -1,5 +1,10 @@
 import { DocumentFilter, MetadataInput } from "~/model/generated/graphql";
 
+/**
+ * @param T This type parameter encodes a different type used as value in a metadata, 
+ *          even if no value is associated with the metadata.
+ */
+// eslint-disable-next-line
 export interface BaseMetadata<T, S extends string> {
   type: S;
 }
