@@ -7,7 +7,7 @@
             class="pa-2 overflow-hidden rounded-lg bg-primary d-flex"
             style="width: 100px; height: 100px"
           >
-            <v-img :width="100" src="img/logo-no-text.svg" cover />
+            <v-img :width="100" src="/img/logo-no-text.svg" cover />
           </div>
         </v-badge>
       </v-col>

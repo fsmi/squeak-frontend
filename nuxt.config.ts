@@ -60,5 +60,6 @@ export default defineNuxtConfig({
   i18n: {
     locales: ["en", "de"],
     defaultLocale: "en",
+    strategy: "prefix",
   },
 });
