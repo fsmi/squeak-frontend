@@ -1,5 +1,5 @@
-import * as translationsDE from "./de-DE.json";
-import * as translationsEN from "./en-US.json";
+import translationsDE from "./de-DE.json";
+import translationsEN from "./en-US.json";
 
 type translation = { [key: string]: translation | string };
 
@@ -19,6 +19,7 @@ describe("locales", () => {
     expect(isTranslation(translationsEN)).toBe(true);
     expect(isTranslation(translationsDE)).toBe(true);
   });
+
   it("has same ids", () => {
     const checkForSameIds = (
       trans1: translation | string,
@@ -38,6 +39,7 @@ describe("locales", () => {
 
     checkForSameIds(translationsEN, translationsDE);
   });
+
   it("has sorted ids", () => {
     const checkIfSorted = (translation: translation) => {
       const keys = Object.keys(translation);

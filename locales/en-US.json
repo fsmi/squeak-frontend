@@ -137,7 +137,6 @@
     },
     "stateChange": {
       "acceptAndDontPublish": "Accept but don't publish",
-
       "acceptAndPublish": "Accept and publish",
       "declineButtonLabel": "Decline",
       "resetState": "Reset state"
