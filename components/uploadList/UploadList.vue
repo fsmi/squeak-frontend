@@ -206,12 +206,16 @@ const returnDeposit = async (
   uploadId: string | null,
   force = false,
 ) => {
-  //TODO fetch accountingPositionId from cookie after #14
+  const accountingPositionId = $useAccounting.getAccountingPosition();
+  if (accountingPositionId === undefined) {
+    $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
+    return false;
+  }
   const result = await mutateReturnDeposit({
     depositId,
     uploadId,
     force,
-    accountingPositionId: $useAccounting.getAccountingPosition(),
+    accountingPositionId,
   });
   useCatchError(result, (data) => {
     if (data.returnDeposit.__typename === "Transaction") {
@@ -263,11 +267,15 @@ const { mutate: mutatePayoutReward } = useMutation(
   `),
 );
 const payoutReward = async (uploadId: string) => {
-  //TODO fetch accountingPositionId from cookie after #14
+  const accountingPositionId = $useAccounting.getAccountingPosition();
+  if (accountingPositionId === undefined) {
+    $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
+    return false;
+  }
   const result = await mutatePayoutReward({
     uploadId,
     force: false,
-    accountingPositionId: $useAccounting.getAccountingPosition(),
+    accountingPositionId,
   });
   useCatchError(result, (data) => {
     if (data.payoutReward.__typename === "Transaction") {

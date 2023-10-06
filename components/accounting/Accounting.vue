@@ -63,10 +63,9 @@ const accountings = computed<AccountingPrinterPosition[]>(() =>
 const selectedAccountingPosition = computed<
   AccountingPrinterPosition | undefined
 >(() => {
-  return accountings.value.find((acc) => {
-    let b = acc.accounting.id == $useAccounting.getAccountingPosition();
-    return b;
-  });
+  return accountings.value.find(
+    (acc) => acc.accounting.id === $useAccounting.getAccountingPosition(),
+  );
 });
 const savePosition = (position: AccountingPrinterPosition) => {
   $useAccounting.setPrinter(position.printer.id),

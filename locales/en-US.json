@@ -1,5 +1,6 @@
 {
   "accounting": {
+    "noAccountingPositionSelectedMessage": "No accounting position is selected.",
     "title": "Accounting position"
   },
   "bcp47": "en-US",

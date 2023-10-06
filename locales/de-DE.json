@@ -1,5 +1,6 @@
 {
   "accounting": {
+    "noAccountingPositionSelectedMessage": "Es ist kein Abrechnungsposten ausgewählt.",
     "title": "Abrechnungsposten"
   },
   "bcp47": "de-DE",

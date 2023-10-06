@@ -8,8 +8,8 @@ type Printer = string;
 type AccountingPosition = string;
 
 interface AccountingSelection {
-  printer: Printer;
-  accountingPosition: AccountingPosition;
+  printer?: Printer;
+  accountingPosition?: AccountingPosition;
 }
 
 class Accounting extends StoredObservable<Ref<AccountingSelection>> {
@@ -17,8 +17,8 @@ class Accounting extends StoredObservable<Ref<AccountingSelection>> {
 
   private static default(): AccountingSelection {
     return {
-      printer: "",
-      accountingPosition: "",
+      printer: undefined,
+      accountingPosition: undefined,
     };
   }
 
@@ -54,35 +54,35 @@ class Accounting extends StoredObservable<Ref<AccountingSelection>> {
     Accounting.#instance = this;
   }
 
-  public getPrinter(): Printer {
+  public getPrinter(): Printer | undefined {
     return super.get().value.printer;
   }
 
-  public setPrinter(printer: string) {
+  public setPrinter(printer: Printer) {
     if (printer != super.get().value.printer) {
       super.update((data) => {
         data.value.printer = printer;
-        data.value.accountingPosition = "";
+        data.value.accountingPosition = undefined;
         return data;
       });
     }
   }
 
-  public setAccountingPosition(accountingPosition: string) {
+  public setAccountingPosition(accountingPosition: AccountingPosition) {
     super.update((data) => {
       data.value.accountingPosition = accountingPosition;
       return data;
     });
   }
 
-  public getAccountingPosition() {
+  public getAccountingPosition(): AccountingPosition | undefined {
     return super.get().value.accountingPosition;
   }
 
   public clearSelection() {
     super.update((data) => {
-      data.value.accountingPosition = "";
-      data.value.printer = "";
+      data.value.accountingPosition = undefined;
+      data.value.printer = undefined;
       return data;
     });
   }

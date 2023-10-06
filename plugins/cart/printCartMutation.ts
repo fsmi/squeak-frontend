@@ -55,10 +55,16 @@ export const printCartWithTag = async (
   );
 
   const { $toast, $transactions, $useAccounting, $i18n } = useNuxtApp();
+  const accountingPositionId = $useAccounting.getAccountingPosition();
+  const printerId = $useAccounting.getPrinter();
 
+  if (accountingPositionId === undefined || printerId === undefined) {
+    $toast.error($i18n.t("accounting.noAccountingPositionSelectedMessage"));
+    return false;
+  }
   const result = await printCartMutation.mutate({
-    accountingPositionId: $useAccounting.getAccountingPosition(),
-    printerId: $useAccounting.getPrinter(),
+    accountingPositionId,
+    printerId,
     deposits,
     tag,
     donation,
