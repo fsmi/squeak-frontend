@@ -45,6 +45,7 @@
       "ratingExcellentLabel": "Excellent only"
     },
     "documentTable": {
+      "commentBoxTitle": "Notes on the lectures displayed:",
       "enumerationColumnLabel": "#",
       "examinersColumnLabel": "Examiner(s)",
       "excellent": "Excellent",

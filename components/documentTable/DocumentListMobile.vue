@@ -1,6 +1,9 @@
 <template>
   <v-list density="compact">
     <ClientOnly>
+      <v-list-item>
+        <lecture-comment-box :documents="documents" />
+      </v-list-item>
       <v-list-item
         v-for="item in documents"
         :key="item.id"
@@ -105,6 +108,7 @@ import {
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { watch } from "vue";
+import LectureCommentBox from "~/components/documentTable/LectureCommentBox.vue";
 import { graphql } from "~/model/generated";
 import { DocumentFilter, Rating } from "~/model/generated/graphql";
 import { PartialDocument } from "~/plugins/cart";
@@ -130,6 +134,7 @@ const { result, refetch } = useQuery(
           lectures {
             id
             displayName
+            comment
           }
           examiners {
             displayName

@@ -45,6 +45,7 @@
       "ratingExcellentLabel": "Nur Gute"
     },
     "documentTable": {
+      "commentBoxTitle": "Hinweise zu den angezeigten Vorlesungen:",
       "enumerationColumnLabel": "#",
       "examinersColumnLabel": "Prüfer",
       "excellent": "Sehr gut",

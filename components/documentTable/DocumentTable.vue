@@ -1,4 +1,5 @@
 <template>
+  <lecture-comment-box :documents="documents" />
   <v-table>
     <thead>
       <tr>
@@ -84,14 +85,10 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiCart,
-  mdiCartRemove,
-  mdiDownload,
-  mdiEye,
-} from "@mdi/js";
+import { mdiCart, mdiCartRemove, mdiDownload, mdiEye } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { watch } from "vue";
+import LectureCommentBox from "~/components/documentTable/LectureCommentBox.vue";
 import DocumentTypeIcon from "~/components/iconsWithTooltip/DocumentTypeIcon.vue";
 import RatingIcon from "~/components/iconsWithTooltip/RatingIcon.vue";
 import { graphql } from "~/model/generated";
@@ -173,6 +170,7 @@ const { result, refetch } = useQuery(
           lectures {
             id
             displayName
+            comment
           }
           examiners {
             displayName
