@@ -52,7 +52,8 @@
       "lecturesColumnLabel": "Lecture(s)",
       "needsImprovement": "Needs improvement",
       "pageCountColumnLabel": "Pages",
-      "semesterColumnLabel": "Semester"
+      "semesterColumnLabel": "Semester",
+      "documentSelectedNotAvailable": "Document with id={documentId} is selected but unavailable!"
     }
   },
   "documents": {

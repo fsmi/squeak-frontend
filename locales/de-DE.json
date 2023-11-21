@@ -52,7 +52,8 @@
       "lecturesColumnLabel": "Vorlesung(en)",
       "needsImprovement": "Weniger gut",
       "pageCountColumnLabel": "Seiten",
-      "semesterColumnLabel": "Semester"
+      "semesterColumnLabel": "Semester",
+      "documentSelectedNotAvailable": "Dokument mit id={documentId} ist ausgewählt aber nicht verfügbar!"
     }
   },
   "documents": {

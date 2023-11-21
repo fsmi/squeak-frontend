@@ -95,7 +95,7 @@ import { graphql } from "~/model/generated";
 import { DocumentFilter, Rating } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 
-const { $useCart } = useNuxtApp();
+const { $useCart, $i18n } = useNuxtApp();
 
 const selectedDocumentsIds = useState<string[]>(() => []);
 
@@ -126,7 +126,9 @@ function addToCart(documentId: string): void {
 
       if (document === undefined) {
         throw new Error(
-          `Document with id=${documentId} is selected but unavailable!`,
+          $i18n.t("documentTable.documentSelectedNotAvailable", {
+            documentId
+          })
         );
       }
 
