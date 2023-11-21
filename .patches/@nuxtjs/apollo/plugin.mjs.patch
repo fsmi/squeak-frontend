@@ -1,0 +1,11 @@
+6d5
+< import { createUploadLink } from 'apollo-upload-client'
+53c52
+<     const httpLinkOptions = {
+---
+>     const httpLink = authLink.concat(createHttpLink({
+57,58c56
+<     };
+<     const httpLink = authLink.concat(clientConfig.useUploadLink ? createUploadLink(httpLinkOptions) : createHttpLink(httpLinkOptions))
+---
+>     }));

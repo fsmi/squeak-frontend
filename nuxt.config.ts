@@ -54,6 +54,8 @@ export default defineNuxtConfig({
         httpEndpoint:
           process.env.BACKEND_URL ??
           "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
+        // This works, just don't change this shit
+        useUploadLink: true,
       },
     },
   },

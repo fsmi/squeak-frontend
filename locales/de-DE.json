@@ -257,6 +257,47 @@
       "Reward": "Erstprotokollentlohnung"
     }
   },
+  "uploadProtocol": {
+    "uploadProtocolFormHeader": "Bitte füllen Sie das Formular aus, um ein Protokoll einzureichen.",
+    "inputFields": {
+      "examType": "Was für eine Prüfung war es?",
+      "examDate": "Wann fand die Prüfung statt?",
+      "examiners": "Wer waren die Prüfer?",
+      "lectures": "Welche Module wurden geprüft?",
+      "depositIdentifier": "Wähle bitte einen Pfandbezeichner",
+      "semester": "Auf welchem Semester bezog sich die Prüfung?",
+      "upload": "Bitte laden Sie das Protokoll als PDF Datei hoch.",
+      "remainAnonymous": "Ich möchte anonym bleiben (keine Protokollentlohnung möglich)",
+      "agreeToTerms": "Hiermit versichere ich, der Urheber dieses Protokolls zu sein. Weiter räume ich der FSMI das räumlich und zeitlich unbeschränkte Recht zur Vervielfältigung, Verbreitung, öffentlichen Zugänglichmachung und Bearbeitung dieses Protokolls ein. Dies beinhaltet insbesondere (aber nicht ausschließlich) den Verkauf. Außerdem behält sich die FSMI das Recht vor, diese Rechte an Dritte weiterzugeben."
+    },
+    "submit": "Final einreichen",
+    "unknownErrorMessage": "Ein Fehler trat auf. Bitte nochmals versuchen. Sollte der Fehler weiter auftreten, bitte die folgende Fehlernachricht an das Entwicklungsteam übermitteln:",
+    "errorMessages": {
+      "examTypeNotPermitted": "Es ist dir nicht gestattet, Protokolle für diese Prüfungsart einzureichen.",
+      "selectLectures": "Bitte wähle mindestens eine Vorlesung aus.",
+      "selectExamType": "Bitte wähle eine Prüfungsart aus.",
+      "selectExaminers": "Bitte wähle mindestens einen Prüfer aus.",
+      "selectUploadFile": "Bitte wähle eine Datei zum Hochladen aus.",
+      "selectSemester": "Bitte wähle ein Semester aus.",
+      "selectDepositIdentifier": "Bitte wähle einen Pfandbezeichner, damit man dir belohnen kann.",
+      "agreeToTerms": "Du musst unseren Bedingungen zustimmen, um ein Protokoll einzureichen.",
+      "selectExamDate": "Bitte wähle ein Prüfungsdatum aus.",
+      "examDateInFuture": "Das Prüfungsdatum darf nicht in der Zukunft liegen."
+    },
+    "newLectureName": "Name der Vorlesung",
+    "newLectureTitle": "Neue Vorlesung erstellen",
+    "newExaminerName": "Name des Prüfers",
+    "newExaminerPrename": "First name of examiner",
+    "newExaminerTitle": "Neuen Prüfer erstellen",
+    "mathFaculty": "Mathematik Fakultät",
+    "infoFaculty": "Informatik Fakultät",
+    "selectFaculty": "Fakultät auswählen",
+    "successMessage": "Protokoll erfolgreich hochgeladen. Danke dass du zum Wohle aller Studierenden beiträgst."
+  },
+  "general": {
+    "confirm": "Bestätigen",
+    "cancel": "Abbruch"
+  },
   "uploads": {
     "stateLabels": {
       "Approved": "Upload akzeptiert",

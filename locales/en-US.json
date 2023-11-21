@@ -257,6 +257,47 @@
       "Reward": "Reward"
     }
   },
+  "uploadProtocol": {
+    "uploadProtocolFormHeader": "Please fill in the form to hand in a protocol.",
+    "inputFields": {
+      "examType": "What type of exam was it?",
+      "lectures": "Which lectures were examined?",
+      "examDate": "When did the exam take place?",
+      "examiners": "Who were the examiners?",
+      "depositIdentifier": "Please input your deposit identifier",
+      "semester": "For which semester was the exam?",
+      "upload": "Please upload your protocol as a PDF file.",
+      "remainAnonymous": "I would prefer to remain anonymous. (I hate money)",
+      "agreeToTerms": "I hereby confirm, that I am the original author of this protocol. I grant FSMI the right to reproduce, distribute, publicize and edit this protocol at their own discretion at any time or place. This explicitly includes (but does not limit to) sale of the protocol. The FSMI reserves the right to grant these rights to third parties at its own discretion."
+    },
+    "submit": "Submit finally",
+    "unknownErrorMessage": "An error occurred. Please try again. If the error persists, you can send the following error message to the dev team:",
+    "errorMessages": {
+      "examTypeNotPermitted": "You are not permitted to upload the selected exam type.",
+      "selectExamType": "Please select an exam type.",
+      "selectLectures": "Please select at least one lecture.",
+      "selectExaminers": "Please select at least one examiner.",
+      "selectSemester": "Please select a semester.",
+      "selectUploadFile": "Please select a file to upload.",
+      "selectDepositIdentifier": "Please enter your deposit identifier, so you may be reimbursed.",
+      "agreeToTerms": "You must agree to the terms to submit an exam.",
+      "selectExamDate": "Please select an exam date.",
+      "examDateInFuture": "The exam date must not be in the future."
+    },
+    "newLectureName": "Name of lecture",
+    "newLectureTitle": "Create new lecture",
+    "newExaminerName": "Name of examiner",
+    "newExaminerPrename": "First name of examiner",
+    "newExaminerTitle": "Create new examiner",
+    "mathFaculty": "Faculty of mathematics",
+    "infoFaculty": "Faculty of informatics",
+    "selectFaculty": "Select faculty",
+    "successMessage": "Your protocol has been uploaded successfully. Thank you for your contribution to your fellow students!"
+  },
+  "general": {
+    "confirm": "Confirm",
+    "cancel": "Cancel"
+  },
   "uploads": {
     "stateLabels": {
       "Approved": "Upload approved",
