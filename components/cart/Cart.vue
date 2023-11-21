@@ -1,20 +1,25 @@
 <template>
   <div>
     <v-card
-      v-for="group in $useCart.groupedDocuments.value"
-      :key="group.name"
-      class="ma-2 rounded-lg"
+      v-for="[documentType, groups] in Object.entries($useCart.groupedDocumentsByExamType.value)"
+      :key="documentType"
+      class="ma-2 mr-0 rounded-lg"
       elevation="0"
     >
-      <v-card-title class="text-wrap">
-        {{ group.name }}
+      <v-card-title class="text-wrap font-weight-bold d-flex justify-space-between">
+        <span class="d-flex" style="align-self: end;">
+          {{ $t(DocumentTypeToLocalizationId[documentType as DocumentType]) }}
+        </span>
         <v-btn
+          v-if="documentType !== DocumentType.OralExam"
           @click="
             () => {
-              $useCart.removeDocument(...getCombinedIds(group.documents));
-              if (group.deposit) {
-                $useCart.removeDeposit(group.deposit);
-              }
+              $useCart.removeDocument(...getCombinedIds(groups.flatMap(g => g.documents)));
+              groups.forEach(g => {
+                if (g.deposit) {
+                  $useCart.removeDeposit(g.deposit);
+                }
+              })
             }
           "
         >
@@ -22,79 +27,120 @@
           <v-icon :icon="mdiCartRemove" />
         </v-btn>
       </v-card-title>
-      <v-card-subtitle>
-        {{ $t(DocumentTypeToLocalizationId[group.type]) }}
-      </v-card-subtitle>
-      <v-list class="bg-transparent ma-0">
-        <v-list-item v-for="(document, index) in group.documents" :key="index">
-          <template #prepend>
-            <span class="mr-4">
-              {{ 1 + index }}
+      <v-expansion-panels
+        v-for="group in groups"
+        :key="group.name"
+        class="ml-2 mr-2 rounded-lg"
+        elevation="0"
+      >
+        <v-expansion-panel
+          class="pa-0"
+        >
+          <v-expansion-panel-title style="height: 4em">
+            <template #actions="{ expanded }">
+              <v-btn
+                :icon="mdiDelete"
+                variant="text"
+                @click="
+                  () => {
+                    $useCart.removeDocument(...getCombinedIds(groups.flatMap(g => g.documents)));
+                    groups.forEach(g => {
+                      if (g.deposit) {
+                        $useCart.removeDeposit(g.deposit);
+                      }
+                    })
+                  }
+                "
+              />
+              <v-btn
+                class="animate"
+                :icon="mdiChevronDown"
+                :class="expanded ? 'rotate' : ''"
+                variant="text"
+              />
+            </template>
+            <span class="d-flex flex-column">
+              <h4 class="d-flex justify-space-between pa-0">
+                <span class="d-flex" style="align-self: end;">
+                  {{ group.name }}
+                </span>
+              </h4>
+              <p class="text-subtitle-2 font-weight-thin">
+                {{ 
+                  `${sumPages(group.documents)} ${$t("documentSelection.documentTable.pageCountColumnLabel")}
+                    &centerdot; ${group.documents.length} ${$t("cart.examLabel")}
+                  `  
+                }}
+              </p>
             </span>
-          </template>
-          <v-list-item-title class="text-wrap">
-            {{
-              isWrittenExam(group)
-                ? getCombinedNameString(document.lectures) + " &centerdot;"
-                : ""
-            }}
-            {{ getCombinedNameString(document.examiners) }}
-          </v-list-item-title>
-          <v-list-item-subtitle class="mb-0 pb-0">
-            {{
-              document.numPages +
-              " " +
-              $t("documentSelection.documentTable.pageCountColumnLabel")
-            }}
-          </v-list-item-subtitle>
-          <template #append>
-            <v-btn
-              :icon="mdiCartRemove"
-              variant="plain"
-              class="text-error"
-              @click="$useCart.removeDocument(document.id)"
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
+            <v-list class="bg-transparent ma-0">
+              <v-list-item v-for="(document, index) in group.documents" :key="index">
+                <template #prepend>
+                  <span class="mr-4">
+                    {{ 1 + index }}
+                  </span>
+                </template>
+                <v-list-item-title class="text-wrap">
+                  {{ getCombinedNameString(document.examiners) }}
+                </v-list-item-title>
+                <v-list-item-subtitle class="mb-0 pb-0">
+                  {{
+                    `${document.semester} &centerdot; ${document.numPages} ${$t("documentSelection.documentTable.pageCountColumnLabel")}`
+                  }}
+                </v-list-item-subtitle>
+                <template #append>
+                  <v-btn
+                    :icon="mdiCartRemove"
+                    variant="plain"
+                    class="text-error"
+                    @click="$useCart.removeDocument(document.id)"
+                  />
+                </template>
+              </v-list-item>
+            </v-list>
+            <v-autocomplete
+              v-if="
+                !isWrittenExam(group) && $hasPermission(Permission.PrintDocuments)
+              "
+              :label="$t('cart.depositCheckbox')"
+              :model-value="
+                Object.entries(group.deposit ?? {}).map((entry) => {
+                  return { title: entry[1], value: entry[0] };
+                })
+              "
+              :items="
+                uniq(
+                  group.documents
+                    .flatMap((doc) => doc.lectures)
+                    .map((lec) => {
+                      return { title: lec.displayName, value: lec.id };
+                    }),
+                )
+              "
+              chips
+              closable-chips
+              clearable
+              multiple
+              return-object
+              @update:model-value="
+                (value) => {
+                  $useCart.replaceDeposit(
+                    Object.assign(
+                      {},
+                      ...(value as DepositItemList).map((entry) => ({
+                        [entry.value]: entry.title,
+                      })),
+                    ),
+                    group.deposit,
+                  );
+                }
+              "
             />
-          </template>
-        </v-list-item>
-      </v-list>
-      <v-autocomplete
-        v-if="
-          !isWrittenExam(group) && $hasPermission(Permission.PrintDocuments)
-        "
-        :label="$t('cart.depositCheckbox')"
-        :model-value="
-          Object.entries(group.deposit ?? {}).map((entry) => {
-            return { title: entry[1], value: entry[0] };
-          })
-        "
-        :items="
-          uniq(
-            group.documents
-              .flatMap((doc) => doc.lectures)
-              .map((lec) => {
-                return { title: lec.displayName, value: lec.id };
-              }),
-          )
-        "
-        chips
-        closable-chips
-        clearable
-        multiple
-        return-object
-        @update:model-value="
-          (value) => {
-            $useCart.replaceDeposit(
-              Object.assign(
-                {},
-                ...(value as DepositItemList).map((entry) => ({
-                  [entry.value]: entry.title,
-                })),
-              ),
-              group.deposit,
-            );
-          }
-        "
-      />
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+      </v-expansion-panels>
     </v-card>
     <v-card
       v-if="
@@ -244,10 +290,10 @@
 
 <script setup lang="ts">
 import { useState } from "#app";
-import { mdiCartRemove, mdiFloppy, mdiPrinter } from "@mdi/js";
+import { mdiCartRemove, mdiChevronDown, mdiDelete, mdiFloppy, mdiPrinter, mdiTrashCan } from "@mdi/js";
 import Accounting from "~/components/accounting/Accounting.vue";
 import { DocumentType, Permission } from "~/model/generated/graphql";
-import { DocumentGroup } from "~/plugins/cart";
+import { DocumentGroup, PartialDocument } from "~/plugins/cart";
 import { getCombinedIds, moneyValueToString } from "~/utils/DataParsingService";
 
 type DepositItemList = { title: string; value: string }[];
@@ -257,4 +303,8 @@ const addDepositValue = useState<DepositItemList>(() => []);
 const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;
 };
+
+const sumPages = (docs: PartialDocument[]) => {
+  return docs.map((d) => d.numPages ?? 0).reduce((acc, val) => acc + val, 0)
+}
 </script>

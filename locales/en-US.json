@@ -22,7 +22,9 @@
     "showCartButtonText": "View cart",
     "tagInputLabel": "Tag",
     "title": "Cart",
-    "totalLabel": "Total:"
+    "totalLabel": "Total:",
+    "examLabel": "exams"
+
   },
   "depositReturn": {
     "deleteDepositButtonLabel": "Delete deposit",

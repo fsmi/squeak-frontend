@@ -27,6 +27,7 @@ export type PartialDocument = DeepPick<
   | "examiners.displayName"
   | "lectures.displayName"
   | "lectures.id"
+  | "semester"
 >;
 
 export interface DocumentGroup {

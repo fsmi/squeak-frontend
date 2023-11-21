@@ -22,7 +22,8 @@
     "showCartButtonText": "Warenkorb öffnen",
     "tagInputLabel": "Tag",
     "title": "Warenkorb",
-    "totalLabel": "Gesamt:"
+    "totalLabel": "Gesamt:",
+    "examLabel": "Prüfungen"
   },
   "depositReturn": {
     "deleteDepositButtonLabel": "Pfandeintrag löschen",

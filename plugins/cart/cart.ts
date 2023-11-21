@@ -204,6 +204,26 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
     ),
   );
 
+  /**
+   * All documents and deposits inside the cart grouped by the exam type.
+   */
+    groupedDocumentsByExamType: ComputedRef<{ [Key in DocumentType]?: DocumentGroup[]}> = computed(() => {
+      const groups = groupDocuments(
+        [...Object.values(this.get().value.documents)],
+        JSON.parse(JSON.stringify(this.get().value.deposits)),
+        )
+      const grouped = groups.reduce<{ [Key in DocumentType]?: DocumentGroup[]}>((acc, val) => {
+        if (!acc[val.type]) {
+          acc[val.type] = []
+        }
+        acc[val.type]!!.push(val)
+        return acc
+      }, {})
+      console.log("abd", grouped)
+      return grouped
+    }
+  );
+
   printCart = async (tag: string): Promise<boolean> => {
     if (!this.prices.value) {
       useNuxtApp().$toast.error(
