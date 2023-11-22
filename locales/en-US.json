@@ -10,13 +10,13 @@
     "billingLabel": "Billing",
     "billingStrategies": {
       "classic": {
-        "name": "Classic",
-        "donationLabel": "Donation:"
+        "donationLabel": "Donation:",
+        "name": "Classic"
       },
       "register": {
         "cashGivenLabel": "Received Cash:",
-        "changeLabel": "Change:",
         "changeGivenLabel": "Change given:",
+        "changeLabel": "Change:",
         "name": "Register"
       },
       "total": {
@@ -28,6 +28,7 @@
     "depositCheckbox": "Deposit",
     "depositLabel": "Deposit:",
     "empty": "Your cart is empty.",
+    "examLabel": "exams",
     "loadingPricesLabel": "loading...",
     "noEmptyTagToastMessage": "The order has no Tag",
     "printButton": "Print",
@@ -39,9 +40,7 @@
     "tagInputLabel": "Tag",
     "title": "Cart",
     "totalCostsLabel": "Total costs",
-    "totalLabel": "Total:",
-    "examLabel": "exams"
-
+    "totalLabel": "Total:"
   },
   "depositReturn": {
     "deleteDepositButtonLabel": "Delete deposit",

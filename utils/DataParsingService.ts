@@ -17,16 +17,18 @@ export const moneyValueToString = (moneyValue?: number | null): string =>
   ((moneyValue ?? 0) / 100000).toFixed(2) + " €";
 
 export const moneyValueCeil = (moneyValue: number, ceilings: number[]) => {
-  let values = ceilings.map(i => Math.ceil(moneyValue / (100000 * i)) * (100000 * i))
+  const values = ceilings.map(
+    (i) => Math.ceil(moneyValue / (100000 * i)) * (100000 * i),
+  );
   if (values[0] == values[1]) {
-    values[1] += 100000
+    values[1] += 100000;
   }
   return values;
-}
+};
 
 export const toMoneyValue = (...amount: number[]) => {
-  return amount.map((i) => i * 100000)
-}
+  return amount.map((i) => i * 100000);
+};
 
 export const uniq = <T>(array: T[]): T[] => {
   const seen: { [key: string]: boolean } = {};

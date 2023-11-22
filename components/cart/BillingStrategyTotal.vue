@@ -8,29 +8,25 @@
       <tr>
         <td>{{ $t("cart.billingStrategies.total.totalWithDonationLabel") }}</td>
         <td>
-          <v-row
-            v-if="total"
-            class="h-full"
-          >
+          <v-row v-if="total" class="h-full">
             <v-btn-toggle
               v-model="totalWithDonation"
-              @update:model-value="emit('update:donation', $event - total)"
+              class="h-full w-50"
               divided
               variant="outlined"
-              class="h-full w-50"
+              @update:model-value="emit('update:donation', $event - total)"
             >
               <v-btn
-                v-for="value in moneyValueCeil(total, [1,2,5])"
+                v-for="value in moneyValueCeil(total, [1, 2, 5])"
                 :key="value"
                 :value="value"
                 style="width: 33%"
               >
-                {{ 
-                  moneyValueToString(value)
-                }}
+                {{ moneyValueToString(value) }}
               </v-btn>
             </v-btn-toggle>
             <v-text-field
+              class="h-full"
               :model-value="((totalWithDonation ?? total) / 100000).toFixed(2)"
               type="number"
               step="0.1"
@@ -38,8 +34,9 @@
               density="comfortable"
               suffix="€"
               hide-details
-              @update:model-value="emit('update:donation', Number($event) * 100000 - total)"
-              class="h-full"
+              @update:model-value="
+                emit('update:donation', Number($event) * 100000 - total)
+              "
             />
           </v-row>
         </td>
@@ -49,23 +46,21 @@
 </template>
 
 <script setup lang="ts">
-import { Permission } from '~/model/generated/graphql';
-
-const props = defineProps({
+defineProps({
   total: {
     type: Number,
     required: true,
   },
   donation: {
     type: Number,
-  }
+    default: undefined,
+  },
 });
 
 const emit = defineEmits<{
-  (e: "update:donation", deposit: number): void
+  (e: "update:donation", deposit: number): void;
 }>();
 emit("update:donation", 0);
 
 const totalWithDonation: Ref<number | undefined> = ref(undefined);
-
 </script>

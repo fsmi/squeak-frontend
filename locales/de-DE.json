@@ -10,13 +10,13 @@
     "billingLabel": "Abrechnung",
     "billingStrategies": {
       "classic": {
-        "name": "Klassisch",
-        "donationLabel": "Spende:"
+        "donationLabel": "Spende:",
+        "name": "Klassisch"
       },
       "register": {
         "cashGivenLabel": "Geld gegeben:",
-        "changeLabel": "Rückgeld:",
         "changeGivenLabel": "Rückgeld gegeben:",
+        "changeLabel": "Rückgeld:",
         "name": "Registierkasse"
       },
       "total": {
@@ -28,6 +28,7 @@
     "depositCheckbox": "Pfand",
     "depositLabel": "Pfand:",
     "empty": "Dein Einkaufswagen ist leer.",
+    "examLabel": "Prüfungen",
     "loadingPricesLabel": "lade...",
     "noEmptyTagToastMessage": "Die Bestellung hat keinen Bezeichner",
     "printButton": "Drucken",
@@ -39,9 +40,7 @@
     "tagInputLabel": "Tag",
     "title": "Warenkorb",
     "totalCostsLabel": "Gesamtkosten",
-    "totalLabel": "Gesamt:",
-    "examLabel": "Prüfungen"
-    
+    "totalLabel": "Gesamt:"
   },
   "depositReturn": {
     "deleteDepositButtonLabel": "Pfandeintrag löschen",

@@ -16,7 +16,7 @@ const countOccurrences = (arr: string[]) => {
 const generateGroups = (
   documents: PartialDocument[],
   deposits: Deposit[],
-  type: DocumentType
+  type: DocumentType,
 ): [DocumentGroup[], Deposit[]] => {
   let cartDocuments = documents;
   const leftOverDeposits: Deposit[] = JSON.parse(JSON.stringify(deposits));
@@ -82,8 +82,8 @@ const generateGroups = (
       documents: [],
     }),
   );
-  return [groups, leftOverDeposits]
-}
+  return [groups, leftOverDeposits];
+};
 
 export const groupDocuments = (
   documents: PartialDocument[],
@@ -107,8 +107,16 @@ export const groupDocuments = (
     { written: [], oral: [] },
   );
 
-  let [writtenGroups,] = generateGroups(cartDocuments.written, [], DocumentType.WrittenExam)
-  let [oralGroups,] = generateGroups(cartDocuments.oral, deposits, DocumentType.OralExam)
+  const [writtenGroups] = generateGroups(
+    cartDocuments.written,
+    [],
+    DocumentType.WrittenExam,
+  );
+  const [oralGroups] = generateGroups(
+    cartDocuments.oral,
+    deposits,
+    DocumentType.OralExam,
+  );
 
   if (writtenGroups) return [...writtenGroups, ...oralGroups];
   return oralGroups;

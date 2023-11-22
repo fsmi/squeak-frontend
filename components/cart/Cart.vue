@@ -6,19 +6,23 @@
       class="ma-2 mr-0 rounded-lg"
       elevation="0"
     >
-      <v-card-title class="text-wrap font-weight-bold d-flex justify-space-between">
-        <span style="align-self: end;">
+      <v-card-title
+        class="text-wrap font-weight-bold d-flex justify-space-between"
+      >
+        <span style="align-self: end">
           {{ $t(DocumentTypeToLocalizationId[documentType as DocumentType]) }}
         </span>
         <v-btn
           @click="
             () => {
-              $useCart.removeDocument(...getCombinedIds(groups.flatMap(g => g.documents)));
-              groups.forEach(g => {
+              $useCart.removeDocument(
+                ...getCombinedIds(groups.flatMap((g) => g.documents)),
+              );
+              groups.forEach((g) => {
                 if (g.deposit) {
                   $useCart.removeDeposit(g.deposit);
                 }
-              })
+              });
             }
           "
         >
@@ -34,7 +38,7 @@
         :model-value="groups.length == 1 ? [0] : [-1]"
       >
         <v-expansion-panel
-          v-for="group, i in groups"
+          v-for="(group, i) in groups"
           :key="group.name"
           :value="i"
         >
@@ -46,11 +50,11 @@
                 @click="
                   () => {
                     $useCart.removeDocument(...getCombinedIds(group.documents));
-                    groups.forEach(g => {
+                    groups.forEach((g) => {
                       if (g.deposit) {
                         $useCart.removeDeposit(g.deposit);
                       }
-                    })
+                    });
                   }
                 "
               />
@@ -63,22 +67,29 @@
             </template>
             <span class="d-flex flex-column">
               <h4 class="d-flex justify-space-between pa-0">
-                <span class="d-flex" style="align-self: end;">
+                <span class="d-flex" style="align-self: end">
                   {{ group.name }}
                 </span>
               </h4>
               <p class="text-subtitle-2 font-weight-thin">
-                {{ 
-                  `${sumPages(group.documents)} ${$t("documentSelection.documentTable.pageCountColumnLabel")}
-                    &centerdot; ${group.documents.length} ${$t("cart.examLabel")}
-                  `  
+                {{
+                  `${sumPages(group.documents)} ${$t(
+                    "documentSelection.documentTable.pageCountColumnLabel",
+                  )}
+                    &centerdot; ${group.documents.length} ${$t(
+                      "cart.examLabel",
+                    )}
+                  `
                 }}
               </p>
             </span>
           </v-expansion-panel-title>
           <v-expansion-panel-text>
             <v-list class="bg-transparent ma-0">
-              <v-list-item v-for="(document, index) in group.documents" :key="index">
+              <v-list-item
+                v-for="(document, index) in group.documents"
+                :key="index"
+              >
                 <template #prepend>
                   <span class="mr-4">
                     {{ 1 + index }}
@@ -89,7 +100,9 @@
                 </v-list-item-title>
                 <v-list-item-subtitle class="mb-0 pb-0">
                   {{
-                    `${document.semester} &centerdot; ${document.numPages} ${$t("documentSelection.documentTable.pageCountColumnLabel")}`
+                    `${document.semester} &centerdot; ${document.numPages} ${$t(
+                      "documentSelection.documentTable.pageCountColumnLabel",
+                    )}`
                   }}
                 </v-list-item-subtitle>
                 <template #append>
@@ -104,7 +117,8 @@
             </v-list>
             <v-autocomplete
               v-if="
-                !isWrittenExam(group) && $hasPermission(Permission.PrintDocuments)
+                !isWrittenExam(group) &&
+                $hasPermission(Permission.PrintDocuments)
               "
               :label="$t('cart.depositCheckbox')"
               :model-value="
@@ -145,37 +159,33 @@
       </v-expansion-panels>
     </v-card>
 
-    <v-card
-      class="pa-2"
-      elevation="0"
-    >
+    <v-card class="pa-2" elevation="0">
       <v-card-title class="d-flex justify-space-between">
-        <span 
-          class="text-wrap font-weight-bold"
-          style="align-self: end"
-        >
+        <span class="text-wrap font-weight-bold" style="align-self: end">
           {{ $t("cart.billingLabel") }}
         </span>
         <span v-if="$hasPermission(Permission.PrintDocuments)">
           <v-btn
-          id="menu"
-          class="animate float-right"
-          :icon="mdiCog"
-          variant="text"
-          size="2em"
-        />
-        <v-menu activator="#menu">
-          <v-list>
-            <v-list-item
-              v-for="(item, index) in strategies"
-              :key="index"
-              @click="strategy = item.title"
-              :active="item.title === strategy"
-            >
-              <v-list-item-title>{{ $t(`cart.billingStrategies.${item.title}.name`) }}</v-list-item-title>
-            </v-list-item>
-          </v-list>
-        </v-menu>
+            id="menu"
+            class="animate float-right"
+            :icon="mdiCog"
+            variant="text"
+            size="2em"
+          />
+          <v-menu activator="#menu">
+            <v-list>
+              <v-list-item
+                v-for="(item, index) in strategies"
+                :key="index"
+                :active="item.title === strategy"
+                @click="strategy = item.title"
+              >
+                <v-list-item-title>{{
+                  $t(`cart.billingStrategies.${item.title}.name`)
+                }}</v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-menu>
         </span>
       </v-card-title>
       <v-expansion-panels class="w-100">
@@ -222,7 +232,12 @@
         </v-expansion-panel>
       </v-expansion-panels>
 
-      <component :is="strategies.find(s => s.title === strategy)!!.value" :total="amountTotal" :donation="donation" />
+      <component
+        :is="strategies.find((s) => s.title === strategy)!!.value"
+        v-if="amountTotal && $hasPermission(Permission.PrintDocuments)"
+        :total="amountTotal"
+        :donation="donation"
+      />
 
       <v-item-group class="mt-2">
         <v-container>
@@ -271,18 +286,27 @@
 
 <script setup lang="ts">
 import { useState } from "#app";
-import { mdiCartRemove, mdiChevronDown, mdiCog, mdiDelete, mdiFloppy, mdiPrinter, mdiSettingsHelper, mdiTrashCan } from "@mdi/js";
+import {
+  mdiCartRemove,
+  mdiChevronDown,
+  mdiCog,
+  mdiDelete,
+  mdiFloppy,
+  mdiPrinter,
+} from "@mdi/js";
 import Accounting from "~/components/accounting/Accounting.vue";
 import { DocumentType, Permission } from "~/model/generated/graphql";
 import { DocumentGroup, PartialDocument } from "~/plugins/cart";
 import { getCombinedIds } from "~/utils/DataParsingService";
+import BillingStrategyClassic from "./BillingStrategyClassic.vue";
 import BillingStrategyRegister from "./BillingStrategyRegister.vue";
 import BillingStrategyTotal from "./BillingStrategyTotal.vue";
-import BillingStrategyClassic from "./BillingStrategyClassic.vue";
 
-const { $useCart } = useNuxtApp()
+const { $useCart } = useNuxtApp();
 
-const groupedDocuments = computed(() => $useCart.groupedDocumentsByExamType.value)
+const groupedDocuments = computed(
+  () => $useCart.groupedDocumentsByExamType.value,
+);
 
 type DepositItemList = { title: string; value: string }[];
 const tagString = useState<string>(() => "");
@@ -291,26 +315,26 @@ const donation: Ref<number | undefined> = ref(undefined);
 // TODO: Store the preference and reload
 const strategy = ref("total");
 const strategies = [
-  {title: "classic", value: BillingStrategyClassic},
-  {title: "register", value: BillingStrategyRegister},
-  {title: "total", value: BillingStrategyTotal},
+  { title: "classic", value: BillingStrategyClassic },
+  { title: "register", value: BillingStrategyRegister },
+  { title: "total", value: BillingStrategyTotal },
 ];
 
 watch(donation, (value) => console.log("donation", value));
 
 const amountTotal = computed(() => {
   if ($useCart.prices.value) {
-    return $useCart.prices.value.deposits + $useCart.prices.value.exams
+    return $useCart.prices.value.deposits + $useCart.prices.value.exams;
   } else {
-    return undefined
+    return undefined;
   }
-})
+});
 
 const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;
 };
 
 const sumPages = (docs: PartialDocument[]) => {
-  return docs.map((d) => d.numPages ?? 0).reduce((acc, val) => acc + val, 0)
-}
+  return docs.map((d) => d.numPages ?? 0).reduce((acc, val) => acc + val, 0);
+};
 </script>

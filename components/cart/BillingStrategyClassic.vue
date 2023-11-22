@@ -9,6 +9,7 @@
         <td>{{ $t("cart.billingStrategies.classic.donationLabel") }}</td>
         <td>
           <v-text-field
+            class="h-full w-50 float-right"
             :model-value="donationText"
             type="number"
             step="0.1"
@@ -16,8 +17,9 @@
             density="comfortable"
             suffix="€"
             hide-details
-            @update:model-value="emit('update:donation', Number($event) * 100000)"
-            class="h-full w-50 float-right"
+            @update:model-value="
+              emit('update:donation', Number($event) * 100000)
+            "
           />
         </td>
       </tr>
@@ -26,22 +28,21 @@
 </template>
 
 <script setup lang="ts">
-
-const props = defineProps({
+defineProps({
   total: {
     type: Number,
     required: true,
   },
   donation: {
     type: Number,
-  }
+    default: undefined,
+  },
 });
 
 const emit = defineEmits<{
-  (e: "update:donation", deposit: number): void
+  (e: "update:donation", deposit: number): void;
 }>();
 emit("update:donation", 0);
 
 const donationText: Ref<string | undefined> = ref("0.00");
-
 </script>
