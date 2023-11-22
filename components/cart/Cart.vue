@@ -244,6 +244,7 @@
             >
               <v-btn
                 v-for="value in moneyValueCeil(amountTotal, [1,2,5])"
+                :key="value"
                 :value="value"
               >
                 {{ 
