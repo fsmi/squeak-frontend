@@ -23,6 +23,7 @@
     "tagInputLabel": "Tag",
     "title": "Warenkorb",
     "totalLabel": "Gesamt:",
+    "totalWithDonationLabel": "Gesamt mit Spende:",
     "examLabel": "Prüfungen"
   },
   "depositReturn": {

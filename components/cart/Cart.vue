@@ -11,7 +11,6 @@
           {{ $t(DocumentTypeToLocalizationId[documentType as DocumentType]) }}
         </span>
         <v-btn
-          v-if="documentType !== DocumentType.OralExam"
           @click="
             () => {
               $useCart.removeDocument(...getCombinedIds(groups.flatMap(g => g.documents)));
@@ -28,13 +27,15 @@
         </v-btn>
       </v-card-title>
       <v-expansion-panels
-        v-for="group in groups"
-        :key="group.name"
-        class="ml-2 mr-2 rounded-lg"
+        class="rounded-lg"
         elevation="0"
+        multiple
+        :model-value="groups.length == 1 ? [0] : [-1]"
       >
         <v-expansion-panel
-          class="pa-0"
+          v-for="group, i in groups"
+          :key="group.name"
+          :value="i"
         >
           <v-expansion-panel-title style="height: 4em">
             <template #actions="{ expanded }">
@@ -43,7 +44,7 @@
                 variant="text"
                 @click="
                   () => {
-                    $useCart.removeDocument(...getCombinedIds(groups.flatMap(g => g.documents)));
+                    $useCart.removeDocument(...getCombinedIds(group.documents));
                     groups.forEach(g => {
                       if (g.deposit) {
                         $useCart.removeDeposit(g.deposit);
@@ -190,23 +191,24 @@
         "
       />
     </v-card>
-    <table
+    <v-table
       v-if="$useCart.prices.value !== null"
       style="border-collapse: collapse"
       class="my-4 ml-2"
     >
-      <tr>
-        <td class="pr-2">{{ $t("cart.printLabel") }}</td>
-        <td class="text-right">
-          {{
-            $useCart.prices.value === undefined
-              ? $t("cart.loadingPricesLabel")
-              : moneyValueToString($useCart.prices.value.exams)
-          }}
-          <!-- todo: print price w/o deposit when implemented in backend -->
-        </td>
-      </tr>
-      <tr>
+      <tbody>
+        <tr>
+          <td class="pr-2">{{ $t("cart.printLabel") }}</td>
+          <td class="text-right">
+            {{
+              $useCart.prices.value === undefined
+                ? $t("cart.loadingPricesLabel")
+                : moneyValueToString($useCart.prices.value.exams)
+            }}
+            <!-- todo: print price w/o deposit when implemented in backend -->
+          </td>
+        </tr>
+        <tr>
         <td class="pr-2">{{ $t("cart.depositLabel") }}</td>
         <td class="text-right">
           {{
@@ -216,33 +218,63 @@
           }}
         </td>
       </tr>
-      <tr v-if="$hasPermission(Permission.PrintDocuments)">
-        <td>{{ $t("cart.donationLabel") }}</td>
-        <td>
-          <v-text-field
-            :model-value="($useCart.get().value.donation / 100000).toFixed(2)"
-            variant="plain"
-            type="number"
-            step="0.1"
-            density="compact"
-            suffix="€"
-            hide-details
-            reverse
-            @update:model-value="(e) => $useCart.setDonation(e)"
-          />
-        </td>
-      </tr>
       <tr style="border-top: 1px solid">
         <td class="pr-2">{{ $t("cart.totalLabel") }}</td>
         <td class="text-right">
           {{
             $useCart.prices.value === undefined
               ? $t("cart.loadingPricesLabel")
-              : moneyValueToString($useCart.prices.value.total)
+              : moneyValueToString(amountTotal)
           }}
         </td>
       </tr>
-    </table>
+      <tr v-if="$hasPermission(Permission.PrintDocuments)">
+        <td>{{ $t("cart.totalWithDonationLabel") }}</td>
+        <td>
+          <v-row
+            v-if="amountTotal"
+            class="h-full"
+          >
+            <v-btn-toggle
+              v-model="amountPaid"
+              divided
+              variant="outlined"
+              @update:model-value="setCartDonation($event); amountPaid = $event"
+              class="h-full"
+            >
+              <v-btn
+                v-for="value in moneyValueCeil(amountTotal, [1,2,5])"
+                :value="value"
+              >
+                {{ 
+                  moneyValueToString(value)
+                }}
+              </v-btn>
+            </v-btn-toggle>
+            <v-text-field
+              v-model="customPaidAmount"
+              type="number"
+              step="0.1"
+              hide-spin-buttons
+              density="comfortable"
+              suffix="€"
+              hide-details
+              @update:model-value="customPaidAmount = $event"
+              @update:focused="(focused) => {
+                if (focused) {
+                    amountPaid = undefined
+                  } else {
+                    setCartDonation(Number(customPaidAmount) * 100000)
+                  }
+                }
+              "
+              class="h-full"
+            />
+          </v-row>
+        </td>
+      </tr>
+      </tbody>
+    </v-table>
 
     <v-item-group>
       <v-container>
@@ -295,10 +327,43 @@ import Accounting from "~/components/accounting/Accounting.vue";
 import { DocumentType, Permission } from "~/model/generated/graphql";
 import { DocumentGroup, PartialDocument } from "~/plugins/cart";
 import { getCombinedIds, moneyValueToString } from "~/utils/DataParsingService";
+const { $useCart } = useNuxtApp()
 
 type DepositItemList = { title: string; value: string }[];
 const tagString = useState<string>(() => "");
 const addDepositValue = useState<DepositItemList>(() => []);
+
+const amountPaid: Ref<number | undefined> = ref(undefined)
+const customPaidAmount: Ref<string | undefined> = ref(undefined)
+const amountTotal = computed(() => {
+  if ($useCart.prices.value) {
+    return $useCart.prices.value.deposits + $useCart.prices.value.exams
+  } else {
+    return undefined
+  }
+})
+watch($useCart.prices, (value) => {
+  if (value && amountPaid.value != value.total) {
+    amountPaid.value = value.total
+    if (customPaidAmount.value) {
+      customPaidAmount.value = (amountTotal.value!! / 100000).toFixed(2)
+    }
+  }
+})
+watch(amountPaid, (value) => customPaidAmount.value = value ? (value / 100000).toFixed(2) : undefined)
+const setCartDonation = (value: number) => {
+  $useCart.setDonation(((value - amountTotal.value!!)/ 100000).toFixed(2))
+}
+// const amountPaid = computed({
+//   get: () => $useCart.prices.value?.total,
+//   set: (value) => {
+//     if ($useCart.prices.value && value) {
+//       $useCart.setDonation((value - $useCart.prices.value.total).toFixed(2))
+//       console.log("donation", $useCart.prices.value.donation)
+//     }
+//   }
+// })
+
 
 const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;
