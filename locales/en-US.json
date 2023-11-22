@@ -7,10 +7,26 @@
   "cart": {
     "addDepositLabel": "Add deposit",
     "backToSelection": "Go shopping!",
+    "billingLabel": "Billing",
+    "billingStrategies": {
+      "classic": {
+        "name": "Classic",
+        "donationLabel": "Donation:"
+      },
+      "register": {
+        "cashGivenLabel": "Received Cash:",
+        "changeLabel": "Change:",
+        "changeGivenLabel": "Change given:",
+        "name": "Register"
+      },
+      "total": {
+        "name": "Total oriented",
+        "totalWithDonationLabel": "Total with Donation:"
+      }
+    },
     "createdOrderToastMessage": "Created order {tag} ({price})",
     "depositCheckbox": "Deposit",
     "depositLabel": "Deposit:",
-    "donationLabel": "Donation:",
     "empty": "Your cart is empty.",
     "loadingPricesLabel": "loading...",
     "noEmptyTagToastMessage": "The order has no Tag",
@@ -22,8 +38,8 @@
     "showCartButtonText": "View cart",
     "tagInputLabel": "Tag",
     "title": "Cart",
+    "totalCostsLabel": "Total costs",
     "totalLabel": "Total:",
-    "totalWithDonationLabel": "Total with Donation:",
     "examLabel": "exams"
 
   },

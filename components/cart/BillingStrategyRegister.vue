@@ -6,7 +6,7 @@
   >
     <tbody>
       <tr>
-        <td>Geld gegeben</td>
+        <td>{{ $t("cart.billingStrategies.register.cashGivenLabel") }}</td>
         <td>
           <v-row
             v-if="total"
@@ -50,11 +50,11 @@
         </td>
       </tr>
       <tr v-if="$hasPermission(Permission.PrintDocuments) && $useCart.prices.value && given">
-        <td>Rückgeld</td>
+        <td>{{ $t("cart.billingStrategies.register.changeLabel") }}</td>
         <td class="text-right">{{ moneyValueToString(given - total) }}</td>
       </tr>
       <tr v-if="$hasPermission(Permission.PrintDocuments) && $useCart.prices.value && given">
-        <td>Rückgeld gegeben</td>
+        <td>{{ $t("cart.billingStrategies.register.changeGivenLabel") }}</td>
         <td>
           <v-text-field
             v-model="returnedText"

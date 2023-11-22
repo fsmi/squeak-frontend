@@ -7,10 +7,26 @@
   "cart": {
     "addDepositLabel": "Pfand hinzufügen",
     "backToSelection": "Einkaufen!",
+    "billingLabel": "Abrechnung",
+    "billingStrategies": {
+      "classic": {
+        "name": "Klassisch",
+        "donationLabel": "Spende:"
+      },
+      "register": {
+        "cashGivenLabel": "Geld gegeben:",
+        "changeLabel": "Rückgeld:",
+        "changeGivenLabel": "Rückgeld gegeben:",
+        "name": "Registierkasse"
+      },
+      "total": {
+        "name": "Gesamtorientiert",
+        "totalWithDonationLabel": "Gesamt mit Spende:"
+      }
+    },
     "createdOrderToastMessage": "Bestellung {tag} gespeichert ({price}) ",
     "depositCheckbox": "Pfand",
     "depositLabel": "Pfand:",
-    "donationLabel": "Spende:",
     "empty": "Dein Einkaufswagen ist leer.",
     "loadingPricesLabel": "lade...",
     "noEmptyTagToastMessage": "Die Bestellung hat keinen Bezeichner",
@@ -22,9 +38,10 @@
     "showCartButtonText": "Warenkorb öffnen",
     "tagInputLabel": "Tag",
     "title": "Warenkorb",
+    "totalCostsLabel": "Gesamtkosten",
     "totalLabel": "Gesamt:",
-    "totalWithDonationLabel": "Gesamt mit Spende:",
     "examLabel": "Prüfungen"
+    
   },
   "depositReturn": {
     "deleteDepositButtonLabel": "Pfandeintrag löschen",

@@ -6,7 +6,7 @@
   >
     <tbody>
       <tr>
-        <td>{{ $t("cart.totalWithDonationLabel") }}</td>
+        <td>{{ $t("cart.billingStrategies.total.totalWithDonationLabel") }}</td>
         <td>
           <v-row
             v-if="total"

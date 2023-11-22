@@ -154,7 +154,7 @@
           class="text-wrap font-weight-bold"
           style="align-self: end"
         >
-          Abrechnung
+          {{ $t("cart.billingLabel") }}
         </span>
         <span v-if="$hasPermission(Permission.PrintDocuments)">
           <v-btn
@@ -172,7 +172,7 @@
               @click="strategy = item.title"
               :active="item.title === strategy"
             >
-              <v-list-item-title>{{ item.title }}</v-list-item-title>
+              <v-list-item-title>{{ $t(`cart.billingStrategies.${item.title}.name`) }}</v-list-item-title>
             </v-list-item>
           </v-list>
         </v-menu>
@@ -182,7 +182,7 @@
         <v-expansion-panel elevation="0">
           <v-expansion-panel-title>
             <div class="w-100">
-              <span>Gesamtkosten</span>
+              <span>{{ $t("cart.totalCostsLabel") }}</span>
               <span class="float-right">
                 {{
                   amountTotal === undefined
@@ -271,13 +271,14 @@
 
 <script setup lang="ts">
 import { useState } from "#app";
-import { mdiCarSettings, mdiCartRemove, mdiChevronDown, mdiCog, mdiDelete, mdiFloppy, mdiPrinter, mdiSettingsHelper, mdiTrashCan } from "@mdi/js";
+import { mdiCartRemove, mdiChevronDown, mdiCog, mdiDelete, mdiFloppy, mdiPrinter, mdiSettingsHelper, mdiTrashCan } from "@mdi/js";
 import Accounting from "~/components/accounting/Accounting.vue";
 import { DocumentType, Permission } from "~/model/generated/graphql";
 import { DocumentGroup, PartialDocument } from "~/plugins/cart";
 import { getCombinedIds } from "~/utils/DataParsingService";
 import BillingStrategyRegister from "./BillingStrategyRegister.vue";
 import BillingStrategyTotal from "./BillingStrategyTotal.vue";
+import BillingStrategyClassic from "./BillingStrategyClassic.vue";
 
 const { $useCart } = useNuxtApp()
 
@@ -287,9 +288,10 @@ type DepositItemList = { title: string; value: string }[];
 const tagString = useState<string>(() => "");
 const donation: Ref<number | undefined> = ref(undefined);
 
-// TODO: Enable user to change the strategy to their liking
-const strategy = ref("register");
+// TODO: Store the preference and reload
+const strategy = ref("total");
 const strategies = [
+  {title: "classic", value: BillingStrategyClassic},
   {title: "register", value: BillingStrategyRegister},
   {title: "total", value: BillingStrategyTotal},
 ];
