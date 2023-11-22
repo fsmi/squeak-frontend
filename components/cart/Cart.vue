@@ -1,13 +1,13 @@
 <template>
   <div>
     <v-card
-      v-for="[documentType, groups] in Object.entries($useCart.groupedDocumentsByExamType.value)"
+      v-for="[documentType, groups] in Object.entries(groupedDocuments)"
       :key="documentType"
       class="ma-2 mr-0 rounded-lg"
       elevation="0"
     >
       <v-card-title class="text-wrap font-weight-bold d-flex justify-space-between">
-        <span class="d-flex" style="align-self: end;">
+        <span style="align-self: end;">
           {{ $t(DocumentTypeToLocalizationId[documentType as DocumentType]) }}
         </span>
         <v-btn
@@ -30,6 +30,7 @@
         class="rounded-lg"
         elevation="0"
         multiple
+        variant="accordion"
         :model-value="groups.length == 1 ? [0] : [-1]"
       >
         <v-expansion-panel
@@ -143,199 +144,158 @@
         </v-expansion-panel>
       </v-expansion-panels>
     </v-card>
+
     <v-card
-      v-if="
-        $useCart.groupedDocuments.value.length !== 0 &&
-        $hasPermission(Permission.PrintDocuments)
-      "
-      class="ma-2 rounded-lg"
+      class="pa-2"
       elevation="0"
     >
-      <v-card-title class="text-wrap">
-        {{ $t("cart.addDepositLabel") }}
+      <v-card-title class="d-flex justify-space-between">
+        <span 
+          class="text-wrap font-weight-bold"
+          style="align-self: end"
+        >
+          Abrechnung
+        </span>
+        <span v-if="$hasPermission(Permission.PrintDocuments)">
+          <v-btn
+          id="menu"
+          class="animate float-right"
+          :icon="mdiCog"
+          variant="text"
+          size="2em"
+        />
+        <v-menu activator="#menu">
+          <v-list>
+            <v-list-item
+              v-for="(item, index) in strategies"
+              :key="index"
+              @click="strategy = item.title"
+              :active="item.title === strategy"
+            >
+              <v-list-item-title>{{ item.title }}</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+        </span>
       </v-card-title>
-      <v-card-subtitle>
-        {{ $t(DocumentTypeToLocalizationId[DocumentType.OralExam]) }}
-      </v-card-subtitle>
-      <v-autocomplete
-        v-model="addDepositValue"
-        :label="$t('cart.depositCheckbox')"
-        :items="
-          uniq(
-            $useCart.groupedDocuments.value
-              .flatMap((group) => group.documents)
-              .flatMap((doc) => doc.lectures)
-              .map((lec) => {
-                return { title: lec.displayName, value: lec.id };
-              }),
-          )
-        "
-        chips
-        closable-chips
-        multiple
-        return-object
-        @update:focused="
-          (value) => {
-            if (value === false) {
-              $useCart.addDeposit(
-                Object.assign(
-                  {},
-                  ...addDepositValue.map((entry) => ({
-                    [entry.value]: entry.title,
-                  })),
-                ),
-              );
-              addDepositValue = [];
-            }
-          }
-        "
-      />
-    </v-card>
-    <v-table
-      v-if="$useCart.prices.value !== null"
-      style="border-collapse: collapse"
-      class="my-4 ml-2"
-    >
-      <tbody>
-        <tr>
-          <td class="pr-2">{{ $t("cart.printLabel") }}</td>
-          <td class="text-right">
-            {{
-              $useCart.prices.value === undefined
-                ? $t("cart.loadingPricesLabel")
-                : moneyValueToString($useCart.prices.value.exams)
-            }}
-            <!-- todo: print price w/o deposit when implemented in backend -->
-          </td>
-        </tr>
-        <tr>
-        <td class="pr-2">{{ $t("cart.depositLabel") }}</td>
-        <td class="text-right">
-          {{
-            $useCart.prices.value === undefined
-              ? $t("cart.loadingPricesLabel")
-              : moneyValueToString($useCart.prices.value.deposits)
-          }}
-        </td>
-      </tr>
-      <tr style="border-top: 1px solid">
-        <td class="pr-2">{{ $t("cart.totalLabel") }}</td>
-        <td class="text-right">
-          {{
-            $useCart.prices.value === undefined
-              ? $t("cart.loadingPricesLabel")
-              : moneyValueToString(amountTotal)
-          }}
-        </td>
-      </tr>
-      <tr v-if="$hasPermission(Permission.PrintDocuments)">
-        <td>{{ $t("cart.totalWithDonationLabel") }}</td>
-        <td>
-          <v-row
-            v-if="amountTotal"
-            class="h-full"
-          >
-            <v-btn-toggle
-              v-model="amountPaid"
-              divided
-              variant="outlined"
-              @update:model-value="setCartDonation($event); amountPaid = $event"
-              class="h-full"
-            >
-              <v-btn
-                v-for="value in moneyValueCeil(amountTotal, [1,2,5])"
-                :key="value"
-                :value="value"
-              >
-                {{ 
-                  moneyValueToString(value)
+      <v-expansion-panels class="w-100">
+        <v-expansion-panel elevation="0">
+          <v-expansion-panel-title>
+            <div class="w-100">
+              <span>Gesamtkosten</span>
+              <span class="float-right">
+                {{
+                  amountTotal === undefined
+                    ? $t("cart.loadingPricesLabel")
+                    : moneyValueToString(amountTotal)
                 }}
-              </v-btn>
-            </v-btn-toggle>
-            <v-text-field
-              v-model="customPaidAmount"
-              type="number"
-              step="0.1"
-              hide-spin-buttons
-              density="comfortable"
-              suffix="€"
-              hide-details
-              @update:model-value="customPaidAmount = $event"
-              @update:focused="(focused) => {
-                if (focused) {
-                    amountPaid = undefined
-                  } else {
-                    setCartDonation(Number(customPaidAmount) * 100000)
-                  }
-                }
-              "
-              class="h-full"
-            />
-          </v-row>
-        </td>
-      </tr>
-      </tbody>
-    </v-table>
+              </span>
+            </div>
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
+            <v-table>
+              <tbody>
+                <tr>
+                  <td class="pr-2">{{ $t("cart.printLabel") }}</td>
+                  <td class="text-right">
+                    {{
+                      !$useCart.prices.value
+                        ? $t("cart.loadingPricesLabel")
+                        : moneyValueToString($useCart.prices.value.exams)
+                    }}
+                    <!-- todo: print price w/o deposit when implemented in backend -->
+                  </td>
+                </tr>
+                <tr>
+                  <td class="pr-2">{{ $t("cart.depositLabel") }}</td>
+                  <td class="text-right">
+                    {{
+                      !$useCart.prices.value
+                        ? $t("cart.loadingPricesLabel")
+                        : moneyValueToString($useCart.prices.value.deposits)
+                    }}
+                  </td>
+                </tr>
+              </tbody>
+            </v-table>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+      </v-expansion-panels>
 
-    <v-item-group>
-      <v-container>
-        <v-row v-if="$hasPermission(Permission.PrintDocuments)">
-          <accounting />
-        </v-row>
-        <v-row>
-          <v-text-field
-            v-model="tagString"
-            :label="$t('cart.tagInputLabel')"
-            variant="outlined"
-            density="compact"
-            class="mr-2"
-          />
-          <v-btn-group v-if="$hasPermission(Permission.PrintDocuments)">
+      <component :is="strategies.find(s => s.title === strategy)!!.value" :total="amountTotal" :donation="donation" />
+
+      <v-item-group class="mt-2">
+        <v-container>
+          <v-row v-if="$hasPermission(Permission.PrintDocuments)">
+            <accounting />
+          </v-row>
+          <v-row>
+            <v-text-field
+              v-model="tagString"
+              :label="$t('cart.tagInputLabel')"
+              variant="outlined"
+              density="compact"
+              class="mr-2"
+            />
+            <v-btn-group v-if="$hasPermission(Permission.PrintDocuments)">
+              <v-btn
+                :prepend-icon="mdiPrinter"
+                color="primary"
+                @click="$useCart.printCart(tagString)"
+              >
+                {{ $t("cart.printButton") }}
+              </v-btn>
+              <v-btn
+                :icon="mdiFloppy"
+                variant="tonal"
+                color="primary"
+                @click="$useCart.saveCart(tagString)"
+              >
+              </v-btn>
+            </v-btn-group>
             <v-btn
-              :prepend-icon="mdiPrinter"
-              color="primary"
-              @click="$useCart.printCart(tagString)"
-            >
-              {{ $t("cart.printButton") }}
-            </v-btn>
-            <v-btn
-              :icon="mdiFloppy"
+              v-else
+              :prepend-icon="mdiFloppy"
               variant="tonal"
               color="primary"
               @click="$useCart.saveCart(tagString)"
             >
+              {{ $t("cart.saveButton") }}
             </v-btn>
-          </v-btn-group>
-          <v-btn
-            v-else
-            :prepend-icon="mdiFloppy"
-            variant="tonal"
-            color="primary"
-            @click="$useCart.saveCart(tagString)"
-          >
-            {{ $t("cart.saveButton") }}
-          </v-btn>
-        </v-row>
-      </v-container>
-    </v-item-group>
+          </v-row>
+        </v-container>
+      </v-item-group>
+    </v-card>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useState } from "#app";
-import { mdiCartRemove, mdiChevronDown, mdiDelete, mdiFloppy, mdiPrinter, mdiTrashCan } from "@mdi/js";
+import { mdiCarSettings, mdiCartRemove, mdiChevronDown, mdiCog, mdiDelete, mdiFloppy, mdiPrinter, mdiSettingsHelper, mdiTrashCan } from "@mdi/js";
 import Accounting from "~/components/accounting/Accounting.vue";
 import { DocumentType, Permission } from "~/model/generated/graphql";
 import { DocumentGroup, PartialDocument } from "~/plugins/cart";
-import { getCombinedIds, moneyValueToString } from "~/utils/DataParsingService";
+import { getCombinedIds } from "~/utils/DataParsingService";
+import BillingStrategyRegister from "./BillingStrategyRegister.vue";
+import BillingStrategyTotal from "./BillingStrategyTotal.vue";
+
 const { $useCart } = useNuxtApp()
+
+const groupedDocuments = computed(() => $useCart.groupedDocumentsByExamType.value)
 
 type DepositItemList = { title: string; value: string }[];
 const tagString = useState<string>(() => "");
-const addDepositValue = useState<DepositItemList>(() => []);
+const donation: Ref<number | undefined> = ref(undefined);
 
-const amountPaid: Ref<number | undefined> = ref(undefined)
-const customPaidAmount: Ref<string | undefined> = ref(undefined)
+// TODO: Enable user to change the strategy to their liking
+const strategy = ref("register");
+const strategies = [
+  {title: "register", value: BillingStrategyRegister},
+  {title: "total", value: BillingStrategyTotal},
+];
+
+watch(donation, (value) => console.log("donation", value));
+
 const amountTotal = computed(() => {
   if ($useCart.prices.value) {
     return $useCart.prices.value.deposits + $useCart.prices.value.exams
@@ -343,28 +303,6 @@ const amountTotal = computed(() => {
     return undefined
   }
 })
-watch($useCart.prices, (value) => {
-  if (value && amountPaid.value != value.total) {
-    amountPaid.value = value.total
-    if (customPaidAmount.value) {
-      customPaidAmount.value = (amountTotal.value!! / 100000).toFixed(2)
-    }
-  }
-})
-watch(amountPaid, (value) => customPaidAmount.value = value ? (value / 100000).toFixed(2) : undefined)
-const setCartDonation = (value: number) => {
-  $useCart.setDonation(((value - amountTotal.value!!)/ 100000).toFixed(2))
-}
-// const amountPaid = computed({
-//   get: () => $useCart.prices.value?.total,
-//   set: (value) => {
-//     if ($useCart.prices.value && value) {
-//       $useCart.setDonation((value - $useCart.prices.value.total).toFixed(2))
-//       console.log("donation", $useCart.prices.value.donation)
-//     }
-//   }
-// })
-
 
 const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;

@@ -24,6 +24,10 @@ export const moneyValueCeil = (moneyValue: number, ceilings: number[]) => {
   return values;
 }
 
+export const toMoneyValue = (...amount: number[]) => {
+  return amount.map((i) => i * 100000)
+}
+
 export const uniq = <T>(array: T[]): T[] => {
   const seen: { [key: string]: boolean } = {};
   return array.filter(function (item) {
