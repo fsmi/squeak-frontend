@@ -214,14 +214,15 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
       [...Object.values(this.get().value.documents)],
       JSON.parse(JSON.stringify(this.get().value.deposits)),
     );
-    const grouped = groups.reduce<{ [Key in DocumentType]?: DocumentGroup[] }>(
+    return groups.reduce<{ [Key in DocumentType]?: DocumentGroup[] }>(
       (acc, val) => {
-        acc[val.type] = [...(acc[val.type] ?? []), val];
-        return acc;
+        return {
+          ...acc,
+          [val.type]: [...(acc[val.type] ?? []), val]
+        }
       },
       {},
     );
-    console.log("abd", grouped);
     return grouped;
   });
 

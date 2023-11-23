@@ -18,11 +18,9 @@
               $useCart.removeDocument(
                 ...getCombinedIds(groups.flatMap((g) => g.documents)),
               );
-              groups.forEach((g) => {
-                if (g.deposit) {
-                  $useCart.removeDeposit(g.deposit);
-                }
-              });
+              groups.map((g) => g.deposit).filter((d): d is Deposit => !!d).forEach((d) =>
+                  $useCart.removeDeposit(d)
+              );
             }
           "
         >
@@ -50,10 +48,8 @@
                 @click="
                   () => {
                     $useCart.removeDocument(...getCombinedIds(group.documents));
-                    groups.forEach((g) => {
-                      if (g.deposit) {
-                        $useCart.removeDeposit(g.deposit);
-                      }
+                    groups.map((g) => g.deposit).filter((g): g is Deposit => !!g).forEach((g) => {
+                      $useCart.removeDeposit(g)
                     });
                   }
                 "
@@ -296,7 +292,7 @@ import {
 } from "@mdi/js";
 import Accounting from "~/components/accounting/Accounting.vue";
 import { DocumentType, Permission } from "~/model/generated/graphql";
-import { DocumentGroup, PartialDocument } from "~/plugins/cart";
+import { Deposit, DocumentGroup, PartialDocument } from "~/plugins/cart";
 import { getCombinedIds } from "~/utils/DataParsingService";
 import BillingStrategyClassic from "./BillingStrategyClassic.vue";
 import BillingStrategyRegister from "./BillingStrategyRegister.vue";
@@ -319,8 +315,6 @@ const strategies = [
   { title: "register", value: BillingStrategyRegister },
   { title: "total", value: BillingStrategyTotal },
 ];
-
-watch(donation, (value) => console.log("donation", value));
 
 const amountTotal = computed(() => {
   if ($useCart.prices.value) {
