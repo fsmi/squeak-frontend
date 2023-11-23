@@ -20,7 +20,6 @@ const generateGroups = (
   type: DocumentType,
 ): [DocumentGroup[], Deposit[]] => {
   let cartDocuments = documents;
-  const leftOverDeposits: Deposit[] = JSON.parse(JSON.stringify(deposits));
   const groups: DocumentGroup[] = [];
 
   // List of lectureIds sorted by occurrence descending
@@ -60,7 +59,7 @@ const generateGroups = (
 
     // remove the selected deposit from the 'leftOverDeposits'
     if (deposit) {
-      leftOverDeposits.splice(leftOverDeposits.indexOf(deposit), 1);
+      deposits.splice(deposits.indexOf(deposit), 1);
     }
     groups.push({
       name: getCombinedNameString(hasLecture.flatMap((doc) => doc.lectures)),
@@ -76,7 +75,7 @@ const generateGroups = (
   });
 
   //Add all deposits to the groups, which hasn't been sorted to documents yet
-  leftOverDeposits.forEach((dep) =>
+  deposits.forEach((dep) =>
     groups.push({
       name: Object.values(dep).join(", "),
       deposit: dep,
@@ -84,7 +83,7 @@ const generateGroups = (
       documents: [],
     }),
   );
-  return [groups, leftOverDeposits];
+  return [groups, deposits];
 };
 
 export const groupDocuments = (

@@ -9,10 +9,10 @@ export const DocumentTypeToIcon: { [key in DocumentType]: string } = {
 };
 
 export const DocumentTypeToLocalizationId: { [key in DocumentType]: string } = {
-  [DocumentType.WrittenExam]: "documents.typeLabels.single.WrittenExam",
-  [DocumentType.WrittenMock]: "documents.typeLabels.single.WrittenMock",
-  [DocumentType.OralExam]: "documents.typeLabels.single.OralExam",
-  [DocumentType.OralReexam]: "documents.typeLabels.single.OralReexam",
+  [DocumentType.WrittenExam]: "documents.typeLabels.singular.WrittenExam",
+  [DocumentType.WrittenMock]: "documents.typeLabels.singular.WrittenMock",
+  [DocumentType.OralExam]: "documents.typeLabels.singular.OralExam",
+  [DocumentType.OralReexam]: "documents.typeLabels.singular.OralReexam",
 };
 
 export const DocumentTypeToLocalizationIdPlural: {

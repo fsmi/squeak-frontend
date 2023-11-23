@@ -14,22 +14,6 @@
             $t(DocumentTypeToLocalizationIdPlural[documentType as DocumentType])
           }}
         </span>
-        <v-btn
-          @click="
-            () => {
-              $useCart.removeDocument(
-                ...getCombinedIds(groups.flatMap((g) => g.documents)),
-              );
-              groups
-                .map((g) => g.deposit)
-                .filter((d): d is Deposit => !!d)
-                .forEach((d) => $useCart.removeDeposit(d));
-            }
-          "
-        >
-          ∀
-          <v-icon :icon="mdiCartRemove" />
-        </v-btn>
       </v-card-title>
       <v-expansion-panels
         class="rounded-lg"
@@ -109,6 +93,7 @@
                     :icon="mdiCartRemove"
                     variant="plain"
                     class="text-error"
+                    color="black"
                     @click="$useCart.removeDocument(document.id)"
                   />
                 </template>
@@ -156,6 +141,54 @@
           </v-expansion-panel-text>
         </v-expansion-panel>
       </v-expansion-panels>
+    </v-card>
+
+    <v-card
+      v-if="
+        $useCart.groupedDocuments.value.length !== 0 &&
+        $hasPermission(Permission.PrintDocuments)
+      "
+      class="ma-2 rounded-lg"
+      elevation="0"
+    >
+      <v-card-title
+        class="text-wrap font-weight-bold d-flex justify-space-between"
+      >
+        {{ $t("cart.addDepositLabel") }}
+      </v-card-title>
+      <v-autocomplete
+        v-model="addDepositValue"
+        :label="$t('cart.depositCheckbox')"
+        :items="
+          uniq(
+            $useCart.groupedDocuments.value
+              .flatMap((group) => group.documents)
+              .flatMap((doc) => doc.lectures)
+              .map((lec) => {
+                return { title: lec.displayName, value: lec.id };
+              }),
+          )
+        "
+        chips
+        closable-chips
+        multiple
+        return-object
+        @update:focused="
+          (value) => {
+            if (value === false) {
+              $useCart.addDeposit(
+                Object.assign(
+                  {},
+                  ...addDepositValue.map((entry) => ({
+                    [entry.value]: entry.title,
+                  })),
+                ),
+              );
+              addDepositValue = [];
+            }
+          }
+        "
+      />
     </v-card>
 
     <v-card class="pa-2" elevation="0">
@@ -295,13 +328,14 @@ import {
 } from "@mdi/js";
 import Accounting from "~/components/accounting/Accounting.vue";
 import { DocumentType, Permission } from "~/model/generated/graphql";
-import { Deposit, DocumentGroup, PartialDocument } from "~/plugins/cart";
+import { DocumentGroup, PartialDocument } from "~/plugins/cart";
 import { getCombinedIds } from "~/utils/DataParsingService";
 import BillingStrategyClassic from "./BillingStrategyClassic.vue";
 import BillingStrategyRegister from "./BillingStrategyRegister.vue";
 import BillingStrategyTotal from "./BillingStrategyTotal.vue";
 
 const { $useCart } = useNuxtApp();
+const addDepositValue = useState<DepositItemList>(() => []);
 
 const groupedDocuments = computed(
   () => $useCart.groupedDocumentsByExamType.value,
