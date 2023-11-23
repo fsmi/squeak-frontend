@@ -1,32 +1,31 @@
 <template>
-  <v-table
-    v-if="$useCart.prices.value !== null"
-    style="border-collapse: collapse"
-    class="my-4 ml-2"
-  >
-    <tbody>
-      <tr>
-        <td>{{ $t("cart.billingStrategies.total.totalWithDonationLabel") }}</td>
-        <td>
-          <v-row v-if="total" class="h-full">
-            <!-- TODO: Fix somehow the styling -->
-            <!-- <v-btn-toggle
-              v-model="totalWithDonation"
-              class="h-full w-50"
-              divided
-              variant="outlined"
-              @update:model-value="emit('update:donation', $event - total)"
-            >
-              <v-btn
-                v-for="value in moneyValueCeil(total, [1, 2, 5])"
-                :key="value"
-                :value="value"
-                style="width: 33%"
+  <v-container v-if="$useCart.prices.value && total" class="my-4 ml-2" fluid>
+    <v-row justify="space-around" class="ma-0 pa-0">
+      <v-col class="px-0 mx-0 align-self-center" cols="4">
+        {{ $t("cart.billingStrategies.total.totalWithDonationLabel") }}
+      </v-col>
+      <v-col class="px-0 mx-0" cols="8">
+        <v-container v-if="total" class="ma-0 pa-0" fluid>
+          <v-row justify="space-around" class="ma-0 pa-0">
+            <v-col class="pa-0 ma-0" cols="12" lg="8">
+              <v-btn-toggle
+                v-model="totalWithDonation"
+                class="h-full w-full"
+                divided
+                variant="outlined"
+                @update:model-value="emit('update:donation', $event - total)"
               >
-                {{ moneyValueToString(value) }}
-              </v-btn>
-            </v-btn-toggle> -->
-            <v-col>
+                <v-btn
+                  v-for="value in moneyValueCeil(total, [1, 2, 5])"
+                  :key="value"
+                  :value="value"
+                  style="width: 33%"
+                >
+                  {{ moneyValueToString(value) }}
+                </v-btn>
+              </v-btn-toggle>
+            </v-col>
+            <v-col class="pa-0 ma-0" cols="12" lg="4">
               <v-text-field
                 class="h-full"
                 :model-value="
@@ -47,10 +46,10 @@
               />
             </v-col>
           </v-row>
-        </td>
-      </tr>
-    </tbody>
-  </v-table>
+        </v-container>
+      </v-col>
+    </v-row>
+  </v-container>
 </template>
 
 <script setup lang="ts">

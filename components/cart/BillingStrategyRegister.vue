@@ -1,22 +1,21 @@
 <template>
-  <v-table
-    v-if="$useCart.prices.value !== null"
-    style="border-collapse: collapse"
-    class="my-4 ml-2"
-  >
-    <tbody>
-      <tr>
-        <td>{{ $t("cart.billingStrategies.register.cashGivenLabel") }}</td>
-        <td>
-          <v-row v-if="total" class="h-full">
-            <!-- TODO: Fix somehow the styling -->
-            <!-- <v-col>
+  <v-container v-if="$useCart.prices.value && total" class="my-4 ml-2" fluid>
+    <v-row justify="space-around" class="ma-0 pa-0">
+      <v-col class="px-0 mx-0 align-self-center" cols="4">
+        {{ $t("cart.billingStrategies.register.cashGivenLabel") }}
+      </v-col>
+      <v-col class="px-0 mx-0" cols="8">
+        <v-container v-if="total" class="ma-0 pa-0" fluid>
+          <v-row justify="space-around" class="ma-0 pa-0">
+            <v-col class="pa-0 ma-0" cols="12" lg="8">
               <v-btn-toggle
                 v-model="given"
                 divided
                 variant="outlined"
-                class="h-full w-50"
-                @update:model-value="givenText = moneyValueToHumanReadableString($event)"
+                class="h-full"
+                @update:model-value="
+                  givenText = moneyValueToHumanReadableString($event)
+                "
               >
                 <v-btn
                   v-for="value in moneyValueCeil(total, [1, 2, 5])"
@@ -27,8 +26,8 @@
                   {{ moneyValueToString(value) }}
                 </v-btn>
               </v-btn-toggle>
-            </v-col> -->
-            <v-col>
+            </v-col>
+            <v-col class="pa-0 ma-0" cols="12" lg="4">
               <v-text-field
                 v-model="givenText"
                 class="h-full"
@@ -51,42 +50,48 @@
               />
             </v-col>
           </v-row>
-        </td>
-      </tr>
-      <tr v-if="$useCart.prices.value && given">
-        <td>{{ $t("cart.billingStrategies.register.changeLabel") }}</td>
-        <td class="text-right">{{ moneyValueToString(given - total) }}</td>
-      </tr>
-      <tr v-if="$useCart.prices.value && given">
-        <td>{{ $t("cart.billingStrategies.register.changeGivenLabel") }}</td>
-        <td>
-          <v-text-field
-            v-model="returnedText"
-            class="h-full w-50 float-right"
-            type="number"
-            step="0.1"
-            hide-spin-buttons
-            density="comfortable"
-            suffix="€"
-            hide-details
-            @update:model-value="
-              returned = toMoneyValue(Number($event))[0];
-              emit('update:donation', given!! - total - returned);
-            "
-            @update:focused="
-              ($event) => {
-                if (!$event) {
-                  returnedText = moneyValueToHumanReadableString(
-                    returned ?? given!! - total,
-                  );
-                }
+        </v-container>
+      </v-col>
+    </v-row>
+    <v-row v-if="given" justify="space-around" class="ma-0 pa-0">
+      <v-col class="px-0 mx-0 align-self-center" cols="4">
+        {{ $t("cart.billingStrategies.register.changeLabel") }}
+      </v-col>
+      <v-col class="px-0 mx-0 text-right" cols="8">
+        {{ moneyValueToString(given - total) }}
+      </v-col>
+    </v-row>
+    <v-row v-if="given" justify="space-around" class="ma-0 pa-0">
+      <v-col class="px-0 mx-0 align-self-center" cols="4">
+        {{ $t("cart.billingStrategies.register.changeGivenLabel") }}
+      </v-col>
+      <v-col class="px-0 mx-0" cols="8">
+        <v-text-field
+          v-model="returnedText"
+          class="h-full w-50 float-right"
+          type="number"
+          step="0.1"
+          hide-spin-buttons
+          density="comfortable"
+          suffix="€"
+          hide-details
+          @update:model-value="
+            returned = toMoneyValue(Number($event))[0];
+            emit('update:donation', given!! - total - returned);
+          "
+          @update:focused="
+            ($event) => {
+              if (!$event) {
+                returnedText = moneyValueToHumanReadableString(
+                  returned ?? given!! - total,
+                );
               }
-            "
-          />
-        </td>
-      </tr>
-    </tbody>
-  </v-table>
+            }
+          "
+        />
+      </v-col>
+    </v-row>
+  </v-container>
 </template>
 
 <script setup lang="ts">
