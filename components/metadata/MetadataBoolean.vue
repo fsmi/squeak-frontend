@@ -1,6 +1,6 @@
 <template>
   <v-switch
-    :label="label"
+    :label="$t(`metadata.label.${label}`)"
     variant="outlined"
     :model-value="data.value"
     @update:model-value="

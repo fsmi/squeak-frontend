@@ -1,6 +1,6 @@
 <template>
   <inline-edit
-    :label="label"
+    :label="$t(`metadata.label.${label}`)"
     variant="outlined"
     :model-value="data.value"
     type="number"

@@ -21,7 +21,7 @@
       <v-col :md="4">
         <v-select
           :items="metadatas"
-          :item-title="(item) => item.key"
+          :item-title="(item) => $t(`metadata.label.${item.key}`)"
           :model-value="filterOperation.metadata"
           return-object
           density="compact"
