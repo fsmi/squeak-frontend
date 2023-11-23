@@ -1,6 +1,7 @@
 import { DocumentType } from "~/model/generated/graphql";
 import { Deposit, DocumentGroup, PartialDocument } from "~/plugins/cart/index";
 import { getCombinedNameString } from "~/utils/DataParsingService";
+import { semesterComparator } from "~/utils/Semester";
 
 const countOccurrences = (arr: string[]) => {
   const occurrences = new Map<string, number>();
@@ -42,6 +43,9 @@ const generateGroups = (
     );
 
     if (hasLecture.length == 0) continue;
+    hasLecture
+      .sort((a, b) => semesterComparator(a.semester, b.semester))
+      .reverse();
 
     // Find a deposit, which includes the current dominant lecture. (The dominant lecture can't appear in any other group, because all documents, that feature this lecture are in the 'hasLecture' group
     // If no such deposit exists, take the first deposit, which has all its lectures covered by the given group.

@@ -218,12 +218,11 @@ export class Cart extends StoredObservable<Ref<CartInterior>> {
       (acc, val) => {
         return {
           ...acc,
-          [val.type]: [...(acc[val.type] ?? []), val]
-        }
+          [val.type]: [...(acc[val.type] ?? []), val],
+        };
       },
       {},
     );
-    return grouped;
   });
 
   printCart = async (tag: string): Promise<boolean> => {

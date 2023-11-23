@@ -18,9 +18,10 @@
               $useCart.removeDocument(
                 ...getCombinedIds(groups.flatMap((g) => g.documents)),
               );
-              groups.map((g) => g.deposit).filter((d): d is Deposit => !!d).forEach((d) =>
-                  $useCart.removeDeposit(d)
-              );
+              groups
+                .map((g) => g.deposit)
+                .filter((d): d is Deposit => !!d)
+                .forEach((d) => $useCart.removeDeposit(d));
             }
           "
         >
@@ -48,9 +49,12 @@
                 @click="
                   () => {
                     $useCart.removeDocument(...getCombinedIds(group.documents));
-                    groups.map((g) => g.deposit).filter((g): g is Deposit => !!g).forEach((g) => {
-                      $useCart.removeDeposit(g)
-                    });
+                    groups
+                      .map((g) => g.deposit)
+                      .filter((g): g is Deposit => !!g)
+                      .forEach((g) => {
+                        $useCart.removeDeposit(g);
+                      });
                   }
                 "
               />
