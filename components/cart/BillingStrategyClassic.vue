@@ -18,7 +18,7 @@
             suffix="€"
             hide-details
             @update:model-value="
-              emit('update:donation', Number($event) * 100000)
+              emit('update:donation', toMoneyValue(Number($event))[0])
             "
           />
         </td>

@@ -9,7 +9,8 @@
         <td>{{ $t("cart.billingStrategies.total.totalWithDonationLabel") }}</td>
         <td>
           <v-row v-if="total" class="h-full">
-            <v-btn-toggle
+            <!-- TODO: Fix somehow the styling -->
+            <!-- <v-btn-toggle
               v-model="totalWithDonation"
               class="h-full w-50"
               divided
@@ -24,20 +25,22 @@
               >
                 {{ moneyValueToString(value) }}
               </v-btn>
-            </v-btn-toggle>
-            <v-text-field
-              class="h-full"
-              :model-value="((totalWithDonation ?? total) / 100000).toFixed(2)"
-              type="number"
-              step="0.1"
-              hide-spin-buttons
-              density="comfortable"
-              suffix="€"
-              hide-details
-              @update:model-value="
-                emit('update:donation', Number($event) * 100000 - total)
-              "
-            />
+            </v-btn-toggle> -->
+            <v-col>
+              <v-text-field
+                class="h-full"
+                :model-value="moneyValueToHumanReadableString(totalWithDonation ?? total)"
+                type="number"
+                step="0.1"
+                hide-spin-buttons
+                density="comfortable"
+                suffix="€"
+                hide-details
+                @update:model-value="
+                  emit('update:donation', toMoneyValue(Number($event))[0] - total)
+                "
+              />
+            </v-col>
           </v-row>
         </td>
       </tr>
@@ -46,6 +49,8 @@
 </template>
 
 <script setup lang="ts">
+import { moneyValueToHumanReadableString } from '~/utils/DataParsingService';
+
 defineProps({
   total: {
     type: Number,

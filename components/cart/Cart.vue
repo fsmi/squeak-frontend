@@ -10,7 +10,7 @@
         class="text-wrap font-weight-bold d-flex justify-space-between"
       >
         <span style="align-self: end">
-          {{ $t(DocumentTypeToLocalizationId[documentType as DocumentType]) }}
+          {{ $t(DocumentTypeToLocalizationIdPlural[documentType as DocumentType]) }}
         </span>
         <v-btn
           @click="
@@ -41,7 +41,7 @@
           :key="group.name"
           :value="i"
         >
-          <v-expansion-panel-title style="height: 4em">
+          <v-expansion-panel-title md:style="height: 4em">
             <template #actions="{ expanded }">
               <v-btn
                 :icon="mdiDelete"
@@ -49,12 +49,9 @@
                 @click="
                   () => {
                     $useCart.removeDocument(...getCombinedIds(group.documents));
-                    groups
-                      .map((g) => g.deposit)
-                      .filter((g): g is Deposit => !!g)
-                      .forEach((g) => {
-                        $useCart.removeDeposit(g);
-                      });
+                    if (group.deposit) {
+                      $useCart.removeDeposit(group.deposit)
+                    }
                   }
                 "
               />

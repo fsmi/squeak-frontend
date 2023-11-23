@@ -76,10 +76,18 @@
   },
   "documents": {
     "typeLabels": {
-      "OralExam": "Oral exam",
-      "OralReexam": "Oral re-exam",
-      "WrittenExam": "Written exam",
-      "WrittenMock": "Mock exam"
+      "plural": {
+        "OralExam": "Oral exams",
+        "OralReexam": "Oral re-exams",
+        "WrittenExam": "Written exams",
+        "WrittenMock": "Mock exams"
+      },
+      "singular": {
+        "OralExam": "Oral exam",
+        "OralReexam": "Oral re-exam",
+        "WrittenExam": "Written exam",
+        "WrittenMock": "Mock exam"
+      }
     }
   },
   "error": {

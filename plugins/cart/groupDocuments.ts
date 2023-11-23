@@ -44,8 +44,7 @@ const generateGroups = (
 
     if (hasLecture.length == 0) continue;
     hasLecture
-      .sort((a, b) => semesterComparator(a.semester, b.semester))
-      .reverse();
+      .sort((b, a) => semesterComparator(a.semester, b.semester));
 
     // Find a deposit, which includes the current dominant lecture. (The dominant lecture can't appear in any other group, because all documents, that feature this lecture are in the 'hasLecture' group
     // If no such deposit exists, take the first deposit, which has all its lectures covered by the given group.

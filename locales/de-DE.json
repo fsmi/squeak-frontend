@@ -76,10 +76,18 @@
   },
   "documents": {
     "typeLabels": {
-      "OralExam": "Mündliche Prüfung",
-      "OralReexam": "Nachprüfung",
-      "WrittenExam": "Klausur",
-      "WrittenMock": "Probeklausur"
+      "plural": {
+        "OralExam": "Mündliche Prüfungen",
+        "OralReexam": "Nachprüfungen",
+        "WrittenExam": "Schriftliche Prüfungen",
+        "WrittenMock": "Probeklausuren"
+      },
+      "singular": {
+        "OralExam": "Mündliche Prüfung",
+        "OralReexam": "Nachprüfung",
+        "WrittenExam": "Klausur",
+        "WrittenMock": "Probeklausur"
+      }
     }
   },
   "error": {

@@ -9,8 +9,15 @@ export const DocumentTypeToIcon: { [key in DocumentType]: string } = {
 };
 
 export const DocumentTypeToLocalizationId: { [key in DocumentType]: string } = {
-  [DocumentType.WrittenExam]: "documents.typeLabels.WrittenExam",
-  [DocumentType.WrittenMock]: "documents.typeLabels.WrittenMock",
-  [DocumentType.OralExam]: "documents.typeLabels.OralExam",
-  [DocumentType.OralReexam]: "documents.typeLabels.OralReexam",
+  [DocumentType.WrittenExam]: "documents.typeLabels.single.WrittenExam",
+  [DocumentType.WrittenMock]: "documents.typeLabels.single.WrittenMock",
+  [DocumentType.OralExam]: "documents.typeLabels.single.OralExam",
+  [DocumentType.OralReexam]: "documents.typeLabels.single.OralReexam",
+};
+
+export const DocumentTypeToLocalizationIdPlural: { [key in DocumentType]: string } = {
+  [DocumentType.WrittenExam]: "documents.typeLabels.plural.WrittenExam",
+  [DocumentType.WrittenMock]: "documents.typeLabels.plural.WrittenMock",
+  [DocumentType.OralExam]: "documents.typeLabels.plural.OralExam",
+  [DocumentType.OralReexam]: "documents.typeLabels.plural.OralReexam",
 };
