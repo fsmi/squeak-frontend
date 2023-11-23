@@ -127,8 +127,8 @@ function addToCart(documentId: string): void {
       if (document === undefined) {
         throw new Error(
           $i18n.t("documentTable.documentSelectedNotAvailable", {
-            documentId
-          })
+            documentId,
+          }),
         );
       }
 

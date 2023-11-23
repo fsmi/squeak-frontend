@@ -46,14 +46,14 @@
     },
     "documentTable": {
       "commentBoxTitle": "Hinweise zu den angezeigten Vorlesungen:",
+      "documentSelectedNotAvailable": "Dokument mit id={documentId} ist ausgewählt aber nicht verfügbar!",
       "enumerationColumnLabel": "#",
       "examinersColumnLabel": "Prüfer",
       "excellent": "Sehr gut",
       "lecturesColumnLabel": "Vorlesung(en)",
       "needsImprovement": "Weniger gut",
       "pageCountColumnLabel": "Seiten",
-      "semesterColumnLabel": "Semester",
-      "documentSelectedNotAvailable": "Dokument mit id={documentId} ist ausgewählt aber nicht verfügbar!"
+      "semesterColumnLabel": "Semester"
     }
   },
   "documents": {

@@ -46,14 +46,14 @@
     },
     "documentTable": {
       "commentBoxTitle": "Notes on the lectures displayed:",
+      "documentSelectedNotAvailable": "Document with id={documentId} is selected but unavailable!",
       "enumerationColumnLabel": "#",
       "examinersColumnLabel": "Examiner(s)",
       "excellent": "Excellent",
       "lecturesColumnLabel": "Lecture(s)",
       "needsImprovement": "Needs improvement",
       "pageCountColumnLabel": "Pages",
-      "semesterColumnLabel": "Semester",
-      "documentSelectedNotAvailable": "Document with id={documentId} is selected but unavailable!"
+      "semesterColumnLabel": "Semester"
     }
   },
   "documents": {
