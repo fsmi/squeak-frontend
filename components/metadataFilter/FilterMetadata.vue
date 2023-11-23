@@ -1,25 +1,20 @@
 <template>
-  <div
-    v-for="(
-      type, index
-    ) in props.documentTypes"
-    :key="index"
-  >
-    <v-card  class="mt-4">
+  <div v-for="(type, index) in props.documentTypes" :key="index">
+    <v-card class="mt-4">
       <v-card-title>
-        {{
-          $t(DocumentTypeToLocalizationId[type])
-        }}
+        {{ $t(DocumentTypeToLocalizationId[type]) }}
         <v-btn
           :icon="mdiPlus"
           variant="text"
           style="float: right"
-          @click="filters.addFilter(type,{ operation: NoFilterOperation })"
+          @click="
+            metadataFilters.addFilter(type, { operation: NoFilterOperation })
+          "
         />
       </v-card-title>
       <v-expansion-panels variant="accordion">
         <v-expansion-panel
-          v-for="(filter, filterIndex) in filters!!.getDocument(type)"
+          v-for="(filter, filterIndex) in metadataFilters!!.getDocument(type)"
           :key="filterIndex"
         >
           <v-expansion-panel-title>
@@ -27,9 +22,10 @@
               <v-btn
                 :icon="mdiDelete"
                 variant="text"
-                @click.capture="() => {
-                  filters.removeFilter(type, filterIndex)
-                }
+                @click.capture="
+                  () => {
+                    metadataFilters.removeFilter(type, filterIndex);
+                  }
                 "
               />
               <v-btn
@@ -41,10 +37,13 @@
             </template>
             {{
               $t(
-                `metadataFilter.operator.${filters.getDocument(type)[filterIndex].operation.display}`,
+                `metadataFilter.operator.${
+                  metadataFilters.getDocument(type)[filterIndex].operation
+                    .display
+                }`,
               ) +
               " " +
-              `${filters.getDocument(type)[filterIndex].metadata?.key}`
+              `${metadataFilters.getDocument(type)[filterIndex].metadata?.key}`
             }}
           </v-expansion-panel-title>
           <v-expansion-panel-text>
@@ -52,8 +51,8 @@
               :metadatas="metadataStates[type]!!.metadata.metadata.value"
               :value="filter"
               @update="
-                filters.setFilter(type, filterIndex, $event)
-                emit('update', filters.getAllDocuments());
+                metadataFilters.setFilter(type, filterIndex, $event);
+                emit('update', metadataFilters.getAllDocuments());
               "
             />
           </v-expansion-panel-text>
@@ -67,11 +66,14 @@
 import { mdiChevronDown, mdiDelete, mdiPlus } from "@mdi/js";
 import { DocumentType } from "~/model/generated/graphql";
 import {
+  MetadataFilter,
+  type DocumentMetadataFilter,
+} from "~/utils/MetadataFilter";
+import {
   FilterValue,
   Metadata,
   NoFilterOperation,
 } from "~/utils/MetadataOperation";
-import { MetadataFilter, type DocumentMetadataFilter } from "~/utils/MetadataFilter";
 
 import FilterMetadataEntry from "./FilterMetadataEntry.vue";
 
@@ -122,12 +124,12 @@ const metadataStates = computed(() =>
     ),
 );
 
-  const filters = ref(new MetadataFilter())!!
-  if (props.filters) {
-    for (let [type, filter] of Object.entries(props.filters)) {
-      filters.value.addFilter(type as DocumentType, ...filter)
-    }
+const metadataFilters = ref(new MetadataFilter());
+if (props.filters) {
+  for (let [type, filter] of Object.entries(props.filters)) {
+    metadataFilters.value.addFilter(type as DocumentType, ...filter);
   }
+}
 </script>
 
 <script lang="ts">

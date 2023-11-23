@@ -16,7 +16,12 @@
         item-title="name"
         item-value="id"
         multiple
-        :filter-keys="['raw.name', 'raw.aliases', 'value.name', 'value.aliases']"
+        :filter-keys="[
+          'raw.name',
+          'raw.aliases',
+          'value.name',
+          'value.aliases',
+        ]"
         return-object
         :items="tags"
         :menu-props="{ closeOnContentClick: true }"
@@ -163,9 +168,9 @@ import {
   DocumentTypeToIcon,
   DocumentTypeToLocalizationId,
 } from "~/utils/DocumentType";
+import { DocumentMetadataFilter } from "~/utils/MetadataFilter";
 import { FilterValue, Metadata } from "~/utils/MetadataOperation";
 import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
-import { DocumentMetadataFilter } from "~/utils/MetadataFilter";
 
 enum OtherFilters {
   OnlyDownloadable = "OnlyDownloadable",
@@ -262,12 +267,10 @@ const metadataFilterToDocumentFilter: (
 const metadataToDocumentFilter: (
   metadata: DocumentMetadataFilter,
 ) => DocumentFilter[] = (metadata) => {
-  return Object.entries(metadata).flatMap(
-    ([document, value]) => {
-      let filters = metadataFilterToDocumentFilter(value);
-      return filters;
-    },
-  );
+  return Object.entries(metadata).flatMap(([document, value]) => {
+    let filters = metadataFilterToDocumentFilter(value);
+    return filters;
+  });
 };
 </script>
 
