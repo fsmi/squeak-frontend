@@ -13,8 +13,9 @@ export const getCombinedNameString = (
 export const getCombinedIds = (array?: { id: string }[] | null): string[] =>
   array?.map((entry) => entry.id) || [];
 
-export const moneyValueToHumanReadableString = (moneyValue?: number | null): string =>
-  ((moneyValue ?? 0) / 100000).toFixed(2)
+export const moneyValueToHumanReadableString = (
+  moneyValue?: number | null,
+): string => ((moneyValue ?? 0) / 100000).toFixed(2);
 
 export const moneyValueToString = (moneyValue?: number | null): string =>
   moneyValueToHumanReadableString(moneyValue) + " €";

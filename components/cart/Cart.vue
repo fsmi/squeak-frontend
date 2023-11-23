@@ -10,7 +10,9 @@
         class="text-wrap font-weight-bold d-flex justify-space-between"
       >
         <span style="align-self: end">
-          {{ $t(DocumentTypeToLocalizationIdPlural[documentType as DocumentType]) }}
+          {{
+            $t(DocumentTypeToLocalizationIdPlural[documentType as DocumentType])
+          }}
         </span>
         <v-btn
           @click="
@@ -50,7 +52,7 @@
                   () => {
                     $useCart.removeDocument(...getCombinedIds(group.documents));
                     if (group.deposit) {
-                      $useCart.removeDeposit(group.deposit)
+                      $useCart.removeDeposit(group.deposit);
                     }
                   }
                 "

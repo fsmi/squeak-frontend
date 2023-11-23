@@ -29,7 +29,9 @@
             <v-col>
               <v-text-field
                 class="h-full"
-                :model-value="moneyValueToHumanReadableString(totalWithDonation ?? total)"
+                :model-value="
+                  moneyValueToHumanReadableString(totalWithDonation ?? total)
+                "
                 type="number"
                 step="0.1"
                 hide-spin-buttons
@@ -37,7 +39,10 @@
                 suffix="€"
                 hide-details
                 @update:model-value="
-                  emit('update:donation', toMoneyValue(Number($event))[0] - total)
+                  emit(
+                    'update:donation',
+                    toMoneyValue(Number($event))[0] - total,
+                  )
                 "
               />
             </v-col>
@@ -49,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { moneyValueToHumanReadableString } from '~/utils/DataParsingService';
+import { moneyValueToHumanReadableString } from "~/utils/DataParsingService";
 
 defineProps({
   total: {

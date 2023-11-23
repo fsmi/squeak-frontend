@@ -42,7 +42,9 @@
                 @update:focused="
                   ($event) => {
                     if (!$event) {
-                      givenText = moneyValueToHumanReadableString(given ?? total);
+                      givenText = moneyValueToHumanReadableString(
+                        given ?? total,
+                      );
                     }
                   }
                 "
@@ -74,7 +76,9 @@
             @update:focused="
               ($event) => {
                 if (!$event) {
-                  returnedText = moneyValueToHumanReadableString(returned ?? given!! - total);
+                  returnedText = moneyValueToHumanReadableString(
+                    returned ?? given!! - total,
+                  );
                 }
               }
             "
@@ -86,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import { moneyValueToHumanReadableString } from '~/utils/DataParsingService';
+import { moneyValueToHumanReadableString } from "~/utils/DataParsingService";
 
 const props = defineProps({
   total: {
@@ -104,7 +108,9 @@ const emit = defineEmits<{
 }>();
 emit("update:donation", 0);
 
-const givenText: Ref<string | undefined> = ref(moneyValueToHumanReadableString(props.total));
+const givenText: Ref<string | undefined> = ref(
+  moneyValueToHumanReadableString(props.total),
+);
 const given: Ref<number | undefined> = ref(undefined);
 const returned: Ref<number | undefined> = ref(undefined);
 const returnedText: Ref<string | undefined> = ref(undefined);

@@ -15,7 +15,9 @@ export const DocumentTypeToLocalizationId: { [key in DocumentType]: string } = {
   [DocumentType.OralReexam]: "documents.typeLabels.single.OralReexam",
 };
 
-export const DocumentTypeToLocalizationIdPlural: { [key in DocumentType]: string } = {
+export const DocumentTypeToLocalizationIdPlural: {
+  [key in DocumentType]: string;
+} = {
   [DocumentType.WrittenExam]: "documents.typeLabels.plural.WrittenExam",
   [DocumentType.WrittenMock]: "documents.typeLabels.plural.WrittenMock",
   [DocumentType.OralExam]: "documents.typeLabels.plural.OralExam",
