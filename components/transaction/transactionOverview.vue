@@ -11,7 +11,7 @@
         <v-expansion-panel-text>
           <v-list>
             <v-list-item
-              v-for="transaction in items"
+              v-for="transaction in $transactions.getValue.value"
               :key="transaction.id"
               :prepend-icon="transactionToIcon[transaction.transactionType]"
             >
@@ -69,7 +69,6 @@ import {
   mdiRestore,
 } from "@mdi/js";
 import { TransactionType } from "~/model/generated/graphql";
-import { StoredTransaction } from "~/plugins/transactions.client";
 
 const transactionToIcon: { [key in TransactionType]: string } = {
   [TransactionType.AccountingCorrection]: mdiPrinterPosWrench,
@@ -79,23 +78,4 @@ const transactionToIcon: { [key in TransactionType]: string } = {
   [TransactionType.ExamPrinted]: mdiPrinter,
   [TransactionType.Reward]: mdiCashPlus,
 };
-
-const items: StoredTransaction[] = [
-  {
-    id: "1",
-    timestamp: "12:00:00",
-    transactionType: TransactionType.ExamPrinted,
-    value: 1200000,
-    undone: false,
-    lectures: [{ displayName: "a" }, { displayName: "b" }],
-    associatedTag: "asd",
-  },
-  {
-    id: "2",
-    timestamp: "12:00:00",
-    transactionType: TransactionType.ExamPrinted,
-    value: 310000,
-    undone: false,
-  },
-];
 </script>

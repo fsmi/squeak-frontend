@@ -6,7 +6,18 @@
           :elevation="mobile ? '0' : '5'"
           class="pa-5 mx-0 mx-md-2 rounded-lg"
         >
-          <slot />
+        <v-container class="ma-0 pa-0" fluid>
+          <v-row v-if="mobile && $hasPermission(Permission.PrintDocuments)" class="ma-0 pa-0">
+            <v-col class="mb-4 pa-0">
+              <TransactionOverview />
+            </v-col>
+          </v-row>
+          <v-row class="ma-0 pa-0">
+            <v-col class="ma-0 pa-0">
+              <slot />
+            </v-col>
+          </v-row>
+        </v-container>
         </v-card>
       </v-col>
 
@@ -34,6 +45,7 @@
 import { useDisplay } from "vuetify";
 import CartCard from "~/components/cart/CartCard.vue";
 import ShowCartButton from "~/components/cart/ShowCartButton.vue";
+import { Permission } from "~/model/generated/graphql";
 
 const { mobile } = useDisplay();
 </script>
