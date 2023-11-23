@@ -21,7 +21,7 @@
         :items="tags"
         :menu-props="{ closeOnContentClick: true }"
         @update:model-value="
-          () => {
+          (event) => {
             emitFilterValues();
             //@ts-ignore
             $refs.TagFilter.search = '';
@@ -164,9 +164,8 @@ import {
   DocumentTypeToLocalizationId,
 } from "~/utils/DocumentType";
 import { FilterValue, Metadata } from "~/utils/MetadataOperation";
-import FilterMetadata, {
-  type DocumentMetadataFilterOperation,
-} from "../metadataFilter/FilterMetadata.vue";
+import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
+import { DocumentMetadataFilter } from "~/utils/MetadataFilter";
 
 enum OtherFilters {
   OnlyDownloadable = "OnlyDownloadable",
@@ -182,11 +181,13 @@ const TagQuery = graphql(`
     examiners {
       id
       displayName
+      validated
     }
     lectures {
       id
       displayName
       aliases
+      validated
     }
   }
 `);
@@ -244,7 +245,7 @@ const selectedTags: Ref<TagSearchOption[]> = ref([]);
 
 const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
 
-const selectedMetadataFilter = ref<DocumentMetadataFilterOperation | undefined>(
+const selectedMetadataFilter = ref<DocumentMetadataFilter | undefined>(
   undefined,
 );
 
@@ -259,17 +260,14 @@ const metadataFilterToDocumentFilter: (
 };
 
 const metadataToDocumentFilter: (
-  metadata: DocumentMetadataFilterOperation,
+  metadata: DocumentMetadataFilter,
 ) => DocumentFilter[] = (metadata) => {
-  let commonFilters = metadataFilterToDocumentFilter(metadata.common);
-  let filters = Object.entries(metadata.documents).flatMap(
+  return Object.entries(metadata).flatMap(
     ([document, value]) => {
       let filters = metadataFilterToDocumentFilter(value);
       return filters;
     },
   );
-  filters.push(...commonFilters);
-  return filters;
 };
 </script>
 

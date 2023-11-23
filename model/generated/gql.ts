@@ -15,7 +15,7 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
 const documents = {
     "\n  query printersAndAccoutingPositions {\n    config {\n      printers {\n        id\n        name\n        accountingPositions {\n          id\n          name\n        }\n      }\n    }\n  }\n": types.PrintersAndAccoutingPositionsDocument,
     "\n    query getDeposits($filters: [DepositFilter!]!) {\n      deposits(filters: $filters) {\n        results {\n          id\n          tag\n          created\n          value\n          lectures {\n            displayName\n          }\n        }\n      }\n    }\n  ": types.GetDepositsDocument,
-    "\n  query tagData {\n    examiners {\n      id\n      displayName\n    }\n    lectures {\n      id\n      displayName\n      aliases\n    }\n  }\n": types.TagDataDocument,
+    "\n  query tagData {\n    examiners {\n      id\n      displayName\n      validated\n    }\n    lectures {\n      id\n      displayName\n      aliases\n      validated\n    }\n  }\n": types.TagDataDocument,
     "\n    query documentData($filters: [DocumentFilter!]!) {\n      documents(cursor: null, filters: $filters) {\n        results {\n          id\n          type\n          lectures {\n            id\n            displayName\n            comment\n          }\n          examiners {\n            displayName\n          }\n          numPages\n          semester\n          rating\n          downloadable\n          file\n          public\n        }\n      }\n    }\n  ": types.DocumentDataDocument,
     "\n    mutation updateExaminer(\n      $examinerId: ExaminerId!\n      $examinerData: ExaminerUpdateInput!\n    ) {\n      updateExaminer(examinerId: $examinerId, data: $examinerData) {\n        __typename\n        ... on Examiner {\n          id\n          displayName\n          name\n          prename\n          institute\n          validated\n        }\n        ... on Error {\n          errorCode\n          msg\n        }\n      }\n    }\n  ": types.UpdateExaminerDocument,
     "\n    mutation validateExaminer($examinerId: ExaminerId!) {\n      validateExaminer(examinerId: $examinerId) {\n        __typename\n        ... on Examiner {\n          displayName\n        }\n        ... on Error {\n          errorCode\n          msg\n        }\n      }\n    }\n  ": types.ValidateExaminerDocument,
@@ -72,7 +72,7 @@ export function graphql(source: "\n    query getDeposits($filters: [DepositFilte
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query tagData {\n    examiners {\n      id\n      displayName\n    }\n    lectures {\n      id\n      displayName\n      aliases\n    }\n  }\n"): (typeof documents)["\n  query tagData {\n    examiners {\n      id\n      displayName\n    }\n    lectures {\n      id\n      displayName\n      aliases\n    }\n  }\n"];
+export function graphql(source: "\n  query tagData {\n    examiners {\n      id\n      displayName\n      validated\n    }\n    lectures {\n      id\n      displayName\n      aliases\n      validated\n    }\n  }\n"): (typeof documents)["\n  query tagData {\n    examiners {\n      id\n      displayName\n      validated\n    }\n    lectures {\n      id\n      displayName\n      aliases\n      validated\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

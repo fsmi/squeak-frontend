@@ -1,29 +1,25 @@
 <template>
   <div
     v-for="(
-      [documentType, metadata, documentFilter], index
-    ) in filterCategories"
+      type, index
+    ) in props.documentTypes"
     :key="index"
   >
-    <v-card v-if="metadata.length > 0" class="mt-4">
+    <v-card  class="mt-4">
       <v-card-title>
         {{
-          $t(
-            !!documentType
-              ? DocumentTypeToLocalizationId[documentType]
-              : "metadataFilter.common",
-          )
+          $t(DocumentTypeToLocalizationId[type])
         }}
         <v-btn
           :icon="mdiPlus"
           variant="text"
           style="float: right"
-          @click="documentFilter.push({ operation: NoFilterOperation })"
+          @click="filters.addFilter(type,{ operation: NoFilterOperation })"
         />
       </v-card-title>
       <v-expansion-panels variant="accordion">
         <v-expansion-panel
-          v-for="(filter, filterIndex) in documentFilter"
+          v-for="(filter, filterIndex) in filters!!.getDocument(type)"
           :key="filterIndex"
         >
           <v-expansion-panel-title>
@@ -31,11 +27,9 @@
               <v-btn
                 :icon="mdiDelete"
                 variant="text"
-                @click.capture="
-                  () =>
-                    (filters.common = filters.common.filter(
-                      (_, i) => i !== filterIndex,
-                    ))
+                @click.capture="() => {
+                  filters.removeFilter(type, filterIndex)
+                }
                 "
               />
               <v-btn
@@ -47,19 +41,19 @@
             </template>
             {{
               $t(
-                `metadataFilter.operator.${documentFilter[filterIndex].operation.display}`,
+                `metadataFilter.operator.${filters.getDocument(type)[filterIndex].operation.display}`,
               ) +
               " " +
-              `${documentFilter[filterIndex].metadata?.key}`
+              `${filters.getDocument(type)[filterIndex].metadata?.key}`
             }}
           </v-expansion-panel-title>
           <v-expansion-panel-text>
             <FilterMetadataEntry
-              :metadatas="metadata"
+              :metadatas="metadataStates[type]!!.metadata.metadata.value"
               :value="filter"
               @update="
-                documentFilter[filterIndex] = $event;
-                emit('update', filters);
+                filters.setFilter(type, filterIndex, $event)
+                emit('update', filters.getAllDocuments());
               "
             />
           </v-expansion-panel-text>
@@ -77,6 +71,7 @@ import {
   Metadata,
   NoFilterOperation,
 } from "~/utils/MetadataOperation";
+import { MetadataFilter, type DocumentMetadataFilter } from "~/utils/MetadataFilter";
 
 import FilterMetadataEntry from "./FilterMetadataEntry.vue";
 
@@ -88,24 +83,15 @@ const props = defineProps({
     required: true,
   },
   filters: {
-    type: Object as () => DocumentMetadataFilterOperation,
+    type: Object as () => DocumentMetadataFilter,
     default: undefined,
     required: false,
   },
 });
 
 const emit = defineEmits<{
-  (e: "update", filter: DocumentMetadataFilterOperation): void;
+  (e: "update", filter: DocumentMetadataFilter): void;
 }>();
-
-const filters: Ref<DocumentMetadataFilterOperation> = ref(
-  props.filters ?? {
-    common: [],
-    documents: Object.values(DocumentType).reduce((acc, k) => {
-      return { [k]: [], ...acc };
-    }, {}) as DocumentMetadataFilterOperation["documents"],
-  },
-);
 
 type DocumentTypeMetadata = {
   [key in DocumentType]?: {
@@ -136,79 +122,12 @@ const metadataStates = computed(() =>
     ),
 );
 
-const metadatas = computed(() => {
-  const commonMetadata = [];
-  let finalMetadata: DocumentTypeMetadata = {};
-  if (Object.entries(metadataStates.value).length > 1) {
-    for (let [
-      _,
-      {
-        documentType,
-        metadata: { loading, metadata },
-      },
-    ] of Object.entries(metadataStates.value)) {
-      finalMetadata[documentType] = {
-        documentType,
-        metadata: {
-          loading,
-          metadata: ref([]),
-        },
-      };
-      for (let data of metadata.value) {
-        const isCommon = Object.values(metadataStates.value).reduce<boolean>(
-          (acc, { metadata: { metadata: m } }) =>
-            acc && !!m.value.find((d) => d.key === data.key),
-          true,
-        );
-        if (
-          isCommon &&
-          commonMetadata.find((d) => d.key === data.key) == undefined
-        ) {
-          commonMetadata.push(data);
-        } else if (!isCommon) {
-          finalMetadata[documentType]?.metadata.metadata.value.push(data);
-        }
-      }
+  const filters = ref(new MetadataFilter())!!
+  if (props.filters) {
+    for (let [type, filter] of Object.entries(props.filters)) {
+      filters.value.addFilter(type as DocumentType, ...filter)
     }
-  } else {
-    finalMetadata = metadataStates.value;
   }
-  return {
-    common: ref(commonMetadata),
-    documents: {
-      ...finalMetadata,
-    },
-  };
-});
-
-const splitMetadataAndFilters: (
-  metadata: (typeof metadatas)["value"],
-  filters: DocumentMetadataFilterOperation,
-) => [
-  DocumentType | undefined,
-  Metadata[],
-  FilterValue<Metadata<true>, true>[],
-][] = (metadata, filters) => {
-  const common: [
-    DocumentType | undefined,
-    Metadata[],
-    FilterValue<Metadata<true>, true>[],
-  ] = [undefined, metadata.common.value, filters.common];
-  const documents: [
-    DocumentType | undefined,
-    Metadata[],
-    FilterValue<Metadata<true>, true>[],
-  ][] = Object.values(DocumentType).map((type) => [
-    type,
-    metadata.documents[type]?.metadata.metadata.value ?? [],
-    filters.documents[type],
-  ]);
-  return [common, ...documents];
-};
-
-const filterCategories = computed(() =>
-  splitMetadataAndFilters(metadatas.value, filters.value),
-);
 </script>
 
 <script lang="ts">
