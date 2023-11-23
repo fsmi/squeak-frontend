@@ -4,7 +4,6 @@
     <Dialog />
     <Navbar />
     <v-main>
-      <TransactionOverview />
       <NuxtPage />
     </v-main>
     <Footer />

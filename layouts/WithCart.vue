@@ -13,7 +13,18 @@
       <ClientOnly><ShowCartButton /></ClientOnly>
 
       <v-col class="d-none d-md-inline" sm="12" md="4">
-        <CartCard />
+        <v-container class="ma-0 pa-0" fluid>
+          <v-row class="ma-0 pa-0">
+            <v-col class="mb-4 pa-0">
+              <TransactionOverview />
+            </v-col>
+          </v-row>
+          <v-row class="ma-0 pa-0">
+            <v-col class="ma-0 pa-0">
+              <CartCard />
+            </v-col>
+          </v-row>
+        </v-container>
       </v-col>
     </v-row>
   </v-container>

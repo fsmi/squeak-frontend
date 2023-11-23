@@ -220,6 +220,7 @@
       "undoButtonLabel": "Rückgängig machen",
       "valueLabel": "Betrag"
     },
+    "label": "Historie",
     "transactionUndoneToastMessage": "{transactionType} Transaktion rückgängig gemacht",
     "typeLabels": {
       "AccountingCorrection": "Abrechnungskorrektur",

@@ -220,6 +220,7 @@
       "undoButtonLabel": "Undo transaction",
       "valueLabel": "Amount"
     },
+    "label": "History",
     "transactionUndoneToastMessage": "{transactionType} transaction undone",
     "typeLabels": {
       "AccountingCorrection": "Accounting correction",
