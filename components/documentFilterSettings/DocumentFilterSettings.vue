@@ -16,7 +16,7 @@
         item-title="name"
         item-value="id"
         multiple
-        :filter-keys="['value.name', 'value.aliases']"
+        :filter-keys="['raw.name', 'raw.aliases', 'value.name', 'value.aliases']"
         return-object
         :items="tags"
         :menu-props="{ closeOnContentClick: true }"
