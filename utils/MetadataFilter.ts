@@ -1,16 +1,18 @@
 import { DocumentType } from "~/model/generated/graphql";
 
-export const EmptyDocumentMetadataFilter = Object.values(DocumentType).reduce((acc, k) => {
+export const EmptyDocumentMetadataFilter = Object.values(DocumentType).reduce(
+  (acc, k) => {
     return { [k]: [], ...acc };
-  }, {}) as DocumentMetadataFilter;
+  },
+  {},
+) as DocumentMetadataFilter;
 
 export type DocumentMetadataFilter = {
-  [key in DocumentType]: { [key: string]: FilterValue<Metadata<true>, true>};
+  [key in DocumentType]: { [key: string]: FilterValue<Metadata<true>, true> };
 };
 export class MetadataFilter extends Observable<DocumentMetadataFilter> {
-
   constructor() {
-    super(EmptyDocumentMetadataFilter)
+    super(EmptyDocumentMetadataFilter);
   }
 
   public setFilter(
@@ -20,32 +22,32 @@ export class MetadataFilter extends Observable<DocumentMetadataFilter> {
   ) {
     this.update((documents) => {
       documents[document][key] = filter;
-      return documents
+      return documents;
     });
   }
 
   public addFilter(
     document: DocumentType,
-    filters: {[key: string]: FilterValue<Metadata<true>, true>}
+    filters: { [key: string]: FilterValue<Metadata<true>, true> },
   ) {
     this.update((documents) => {
-      Object.assign(documents[document], filters)
-      return documents
+      Object.assign(documents[document], filters);
+      return documents;
     });
   }
 
   public resetFilter(document: DocumentType) {
     this.update((documents) => {
       documents[document] = {};
-      return documents
-     });
+      return documents;
+    });
   }
 
   public removeFilter(document: DocumentType, key: string) {
     this.update((documents) => {
-      delete documents[document][key]
-      return documents
-     });
+      delete documents[document][key];
+      return documents;
+    });
   }
 
   public getDocument(document: DocumentType) {

@@ -1,14 +1,17 @@
 <template>
   <v-row>
     <v-col v-for="(item, index) in items.value" :key="index">
-      <slot :props="props" 
-          :item="item" 
-          :emit="($event: typeof item) => {
-              data.value[index] = $event as InnerMetadata<true>;
-              emit('update:metadata', data);
-          }"
-          :index="index"
-        >
+      <slot
+        :props="props"
+        :item="item"
+        :emit="
+          ($event: typeof item) => {
+            data.value[index] = $event as InnerMetadata<true>;
+            emit('update:metadata', data);
+          }
+        "
+        :index="index"
+      >
         <metadata-any
           :label="labels ? labels[index] : undefined"
           :metadata="item"
@@ -31,8 +34,8 @@ import { InnerMetadata, MetadataTuple } from "~/utils/MetadataOperation";
 const props = defineProps<{
   items: MetadataTuple<true>;
   label?: string;
-  labels?: string[]; 
-}>()
+  labels?: string[];
+}>();
 const data: Ref<typeof props.items> = ref({
   type: props.items.type,
   value: clone(props.items.value),

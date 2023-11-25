@@ -1,41 +1,60 @@
 <template>
   <v-container>
     <v-row>
-      <v-col 
-        v-for="{key, items, operation, metadata} in data.map((entry) => { return {...entry, metadata: metadataByName[entry.key].value}})"
+      <v-col
+        v-for="{ key, items, operation, metadata: mdata } in data.map(
+          (entry) => {
+            return { ...entry, metadata: metadataByName[entry.key].value };
+          },
+        )"
         :key="key"
-        cols="12" 
-        :sm="metadata.type === 'List' ? 12 : 6" 
-        :md="metadata.type === 'List' ? 12 : 3"
+        cols="12"
+        :sm="mdata.type === 'List' ? 12 : 6"
+        :md="mdata.type === 'List' ? 12 : 3"
       >
         <MetadataString
-          v-if="metadata.type === 'String'"
-          :metadata="metadata"
-          :items="(items as string[])"
-          @update:metadata="filter.setFilter(DocumentType.OralExam, key, { operation: operation, metadata: metadata})"
+          v-if="mdata.type === 'String'"
+          :metadata="mdata"
+          :items="items as string[]"
           :label="key"
           tooltip="question"
+          @update:metadata="
+            filter.setFilter(DocumentType.OralExam, key, {
+              operation: operation,
+              metadata: mdata,
+            })
+          "
         />
         <MetadataNumber
-          v-else-if="metadata.type === 'Float'"
-          :metadata="metadata"
+          v-else-if="mdata.type === 'Float'"
+          :metadata="mdata"
           :items="grades"
-          @update:metadata="filter.setFilter(DocumentType.OralExam, key, { operation: operation, metadata: metadata})"
           :label="key"
           tooltip="question"
+          @update:metadata="
+            filter.setFilter(DocumentType.OralExam, key, {
+              operation: operation,
+              metadata: mdata,
+            })
+          "
         />
         <MetadataBoolean
-          v-else-if="metadata.type === 'Boolean'"
-          :metadata="metadata"
+          v-else-if="mdata.type === 'Boolean'"
+          :metadata="mdata"
           checkbox
           :label="key"
           tooltip="question"
         />
         <MetadataList
-          v-if="metadata.type === 'List'"
-          :items="metadata"
-          @update:metadata="filter.setFilter(DocumentType.OralExam, key, { operation: operation, metadata: metadata})"
-          :labels="(items as string[])"
+          v-if="mdata.type === 'List'"
+          :items="mdata"
+          :labels="items as string[]"
+          @update:metadata="
+            filter.setFilter(DocumentType.OralExam, key, {
+              operation: operation,
+              metadata: mdata,
+            })
+          "
         />
       </v-col>
     </v-row>
@@ -45,23 +64,20 @@
 import { ExplicitMetadataDisplay, MetadataFilter } from "#imports";
 import { DocumentType } from "~/model/generated/graphql";
 import { grades } from "~/utils/Grades";
-import { FilterOperation, Metadata } from "~/utils/MetadataOperation"
+import { Metadata } from "~/utils/MetadataOperation";
 
 const props = defineProps<{
   metadata: Metadata<true>[];
   filter: MetadataFilter;
   data: ExplicitMetadataDisplay[];
 }>();
-type MetadataByName = { [key: string]: Ref<Metadata<true>> }
+type MetadataByName = { [key: string]: Ref<Metadata<true>> };
 const metadataByName = computed(() =>
-  props.metadata.reduce<MetadataByName>(
-    (acc, val, index) => {
-      return {
-        ...acc,
-        [val.key]: ref(props.metadata[index])
-      };
-    },
-    {},
-  )
-)
+  props.metadata.reduce<MetadataByName>((acc, val, index) => {
+    return {
+      ...acc,
+      [val.key]: ref(props.metadata[index]),
+    };
+  }, {}),
+);
 </script>

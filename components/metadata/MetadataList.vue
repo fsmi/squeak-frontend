@@ -1,14 +1,21 @@
 <template>
   <v-card :subtitle="label" class="ma-0 pa-0" elevation="0">
-    <v-card-item v-for="(item, index) in data.value" :key="index" class="ma-0 pa-0">
+    <v-card-item
+      v-for="(item, index) in data.value"
+      :key="index"
+      class="ma-0 pa-0"
+    >
       <v-row>
         <v-col>
-          <slot :props="props" 
-            :item="item" 
-            :emit="($event: typeof item) => {
+          <slot
+            :props="props"
+            :item="item"
+            :emit="
+              ($event: typeof item) => {
                 data.value[index] = $event as InnerMetadata<true>;
                 emitUpdate();
-            }"
+              }
+            "
             :index="index"
           >
             <metadata-any

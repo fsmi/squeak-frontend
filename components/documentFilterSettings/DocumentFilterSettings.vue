@@ -169,8 +169,8 @@ import {
   DocumentTypeToLocalizationId,
 } from "~/utils/DocumentType";
 import { DocumentMetadataFilter } from "~/utils/MetadataFilter";
-import { FilterValue, Metadata } from "~/utils/MetadataOperation";
-import FilterMetadata, { DocumentTypeMetadata } from "../metadataFilter/FilterMetadata.vue";
+import { Metadata } from "~/utils/MetadataOperation";
+import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
 const { $useMetadata } = useNuxtApp();
 
 enum OtherFilters {
@@ -260,31 +260,29 @@ const metadataQueries = Object.values(DocumentType).map((documentType) => {
     ...$useMetadata.get(documentType),
   };
 });
-const metadatas: ComputedRef<{[key in DocumentType]?: Metadata}> = computed(() => {
-  return metadataQueries.reduce(
-  (acc, { documentType, metadata, loading }) => {
-    console.log(documentType, loading)
-    return {
-      ...acc,
-      [documentType]: metadata.effect.run()
-    }
-  },
-  {},
-);
-})
-const selectedDocTypeMetadata = computed(() =>
-  selectedDocTypes.value
-    .reduce(
-      (acc, documentType) => {
+const metadatas: ComputedRef<{ [key in DocumentType]?: Metadata }> = computed(
+  () => {
+    return metadataQueries.reduce(
+      (acc, { documentType, metadata, loading }) => {
+        console.log(documentType, loading);
         return {
           ...acc,
-          [documentType]: metadatas.value[documentType]
-        }
+          [documentType]: metadata.effect.run(),
+        };
       },
       {},
-    ),
+    );
+  },
 );
-watch(selectedDocTypeMetadata, (value) => console.log("metad", value))
+const selectedDocTypeMetadata = computed(() =>
+  selectedDocTypes.value.reduce((acc, documentType) => {
+    return {
+      ...acc,
+      [documentType]: metadatas.value[documentType],
+    };
+  }, {}),
+);
+watch(selectedDocTypeMetadata, (value) => console.log("metad", value));
 
 const metadataToDocumentFilter: (
   metadata: DocumentMetadataFilter,
@@ -292,7 +290,9 @@ const metadataToDocumentFilter: (
   return Object.entries(metadata).flatMap(([document, value]) => {
     return Object.values(value)
       .filter(isValidFilterValue)
-      .flatMap(({ operation, metadata }) => operation.toDocumentFilter(metadata))
+      .flatMap(({ operation, metadata }) =>
+        operation.toDocumentFilter(metadata),
+      )
       .filter((result) => result.state === "Success")
       .map((result) => result.result as DocumentFilter);
   });

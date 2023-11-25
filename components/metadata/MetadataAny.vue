@@ -28,7 +28,7 @@ const props = defineProps<{
   metadata: WithValue<Metadata<true>> | InnerMetadata<true, boolean>;
   label?: string;
   labels?: string[];
-}>()
+}>();
 const emit = defineEmits<{
   (
     event: "update:metadata",

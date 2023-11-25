@@ -1,12 +1,17 @@
 <template>
-  <div v-for="([type, metadata], index) in Object.entries(props.metadata)" :key="index">
+  <div
+    v-for="([type, mdata], index) in Object.entries(props.metadata)"
+    :key="index"
+  >
     <v-card class="mt-4">
       <v-card-title>
         {{ $t(DocumentTypeToLocalizationId[type as DocumentType]) }}
       </v-card-title>
       <v-expansion-panels variant="accordion">
         <v-expansion-panel
-          v-for="[key, filter] in Object.entries(currentFilters[type as DocumentType])"
+          v-for="[key, filter] in Object.entries(
+            currentFilters[type as DocumentType],
+          )"
           :key="key"
         >
           <v-expansion-panel-title>
@@ -16,7 +21,10 @@
                 variant="text"
                 @click.capture="
                   () => {
-                    filters.removeFilter(type as DocumentType, filter.metadata!!.key);
+                    filters.removeFilter(
+                      type as DocumentType,
+                      filter.metadata!!.key,
+                    );
                   }
                 "
               />
@@ -28,21 +36,21 @@
               />
             </template>
             {{
-              $t(
-                `metadataFilter.operator.${
-                  filter.operation.display
-                }`,
-              ) +
+              $t(`metadataFilter.operator.${filter.operation.display}`) +
               " " +
               `${key}`
             }}
           </v-expansion-panel-title>
           <v-expansion-panel-text>
             <FilterMetadataEntry
-              :metadatas="metadata"
+              :metadatas="mdata"
               :filter="filter"
               @update:filter="
-                filters.setFilter(type as DocumentType, $event.metadata.key, $event);
+                filters.setFilter(
+                  type as DocumentType,
+                  $event.metadata.key,
+                  $event,
+                )
               "
             />
           </v-expansion-panel-text>
@@ -52,10 +60,8 @@
         <v-row>
           <v-col>
             <FilterMetadataEntry
-              :metadatas="metadata"
-              @update:filter="
-                newFilter[type as DocumentType] = $event
-              "
+              :metadatas="mdata"
+              @update:filter="newFilter[type as DocumentType] = $event"
             />
           </v-col>
           <v-col cols="1">
@@ -63,7 +69,12 @@
               :icon="mdiPlus"
               variant="text"
               style="float: right"
-              @click="filters.addFilter(type as DocumentType, { [newFilter[type as DocumentType]!!.metadata!!.key]: newFilter[type as DocumentType]!! })"
+              @click="
+                filters.addFilter(type as DocumentType, {
+                  [newFilter[type as DocumentType]!!.metadata!!.key]:
+                    newFilter[type as DocumentType]!!,
+                })
+              "
             />
           </v-col>
         </v-row>
@@ -73,22 +84,17 @@
 </template>
 
 <script setup lang="ts">
-import { DocumentMetadataFilter, MetadataFilter } from "#imports";
+import { DocumentMetadataFilter, MetadataFilter, PerDocument } from "#imports";
 import { mdiChevronDown, mdiDelete, mdiPlus } from "@mdi/js";
 import { DocumentType } from "~/model/generated/graphql";
 import FilterMetadataEntry from "./FilterMetadataEntry.vue";
 
 const props = defineProps<{
   filters: MetadataFilter;
-  metadata: {[key in DocumentType]?: Metadata<true>[]};
+  metadata: { [key in DocumentType]?: Metadata<true>[] };
 }>();
 
-const emit = defineEmits<{
-  (e: "update:metadata", filter: DocumentMetadataFilter): void;
-}>();
-
-
-const newFilter: { [key in DocumentType]?: FilterValue<Metadata<true>, true> } = {};
+const newFilter: Partial<PerDocument<FilterValue<Metadata<true>, true>>> = {};
 let currentFilters: DocumentMetadataFilter = props.filters.get();
-props.filters.attach((filters) => currentFilters = filters)
+props.filters.attach((filters) => (currentFilters = filters));
 </script>

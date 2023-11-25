@@ -2,7 +2,7 @@ import { mdiMessage, mdiMessagePlus, mdiPencil, mdiPencilPlus } from "@mdi/js";
 import { DocumentType } from "~/model/generated/graphql";
 
 export type PerDocument<T> = {
-  [key in DocumentType]: T
+  [key in DocumentType]: T;
 };
 
 export const DocumentTypeToIcon: { [key in DocumentType]: string } = {

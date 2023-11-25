@@ -1,8 +1,10 @@
 <template>
-  <v-card 
-    v-for="documentType in Object.values(DocumentType).filter((type) => metadata[type])" 
+  <v-card
+    v-for="documentType in Object.values(DocumentType).filter(
+      (type) => metadata[type],
+    )"
     :key="documentType"
-    elevation="0" 
+    elevation="0"
     class="mt-4"
   >
     <v-card-title class="py-0 text-wrap font-weight-bold">
@@ -17,10 +19,7 @@
     </v-card-item>
   </v-card>
 
-  <AdvancedFilterMetadata
-    :metadata="metadata"
-    :filters="metadataFilters"
-  />
+  <AdvancedFilterMetadata :metadata="metadata" :filters="metadataFilters" />
 </template>
 
 <script setup lang="ts">
@@ -35,14 +34,13 @@ import AdvancedFilterMetadata from "./AdvancedFilterMetadata.vue";
 import ExplicitMetadataFilter from "./ExplicitMetadataFilter.vue";
 
 const props = defineProps<{
-  metadata: {[key in DocumentType]?: Metadata<true>[]},
-  filters?: DocumentMetadataFilter
-}>()
+  metadata: { [key in DocumentType]?: Metadata<true>[] };
+  filters?: DocumentMetadataFilter;
+}>();
 
 const emit = defineEmits<{
   (e: "update:metadata", filter: DocumentMetadataFilter): void;
 }>();
-
 
 const metadataFilters = new MetadataFilter();
 metadataFilters.attach((filters) => emit("update:metadata", filters));
