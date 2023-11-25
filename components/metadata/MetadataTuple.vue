@@ -1,16 +1,25 @@
 <template>
   <v-row>
     <v-col v-for="(item, index) in items.value" :key="index">
-      <metadata-any
-        :label="labels ? labels[index] : undefined"
-        :metadata="item"
-        @update:metadata="
-          {
-            data.value[index] = $event as InnerMetadata<true>;
-            emit('update:metadata', data);
-          }
-        "
-      />
+      <slot :props="props" 
+          :item="item" 
+          :emit="($event: typeof item) => {
+              data.value[index] = $event as InnerMetadata<true>;
+              emit('update:metadata', data);
+          }"
+          :index="index"
+        >
+        <metadata-any
+          :label="labels ? labels[index] : undefined"
+          :metadata="item"
+          @update:metadata="
+            {
+              data.value[index] = $event as InnerMetadata<true>;
+              emit('update:metadata', data);
+            }
+          "
+        />
+      </slot>
     </v-col>
   </v-row>
 </template>
