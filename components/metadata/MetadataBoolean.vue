@@ -1,33 +1,47 @@
 <template>
-  <v-switch
-    :label="$t(`metadata.label.${label}`)"
+  <div>
+    <v-switch
+    v-if="!checkbox"
+    :label="texts?.label"
     variant="outlined"
-    :model-value="data.value"
-    @update:model-value="
-      data.value = !!$event;
-      emit('update', data);
-    "
+    :model-value="metadata.value"
+    @update:model-value="metadata.value = !!$event;emit('update:metadata', metadata);"
   />
+  <v-checkbox
+    v-else
+    :label="texts?.label"
+    :model-value="metadata.value"
+    hide-details
+    density="compact"
+    @update:model-value="metadata.value = !!$event;emit('update:metadata', metadata);"
+  />
+  <v-tooltip 
+    v-if="tooltip"
+    activator="parent"
+    :text="tooltip === 'description' ? texts?.desc : texts?.question" />
+  </div>
 </template>
 
 <script setup lang="ts">
 import { MetadataBool, WithValue } from "~/utils/MetadataOperation";
-const props = defineProps({
-  metadata: {
-    type: Object as () => WithValue<MetadataBool, true>,
-    required: true,
-  },
-  label: {
-    type: String,
-    default: undefined,
-    required: false,
-  },
+
+const { $i18n } = useNuxtApp()
+const props = defineProps<{
+  metadata: WithValue<MetadataBool, true>;
+  label?: string;
+  checkbox?: boolean;
+  tooltip?: 'question' | 'description';
+}>();
+
+const texts = computed(() => {
+  return props.label ? {
+    label: $i18n.t(`metadata.label.${props.label}`),
+    question: $i18n.t(`metadata.question.${props.label}`),
+    desc: $i18n.t(`metadata.description.${props.label}`)
+  } : undefined
 });
-const data: Ref<typeof props.metadata> = ref({
-  type: props.metadata.type,
-  value: props.metadata.value ?? true,
-});
+
 const emit = defineEmits<{
-  (event: "update", data: typeof props.metadata): void;
+  (event: "update:metadata", data: typeof props.metadata): void;
 }>();
 </script>

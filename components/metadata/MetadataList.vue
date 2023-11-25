@@ -1,11 +1,12 @@
 <template>
-  <v-card :subtitle="label">
-    <v-card-item v-for="(item, index) in data.value" :key="index">
+  <v-card :subtitle="label" class="ma-0 pa-0" elevation="0">
+    <v-card-item v-for="(item, index) in data.value" :key="index" class="ma-0 pa-0">
       <v-row>
         <v-col>
           <metadata-any
+            :labels="labels"
             :metadata="item"
-            @update="
+            @update:metadata="
               {
                 data.value[index] = $event as InnerMetadata<true>;
                 emitUpdate();
@@ -13,8 +14,7 @@
             "
           />
         </v-col>
-        <v-col :sm="1">
-          {{ index }}
+        <v-col v-if="!!multiple" :sm="1">
           <v-btn
             :disabled="data.value.length <= 1"
             :icon="mdiDelete"
@@ -27,7 +27,7 @@
         </v-col>
       </v-row>
     </v-card-item>
-    <v-card-actions>
+    <v-card-actions v-if="!!multiple">
       <v-btn
         block
         @click="
@@ -52,17 +52,12 @@ import { mdiDelete, mdiPlus } from "@mdi/js";
 import clone from "nanoclone";
 import { InnerMetadata, MetadataList } from "~/utils/MetadataOperation";
 
-const props = defineProps({
-  items: {
-    type: Object as () => MetadataList<true, true>,
-    required: true,
-  },
-  label: {
-    type: String,
-    default: undefined,
-    required: false,
-  },
-});
+const props = defineProps<{
+  items: MetadataList<true, true>;
+  label?: string;
+  labels?: string[];
+  multiple?: boolean;
+}>();
 const data: ComputedRef<MetadataList<true, true>> = computed(() => {
   return {
     type: props.items.type,
@@ -71,10 +66,10 @@ const data: ComputedRef<MetadataList<true, true>> = computed(() => {
 });
 
 const emitUpdate = () => {
-  emit("update", data.value);
+  emit("update:metadata", data.value);
 };
 
 const emit = defineEmits<{
-  (event: "update", data: MetadataList<true, true>): void;
+  (event: "update:metadata", data: MetadataList<true, true>): void;
 }>();
 </script>

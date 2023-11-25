@@ -3,19 +3,19 @@
     v-if="metadata.type === 'String'"
     :label="label"
     :metadata="metadata"
-    @update="emitUpdate"
+    @update:metadata="emitUpdate"
   />
   <metadata-number
     v-if="metadata.type === 'Int' || metadata.type === 'Float'"
     :label="label"
     :metadata="metadata"
-    @update="emitUpdate"
+    @update:metadata="emitUpdate"
   />
   <metadata-boolean
     v-else-if="metadata.type === 'Boolean'"
     :label="label"
     :metadata="metadata"
-    @update="emitUpdate"
+    @update:metadata="emitUpdate"
   />
 </template>
 
@@ -36,11 +36,11 @@ defineProps({
 
 const emitUpdate = (data: WithValue<MetadataPrimitive, true>) => {
   if (isValidMetadata(data)) {
-    emit("update", data);
+    emit("update:metadata", data);
   }
 };
 
 const emit = defineEmits<{
-  (event: "update", data: WithValue<MetadataPrimitive>): void;
+  (event: "update:metadata", data: WithValue<MetadataPrimitive>): void;
 }>();
 </script>

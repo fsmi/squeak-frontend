@@ -1,36 +1,50 @@
 <template>
-  <inline-edit
-    :label="$t(`metadata.label.${label}`)"
+  <div>
+    <inline-edit
+    v-if="!items"
+    :label="texts?.label"
     variant="outlined"
-    :model-value="data.value"
+    :model-value="metadata.value"
     type="number"
-    @update:model-value="
-      data.value = Number($event);
-      emit('update', data);
-    "
+    @update:model-value="metadata.value = Number($event); emit('update:metadata', metadata);"
   />
+  <v-combobox
+    v-else
+    :label="texts?.label"
+    :model-value="metadata.value"
+    hide-details
+    density="compact"
+    :items="items"
+    @update:model-value="metadata.value = Number($event); emit('update:metadata', metadata);"
+  />
+  <v-tooltip 
+    v-if="tooltip"
+    activator="parent"
+    :text="tooltip === 'description' ? texts?.desc : texts?.question" />
+  </div>
 </template>
 
 <script setup lang="ts">
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import { MetadataNumber, WithValue } from "~/utils/MetadataOperation";
 
-const props = defineProps({
-  metadata: {
-    type: Object as () => WithValue<MetadataNumber, true>,
-    required: true,
-  },
-  label: {
-    type: String,
-    default: undefined,
-    required: false,
-  },
+const { $i18n } = useNuxtApp();
+const props = defineProps<{
+  metadata: WithValue<MetadataNumber, true>;
+  label?: string;
+  items?: number[];
+  tooltip?: 'question' | 'description';
+}>();
+
+const texts = computed(() => {
+  return props.label ? {
+    label: $i18n.t(`metadata.label.${props.label}`),
+    question: $i18n.t(`metadata.question.${props.label}`),
+    desc: $i18n.t(`metadata.description.${props.label}`)
+  } : undefined
 });
-const data: Ref<typeof props.metadata> = ref({
-  type: props.metadata.type,
-  value: props.metadata.value ?? 0,
-});
+
 const emit = defineEmits<{
-  (event: "update", data: typeof props.metadata): void;
+  (event: "update:metadata", data: typeof props.metadata): void;
 }>();
 </script>

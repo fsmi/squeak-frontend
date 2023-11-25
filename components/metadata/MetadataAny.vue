@@ -2,37 +2,36 @@
   <metadata-list
     v-if="metadata.type === 'List'"
     :items="metadata"
-    :label="key"
-    @update="emit('update', $event)"
+    :label="label ?? key"
+    :labels="labels"
+    @update:metadata="emit('update:metadata', $event)"
   />
   <metadata-tuple
     v-else-if="metadata.type === 'Tuple'"
     :items="metadata"
-    :label="key"
-    @update="emit('update', $event)"
+    :label="label ?? key"
+    :labels="labels"
+    @update:metadata="emit('update:metadata', $event)"
   />
   <metadata-primitive
     v-else
     :metadata="metadata"
-    :label="key"
-    @update="emit('update', $event)"
+    :label="label ?? key"
+    @update:metadata="emit('update:metadata', $event)"
   />
 </template>
 
 <script setup lang="ts">
 import { InnerMetadata, Metadata, WithValue } from "~/utils/MetadataOperation";
 
-const props = defineProps({
-  metadata: {
-    type: Object as () =>
-      | WithValue<Metadata<true>>
-      | InnerMetadata<true, boolean>,
-    required: true,
-  },
-});
+const props = defineProps<{
+  metadata: WithValue<Metadata<true>> | InnerMetadata<true, boolean>;
+  label?: string;
+  labels?: string[];
+}>()
 const emit = defineEmits<{
   (
-    event: "update",
+    event: "update:metadata",
     data: WithValue<Metadata<true>> | InnerMetadata<true, boolean>,
   ): void;
 }>();

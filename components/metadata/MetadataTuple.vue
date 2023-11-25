@@ -2,11 +2,12 @@
   <v-row>
     <v-col v-for="(item, index) in items.value" :key="index">
       <metadata-any
+        :label="labels ? labels[index] : undefined"
         :metadata="item"
-        @update="
+        @update:metadata="
           {
             data.value[index] = $event as InnerMetadata<true>;
-            emit('update', data);
+            emit('update:metadata', data);
           }
         "
       />
@@ -18,22 +19,16 @@
 import clone from "nanoclone";
 import { InnerMetadata, MetadataTuple } from "~/utils/MetadataOperation";
 
-const props = defineProps({
-  items: {
-    type: Object as () => MetadataTuple<true>,
-    required: true,
-  },
-  label: {
-    type: String,
-    default: undefined,
-    required: false,
-  },
-});
+const props = defineProps<{
+  items: MetadataTuple<true>;
+  label?: string;
+  labels?: string[]; 
+}>()
 const data: Ref<typeof props.items> = ref({
   type: props.items.type,
   value: clone(props.items.value),
 });
 const emit = defineEmits<{
-  (event: "update", data: typeof props.items): void;
+  (event: "update:metadata", data: typeof props.items): void;
 }>();
 </script>

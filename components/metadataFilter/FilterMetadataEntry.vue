@@ -44,7 +44,7 @@
             !!filterOperation.metadata && filterOperation.operation.needsData
           "
           :metadata="filterOperation.metadata"
-          @update="
+          @update:metadata="
             (data) => {
               if (!!filterOperation.metadata && !!data.value) {
                 filterOperation.metadata.value =
@@ -74,7 +74,7 @@ const props = defineProps({
     type: Object as () => Metadata[],
     required: true,
   },
-  value: {
+  filter: {
     type: Object as () => FilterValue<Metadata<true>, true>,
     default: undefined,
     required: false,
@@ -82,17 +82,17 @@ const props = defineProps({
 });
 
 const emit = defineEmits<{
-  (event: "update", data: FilterValue<Metadata<true>>): void;
+  (event: "update:filter", data: FilterValue<Metadata<true>>): void;
 }>();
 const filterOperation: Ref<FilterValue<Metadata<true>, true>> = ref(
-  props.value ?? { operation: NoFilterOperation },
+  props.filter ?? { operation: NoFilterOperation },
 );
 const updateEvent = () => {
   if (
     isValidFilterValue(filterOperation.value) &&
     filterOperation.value.operation !== NoFilterOperation
   ) {
-    emit("update", filterOperation.value);
+    emit("update:filter", filterOperation.value);
   }
 };
 </script>
