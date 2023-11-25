@@ -1,37 +1,41 @@
 <template>
   <div>
     <v-switch
-    v-if="!checkbox"
-    :label="texts?.label"
-    variant="outlined"
-    :model-value="metadata.value"
-    @update:model-value="metadata.value = !!$event;emit('update:metadata', metadata);"
-  />
-  <v-checkbox
-    v-else
-    :label="texts?.label"
-    :model-value="metadata.value"
-    hide-details
-    density="compact"
-    @update:model-value="metadata.value = !!$event;emit('update:metadata', metadata);"
-  />
-  <v-tooltip 
-    v-if="tooltip"
-    activator="parent"
-    :text="tooltip === 'description' ? texts?.desc : texts?.question" />
+      v-if="!checkbox"
+      :label="texts?.label"
+      variant="outlined"
+      :model-value="metadata.value"
+      :rules="rules"
+      :validate-on="validateOn"
+      @update:model-value="metadata.value = !!$event;emit('update:metadata', metadata);"
+    />
+    <v-checkbox
+      v-else
+      :label="texts?.label"
+      :model-value="metadata.value"
+      hide-details
+      density="compact"
+      :rules="rules"
+      :validate-on="validateOn"
+      @update:model-value="metadata.value = !!$event;emit('update:metadata', metadata);"
+    />
+    <v-tooltip 
+      v-if="tooltip"
+      activator="parent"
+      :text="tooltip === 'description' ? texts?.desc : texts?.question"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { MetadataBool, WithValue } from "~/utils/MetadataOperation";
+import { CommonMetadataDiplay  } from "~/utils/MetadataForm";
 
 const { $i18n } = useNuxtApp()
 const props = defineProps<{
   metadata: WithValue<MetadataBool, true>;
-  label?: string;
   checkbox?: boolean;
-  tooltip?: 'question' | 'description';
-}>();
+} & Omit<CommonMetadataDiplay, 'labels'>>();
 
 const texts = computed(() => {
   return props.label ? {

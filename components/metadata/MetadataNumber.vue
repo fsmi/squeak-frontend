@@ -6,6 +6,8 @@
     variant="outlined"
     :model-value="metadata.value"
     type="number"
+    :rules="rules"
+    :validate-on="validateOn"
     @update:model-value="metadata.value = Number($event); emit('update:metadata', metadata);"
   />
   <v-combobox
@@ -15,6 +17,8 @@
     hide-details
     density="compact"
     :items="items"
+    :rules="rules"
+    :validate-on="validateOn"
     @update:model-value="metadata.value = Number($event); emit('update:metadata', metadata);"
   />
   <v-tooltip 
@@ -27,14 +31,12 @@
 <script setup lang="ts">
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import { MetadataNumber, WithValue } from "~/utils/MetadataOperation";
+import type { CommonMetadataDiplay } from "~/utils/MetadataForm";
 
 const { $i18n } = useNuxtApp();
 const props = defineProps<{
   metadata: WithValue<MetadataNumber, true>;
-  label?: string;
-  items?: number[];
-  tooltip?: 'question' | 'description';
-}>();
+} & Omit<CommonMetadataDiplay<number>, 'labels'>>();
 
 const texts = computed(() => {
   return props.label ? {

@@ -42,7 +42,7 @@
   </v-container>
 </template>
 <script setup lang="ts">
-import { MetadataFilter } from "#imports";
+import { ExplicitMetadataDisplay, MetadataFilter } from "#imports";
 import { DocumentType } from "~/model/generated/graphql";
 import { grades } from "~/utils/Grades";
 import { FilterOperation, Metadata } from "~/utils/MetadataOperation"
@@ -50,9 +50,8 @@ import { FilterOperation, Metadata } from "~/utils/MetadataOperation"
 const props = defineProps<{
   metadata: Metadata<true>[];
   filter: MetadataFilter;
-  data: {key: string, operation: FilterOperation, items?: (string | number)[]}[];
+  data: ExplicitMetadataDisplay[];
 }>();
-console.log(props.data);
 type MetadataByName = { [key: string]: Ref<Metadata<true>> }
 const metadataByName = computed(() =>
   props.metadata.reduce<MetadataByName>(

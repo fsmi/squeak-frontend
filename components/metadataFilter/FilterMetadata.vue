@@ -52,25 +52,6 @@ if (props.filters) {
     metadataFilters.addFilter(type as DocumentType, filter);
   }
 }
-
-const examFilters = {
-  [DocumentType.OralExam]: [
-    { key: 'exam_kind', operation: EqualFilterOperation, items: ['Bachelorprüfung', 'Masterprüfung'] },
-    { key: 'grade', operation: EqualFilterOperation, items: grades },
-    { key: 'participation', operation: EqualFilterOperation },
-    { key: 'degree', operation: EqualFilterOperation },
-    { key: 'course_list', operation: EqualFilterOperation }
-  ],
-  [DocumentType.OralReexam]: [
-    { key: 'exam_kind', operation: EqualFilterOperation, items: ['Bachelorprüfung', 'Masterprüfung'] },
-    { key: 'passed', operation: EqualFilterOperation },
-    { key: 'preparation', operation: EqualFilterOperation },
-    { key: 'degree', operation: EqualFilterOperation },
-    { key: 'course_list', operation: EqualFilterOperation }
-  ],
-  [DocumentType.WrittenExam]: [],
-  [DocumentType.WrittenMock]: []
-}
 </script>
 
 <script lang="ts">
