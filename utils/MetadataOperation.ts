@@ -111,72 +111,72 @@ export function removeValue(
 }
 
 export function withDefaultValue(
-  m: InnerMetadata<true, boolean>
+  m: InnerMetadata<true, boolean>,
 ): InnerMetadata<true, false> {
-  if (m.type === 'Boolean') {
+  if (m.type === "Boolean") {
     return {
       ...m,
-      
-      value: false
-    }
-  } else if (m.type === 'Float' || m.type === 'Int') {
+
+      value: false,
+    };
+  } else if (m.type === "Float" || m.type === "Int") {
     return {
       ...m,
-      value: 0
-    }
-  } else if (m.type === 'String') {
+      value: 0,
+    };
+  } else if (m.type === "String") {
     return {
       ...m,
-      value: ''
-    }
-  } else if (m.type === 'Date') {
+      value: "",
+    };
+  } else if (m.type === "Date") {
     return {
       ...m,
-      value: new Date()
-    }
-  } else if (m.type === 'List' || m.type === 'Tuple') {
+      value: new Date(),
+    };
+  } else if (m.type === "List" || m.type === "Tuple") {
     return {
       ...m,
-      value: m.value ? m.value.map((n) => withDefaultValue(n)) : []
-    }
+      value: m.value ? m.value.map((n) => withDefaultValue(n)) : [],
+    };
   }
   // never happens
-  throw Error()
+  throw Error();
 }
 
 export function withSuppliedValue(
   m: InnerMetadata<true, boolean>,
-  value: typeof m['value']
+  value: (typeof m)["value"],
 ): InnerMetadata<true, false> {
-  if (m.type === 'Boolean') {
+  if (m.type === "Boolean") {
     return {
       ...m,
-      
-      value: value as boolean
-    }
-  } else if (m.type === 'Float' || m.type === 'Int') {
+
+      value: value as boolean,
+    };
+  } else if (m.type === "Float" || m.type === "Int") {
     return {
       ...m,
-      value: value as number
-    }
-  } else if (m.type === 'String') {
+      value: value as number,
+    };
+  } else if (m.type === "String") {
     return {
       ...m,
-      value: value as string
-    }
-  } else if (m.type === 'Date') {
+      value: value as string,
+    };
+  } else if (m.type === "Date") {
     return {
       ...m,
-      value: value as Date
-    }
-  } else if (m.type === 'List' || m.type === 'Tuple') {
+      value: value as Date,
+    };
+  } else if (m.type === "List" || m.type === "Tuple") {
     return {
       ...m,
-      value: value as []
-    }
+      value: value as [],
+    };
   }
   // never happens
-  throw Error()
+  throw Error();
 }
 
 function metadataToInput(metadata: WithValue<Metadata>): MetadataInput {
@@ -292,7 +292,9 @@ export const LessEqualFilterOperation: FilterOperation = {
 };
 
 export function getMetadataOperations<M extends MetadataInfo>(metadata: M) {
-  return (metadata.supportsComparison ? ExtendedFilterOperation : NormalFilterOperation)
+  return metadata.supportsComparison
+    ? ExtendedFilterOperation
+    : NormalFilterOperation;
 }
 
 export const NormalFilterOperation = [

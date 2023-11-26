@@ -4,7 +4,6 @@
       <v-autocomplete
         v-if="!loading"
         ref="TagFilter"
-        id="searchbox"
         v-model="selectedTags"
         v-model:search="search"
         variant="outlined"
@@ -42,18 +41,22 @@
               Kein Eintrag <strong>{{ search }}</strong>
             </v-list-item-title>
           </v-list-item>
-          <v-list-item 
-            v-else 
-            v-for="val in suggestMetadataQuickFilter(search, metadatas) ?? []" 
+          <v-list-item
+            v-for="val in suggestMetadataQuickFilter(search, metadatas) ?? []"
+            v-else
             :key="val.display.value"
             @click="
-              handleMetadataQuickFilter(val); 
+              handleMetadataQuickFilter(val);
               // @ts-ignore
-              $refs.TagFilter.focus()
+              $refs.TagFilter.focus();
             "
           >
             <v-list-item-title v-if="val">
-              {{ val.display.desc.type === 'literal' ? val.display.desc.label : $t(val.display.desc.label) }}
+              {{
+                val.display.desc.type === "literal"
+                  ? val.display.desc.label
+                  : $t(val.display.desc.label)
+              }}
             </v-list-item-title>
             <v-list-item-subtitle v-if="val">
               {{ val.display.value }}
@@ -82,11 +85,7 @@
             <v-icon :icon="getIconForTag(item.raw.value)" />
             {{ item.raw.value.name }}
           </v-chip>
-          <v-chip
-            v-else
-            v-bind="props"
-            style="min-width: max-content"
-          >
+          <v-chip v-else v-bind="props" style="min-width: max-content">
             <v-icon :icon="mdiFilter" />
             {{ item.raw.str }}
           </v-chip>
@@ -183,7 +182,13 @@
 </template>
 
 <script setup lang="ts">
-import { mdiChevronDown, mdiDownload, mdiEyeOff, mdiFilter, mdiSeal } from "@mdi/js";
+import {
+  mdiChevronDown,
+  mdiDownload,
+  mdiEyeOff,
+  mdiFilter,
+  mdiSeal,
+} from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { Ref, computed, ref } from "vue";
 import { graphql } from "~/model/generated";
@@ -203,12 +208,15 @@ import {
 import {
   DocumentTypeToIcon,
   DocumentTypeToLocalizationId,
-PerDocument,
+  PerDocument,
 } from "~/utils/DocumentType";
 import { DocumentMetadataFilter } from "~/utils/MetadataFilter";
 import { Metadata } from "~/utils/MetadataOperation";
+import {
+  QuickFilterSuggestion,
+  suggestMetadataQuickFilter,
+} from "~/utils/MetadataQuickFilter";
 import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
-import { QuickFilterSuggestion, suggestMetadataQuickFilter } from "~/utils/MetadataQuickFilter";
 const { $useMetadata } = useNuxtApp();
 
 enum OtherFilters {
@@ -239,19 +247,17 @@ const TagQuery = graphql(`
 const emitFilterValues = () => {
   const result: DocumentFilter[] = [];
   const tags = selectedTags.value
-    .map((tag) => tag.type === 'tag' ? tag.value : undefined)
+    .map((tag) => (tag.type === "tag" ? tag.value : undefined))
     .filter((tag): tag is TagSearchOption => !!tag);
   const mqf = selectedTags.value
-    .map((tag) => tag.type === 'metadata' ? tag.value : undefined)
+    .map((tag) => (tag.type === "metadata" ? tag.value : undefined))
     .filter((tag): tag is FilterValue<Metadata> => !!tag)
     .map((filter) => filter.operation.toDocumentFilter(filter.metadata))
-    .filter((filter) => filter.state === 'Success')
+    .filter((filter) => filter.state === "Success")
     .map((filter) => filter.result as DocumentFilter);
   const lectureIds = [
     ...new Set(
-      tags
-        .filter((x) => x.type === SearchOptionType.Lecture)
-        .map((x) => x.id),
+      tags.filter((x) => x.type === SearchOptionType.Lecture).map((x) => x.id),
     ),
   ];
   if (lectureIds.length !== 0) {
@@ -259,9 +265,7 @@ const emitFilterValues = () => {
   }
   const examinerIds = [
     ...new Set(
-      tags
-        .filter((x) => x.type === SearchOptionType.Examiner)
-        .map((x) => x.id),
+      tags.filter((x) => x.type === SearchOptionType.Examiner).map((x) => x.id),
     ),
   ];
   if (examinerIds.length !== 0) {
@@ -288,7 +292,7 @@ const emitFilterValues = () => {
     }
   }
   if (mqf.length > 0) {
-    result.push(...mqf)
+    result.push(...mqf);
   }
   emit("filterOptions", result);
 };
@@ -319,24 +323,28 @@ const metadatas: ComputedRef<Partial<PerDocument<Metadata[]>>> = computed(
 );
 
 const { result, loading } = useQuery(TagQuery);
-const tags: ComputedRef<MetadataTagSearchOption[]> = computed(() => 
-  result.value ? getTagsFromData(result.value).map((t) => {
-    return {
-      type: 'tag',
-      value: t
-    }
-  }) : []
+const tags: ComputedRef<MetadataTagSearchOption[]> = computed(() =>
+  result.value
+    ? getTagsFromData(result.value).map((t) => {
+        return {
+          type: "tag",
+          value: t,
+        };
+      })
+    : [],
 );
 const selectedDocTypes: Ref<DocumentType[]> = ref([]);
 
-type MetadataTagSearchOption = {
-  type: 'tag'
-  value: TagSearchOption
-} | {
-  type: 'metadata'
-  str: string;
-  value: FilterValue<Metadata>
-}
+type MetadataTagSearchOption =
+  | {
+      type: "tag";
+      value: TagSearchOption;
+    }
+  | {
+      type: "metadata";
+      str: string;
+      value: FilterValue<Metadata>;
+    };
 const selectedTags: Ref<MetadataTagSearchOption[]> = ref([]);
 
 const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
@@ -369,22 +377,22 @@ const metadataToDocumentFilter: (
 };
 
 const handleMetadataQuickFilter = (
-  value: QuickFilterSuggestion | undefined
+  value: QuickFilterSuggestion | undefined,
 ) => {
   if (value) {
     if (value.data) {
       selectedTags.value.push({
-        type: 'metadata',
+        type: "metadata",
         str: value.display.value,
-        value: value.data
+        value: value.data,
       });
-      emitFilterValues()
-      search.value = ''
+      emitFilterValues();
+      search.value = "";
     } else {
-      search.value = value.display.value
+      search.value = value.display.value;
     }
   }
-}
+};
 </script>
 
 <script lang="ts">
