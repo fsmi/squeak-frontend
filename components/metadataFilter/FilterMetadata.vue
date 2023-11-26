@@ -13,13 +13,13 @@
     <v-card-item class="py-0">
       <ExplicitMetadataFilter
         :metadata="metadata[documentType]!!"
-        :filter="metadataFilters"
+        :filter="filter"
         :data="examFilters[documentType]"
       />
     </v-card-item>
   </v-card>
 
-  <AdvancedFilterMetadata :metadata="metadata" :filters="metadataFilters" />
+  <AdvancedFilterMetadata :metadata="metadata" :filters="filter" />
 </template>
 
 <script setup lang="ts">
@@ -35,21 +35,14 @@ import ExplicitMetadataFilter from "./ExplicitMetadataFilter.vue";
 
 const props = defineProps<{
   metadata: { [key in DocumentType]?: Metadata<true>[] };
-  filters?: DocumentMetadataFilter;
+  filter: MetadataFilter;
 }>();
 
 const emit = defineEmits<{
   (e: "update:metadata", filter: DocumentMetadataFilter): void;
 }>();
 
-const metadataFilters = new MetadataFilter();
-metadataFilters.attach((filters) => emit("update:metadata", filters));
-
-if (props.filters) {
-  for (let [type, filter] of Object.entries(props.filters)) {
-    metadataFilters.addFilter(type as DocumentType, filter);
-  }
-}
+props.filter.attach((filters) => emit("update:metadata", filters));
 </script>
 
 <script lang="ts">

@@ -4,7 +4,9 @@
       <v-autocomplete
         v-if="!loading"
         ref="TagFilter"
+        id="searchbox"
         v-model="selectedTags"
+        v-model:search="search"
         variant="outlined"
         :label="
           $t(
@@ -13,12 +15,14 @@
         "
         chips
         closable-chips
+        :hide-no-data="false"
+        hide-selected
         item-title="name"
         item-value="id"
         multiple
         :filter-keys="[
-          'raw.name',
-          'raw.aliases',
+          'raw.value.name',
+          'raw.value.aliases',
           'value.name',
           'value.aliases',
         ]"
@@ -28,27 +32,63 @@
         @update:model-value="
           (event) => {
             emitFilterValues();
-            //@ts-ignore
-            $refs.TagFilter.search = '';
+            search = '';
           }
         "
       >
+        <template #no-data>
+          <v-list-item v-if="!search.startsWith(':')">
+            <v-list-item-title>
+              Kein Eintrag <strong>{{ search }}</strong>
+            </v-list-item-title>
+          </v-list-item>
+          <v-list-item 
+            v-else 
+            v-for="val in suggestMetadataQuickFilter(search, metadatas) ?? []" 
+            :key="val.display.value"
+            @click="
+              handleMetadataQuickFilter(val); 
+              // @ts-ignore
+              $refs.TagFilter.focus()
+            "
+          >
+            <v-list-item-title v-if="val">
+              {{ val.display.desc.type === 'literal' ? val.display.desc.label : $t(val.display.desc.label) }}
+            </v-list-item-title>
+            <v-list-item-subtitle v-if="val">
+              {{ val.display.value }}
+            </v-list-item-subtitle>
+            <v-list-item-title v-else>
+              Kein QuickFilter <strong>{{ search }}</strong>
+            </v-list-item-title>
+          </v-list-item>
+        </template>
         <template #item="{ props, item }">
           <v-list-item
+            v-if="item.raw.type === 'tag'"
             v-bind="props"
-            :prepend-icon="getIconForTag(item.raw)"
-            :title="item.raw.name"
-            :subtitle="item.raw.aliases?.join(', ')"
+            :prepend-icon="getIconForTag(item.raw.value)"
+            :title="item.raw.value.name"
+            :subtitle="item.raw.value.aliases?.join(', ')"
           />
         </template>
         <template #chip="{ props, item }">
           <v-chip
+            v-if="item.raw.type === 'tag'"
             v-bind="props"
-            :color="getColorForTag(item.raw)"
+            :color="getColorForTag(item.raw.value)"
             style="min-width: max-content"
           >
-            <v-icon :icon="getIconForTag(item.raw)" />
-            {{ item.raw.name }}
+            <v-icon :icon="getIconForTag(item.raw.value)" />
+            {{ item.raw.value.name }}
+          </v-chip>
+          <v-chip
+            v-else
+            v-bind="props"
+            style="min-width: max-content"
+          >
+            <v-icon :icon="mdiFilter" />
+            {{ item.raw.str }}
           </v-chip>
         </template>
       </v-autocomplete>
@@ -132,12 +172,8 @@
           </v-expansion-panel-title>
           <v-expansion-panel-text v-if="selectedDocTypes.length > 0">
             <FilterMetadata
-              :filters="selectedMetadataFilter"
+              :filter="metadataFilter"
               :metadata="selectedDocTypeMetadata"
-              @update:metadata="
-                selectedMetadataFilter = $event;
-                emitFilterValues();
-              "
             />
           </v-expansion-panel-text>
         </v-expansion-panel>
@@ -147,7 +183,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiChevronDown, mdiDownload, mdiEyeOff, mdiSeal } from "@mdi/js";
+import { mdiChevronDown, mdiDownload, mdiEyeOff, mdiFilter, mdiSeal } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { Ref, computed, ref } from "vue";
 import { graphql } from "~/model/generated";
@@ -167,10 +203,12 @@ import {
 import {
   DocumentTypeToIcon,
   DocumentTypeToLocalizationId,
+PerDocument,
 } from "~/utils/DocumentType";
 import { DocumentMetadataFilter } from "~/utils/MetadataFilter";
 import { Metadata } from "~/utils/MetadataOperation";
 import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
+import { QuickFilterSuggestion, suggestMetadataQuickFilter } from "~/utils/MetadataQuickFilter";
 const { $useMetadata } = useNuxtApp();
 
 enum OtherFilters {
@@ -178,6 +216,7 @@ enum OtherFilters {
   OnlyExcellent = "OnlyExcellent",
   ShowHidden = "ShowHidden",
 }
+const search = ref("");
 //TODO The typing should be derived from gql when the backend names are updated
 const emit = defineEmits<{
   (e: "filterOptions", filter: DocumentFilter[]): void;
@@ -199,9 +238,18 @@ const TagQuery = graphql(`
 `);
 const emitFilterValues = () => {
   const result: DocumentFilter[] = [];
+  const tags = selectedTags.value
+    .map((tag) => tag.type === 'tag' ? tag.value : undefined)
+    .filter((tag): tag is TagSearchOption => !!tag);
+  const mqf = selectedTags.value
+    .map((tag) => tag.type === 'metadata' ? tag.value : undefined)
+    .filter((tag): tag is FilterValue<Metadata> => !!tag)
+    .map((filter) => filter.operation.toDocumentFilter(filter.metadata))
+    .filter((filter) => filter.state === 'Success')
+    .map((filter) => filter.result as DocumentFilter);
   const lectureIds = [
     ...new Set(
-      selectedTags.value
+      tags
         .filter((x) => x.type === SearchOptionType.Lecture)
         .map((x) => x.id),
     ),
@@ -211,7 +259,7 @@ const emitFilterValues = () => {
   }
   const examinerIds = [
     ...new Set(
-      selectedTags.value
+      tags
         .filter((x) => x.type === SearchOptionType.Examiner)
         .map((x) => x.id),
     ),
@@ -239,32 +287,27 @@ const emitFilterValues = () => {
       result.push(...metadataFilter);
     }
   }
+  if (mqf.length > 0) {
+    result.push(...mqf)
+  }
   emit("filterOptions", result);
 };
 
-const { result, loading } = useQuery(TagQuery);
-const tags = computed(() =>
-  result.value ? getTagsFromData(result.value) : [],
-);
-const selectedDocTypes: Ref<DocumentType[]> = ref([]);
-const selectedTags: Ref<TagSearchOption[]> = ref([]);
-
-const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
-
-const selectedMetadataFilter = ref<DocumentMetadataFilter | undefined>(
-  undefined,
-);
 const metadataQueries = Object.values(DocumentType).map((documentType) => {
   return {
     documentType,
     ...$useMetadata.get(documentType),
   };
 });
-const metadatas: ComputedRef<{ [key in DocumentType]?: Metadata }> = computed(
+const metadataFilter = new MetadataFilter();
+metadataFilter.attach((filters) => {
+  selectedMetadataFilter.value = filters;
+  emitFilterValues();
+});
+const metadatas: ComputedRef<Partial<PerDocument<Metadata[]>>> = computed(
   () => {
     return metadataQueries.reduce(
       (acc, { documentType, metadata, loading }) => {
-        console.log(documentType, loading);
         return {
           ...acc,
           [documentType]: metadata.effect.run(),
@@ -274,6 +317,34 @@ const metadatas: ComputedRef<{ [key in DocumentType]?: Metadata }> = computed(
     );
   },
 );
+
+const { result, loading } = useQuery(TagQuery);
+const tags: ComputedRef<MetadataTagSearchOption[]> = computed(() => 
+  result.value ? getTagsFromData(result.value).map((t) => {
+    return {
+      type: 'tag',
+      value: t
+    }
+  }) : []
+);
+const selectedDocTypes: Ref<DocumentType[]> = ref([]);
+
+type MetadataTagSearchOption = {
+  type: 'tag'
+  value: TagSearchOption
+} | {
+  type: 'metadata'
+  str: string;
+  value: FilterValue<Metadata>
+}
+const selectedTags: Ref<MetadataTagSearchOption[]> = ref([]);
+
+const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
+
+const selectedMetadataFilter = ref<DocumentMetadataFilter | undefined>(
+  undefined,
+);
+
 const selectedDocTypeMetadata = computed(() =>
   selectedDocTypes.value.reduce((acc, documentType) => {
     return {
@@ -282,7 +353,6 @@ const selectedDocTypeMetadata = computed(() =>
     };
   }, {}),
 );
-watch(selectedDocTypeMetadata, (value) => console.log("metad", value));
 
 const metadataToDocumentFilter: (
   metadata: DocumentMetadataFilter,
@@ -297,6 +367,24 @@ const metadataToDocumentFilter: (
       .map((result) => result.result as DocumentFilter);
   });
 };
+
+const handleMetadataQuickFilter = (
+  value: QuickFilterSuggestion | undefined
+) => {
+  if (value) {
+    if (value.data) {
+      selectedTags.value.push({
+        type: 'metadata',
+        str: value.display.value,
+        value: value.data
+      });
+      emitFilterValues()
+      search.value = ''
+    } else {
+      search.value = value.display.value
+    }
+  }
+}
 </script>
 
 <script lang="ts">
