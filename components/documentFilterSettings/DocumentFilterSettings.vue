@@ -42,16 +42,20 @@
             </v-list-item-title>
           </v-list-item>
           <v-list-item
-            v-for="val in suggestMetadataQuickFilter(search, metadatas) ?? []"
+            v-for="val in metadataQuickFilter(search, {
+              data: { metadata: metadatas },
+              prefix: ':',
+              separator: ':',
+            }) ?? []"
             v-else
-            :key="val.display.value"
+            :key="val.display.filter"
             @click="
               handleMetadataQuickFilter(val);
               // @ts-ignore
               $refs.TagFilter.focus();
             "
           >
-            <v-list-item-title v-if="val">
+            <v-list-item-title v-if="val && val.display.desc">
               {{
                 val.display.desc.type === "literal"
                   ? val.display.desc.label
@@ -59,7 +63,7 @@
               }}
             </v-list-item-title>
             <v-list-item-subtitle v-if="val">
-              {{ val.display.value }}
+              {{ val.display.filter }}
             </v-list-item-subtitle>
             <v-list-item-title v-else>
               Kein QuickFilter <strong>{{ search }}</strong>
@@ -212,10 +216,7 @@ import {
 } from "~/utils/DocumentType";
 import { DocumentMetadataFilter } from "~/utils/MetadataFilter";
 import { Metadata } from "~/utils/MetadataOperation";
-import {
-  QuickFilterSuggestion,
-  suggestMetadataQuickFilter,
-} from "~/utils/MetadataQuickFilter";
+import { metadataQuickFilter } from "~/utils/MetadataQuickFilter";
 import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
 const { $useMetadata } = useNuxtApp();
 
@@ -377,19 +378,19 @@ const metadataToDocumentFilter: (
 };
 
 const handleMetadataQuickFilter = (
-  value: QuickFilterSuggestion | undefined,
+  value: QFSuggestion<FilterValue<Metadata>> | undefined,
 ) => {
   if (value) {
-    if (value.data) {
+    if (value.state === "complete") {
       selectedTags.value.push({
         type: "metadata",
-        str: value.display.value,
+        str: value.display.filter,
         value: value.data,
       });
       emitFilterValues();
       search.value = "";
     } else {
-      search.value = value.display.value;
+      search.value = value.display.filter;
     }
   }
 };
