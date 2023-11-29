@@ -13,11 +13,8 @@ export type QFDisplay = {
 
 export type QFItemResult<O> = (
   | {
-      state: "incomplete";
-    }
-  | {
-      state: "complete";
-      data: O;
+      state: "complete" | "fulfilled" | "incomplete";
+      data?: O;
     }
 ) &
   QFDisplay;
@@ -40,12 +37,13 @@ export type QuickFilterStage<W, O, M> = (
 export function toQFResult<W, M>(
   key: string,
   desc: QFDisplay["desc"],
-  completed: () => boolean,
+  completed: () =>QFItemResult<M>['state'],
   data: () => M,
 ): QFItemResult<M> & { key: string } {
-  if (completed()) {
+  const complete = completed();
+  if (complete !== 'incomplete') {
     return {
-      state: 'complete',
+      state: complete,
       data: data(),
       key,
       desc,
@@ -105,14 +103,29 @@ export class QFStageResult<W, M> {
         if (o.state === "incomplete") {
           return {
             state: o.state,
-            display,
+            display: {
+              filter: world.prefix + o.key + world.separator,
+              desc: o.desc,
+            },
+          };
+        } else if (o.state === 'complete') {
+          return {
+            state: o.state,
+            data: o.data,
+            display: {
+              filter: world.prefix + o.key + world.separator,
+              desc: o.desc,
+            }
           };
         } else {
           return {
             state: o.state,
             data: o.data,
-            display,
-          };
+            display: {
+              filter: world.prefix + o.key.replace(RegExp(`${world.separator}*$`), ''),
+              desc: o.desc,
+            }
+          }
         }
       });
     };
@@ -128,11 +141,11 @@ export class QFStageResult<W, M> {
       if (result.length === 1) {
         const { remainder: filter, process: proc } = next(remainder, world);
         const element = result[0];
-        if (element.state !== "incomplete") {
+        if (element.state !== "incomplete" && element.data !== undefined) {
           return {
             remainder: filter,
             process: () =>
-              proc(element.data).map((o) => {
+              proc(element.data!!).map((o) => {
                 return {
                   ...o,
                   key: element.key + world.separator + o.key,
@@ -143,13 +156,13 @@ export class QFStageResult<W, M> {
       }
       return {
         remainder: "",
-        process: () =>
-          result.map(({ key }) => {
+        process: () => result.map(({ key, state, desc }) => {
             return {
-              state: "incomplete",
-              key: key,
-            };
-          }),
+                key,
+                state,
+                desc
+            }
+        })
       };
     };
     return new QFStageResult(qf);

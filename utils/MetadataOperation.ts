@@ -67,6 +67,7 @@ export function isValidFilterValue<M extends BaseMetadata<unknown, string>>(
 ): f is FilterValue<M> {
   return !!f.metadata;
 }
+export type MetadataPrimitiveInfo = MetadataPrimitive & MetadataInfo;
 
 export type Result<Success, Error> =
   | {

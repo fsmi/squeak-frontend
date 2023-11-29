@@ -381,7 +381,7 @@ const handleMetadataQuickFilter = (
   value: QFSuggestion<FilterValue<Metadata>> | undefined,
 ) => {
   if (value) {
-    if (value.state === "complete") {
+    if (value.state === "fulfilled" && value.data) {
       selectedTags.value.push({
         type: "metadata",
         str: value.display.filter,
