@@ -4,6 +4,7 @@
       <v-btn
         v-if="$hasPermission(Permission.DeleteData)"
         :icon="mdiDelete"
+        variant="text"
         @click="deleteConfirmLecture"
       />
       <v-btn
@@ -11,6 +12,7 @@
           !examinerData.validated && $hasPermission(Permission.ValidateData)
         "
         :icon="mdiAccountCheck"
+        variant="text"
         @click="validateConfirmExaminer"
       />
     </td>

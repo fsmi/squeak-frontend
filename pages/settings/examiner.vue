@@ -12,6 +12,7 @@
             <v-btn
               v-if="Permission.CreateData"
               :icon="mdiPlaylistPlus"
+              variant="text"
               @click="() => (isAdding = !isAdding)"
             />
           </th>

@@ -1,5 +1,10 @@
 <template>
-  <lecture-comment-box :documents="documents" />
+  <lecture-comment-box 
+    :documents="documents" 
+  />
+  <v-list>
+
+  </v-list>
   <v-table>
     <thead>
       <tr>
@@ -26,7 +31,7 @@
       <tr
         v-for="(item, index) in documents"
         :key="item.id"
-        :class="{ 'public-doc': !item.public }"
+        :class="{ 'public-doc': !item.public, 'selected-doc': $useCart.hasDocument(item.id) }"
       >
         <td>
           <input
@@ -53,14 +58,14 @@
               <v-btn
                 v-if="!$useCart.hasDocument(item.id)"
                 :icon="mdiCart"
-                variant="flat"
+                variant="text"
                 rounded="pill"
                 @click="() => addToCart(item.id)"
               />
               <v-btn
                 v-else
                 :icon="mdiCartRemove"
-                variant="flat"
+                variant="text"
                 rounded="pill"
                 @click="() => removeFromCart(item.id)"
               />
@@ -73,7 +78,7 @@
               v-if="item.file && item.downloadable"
               :icon="mdiDownload"
               :href="item.file"
-              variant="flat"
+              variant="text"
               rounded="pill"
               target="_blank"
             />
@@ -214,5 +219,10 @@ const documents = computed(() => result.value?.documents.results || []);
 
 .public-doc:hover {
   background-color: #faf2cc !important;
+}
+
+/* TODO: Resolve to same color as list-item variant tonal */
+.selected-doc {
+  background-color: #e4e4e4 !important;
 }
 </style>

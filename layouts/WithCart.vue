@@ -8,7 +8,7 @@
         >
           <v-container class="ma-0 pa-0" fluid>
             <v-row
-              v-if="mobile && $hasPermission(Permission.PrintDocuments)"
+              v-if="mobile && $hasPermission(Permission.PrintDocuments) && $transactions.getValue.value.length > 0"
               class="ma-0 pa-0"
             >
               <v-col class="mb-4 pa-0">
@@ -28,7 +28,7 @@
 
       <v-col class="d-none d-md-inline" sm="12" md="4">
         <v-container class="ma-0 pa-0" fluid>
-          <v-row class="ma-0 pa-0">
+          <v-row class="ma-0 pa-0" v-if="$transactions.getValue.value.length > 0">
             <v-col class="mb-4 pa-0">
               <TransactionOverview />
             </v-col>
