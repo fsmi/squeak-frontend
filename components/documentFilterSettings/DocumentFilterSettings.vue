@@ -38,7 +38,8 @@
         <template #no-data>
           <v-list-item v-if="!search.startsWith(':')">
             <v-list-item-title>
-              Kein Eintrag <strong>{{ search }}</strong>
+              {{ $t("documentSelection.documentFilterSettings.nodata") }}
+              <strong>{{ search }}</strong>
             </v-list-item-title>
           </v-list-item>
           <v-list-item
@@ -66,7 +67,8 @@
               {{ val.display.filter }}
             </v-list-item-subtitle>
             <v-list-item-title v-else>
-              Kein QuickFilter <strong>{{ search }}</strong>
+              {{ $t("documentSelection.documentFilterSettings.noquickfilter") }}
+              <strong>{{ search }}</strong>
             </v-list-item-title>
           </v-list-item>
         </template>

@@ -11,13 +11,10 @@ export type QFDisplay = {
   };
 };
 
-export type QFItemResult<O> = (
-  | {
-      state: "complete" | "fulfilled" | "incomplete";
-      data?: O;
-    }
-) &
-  QFDisplay;
+export type QFItemResult<O> = {
+  state: "complete" | "fulfilled" | "incomplete";
+  data?: O;
+} & QFDisplay;
 
 export type QFSuggestion<O> = QFItemResult<O> & {
   display: {
@@ -34,14 +31,14 @@ export type QuickFilterStage<W, O, M> = (
   process: (previous: O) => (QFItemResult<M> & { key: string })[];
 };
 
-export function toQFResult<W, M>(
+export function toQFResult<M>(
   key: string,
   desc: QFDisplay["desc"],
-  completed: () =>QFItemResult<M>['state'],
+  completed: () => QFItemResult<M>["state"],
   data: () => M,
 ): QFItemResult<M> & { key: string } {
   const complete = completed();
-  if (complete !== 'incomplete') {
+  if (complete !== "incomplete") {
     return {
       state: complete,
       data: data(),
@@ -60,7 +57,7 @@ export function filterQF(source: string, value: string): boolean {
   return !value || source.toLowerCase().includes(value.toLowerCase());
 }
 
-export type QFStageGenerator<W, O, M> = {
+export type QFStageGenerator<O, M> = {
   generate: (
     process: (
       filterValue: string,
@@ -74,7 +71,7 @@ export type QFStageGenerator<W, O, M> = {
 export function startStage<W, O, M>(
   filter: string,
   world: QuickFilterData<W>,
-): QFStageGenerator<W, O, M> {
+): QFStageGenerator<O, M> {
   const [filterValue, ...remainder] = filter.split(world.separator);
   return {
     generate: (process) => {
@@ -94,12 +91,8 @@ export class QFStageResult<W, M> {
       const stripped = input.startsWith(world.prefix)
         ? input.substring(world.prefix.length)
         : input;
-      const { remainder, process } = this.stage(stripped, world);
+      const { process } = this.stage(stripped, world);
       return process().map((o) => {
-        const display = {
-          filter: world.prefix + o.key + world.separator,
-          desc: o.desc,
-        };
         if (o.state === "incomplete") {
           return {
             state: o.state,
@@ -108,24 +101,26 @@ export class QFStageResult<W, M> {
               desc: o.desc,
             },
           };
-        } else if (o.state === 'complete') {
+        } else if (o.state === "complete") {
           return {
             state: o.state,
             data: o.data,
             display: {
               filter: world.prefix + o.key + world.separator,
               desc: o.desc,
-            }
+            },
           };
         } else {
           return {
             state: o.state,
             data: o.data,
             display: {
-              filter: world.prefix + o.key.replace(RegExp(`${world.separator}*$`), ''),
+              filter:
+                world.prefix +
+                o.key.replace(RegExp(`${world.separator}*$`), ""),
               desc: o.desc,
-            }
-          }
+            },
+          };
         }
       });
     };
@@ -141,11 +136,12 @@ export class QFStageResult<W, M> {
       if (result.length === 1) {
         const { remainder: filter, process: proc } = next(remainder, world);
         const element = result[0];
-        if (element.state !== "incomplete" && element.data !== undefined) {
+        const data = element.data;
+        if (element.state !== "incomplete" && data !== undefined) {
           return {
             remainder: filter,
             process: () =>
-              proc(element.data!!).map((o) => {
+              proc(data).map((o) => {
                 return {
                   ...o,
                   key: element.key + world.separator + o.key,
@@ -156,13 +152,14 @@ export class QFStageResult<W, M> {
       }
       return {
         remainder: "",
-        process: () => result.map(({ key, state, desc }) => {
+        process: () =>
+          result.map(({ key, state, desc }) => {
             return {
-                key,
-                state,
-                desc
-            }
-        })
+              key,
+              state,
+              desc,
+            };
+          }),
       };
     };
     return new QFStageResult(qf);

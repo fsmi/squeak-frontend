@@ -34,11 +34,11 @@ const DocumentQuickFilterMapping: PerDocument<string> = {
   [DocumentType.OralReexam]: "r",
 };
 
-const documentQuickFilterStage: QuickFilterStage<{}, void, DocumentType> = (
+const documentQuickFilterStage: QuickFilterStage<object, void, DocumentType> = (
   filter,
   world,
 ) => {
-  return startStage<{}, void, DocumentType>(filter, world).generate(
+  return startStage<object, void, DocumentType>(filter, world).generate(
     (filterValue) => {
       return () =>
         Object.entries(DocumentQuickFilterMapping)
@@ -47,7 +47,7 @@ const documentQuickFilterStage: QuickFilterStage<{}, void, DocumentType> = (
             toQFResult(
               k,
               { type: "literal", label: d },
-              () => k === filterValue ? 'complete' : 'incomplete',
+              () => (k === filterValue ? "complete" : "incomplete"),
               () => d as DocumentType,
             ),
           );
@@ -74,7 +74,7 @@ const metadataQuickFilterStage: QuickFilterStage<
           toQFResult(
             mdata.key,
             { type: "translate", label: `metadata.label.${mdata.key}` },
-            () => mdata.key === filterValue ? 'complete' : 'incomplete',
+            () => (mdata.key === filterValue ? "complete" : "incomplete"),
             () => mdata,
           ),
         );
@@ -82,12 +82,12 @@ const metadataQuickFilterStage: QuickFilterStage<
 };
 
 const metadataOperationQuickFilterStage: QuickFilterStage<
-  {},
+  object,
   MetadataPrimitiveInfo,
   { metadata: MetadataPrimitiveInfo; operation: FilterOperation }
 > = (filter, world) => {
   return startStage<
-    {},
+    object,
     MetadataPrimitiveInfo,
     { metadata: MetadataPrimitiveInfo; operation: FilterOperation }
   >(filter, world).generate((filterValue) => {
@@ -99,11 +99,11 @@ const metadataOperationQuickFilterStage: QuickFilterStage<
             op.display,
             { type: "literal", label: op.display },
             () => {
-                if (!op.needsData) {
-                    return "fulfilled"
-                } else {
-                    return filterValue === op.display ? 'complete' : 'incomplete'
-                }
+              if (!op.needsData) {
+                return "fulfilled";
+              } else {
+                return filterValue === op.display ? "complete" : "incomplete";
+              }
             },
             () => {
               return { metadata, operation: op };
@@ -114,28 +114,34 @@ const metadataOperationQuickFilterStage: QuickFilterStage<
 };
 
 const supplyFilterValueQuickFilterStage: QuickFilterStage<
-    {},
+  object,
+  { metadata: MetadataPrimitiveInfo; operation: FilterOperation },
+  FilterValue<MetadataPrimitiveInfo>
+> = (filter, world) => {
+  return startStage<
+    object,
     { metadata: MetadataPrimitiveInfo; operation: FilterOperation },
     FilterValue<MetadataPrimitiveInfo>
-> = (filter, world) => {
-    return startStage<
-        {},
-        { metadata: MetadataPrimitiveInfo; operation: FilterOperation },
-        FilterValue<MetadataPrimitiveInfo>
-    >(filter, world).generate((filterValue) => {
-        return ({metadata, operation}) => {
-            return [toQFResult(
-                operation.needsData ? filterValue : '',
-                { type: "literal", label: filterValue },
-                () => 'fulfilled',
-                () => { return {
-                    operation,
-                    metadata: (operation.needsData ? withSuppliedValue(metadata, filterValue) : metadata) as WithValue<MetadataPrimitiveInfo>
-                }}
-            )]
-        }
-    })
-}
+  >(filter, world).generate((filterValue) => {
+    return ({ metadata, operation }) => {
+      return [
+        toQFResult(
+          operation.needsData ? filterValue : "",
+          { type: "literal", label: filterValue },
+          () => "fulfilled",
+          () => {
+            return {
+              operation,
+              metadata: (operation.needsData
+                ? withSuppliedValue(metadata, filterValue)
+                : metadata) as WithValue<MetadataPrimitiveInfo>,
+            };
+          },
+        ),
+      ];
+    };
+  });
+};
 
 export const metadataQuickFilter = new QFStageResult(documentQuickFilterStage)
   .add(metadataQuickFilterStage)
