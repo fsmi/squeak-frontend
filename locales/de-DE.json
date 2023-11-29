@@ -235,7 +235,8 @@
     "logoutBtn": "Abmelden",
     "preorderLink": "Vorauswahl",
     "protocolReturnLink": "Protokollrückgabe",
-    "title": "Klausurenverkauf"
+    "title": "Klausurenverkauf",
+    "administration": "Administration"
   },
   "orders": {
     "deleteOrderDialog": {
@@ -273,7 +274,8 @@
       "publicCommentLabel": "Öffentlicher Kommentar",
       "ratingLabel": "Bewertung",
       "semesterLabel": "Semester",
-      "uploadUpdatedToastMessage": "Upload {uploadTag} gespeichert"
+      "uploadUpdatedToastMessage": "Upload {uploadTag} gespeichert",
+      "protocolSearchPlaceHolder": "Fakultäten, Vorlesungen und Prüfende suchen"
     },
     "stateChange": {
       "acceptAndDontPublish": "Akzeptieren und nicht veröffentlichen",

@@ -25,7 +25,22 @@
       >
         {{ $t("navbar.protocolReturnLink") }}
       </v-btn>
-      <v-btn :icon="mdiCog" :to="localePath('/settings')" />
+      <v-btn>
+        {{ $t("navbar.administration") }}
+        <v-menu activator="parent">
+          <v-list>
+            <v-list-item :to="localePath('/settings/examiner')">
+              {{ $t("settings.examinerPageLink") }}
+            </v-list-item>
+            <v-list-item :to="localePath('/settings/lectures')">
+              {{ $t("settings.lecturePageLink") }}
+            </v-list-item>
+            <v-list-item :to="localePath('/settings/protocols')">
+              {{ $t("settings.protocolAdministrationLink") }}
+            </v-list-item>
+          </v-list>
+        </v-menu>
+      </v-btn>
       <v-btn
         v-if="!actor?.user"
         :to="localePath('/login')"
@@ -82,6 +97,7 @@
       </v-list-item>
       <v-list-item
         :append-icon="mdiFileUploadOutline"
+        :to="localePath('/return-deposit')"
         @click="
           navigateTo(localePath('/return-deposit'));
           closeDrawer();
@@ -89,13 +105,36 @@
       >
         {{ $t("navbar.protocolReturnLink") }}
       </v-list-item>
-      <v-list-item
-        :append-icon="mdiCog"
+      <v-list-group>
+        <template #activator="{ props }">
+          <v-list-item
+            v-bind="props"
+          >
+            {{ $t("navbar.administration") }}
+          </v-list-item>
+        </template>
+        <v-list-item 
+          @click="
+            navigateTo(localePath('/settings/examiner'));
+            closeDrawer();
+          ">
+          {{ $t("settings.examinerPageLink") }}
+        </v-list-item>
+        <v-list-item 
         @click="
-          navigateTo(localePath('/settings'));
-          closeDrawer();
-        "
-      />
+            navigateTo(localePath('/settings/lectures'));
+            closeDrawer();
+          ">
+          {{ $t("settings.lecturePageLink") }}
+        </v-list-item>
+        <v-list-item 
+        @click="
+            navigateTo(localePath('/settings/protocols'));
+            closeDrawer();
+          ">
+          {{ $t("settings.protocolAdministrationLink") }}
+        </v-list-item>
+      </v-list-group>
       <v-btn
         v-if="!actor?.user"
         variant="tonal"
@@ -128,7 +167,6 @@ import { navigateTo, useNuxtApp } from "#app";
 import {
   mdiBookmarkOutline,
   mdiClose,
-  mdiCog,
   mdiFileDocumentOutline,
   mdiFileUploadOutline,
   mdiLogin,
