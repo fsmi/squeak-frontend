@@ -125,8 +125,8 @@
       "participation": "Indicate whether attending the course was beneficial for you.",
       "passed": "Please specify whether you passed the exam.",
       "preparation": "Please describe how you prepared for the exam.",
-      "recommendation_examiner": "Indicate whether you would recommend the examiner.",
       "recommendation": "Indicate whether you would recommend the course.",
+      "recommendation_examiner": "Indicate whether you would recommend the examiner.",
       "result_appropriate": "Please state whether you find the exam result appropriate."
     },
     "label": {
@@ -144,8 +144,8 @@
       "participation": "Course Attendance",
       "passed": "Passed",
       "preparation": "Exam Preparation",
-      "recommendation_examiner": "Examiner Recommendation",
       "recommendation": "Course Recommendation",
+      "recommendation_examiner": "Examiner Recommendation",
       "result_appropriate": "Result Appropriateness"
     },
     "question": {
@@ -163,8 +163,8 @@
       "participation": "Was attending the course worthwhile for you?",
       "passed": "Did you pass the exam?",
       "preparation": "How long and how did you prepare for the exam, alone or with others?",
-      "recommendation_examiner": "Can you recommend an exam with your examiner to others?",
       "recommendation": "Can you recommend the course to others?",
+      "recommendation_examiner": "Can you recommend an exam with your examiner to others?",
       "result_appropriate": "Do you consider the result as appropriate?"
     }
   },

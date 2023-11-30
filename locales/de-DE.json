@@ -125,8 +125,8 @@
       "participation": "Gib bitte an ,ob die Teilnahme an der Veranstaltung für dich nützlich war.",
       "passed": "Gib bitte an, ob du bestanden hast.",
       "preparation": "Gib bitte an, wie du dich auf die Prüfung vorbereitet hast.",
-      "recommendation_examiner": "Gib bitte an, ob du die prüfende Person weiterempfehlen kannst.",
       "recommendation": "Gib bitte an, ob du die Veranstaltung empfehlen kannst.",
+      "recommendation_examiner": "Gib bitte an, ob du die prüfende Person weiterempfehlen kannst.",
       "result_appropriate": "Gib bitte an, ob du das Ergebnis der Prüfung angemessen findest."
     },
     "label": {
@@ -144,8 +144,8 @@
       "participation": "Veranstaltungsbesuch",
       "passed": "Bestanden",
       "preparation": "Prüfungsvorbereitung",
-      "recommendation_examiner": "Prüfungsempfehlung",
       "recommendation": "Veranstaltungsempfehlung",
+      "recommendation_examiner": "Prüfungsempfehlung",
       "result_appropriate": "Ergebnis angemessen"
     },
     "question": {
@@ -163,8 +163,8 @@
       "participation": "Hat sich der Besuch der Veranstaltung für dich gelohnt?",
       "passed": "Hast du bestanden?",
       "preparation": "Wie lange und wie hast du dich alleine oder mit anderen auf die Prüfung vorbereitet?",
-      "recommendation_examiner": "Kannst du eine Prüfung bei deiner prüfenden Person anderen empfehlen?",
       "recommendation": "Kannst du die Veranstaltung weiterempfehlen?",
+      "recommendation_examiner": "Kannst du eine Prüfung bei deiner prüfenden Person anderen empfehlen?",
       "result_appropriate": "Empfindest du das Ergebnis als angemessen?"
     }
   },
