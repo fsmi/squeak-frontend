@@ -60,9 +60,9 @@
       "documentFilterComboboxPlaceholder": "Prüfungen oder Prüfer suchen",
       "downloadableDocumentsLabel": "Nur Herunterladbare",
       "hiddenDocumentsLabel": "Versteckte",
-      "ratingExcellentLabel": "Nur Gute",
       "nodata": "Kein Eintrag:",
-      "noquickfilter": "Kein Filter:"
+      "noquickfilter": "Kein Filter:",
+      "ratingExcellentLabel": "Nur Gute"
     },
     "documentTable": {
       "commentBoxTitle": "Hinweise zu den angezeigten Vorlesungen:",

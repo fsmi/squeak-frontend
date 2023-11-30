@@ -60,9 +60,9 @@
       "documentFilterComboboxPlaceholder": "Search lectures and examiners",
       "downloadableDocumentsLabel": "Downloadable only",
       "hiddenDocumentsLabel": "Hidden",
-      "ratingExcellentLabel": "Excellent only",
       "nodata": "No Entry:",
-      "noquickfilter": "No Filter:"
+      "noquickfilter": "No Filter:",
+      "ratingExcellentLabel": "Excellent only"
     },
     "documentTable": {
       "commentBoxTitle": "Notes on the lectures displayed:",

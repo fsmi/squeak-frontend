@@ -17,6 +17,7 @@
       :label="texts?.label"
       :model-value="data.value"
       hide-details
+      variant="outlined"
       density="compact"
       :rules="rules"
       :validate-on="validateOn"

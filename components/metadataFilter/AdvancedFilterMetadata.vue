@@ -19,7 +19,7 @@
               <v-btn
                 :icon="mdiDelete"
                 variant="text"
-                @click.capture="
+                @click.stop="
                   () => {
                     filters.removeFilter(
                       type as DocumentType,
