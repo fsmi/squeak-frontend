@@ -230,13 +230,13 @@
     }
   },
   "navbar": {
+    "administration": "Administration",
     "examSelectionLink": "Prüfungsauswahl",
     "loginBtn": "Anmelden",
     "logoutBtn": "Abmelden",
     "preorderLink": "Vorauswahl",
     "protocolReturnLink": "Protokollrückgabe",
-    "title": "Klausurenverkauf",
-    "administration": "Administration"
+    "title": "Klausurenverkauf"
   },
   "orders": {
     "deleteOrderDialog": {
@@ -271,11 +271,11 @@
       "internalCommentLabel": "Interner Kommentar",
       "lecturesLabel": "Vorlesung(en)",
       "pageCountLabel": "Seiten",
+      "protocolSearchPlaceHolder": "Fakultäten, Vorlesungen und Prüfende suchen",
       "publicCommentLabel": "Öffentlicher Kommentar",
       "ratingLabel": "Bewertung",
       "semesterLabel": "Semester",
-      "uploadUpdatedToastMessage": "Upload {uploadTag} gespeichert",
-      "protocolSearchPlaceHolder": "Fakultäten, Vorlesungen und Prüfende suchen"
+      "uploadUpdatedToastMessage": "Upload {uploadTag} gespeichert"
     },
     "stateChange": {
       "acceptAndDontPublish": "Akzeptieren und nicht veröffentlichen",

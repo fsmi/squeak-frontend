@@ -142,11 +142,11 @@
         <LectureLine
           v-for="lecture in items"
           :key="lecture.id"
+          mobile
           :lecture-data="lecture"
           :faculties="faculties"
           @update:lecture-data="updateLecture"
           @delete:lecture="deleteLecture"
-          mobile
         />
       </v-expansion-panels>
     </template>

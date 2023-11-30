@@ -230,13 +230,13 @@
     }
   },
   "navbar": {
+    "administration": "Administration",
     "examSelectionLink": "Exam selection",
     "loginBtn": "Sign in",
     "logoutBtn": "Sign out",
     "preorderLink": "Pre-orders",
     "protocolReturnLink": "Return protocol",
-    "title": "Exam Shop",
-    "administration": "Administration"
+    "title": "Exam Shop"
   },
   "orders": {
     "deleteOrderDialog": {
@@ -271,6 +271,7 @@
       "internalCommentLabel": "Internal comment",
       "lecturesLabel": "Lecture(s)",
       "pageCountLabel": "Page count",
+      "protocolSearchPlaceHolder": "Search institutes, lectures and examiners",
       "publicCommentLabel": "Public comment",
       "ratingLabel": "Rating",
       "semesterLabel": "Semester",

@@ -35,8 +35,8 @@
         <td>
           <v-btn
             :icon="mdiPlus"
-            @click="() => addExaminer(newExaminerData)"
             variant="text"
+            @click="() => addExaminer(newExaminerData)"
           />
         </td>
         <td>
@@ -147,8 +147,8 @@
         </v-expansion-panel>
         <ExaminerLine
           v-for="examiner in items"
-          mobile
           :key="examiner.id"
+          mobile
           :examiner-data="examiner"
           @update:examiner-data="updateExaminer"
           @delete:examiner="deleteExaminer"
