@@ -107,31 +107,32 @@
       </v-list-item>
       <v-list-group>
         <template #activator="{ props }">
-          <v-list-item
-            v-bind="props"
-          >
+          <v-list-item v-bind="props">
             {{ $t("navbar.administration") }}
           </v-list-item>
         </template>
-        <v-list-item 
+        <v-list-item
           @click="
             navigateTo(localePath('/settings/examiner'));
             closeDrawer();
-          ">
+          "
+        >
           {{ $t("settings.examinerPageLink") }}
         </v-list-item>
-        <v-list-item 
-        @click="
+        <v-list-item
+          @click="
             navigateTo(localePath('/settings/lectures'));
             closeDrawer();
-          ">
+          "
+        >
           {{ $t("settings.lecturePageLink") }}
         </v-list-item>
-        <v-list-item 
-        @click="
+        <v-list-item
+          @click="
             navigateTo(localePath('/settings/protocols'));
             closeDrawer();
-          ">
+          "
+        >
           {{ $t("settings.protocolAdministrationLink") }}
         </v-list-item>
       </v-list-group>
@@ -173,7 +174,6 @@ import {
   mdiLogout,
   mdiMenu,
 } from "@mdi/js";
-import { Permission } from "~/model/generated/graphql";
 
 const { $auth } = useNuxtApp();
 const { logout, actor } = $auth;

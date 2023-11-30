@@ -52,17 +52,22 @@
         &centerdot; {{ examinerData.institute }}
       </span>
       <template #actions="{ expanded }">
-        <v-btn 
+        <v-btn
           variant="text"
-          @click="() => {
-            if (!examinerData.validated && $hasPermission(Permission.ValidateData)) {
-              validateConfirmExaminer()
-            }
-          }"
           :icon="
             examinerData.validated
               ? mdiCheckboxMarkedCircleOutline
               : mdiCloseCircleOutline
+          "
+          @click="
+            () => {
+              if (
+                !examinerData.validated &&
+                $hasPermission(Permission.ValidateData)
+              ) {
+                validateConfirmExaminer();
+              }
+            }
           "
         />
         <v-btn
@@ -107,7 +112,7 @@
             :model-value="examinerData.institute"
             variant="filled"
             density="default"
-            @update:model-value="saveExaminer({ institute: $event})"
+            @update:model-value="saveExaminer({ institute: $event })"
           />
         </v-row>
       </v-container>
@@ -147,8 +152,8 @@ const props = defineProps({
   },
   mobile: {
     type: Boolean,
-    required: false
-  }
+    required: false,
+  },
 });
 const { $toast, $dialog } = useNuxtApp();
 const { t } = useI18n();

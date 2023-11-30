@@ -4,148 +4,153 @@
     :label="$t('settings.examiners.filterLabel')"
     clearable
   />
-    <Table :items="filteredExaminers">
-      <template #header>
-        <th>
-            <v-btn
-              v-if="Permission.CreateData"
-              :icon="mdiPlaylistPlus"
-              variant="text"
-              @click="() => (isAdding = !isAdding)"
-            />
-          </th>
-          <th>
-            {{ $t("settings.examiners.examinerTable.verifiedColumnLabel") }}
-          </th>
-          <th>
-            {{ $t("settings.examiners.examinerTable.displayNameColumnLabel") }}
-          </th>
-          <th>
-            {{ $t("settings.examiners.examinerTable.lastNameColumnLabel") }}
-          </th>
-          <th>
-            {{ $t("settings.examiners.examinerTable.firstNameColumnLabel") }}
-          </th>
-          <th>
-            {{ $t("settings.examiners.examinerTable.instituteColumnLabel") }}
-          </th>
-      </template>
-      <template #items>
-        <tr v-if="isAdding">
-          <td>
-            <v-btn
-              :icon="mdiPlus"
-              @click="() => addExaminer(newExaminerData)"
-            />
-          </td>
-          <td>
-            <v-checkbox
-              v-model="newExaminerData.validated"
-              hide-details
-              density="compact"
-            />
-          </td>
-          <td />
-          <td>
-            <v-text-field
-              v-model="newExaminerData.data.name"
-              hide-details
-              density="compact"
-            />
-          </td>
-          <td>
-            <v-text-field
-              v-model="newExaminerData.data.prename"
-              hide-details
-              density="compact"
-            />
-          </td>
-          <td>
-            <v-text-field
-              v-model="newExaminerData.data.institute"
-              hide-details
-              density="compact"
-            />
-          </td>
-        </tr>
+  <Table :items="filteredExaminers">
+    <template #header>
+      <th>
+        <v-btn
+          v-if="Permission.CreateData"
+          :icon="mdiPlaylistPlus"
+          variant="text"
+          @click="() => (isAdding = !isAdding)"
+        />
+      </th>
+      <th>
+        {{ $t("settings.examiners.examinerTable.verifiedColumnLabel") }}
+      </th>
+      <th>
+        {{ $t("settings.examiners.examinerTable.displayNameColumnLabel") }}
+      </th>
+      <th>
+        {{ $t("settings.examiners.examinerTable.lastNameColumnLabel") }}
+      </th>
+      <th>
+        {{ $t("settings.examiners.examinerTable.firstNameColumnLabel") }}
+      </th>
+      <th>
+        {{ $t("settings.examiners.examinerTable.instituteColumnLabel") }}
+      </th>
+    </template>
+    <template #items>
+      <tr v-if="isAdding">
+        <td>
+          <v-btn :icon="mdiPlus" @click="() => addExaminer(newExaminerData)" />
+        </td>
+        <td>
+          <v-checkbox
+            v-model="newExaminerData.validated"
+            hide-details
+            density="compact"
+          />
+        </td>
+        <td />
+        <td>
+          <v-text-field
+            v-model="newExaminerData.data.name"
+            hide-details
+            density="compact"
+          />
+        </td>
+        <td>
+          <v-text-field
+            v-model="newExaminerData.data.prename"
+            hide-details
+            density="compact"
+          />
+        </td>
+        <td>
+          <v-text-field
+            v-model="newExaminerData.data.institute"
+            hide-details
+            density="compact"
+          />
+        </td>
+      </tr>
+      <ExaminerLine
+        v-for="examiner in filteredExaminers"
+        :key="examiner.id"
+        :examiner-data="examiner"
+        @update:examiner-data="updateExaminer"
+        @delete:examiner="deleteExaminer"
+      />
+    </template>
+    <template #mobile="{ items }">
+      <v-expansion-panels>
+        <v-expansion-panel class="mb-4">
+          <v-expansion-panel-title>
+            {{ $t("settings.examiners.createExaminerLabel") }}
+            <template #actions="{ expanded }">
+              <v-btn
+                :icon="mdiPlus"
+                variant="text"
+                @click="() => addExaminer(newExaminerData)"
+              />
+              <v-btn
+                class="animate"
+                :icon="mdiChevronDown"
+                :class="expanded ? 'rotate' : ''"
+                variant="text"
+              />
+            </template>
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
+            <v-container>
+              <v-row>
+                <v-text-field
+                  v-model="newExaminerData.data.name"
+                  :label="
+                    $t('settings.examiners.examinerTable.lastNameColumnLabel')
+                  "
+                  item-value="id"
+                  item-title="displayName"
+                  variant="filled"
+                  density="default"
+                  hide-details
+                />
+              </v-row>
+              <v-row>
+                <v-text-field
+                  v-model="newExaminerData.data.prename"
+                  :label="
+                    $t('settings.examiners.examinerTable.firstNameColumnLabel')
+                  "
+                  variant="filled"
+                  density="default"
+                  hide-details
+                />
+              </v-row>
+              <v-row>
+                <v-text-field
+                  v-model="newExaminerData.data.institute"
+                  :label="
+                    $t('settings.examiners.examinerTable.instituteColumnLabel')
+                  "
+                  variant="filled"
+                  density="default"
+                  hide-details
+                />
+              </v-row>
+              <v-row>
+                <v-checkbox
+                  v-model="newExaminerData.validated"
+                  :label="
+                    $t('settings.examiners.examinerTable.verifiedColumnLabel')
+                  "
+                  hide-details
+                />
+              </v-row>
+            </v-container>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
         <ExaminerLine
-          v-for="examiner in filteredExaminers"
+          v-for="examiner in items"
+          mobile
           :key="examiner.id"
           :examiner-data="examiner"
           @update:examiner-data="updateExaminer"
           @delete:examiner="deleteExaminer"
         />
-      </template>
-      <template #mobile="{ items }">
-        <v-expansion-panels>
-          <v-expansion-panel class="mb-4">
-            <v-expansion-panel-title>
-              {{ $t('settings.examiners.createExaminerLabel') }}
-              <template #actions="{ expanded }">
-                <v-btn
-                  :icon="mdiPlus"
-                  variant="text"
-                  @click="() => addExaminer(newExaminerData)"
-                />
-                <v-btn
-                  class="animate"
-                  :icon="mdiChevronDown"
-                  :class="expanded ? 'rotate' : ''"
-                  variant="text"
-                />
-              </template>
-            </v-expansion-panel-title>
-            <v-expansion-panel-text>
-              <v-container>
-                <v-row>
-                  <v-text-field
-                    :label="$t('settings.examiners.examinerTable.lastNameColumnLabel')"
-                    v-model="newExaminerData.data.name"
-                    item-value="id"
-                    item-title="displayName"
-                    variant="filled"
-                    density="default"
-                    hide-details
-                  />
-                </v-row>
-                <v-row>
-                  <v-text-field
-                    :label="$t('settings.examiners.examinerTable.firstNameColumnLabel')"
-                    v-model="newExaminerData.data.prename"
-                    variant="filled"
-                    density="default"
-                    hide-details
-                  />
-                </v-row>
-                <v-row>
-                  <v-text-field
-                    :label="$t('settings.examiners.examinerTable.instituteColumnLabel')"
-                    v-model="newExaminerData.data.institute"
-                    variant="filled"
-                    density="default"
-                    hide-details
-                  />
-                </v-row>
-                <v-row>
-                  <v-checkbox
-                    v-model="newExaminerData.validated"
-                    :label="$t('settings.examiners.examinerTable.verifiedColumnLabel')"
-                    hide-details
-                  />
-                </v-row>
-              </v-container>
-            </v-expansion-panel-text>
-          </v-expansion-panel>
-          <ExaminerLine
-            v-for="examiner in items"
-            :key="examiner.id"
-            :examiner-data="examiner"
-            @update:examiner-data="updateExaminer"
-            @delete:examiner="deleteExaminer"
-            mobile
-          />
-        </v-expansion-panels>
-      </template>
+      </v-expansion-panels>
+    </template>
   </Table>
 </template>
 
@@ -156,7 +161,6 @@ import { computed, ref } from "vue";
 import ExaminerLine from "~/components/examinerOverview/examinerLine.vue";
 import { graphql } from "~/model/generated";
 import { Examiner, Permission } from "~/model/generated/graphql";
-import InlineEdit from "~/components/core/inlineEdit.vue";
 
 const { $toast } = useNuxtApp();
 const examinerFilter = ref<string>("");

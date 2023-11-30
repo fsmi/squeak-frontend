@@ -1,7 +1,5 @@
 <template>
-  <lecture-comment-box 
-    :documents="documents" 
-  />
+  <lecture-comment-box :documents="documents" />
   <v-table>
     <thead>
       <tr>
@@ -28,7 +26,10 @@
       <tr
         v-for="(item, index) in documents"
         :key="item.id"
-        :class="{ 'public-doc': !item.public, 'selected-doc': $useCart.hasDocument(item.id) }"
+        :class="{
+          'public-doc': !item.public,
+          'selected-doc': $useCart.hasDocument(item.id),
+        }"
       >
         <td>
           <input

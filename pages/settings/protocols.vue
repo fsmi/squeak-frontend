@@ -15,7 +15,11 @@
         item-title="name"
         item-value="id"
         multiple
-        :filter-keys="['raw.data.name', 'raw.data.aliases', 'raw.data.displayName']"
+        :filter-keys="[
+          'raw.data.name',
+          'raw.data.aliases',
+          'raw.data.displayName',
+        ]"
         return-object
         :items="items"
         :menu-props="{ closeOnContentClick: true }"
@@ -59,30 +63,25 @@
             <v-icon :icon="mdiOfficeBuilding" />
             {{ item.raw.data.displayName }}
           </v-chip>
-          
         </template>
       </v-autocomplete>
-      <v-sheet
-        rounded
-        elevation="1"
-        class="pa-4 mt-0 mb-4"
-      >
+      <v-sheet rounded elevation="1" class="pa-4 mt-0 mb-4">
         <v-chip-group
-        v-model="selectedUploadStates"
-        multiple
-        filter
-        selected-class="text-primary"
-        class="d-inline"
-      >
-        <v-chip
-          v-for="uploadState in Object.values(UploadState)"
-          :key="uploadState"
-          hide-details
-          :text="$t(UploadStateToLocalizationId[uploadState])"
-          :prepend-icon="UploadStateToIcon[uploadState]"
-          :value="uploadState"
-        />
-      </v-chip-group>
+          v-model="selectedUploadStates"
+          multiple
+          filter
+          selected-class="text-primary"
+          class="d-inline"
+        >
+          <v-chip
+            v-for="uploadState in Object.values(UploadState)"
+            :key="uploadState"
+            hide-details
+            :text="$t(UploadStateToLocalizationId[uploadState])"
+            :prepend-icon="UploadStateToIcon[uploadState]"
+            :value="uploadState"
+          />
+        </v-chip-group>
       </v-sheet>
     </div>
     <v-expansion-panels>
@@ -163,34 +162,46 @@ const lectureTags = computed(() =>
 );
 const faculties = computed(() => basicData.value?.faculties ?? []);
 
-type ProtocolSearch = {
-  type: 'tag',
-  data: TagSearchOption,
-} | {
-  type: 'faculty',
-  data: Faculty
-};
+type ProtocolSearch =
+  | {
+      type: "tag";
+      data: TagSearchOption;
+    }
+  | {
+      type: "faculty";
+      data: Faculty;
+    };
 
 // filter refs
 const selectedUploadStates: Ref<UploadState[]> = useState(() => []);
 const selectedItems: Ref<ProtocolSearch[]> = useState(() => []);
-const selectedTags: Ref<TagSearchOption[]> = computed(() => 
-  selectedItems.value.filter((search) => search.type === 'tag').map(({data}) => data as TagSearchOption)
+const selectedTags: Ref<TagSearchOption[]> = computed(() =>
+  selectedItems.value
+    .filter((search) => search.type === "tag")
+    .map(({ data }) => data as TagSearchOption),
 );
-const selectedFaculties: ComputedRef<Faculty[]> = computed(() => 
-  selectedItems.value.filter((search) => search.type === 'faculty').map(({data}) => data as Faculty)
+const selectedFaculties: ComputedRef<Faculty[]> = computed(() =>
+  selectedItems.value
+    .filter((search) => search.type === "faculty")
+    .map(({ data }) => data as Faculty),
 );
 
 const items: ComputedRef<ProtocolSearch[]> = computed(() => {
   return [
-    ...faculties.value.map((i) => { return { type: 'faculty', data: i } as ProtocolSearch }),
-    ...lectureTags.value.map((i) => { return { type: 'tag', data: i } as ProtocolSearch }), 
-    ...examinerTags.value.map((i) => { return { type: 'tag', data: i } as ProtocolSearch }), 
-  ]
-})
+    ...faculties.value.map((i) => {
+      return { type: "faculty", data: i } as ProtocolSearch;
+    }),
+    ...lectureTags.value.map((i) => {
+      return { type: "tag", data: i } as ProtocolSearch;
+    }),
+    ...examinerTags.value.map((i) => {
+      return { type: "tag", data: i } as ProtocolSearch;
+    }),
+  ];
+});
 
-console.log(items)
-watch(items, (value) => console.log(value))
+console.log(items);
+watch(items, (value) => console.log(value));
 // builds filter from filter refs
 const filters = computed<UploadFilter[]>(() => {
   const result: UploadFilter[] = [];

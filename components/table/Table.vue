@@ -1,15 +1,15 @@
 <template>
-    <v-table v-if="!mobile">
+  <v-table v-if="!mobile">
     <thead>
       <tr>
         <slot name="header" />
       </tr>
     </thead>
     <tbody>
-      <slot name="items" :items="items"/>
+      <slot name="items" :items="items" />
     </tbody>
   </v-table>
-  <v-list density="compact" v-else>
+  <v-list v-else density="compact">
     <ClientOnly>
       <slot name="mobile" :items="items" />
     </ClientOnly>
@@ -17,11 +17,11 @@
 </template>
 
 <script lang="ts" setup generic="T extends object">
-import { useDisplay } from 'vuetify';
+import { useDisplay } from "vuetify";
 
 const { mobile } = useDisplay();
 
 defineProps<{
-  items: T[]
+  items: T[];
 }>();
 </script>

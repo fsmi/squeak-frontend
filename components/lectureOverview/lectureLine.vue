@@ -53,19 +53,28 @@
   </tr>
   <v-expansion-panel v-else>
     <v-expansion-panel-title>
-      {{ lectureData.displayName }} &centerdot; {{ faculties.filter((fac) => fac.id === lectureData.faculty.id)[0].displayName }}
+      {{ lectureData.displayName }} &centerdot;
+      {{
+        faculties.filter((fac) => fac.id === lectureData.faculty.id)[0]
+          .displayName
+      }}
       <template #actions="{ expanded }">
-        <v-btn 
+        <v-btn
           variant="text"
-          @click="() => {
-            if (!lectureData.validated && $hasPermission(Permission.ValidateData)) {
-              validateConfirmLecture()
-            }
-          }"
           :icon="
             lectureData.validated
               ? mdiCheckboxMarkedCircleOutline
               : mdiCloseCircleOutline
+          "
+          @click="
+            () => {
+              if (
+                !lectureData.validated &&
+                $hasPermission(Permission.ValidateData)
+              ) {
+                validateConfirmLecture();
+              }
+            }
           "
         />
         <v-btn
@@ -166,8 +175,8 @@ const props = defineProps({
   },
   mobile: {
     type: Boolean,
-    required: false
-  }
+    required: false,
+  },
 });
 const { $toast, $dialog } = useNuxtApp();
 const { t } = useI18n();
