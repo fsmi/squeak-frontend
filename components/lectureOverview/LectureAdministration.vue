@@ -1,0 +1,215 @@
+<template>
+  <v-text-field
+    v-model="lectureFilter"
+    :label="$t('settings.lectures.filterLabel')"
+    clearable
+  />
+  <Table :items="filteredLectures">
+    <template #header>
+      <th>
+        <v-btn
+          v-if="Permission.CreateData"
+          :icon="mdiPlaylistPlus"
+          variant="text"
+          @click="() => (isAdding = !isAdding)"
+        />
+      </th>
+      <th>
+        {{ $t("settings.lectures.lectureTable.verifiedColumnLabel") }}
+      </th>
+      <th>
+        {{ $t("settings.lectures.lectureTable.displayNameColumnLabel") }}
+      </th>
+      <th>{{ $t("settings.lectures.lectureTable.facultyColumnLabel") }}</th>
+      <th>{{ $t("settings.lectures.lectureTable.commentColumnLabel") }}</th>
+      <th>{{ $t("settings.lectures.lectureTable.aliasesColumnLabel") }}</th>
+    </template>
+    <template #items="{ items }">
+      <tr v-if="isAdding">
+        <td>
+          <v-btn :icon="mdiPlus" @click="addLecture" variant="text"/>
+        </td>
+        <td>
+          <v-checkbox
+            v-model="newLectureData.validated"
+            hide-details
+            density="compact"
+          />
+        </td>
+        <td>
+          <v-text-field
+            v-model="newLectureData.data.name"
+            hide-details
+            density="compact"
+          />
+        </td>
+        <td>
+          <v-select
+            v-model="newLectureData.data.facultyId"
+            density="compact"
+            hide-details
+            single-line
+            :items="faculties"
+            item-value="id"
+            item-title="displayName"
+          />
+        </td>
+        <td>
+          <v-text-field
+            v-model="newLectureData.data.comment"
+            hide-details
+            density="compact"
+          />
+        </td>
+        <td />
+      </tr>
+      <LectureLine
+        v-for="lecture in items"
+        :key="lecture.id"
+        :lecture-data="lecture"
+        :faculties="faculties"
+        @update:lecture-data="updateLecture"
+        @delete:lecture="deleteLecture"
+      />
+    </template>
+    <template #mobile="{ items }">
+      <v-expansion-panels>
+        <LectureLine
+          v-for="lecture in items"
+          :key="lecture.id"
+          :lecture-data="lecture"
+          :faculties="faculties"
+          @update:lecture-data="updateLecture"
+          @delete:lecture="deleteLecture"
+          mobile
+        />
+      </v-expansion-panels>
+    </template>
+  </Table>
+</template>
+
+<script setup lang="ts">
+import { useNuxtApp } from "#app";
+import { mdiPlaylistPlus, mdiPlus } from "@mdi/js";
+import { useMutation, useQuery } from "@vue/apollo-composable";
+import { computed, ref } from "vue";
+import LectureLine from "~/components/lectureOverview/lectureLine.vue";
+import { graphql } from "~/model/generated";
+import { Lecture, Permission } from "~/model/generated/graphql";
+
+definePageMeta({
+  access: [Permission.UpdateData],
+});
+const { $toast } = useNuxtApp();
+const lectureFilter = ref<string>("");
+const { result } = useQuery(
+graphql(`
+  query lectures {
+    lectures(validated: null) {
+      displayName
+      id
+      aliases
+      comment
+      faculty {
+        id
+      }
+      validated
+    }
+    faculties {
+      displayName
+      id
+    }
+  }
+`),
+);
+
+const addLecture = () => {
+if (!newLectureData.value.data.facultyId) {
+  $toast.error("Gib eine Fakultät an");
+  return;
+}
+if (!newLectureData.value.data.name) {
+  $toast.error("Gib einen Namen an");
+  return;
+}
+mutate(newLectureData.value);
+};
+
+const { mutate, onDone } = useMutation(
+graphql(`
+  mutation createLecture($data: LectureInput!, $validated: Boolean!) {
+    createLecture(data: $data, validated: $validated) {
+      __typename
+      ... on Lecture {
+        displayName
+        id
+        aliases
+        comment
+        faculty {
+          id
+        }
+        validated
+      }
+      ... on Error {
+        errorCode
+        msg
+      }
+    }
+  }
+`),
+);
+onDone((result) => {
+useCatchError(result, (data) => {
+  const resultData = data.createLecture;
+
+  if (resultData.__typename === "Lecture") {
+    lectures.value.push(resultData);
+    newLectureData.value = JSON.parse(JSON.stringify(defaultLectureDate));
+    $toast.success('Vorlesung "' + resultData.displayName + '" hinzugefügt');
+  } else {
+    $toast.error(resultData.errorCode + " - " + resultData.msg);
+  }
+});
+});
+const isAdding = ref<boolean>(false);
+const defaultLectureDate = {
+data: {
+  comment: "",
+  facultyId: "",
+  name: "",
+},
+validated: false,
+};
+const newLectureData = ref<{
+data: {
+  comment: string;
+  facultyId: string;
+  name: string;
+};
+validated: boolean;
+}>(JSON.parse(JSON.stringify(defaultLectureDate)));
+const lectures = computed(() => result.value?.lectures ?? []);
+const faculties = computed(() => result.value?.faculties ?? []);
+const filteredLectures = computed(
+() =>
+  lectures.value.filter((le) =>
+    `${le.displayName}, ${le.comment}, ${le.aliases.join(", ")}, ${
+      faculties.value.find((fac) => fac.id == le.faculty.id)?.displayName ??
+      ""
+    }`
+      .toLowerCase()
+      .includes(lectureFilter.value.toLowerCase()),
+  ) || [],
+);
+const updateLecture = (lecture: Lecture) => {
+lectures.value[lectures.value.map((le) => le.id).indexOf(lecture.id)] =
+  lecture;
+};
+const deleteLecture = (lectureId: string) => {
+if (!result.value) return;
+result.value.lectures = lectures.value.filter(
+  (lecture) => lecture.id != lectureId,
+);
+lectures.value.map((lecture) => lecture.id).indexOf(lectureId);
+};
+</script>

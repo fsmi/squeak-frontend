@@ -1,5 +1,5 @@
 <template>
-  <tr>
+  <tr v-if="!mobile">
     <td>
       <v-btn
         v-if="$hasPermission(Permission.DeleteData)"
@@ -51,6 +51,81 @@
       />
     </td>
   </tr>
+  <v-expansion-panel v-else>
+    <v-expansion-panel-title>
+      {{ lectureData.displayName }} &centerdot; {{ faculties.filter((fac) => fac.id === lectureData.faculty.id)[0].displayName }}
+      <template #actions="{ expanded }">
+        <v-btn 
+          variant="text"
+          @click="() => {
+            if (!lectureData.validated && $hasPermission(Permission.ValidateData)) {
+              validateConfirmLecture()
+            }
+          }"
+          :icon="
+            lectureData.validated
+              ? mdiCheckboxMarkedCircleOutline
+              : mdiCloseCircleOutline
+          "
+        />
+        <v-btn
+          v-if="$hasPermission(Permission.DeleteData)"
+          :icon="mdiDelete"
+          variant="text"
+          @click="deleteConfirmLecture"
+        />
+        <v-btn
+          class="animate"
+          :icon="mdiChevronDown"
+          :class="expanded ? 'rotate' : ''"
+          variant="text"
+        />
+      </template>
+    </v-expansion-panel-title>
+    <v-expansion-panel-text>
+      <v-container>
+        <v-row>
+          <inline-edit
+            :label="$t('settings.lectures.lectureTable.displayNameColumnLabel')"
+            :model-value="lectureData.displayName"
+            variant="filled"
+            density="default"
+            @update:model-value="(value) => saveLecture({ name: value })"
+          />
+        </v-row>
+        <v-row>
+          <inline-select
+            :label="$t('settings.lectures.lectureTable.facultyColumnLabel')"
+            :model-value="lectureData.faculty.id"
+            :items="faculties"
+            item-value="id"
+            item-title="displayName"
+            variant="filled"
+            density="default"
+            @update:model-value="(value) => saveLecture({ facultyId: value })"
+          />
+        </v-row>
+        <v-row>
+          <inline-edit
+            :label="$t('settings.lectures.lectureTable.commentColumnLabel')"
+            :model-value="lectureData.comment"
+            variant="filled"
+            density="default"
+            @update:model-value="(value) => saveLecture({ comment: { value } })"
+          />
+        </v-row>
+        <v-row>
+          <inline-combobox
+            :label="$t('settings.lectures.lectureTable.aliasesColumnLabel')"
+            :model-value="lectureData.aliases"
+            variant="filled"
+            density="default"
+            @update:model-value="saveAliases"
+          />
+        </v-row>
+      </v-container>
+    </v-expansion-panel-text>
+  </v-expansion-panel>
 </template>
 
 <script setup lang="ts">
@@ -58,6 +133,7 @@ import { useNuxtApp } from "#app";
 import {
   mdiCalendarCheck,
   mdiCheckboxMarkedCircleOutline,
+  mdiChevronDown,
   mdiCloseCircleOutline,
   mdiDelete,
 } from "@mdi/js";
@@ -88,6 +164,10 @@ const props = defineProps({
     type: Object as () => { id: string; displayName: string }[],
     required: true,
   },
+  mobile: {
+    type: Boolean,
+    required: false
+  }
 });
 const { $toast, $dialog } = useNuxtApp();
 const { t } = useI18n();

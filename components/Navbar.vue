@@ -173,6 +173,7 @@ import {
   mdiLogout,
   mdiMenu,
 } from "@mdi/js";
+import { Permission } from "~/model/generated/graphql";
 
 const { $auth } = useNuxtApp();
 const { logout, actor } = $auth;

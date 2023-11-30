@@ -2,9 +2,6 @@
   <lecture-comment-box 
     :documents="documents" 
   />
-  <v-list>
-
-  </v-list>
   <v-table>
     <thead>
       <tr>
