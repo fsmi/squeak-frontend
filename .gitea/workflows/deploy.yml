@@ -39,12 +39,12 @@ jobs:
         run: |
           echo "building for ${{ inputs.env }}"
           yarn install --frozen-lockfile
-          [[ "${{ inputs.env }}" = "prod" ]] && yarn gql:prod
-          [[ "${{ inputs.env }}" = "test" ]] && yarn gql
+          [[ ${{github.ref}} == "refs/heads/release" ]] && yarn gql:prod
+          [[ ${{github.ref}} == "refs/heads/master" ]] && yarn gql
       - name: Build static html
         run: |
-          [[ "${{ inputs.env }}" = "prod" ]] && yarn generate:prod
-          [[ "${{ inputs.env }}" = "test" ]] && yarn generate
+          [[ ${{github.ref}} == "refs/heads/release" ]] && yarn generate:prod
+          [[ ${{github.ref}} == "refs/heads/master" ]] && yarn generate
 
       - name: Prepare deployment
         run: |
