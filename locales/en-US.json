@@ -293,6 +293,7 @@
   "settings": {
     "examinerPageLink": "Examiners",
     "examiners": {
+      "createExaminerLabel": "Add new examiner",
       "deleteExaminerDialog": {
         "abort": "Abort",
         "confirm": "Delete",
@@ -317,6 +318,7 @@
     },
     "lecturePageLink": "Lectures",
     "lectures": {
+      "createLectureLabel": "Add new lecture",
       "deleteLectureDialog": {
         "abort": "Abort",
         "confirm": "Delete",

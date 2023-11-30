@@ -294,6 +294,7 @@
   "settings": {
     "examinerPageLink": "Prüfer",
     "examiners": {
+      "createExaminerLabel": "Neuer Prüfer hinzufügen",
       "deleteExaminerDialog": {
         "abort": "Abbrechen",
         "confirm": "Löschen",
@@ -318,6 +319,7 @@
     },
     "lecturePageLink": "Vorlesungen",
     "lectures": {
+      "createLectureLabel": "Neue Vorlesung hinzufügen",
       "deleteLectureDialog": {
         "abort": "Abbrechen",
         "confirm": "Löschen",

@@ -74,6 +74,63 @@
     </template>
     <template #mobile="{ items }">
       <v-expansion-panels>
+        <v-expansion-panel class="mb-4">
+          <v-expansion-panel-title>
+            {{ $t('settings.lectures.createLectureLabel') }}
+            <template #actions="{ expanded }">
+              <v-btn
+                :icon="mdiPlus"
+                variant="text"
+                @click="() => addLecture()"
+              />
+              <v-btn
+                class="animate"
+                :icon="mdiChevronDown"
+                :class="expanded ? 'rotate' : ''"
+                variant="text"
+              />
+            </template>
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
+            <v-container>
+              <v-row>
+                <v-text-field
+                  :label="$t('settings.lectures.lectureTable.displayNameColumnLabel')"
+                  v-model="newLectureData.data.name"
+                  item-value="id"
+                  item-title="displayName"
+                  variant="filled"
+                  hide-details
+                />
+              </v-row>
+              <v-row>
+                <v-select
+                  :label="$t('settings.lectures.lectureTable.facultyColumnLabel')"
+                  v-model="newLectureData.data.facultyId"
+                  hide-details
+                  single-line
+                  :items="faculties"
+                  item-value="id"
+                  item-title="displayName"
+                />
+              </v-row>
+              <v-row>
+                <v-text-field
+                  :label="$t('settings.lectures.lectureTable.commentColumnLabel')"
+                  v-model="newLectureData.data.comment"
+                  hide-details
+                />
+              </v-row>
+              <v-row>
+                  <v-checkbox
+                    v-model="newLectureData.validated"
+                    :label="$t('settings.lectures.lectureTable.verifiedColumnLabel')"
+                    hide-details
+                  />
+                </v-row>
+            </v-container>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
         <LectureLine
           v-for="lecture in items"
           :key="lecture.id"
@@ -90,16 +147,13 @@
 
 <script setup lang="ts">
 import { useNuxtApp } from "#app";
-import { mdiPlaylistPlus, mdiPlus } from "@mdi/js";
+import { mdiChevronDown, mdiPlaylistPlus, mdiPlus } from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import LectureLine from "~/components/lectureOverview/lectureLine.vue";
 import { graphql } from "~/model/generated";
 import { Lecture, Permission } from "~/model/generated/graphql";
 
-definePageMeta({
-  access: [Permission.UpdateData],
-});
 const { $toast } = useNuxtApp();
 const lectureFilter = ref<string>("");
 const { result } = useQuery(

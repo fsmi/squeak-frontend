@@ -1,0 +1,248 @@
+<template>
+  <v-text-field
+    v-model="examinerFilter"
+    :label="$t('settings.examiners.filterLabel')"
+    clearable
+  />
+    <Table :items="filteredExaminers">
+      <template #header>
+        <th>
+            <v-btn
+              v-if="Permission.CreateData"
+              :icon="mdiPlaylistPlus"
+              variant="text"
+              @click="() => (isAdding = !isAdding)"
+            />
+          </th>
+          <th>
+            {{ $t("settings.examiners.examinerTable.verifiedColumnLabel") }}
+          </th>
+          <th>
+            {{ $t("settings.examiners.examinerTable.displayNameColumnLabel") }}
+          </th>
+          <th>
+            {{ $t("settings.examiners.examinerTable.lastNameColumnLabel") }}
+          </th>
+          <th>
+            {{ $t("settings.examiners.examinerTable.firstNameColumnLabel") }}
+          </th>
+          <th>
+            {{ $t("settings.examiners.examinerTable.instituteColumnLabel") }}
+          </th>
+      </template>
+      <template #items>
+        <tr v-if="isAdding">
+          <td>
+            <v-btn
+              :icon="mdiPlus"
+              @click="() => addExaminer(newExaminerData)"
+            />
+          </td>
+          <td>
+            <v-checkbox
+              v-model="newExaminerData.validated"
+              hide-details
+              density="compact"
+            />
+          </td>
+          <td />
+          <td>
+            <v-text-field
+              v-model="newExaminerData.data.name"
+              hide-details
+              density="compact"
+            />
+          </td>
+          <td>
+            <v-text-field
+              v-model="newExaminerData.data.prename"
+              hide-details
+              density="compact"
+            />
+          </td>
+          <td>
+            <v-text-field
+              v-model="newExaminerData.data.institute"
+              hide-details
+              density="compact"
+            />
+          </td>
+        </tr>
+        <ExaminerLine
+          v-for="examiner in filteredExaminers"
+          :key="examiner.id"
+          :examiner-data="examiner"
+          @update:examiner-data="updateExaminer"
+          @delete:examiner="deleteExaminer"
+        />
+      </template>
+      <template #mobile="{ items }">
+        <v-expansion-panels>
+          <v-expansion-panel class="mb-4">
+            <v-expansion-panel-title>
+              {{ $t('settings.examiners.createExaminerLabel') }}
+              <template #actions="{ expanded }">
+                <v-btn
+                  :icon="mdiPlus"
+                  variant="text"
+                  @click="() => addExaminer(newExaminerData)"
+                />
+                <v-btn
+                  class="animate"
+                  :icon="mdiChevronDown"
+                  :class="expanded ? 'rotate' : ''"
+                  variant="text"
+                />
+              </template>
+            </v-expansion-panel-title>
+            <v-expansion-panel-text>
+              <v-container>
+                <v-row>
+                  <v-text-field
+                    :label="$t('settings.examiners.examinerTable.lastNameColumnLabel')"
+                    v-model="newExaminerData.data.name"
+                    item-value="id"
+                    item-title="displayName"
+                    variant="filled"
+                    density="default"
+                    hide-details
+                  />
+                </v-row>
+                <v-row>
+                  <v-text-field
+                    :label="$t('settings.examiners.examinerTable.firstNameColumnLabel')"
+                    v-model="newExaminerData.data.prename"
+                    variant="filled"
+                    density="default"
+                    hide-details
+                  />
+                </v-row>
+                <v-row>
+                  <v-text-field
+                    :label="$t('settings.examiners.examinerTable.instituteColumnLabel')"
+                    v-model="newExaminerData.data.institute"
+                    variant="filled"
+                    density="default"
+                    hide-details
+                  />
+                </v-row>
+                <v-row>
+                  <v-checkbox
+                    v-model="newExaminerData.validated"
+                    :label="$t('settings.examiners.examinerTable.verifiedColumnLabel')"
+                    hide-details
+                  />
+                </v-row>
+              </v-container>
+            </v-expansion-panel-text>
+          </v-expansion-panel>
+          <ExaminerLine
+            v-for="examiner in items"
+            :key="examiner.id"
+            :examiner-data="examiner"
+            @update:examiner-data="updateExaminer"
+            @delete:examiner="deleteExaminer"
+            mobile
+          />
+        </v-expansion-panels>
+      </template>
+  </Table>
+</template>
+
+<script setup lang="ts">
+import { mdiChevronDown, mdiPlaylistPlus, mdiPlus } from "@mdi/js";
+import { useMutation, useQuery } from "@vue/apollo-composable";
+import { computed, ref } from "vue";
+import ExaminerLine from "~/components/examinerOverview/examinerLine.vue";
+import { graphql } from "~/model/generated";
+import { Examiner, Permission } from "~/model/generated/graphql";
+import InlineEdit from "~/components/core/inlineEdit.vue";
+
+const { $toast } = useNuxtApp();
+const examinerFilter = ref<string>("");
+const { result } = useQuery(
+  graphql(`
+    query examiners {
+      examiners(validated: null) {
+        displayName
+        id
+        institute
+        name
+        prename
+        validated
+      }
+    }
+  `),
+);
+
+const { mutate: addExaminer, onDone } = useMutation(
+  graphql(`
+    mutation createExaminer($data: ExaminerInput!, $validated: Boolean!) {
+      createExaminer(data: $data, validated: $validated) {
+        __typename
+        ... on Examiner {
+          displayName
+          id
+          institute
+          name
+          prename
+          validated
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+    }
+  `),
+);
+onDone((result) => {
+  useCatchError(result, (data) => {
+    const resultData = data.createExaminer;
+
+    if (resultData.__typename === "Examiner") {
+      examiners.value.push(resultData);
+      newExaminerData.value = JSON.parse(JSON.stringify(defaultExaminerDate));
+      $toast.success('Prüfer "' + resultData.displayName + '" hinzugefügt');
+    } else {
+      $toast.error(resultData.errorCode + " - " + resultData.msg);
+    }
+  });
+});
+const isAdding = ref<boolean>(false);
+const defaultExaminerDate = {
+  data: {
+    institute: "",
+    name: "",
+    prename: "",
+  },
+  validated: false,
+};
+const newExaminerData = ref<{
+  data: {
+    institute: string;
+    name: string;
+    prename: string;
+  };
+  validated: boolean;
+}>(JSON.parse(JSON.stringify(defaultExaminerDate)));
+const examiners = computed(() => result.value?.examiners || []);
+const filteredExaminers = computed(
+  () =>
+    examiners.value.filter((ex) =>
+      ex.displayName.toLowerCase().includes(examinerFilter.value.toLowerCase()),
+    ) || [],
+);
+const updateExaminer = (examiner: Examiner) => {
+  examiners.value[
+    examiners.value.map((examiner) => examiner.id).indexOf(examiner.id)
+  ] = examiner;
+};
+const deleteExaminer = (examinerId: string) => {
+  if (!result.value) return;
+  result.value.examiners = examiners.value.filter(
+    (examiner) => examiner.id != examinerId,
+  );
+  examiners.value.map((examiner) => examiner.id).indexOf(examinerId);
+};
+</script>

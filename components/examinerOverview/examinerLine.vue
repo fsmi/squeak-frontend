@@ -1,5 +1,5 @@
 <template>
-  <tr :key="examinerData.id">
+  <tr v-if="!mobile" :key="examinerData.id">
     <td>
       <v-btn
         v-if="$hasPermission(Permission.DeleteData)"
@@ -45,6 +45,74 @@
       />
     </td>
   </tr>
+  <v-expansion-panel v-else>
+    <v-expansion-panel-title>
+      {{ examinerData.displayName }}
+      <span v-if="examinerData.institute">
+        &centerdot; {{ examinerData.institute }}
+      </span>
+      <template #actions="{ expanded }">
+        <v-btn 
+          variant="text"
+          @click="() => {
+            if (!examinerData.validated && $hasPermission(Permission.ValidateData)) {
+              validateConfirmExaminer()
+            }
+          }"
+          :icon="
+            examinerData.validated
+              ? mdiCheckboxMarkedCircleOutline
+              : mdiCloseCircleOutline
+          "
+        />
+        <v-btn
+          v-if="$hasPermission(Permission.DeleteData)"
+          :icon="mdiDelete"
+          variant="text"
+          @click="deleteConfirmLecture"
+        />
+        <v-btn
+          class="animate"
+          :icon="mdiChevronDown"
+          :class="expanded ? 'rotate' : ''"
+          variant="text"
+        />
+      </template>
+    </v-expansion-panel-title>
+    <v-expansion-panel-text>
+      <v-container>
+        <v-row>
+          <inline-edit
+            :label="$t('settings.examiners.examinerTable.lastNameColumnLabel')"
+            :model-value="examinerData.name"
+            item-value="id"
+            item-title="displayName"
+            variant="filled"
+            density="default"
+            @update:model-value="saveExaminer({ name: $event })"
+          />
+        </v-row>
+        <v-row>
+          <inline-edit
+            :label="$t('settings.examiners.examinerTable.firstNameColumnLabel')"
+            :model-value="examinerData.prename"
+            variant="filled"
+            density="default"
+            @update:model-value="saveExaminer({ prename: $event })"
+          />
+        </v-row>
+        <v-row>
+          <inline-edit
+            :label="$t('settings.examiners.examinerTable.instituteColumnLabel')"
+            :model-value="examinerData.institute"
+            variant="filled"
+            density="default"
+            @update:model-value="saveExaminer({ institute: $event})"
+          />
+        </v-row>
+      </v-container>
+    </v-expansion-panel-text>
+  </v-expansion-panel>
 </template>
 
 <script setup lang="ts">
@@ -52,6 +120,7 @@ import { useNuxtApp } from "#app";
 import {
   mdiAccountCheck,
   mdiCheckboxMarkedCircleOutline,
+  mdiChevronDown,
   mdiCloseCircleOutline,
   mdiDelete,
 } from "@mdi/js";
@@ -76,6 +145,10 @@ const props = defineProps({
     >,
     required: true,
   },
+  mobile: {
+    type: Boolean,
+    required: false
+  }
 });
 const { $toast, $dialog } = useNuxtApp();
 const { t } = useI18n();
@@ -218,7 +291,7 @@ const deleteConfirmLecture = () => {
     message: t("settings.examiners.deleteExaminerDialog.message", {
       examinerName: props.examinerData.displayName,
     }),
-    abortLabel: t("settings.examiners.deleteExaminerDialog.abort"),
+    abortLabel: t("settings.examin>ers.deleteExaminerDialog.abort"),
     confirmLabel: t("settings.examiners.deleteExaminerDialog.confirm"),
     callbackFn: deleteExaminer,
   });
