@@ -33,7 +33,11 @@
     <template #items>
       <tr v-if="isAdding">
         <td>
-          <v-btn :icon="mdiPlus" @click="() => addExaminer(newExaminerData)" />
+          <v-btn
+            :icon="mdiPlus"
+            @click="() => addExaminer(newExaminerData)"
+            variant="text"
+          />
         </td>
         <td>
           <v-checkbox
