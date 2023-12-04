@@ -66,8 +66,10 @@
             :href="item.file"
             target="_blank"
             @click.stop
+            @click="$useViewDocument(item.file)"
           />
           <v-btn
+            v-if="item.file"
             density="compact"
             variant="text"
             :icon="mdiSquareEditOutline"

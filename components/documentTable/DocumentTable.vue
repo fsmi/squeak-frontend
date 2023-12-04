@@ -70,12 +70,19 @@
         <td>
           <div style="display: flex">
             <v-btn
-              v-if="item.file"
-              :icon="item.downloadable ? mdiDownload : mdiEye"
+              v-if="item.file && item.downloadable"
+              :icon="mdiDownload"
               :href="item.file"
               variant="flat"
               rounded="pill"
               target="_blank"
+            />
+            <v-btn
+              v-else-if="item.file && !item.downloadable"
+              :icon="mdiEye"
+              variant="flat"
+              rounded="pill"
+              @click="$useViewDocument(item.file)"
             />
           </div>
         </td>
