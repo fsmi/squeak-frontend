@@ -41,6 +41,10 @@ const PrinterAccountingQuery = graphql(`
         accountingPositions {
           id
           name
+          billingPoints {
+            id
+            timestamp
+          }
         }
       }
     }

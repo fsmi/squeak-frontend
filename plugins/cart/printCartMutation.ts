@@ -39,11 +39,24 @@ export const printCartWithTag = async (
           }
           ... on TransactionList {
             transactions {
+              accountingPosition {
+                id
+                name
+                billingPoints {
+                  id
+                  timestamp
+                }
+              }
               associatedTag
               id
               lectures {
                 displayName
               }
+
+              netValue
+              serialId
+              username
+              taxes
               timestamp
               transactionType
               value

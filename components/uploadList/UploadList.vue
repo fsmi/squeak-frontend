@@ -184,11 +184,22 @@ const { mutate: mutateReturnDeposit } = useMutation(
       ) {
         __typename
         ... on Transaction {
+          accountingPosition {
+            id
+            name
+            billingPoints {
+              id
+              timestamp
+            }
+          }
           associatedTag
           id
           lectures {
             displayName
           }
+          netValue
+          serialId
+          taxes
           timestamp
           transactionType
           value
@@ -249,11 +260,22 @@ const { mutate: mutatePayoutReward } = useMutation(
       ) {
         __typename
         ... on Transaction {
+          accountingPosition {
+            id
+            name
+            billingPoints {
+              id
+              timestamp
+            }
+          }
           associatedTag
           id
           lectures {
             displayName
           }
+          netValue
+          serialId
+          taxes
           timestamp
           transactionType
           value
