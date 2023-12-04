@@ -13,6 +13,7 @@ const config: CodegenConfig = {
         strictScalars: true,
         scalars: {
           AccountingPositionId: "string",
+          BillingPointId: "string",
           Cursor: "unknown",
           Date: "string",
           DateTime: "string",

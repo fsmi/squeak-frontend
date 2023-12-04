@@ -16,6 +16,8 @@ export type Scalars = {
   Float: { input: number; output: number; }
   /** format: opaque string representation */
   AccountingPositionId: { input: string; output: string; }
+  /** format: opaque string representation */
+  BillingPointId: { input: string; output: string; }
   /** format: opaque */
   Cursor: { input: unknown; output: unknown; }
   /** Date (isoformat) */
@@ -57,6 +59,8 @@ export type Scalars = {
 
 export type AccountingPosition = {
   __typename?: 'AccountingPosition';
+  /** All billing points of this accounting position (newest first). */
+  billingPoints: Array<BillingPoint>;
   id: Scalars['AccountingPositionId']['output'];
   name: Scalars['String']['output'];
 };
@@ -67,6 +71,17 @@ export type Actor = {
   user?: Maybe<User>;
 };
 
+/**
+ * Represents a point in time where the accounting of a specific accounting
+ * position is done. Each billing point is associated to transactions of this
+ * accounting position, starting with the previous billing point.
+ */
+export type BillingPoint = {
+  __typename?: 'BillingPoint';
+  id: Scalars['BillingPointId']['output'];
+  timestamp: Scalars['DateTime']['output'];
+};
+
 export type Config = {
   __typename?: 'Config';
   currency: CurrencyConfig;
@@ -75,6 +90,8 @@ export type Config = {
   printers: Array<Printer>;
   siteName: Scalars['String']['output'];
 };
+
+export type CreateBillingPointResult = BillingPoint | InvalidIdError;
 
 export type CreateDepositResult = GeneralError | InvalidIdError | StringTooLargeError | Transaction;
 
@@ -106,6 +123,7 @@ export type CurrencyConfig = {
 /** Different kinds of data that can be referenced in the API. */
 export enum DataKind {
   AccountingPosition = 'ACCOUNTING_POSITION',
+  BillingPoint = 'BILLING_POINT',
   Deposit = 'DEPOSIT',
   Document = 'DOCUMENT',
   Examiner = 'EXAMINER',
@@ -116,6 +134,8 @@ export enum DataKind {
   Printer = 'PRINTER',
   Upload = 'UPLOAD'
 }
+
+export type DeleteBillingPointResult = BillingPoint | InvalidIdError;
 
 /** Note that it is possible here to use `... on Document`. */
 export type DeleteDocumentResult = GeneralError | InvalidIdError | OralExam | WrittenExam;
@@ -137,6 +157,22 @@ export type Deposit = {
   lectures: Array<Lecture>;
   /** The identifier that is entered by the user. */
   tag: Scalars['String']['output'];
+  value: Scalars['Money']['output'];
+};
+
+/** The result of a deposit confiscation. */
+export type DepositConfiscationResult = {
+  __typename?: 'DepositConfiscationResult';
+  /** Total net value of the confiscation. */
+  netValue: Scalars['Money']['output'];
+  /** Total number of confiscated deposits. */
+  numberOfDeposits: Scalars['Int']['output'];
+  /**
+   * Taxes that were applied to this confiscation as tenth percent
+   * (e.g. 70 = 7%).
+   */
+  taxes: Scalars['Int']['output'];
+  /** Total (gross/brutto) value of confiscated deposits. */
   value: Scalars['Money']['output'];
 };
 
@@ -595,6 +631,11 @@ export type LoginResult = Credentials | GeneralError;
 /** Metadata is defined as pairs of keys and associated metadata values. */
 export type MetaDefinition = {
   __typename?: 'MetaDefinition';
+  /**
+   * Description of the meaning of this metadatum. Can be used as
+   * placeholder in the UI if the client has no own description text.
+   */
+  description: Scalars['String']['output'];
   key: Scalars['String']['output'];
   /** If true, no value needs to be provided for this key. */
   optional: Scalars['Boolean']['output'];
@@ -709,6 +750,31 @@ export type MetadataString = Metadata & {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  /**
+   * Performs a deposit confiscation, i.e., deletes all deposits that are
+   * older than the given threshold (the value transfers into equity). If no
+   * threshold is specified, the configured default is used.
+   *
+   * As long as `commit` is set to false, nothing is deleted and only the
+   * result is calculated.
+   *
+   * Note that the endpoint requires `MODIFY_FINANCE_DATA` permissions to
+   * actually perform the deletion.
+   *
+   * Returns a summary of the confiscation.
+   */
+  confiscateDeposits: DepositConfiscationResult;
+  /**
+   * Creates a new billing point for the specified accounting position.
+   * Optionally, a timestamp can be specified instead of using the current
+   * time (this should not be necessary in most cases).
+   *
+   * Returns the new billing point or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID
+   */
+  createBillingPoint: CreateBillingPointResult;
   /**
    * Creates a new deposit. At least one associated lecture must be
    * provided. Optionally, the associated order and a comment can be
@@ -877,6 +943,19 @@ export type Mutation = {
    *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
    */
   createUploadForTag: UploadWithTagResult;
+  /**
+   * Deletes the specified billing point.
+   *
+   * Note: It is allowed to delete a billing point which is not the newest
+   * of its accounting position. Its transactions are then contained in the
+   * next billing point.
+   *
+   * Returns the deleted billing point or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID
+   */
+  deleteBillingPoint: DeleteBillingPointResult;
   /**
    * Deletes the existing document with the specified id. If the document
    * is contained in one or multiple orders and `deleteFromOrders` is false,
@@ -1235,6 +1314,18 @@ export type Mutation = {
 };
 
 
+export type MutationConfiscateDepositsArgs = {
+  commit?: Scalars['Boolean']['input'];
+  thresholdDays?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type MutationCreateBillingPointArgs = {
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  timestamp?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+
 export type MutationCreateDepositArgs = {
   accountingPositionId: Scalars['AccountingPositionId']['input'];
   data: DepositInput;
@@ -1302,6 +1393,11 @@ export type MutationCreateUploadForTagArgs = {
   data: RestrictedDocumentInput;
   file: Scalars['Upload']['input'];
   tag?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationDeleteBillingPointArgs = {
+  billingPointId: Scalars['BillingPointId']['input'];
 };
 
 
@@ -1625,12 +1721,14 @@ export enum Permission {
   DeleteData = 'DELETE_DATA',
   DeleteOrders = 'DELETE_ORDERS',
   DeleteUploads = 'DELETE_UPLOADS',
+  ModifyFinanceData = 'MODIFY_FINANCE_DATA',
   PayoutRewards = 'PAYOUT_REWARDS',
   PrintDocuments = 'PRINT_DOCUMENTS',
   QueryDeposits = 'QUERY_DEPOSITS',
   QueryDepositsById = 'QUERY_DEPOSITS_BY_ID',
   QueryDocuments = 'QUERY_DOCUMENTS',
   QueryDocumentsById = 'QUERY_DOCUMENTS_BY_ID',
+  QueryFinanceData = 'QUERY_FINANCE_DATA',
   QueryNonPublicDocuments = 'QUERY_NON_PUBLIC_DOCUMENTS',
   QueryOrders = 'QUERY_ORDERS',
   QueryOrdersById = 'QUERY_ORDERS_BY_ID',
@@ -1698,6 +1796,8 @@ export type Printer = {
 
 export type Query = {
   __typename?: 'Query';
+  /** Returns a list of all available accounting positions. */
+  accountingPositions: Array<AccountingPosition>;
   config: Config;
   /**
    * Returns all deposits that satisfy every specified filter in the given
@@ -1797,6 +1897,24 @@ export type Query = {
    */
   price: PriceResult;
   /**
+   * Returns all transactions that satisfy every specified filter in the
+   * given list. The returned transactions are sorted by time of creation
+   * (newest first).
+   *
+   * The endpoint is paginated, i.e. it returns at most 100 results at once.
+   * If there are more values available, the result contains a cursor object
+   * that can be used to query subsequent values. The client can
+   * additionally provide a number to further limit the number of returned
+   * results.
+   */
+  transactions: TransactionCursor;
+  /**
+   * Returns a financial summary of the transactions that satisfy every
+   * specified filter. The summary includes gross (brutto) as well as net
+   * (netto) values for each transaction type, as well as all applied taxes.
+   */
+  transactionsSummary: TransactionSummary;
+  /**
    * Returns all uploads that satisfy every specified filter in the given
    * list. The returned uploads are sorted by time of creation
    * (newest first).
@@ -1878,6 +1996,18 @@ export type QueryPriceArgs = {
   documentIds: Array<Scalars['DocumentId']['input']>;
   donation?: Scalars['Money']['input'];
   numOralExamDeposits?: Scalars['Int']['input'];
+};
+
+
+export type QueryTransactionsArgs = {
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
+  filters: Array<TransactionFilter>;
+};
+
+
+export type QueryTransactionsSummaryArgs = {
+  filters: Array<TransactionFilter>;
 };
 
 
@@ -2003,6 +2133,7 @@ export type StringUpdateInput = {
  */
 export type Transaction = {
   __typename?: 'Transaction';
+  accountingPosition: AccountingPosition;
   /** Tag of the order or deposit that is associated to the transaction. */
   associatedTag?: Maybe<Scalars['String']['output']>;
   id: Scalars['TransactionId']['output'];
@@ -2010,15 +2141,66 @@ export type Transaction = {
    * If the transaction is deposit taken/returned, contains the lectures
    * associated to the deposit. This might be useful to distinguish
    * between multiple deposits associated to the same order.
+   *
+   * Note: For transactions that are read from the database instead of being
+   * created by the current mutation, this field is always null.
    */
   lectures?: Maybe<Array<Lecture>>;
+  /**
+   * The net (netto) value of the transaction. A positive sign
+   * represents revenue, a negative sign represents expenditure.
+   */
+  netValue: Scalars['Money']['output'];
+  /** Each transaction has a serial id in ascending order. */
+  serialId: Scalars['Int']['output'];
+  /** Taxes for this transaction as tenth percent (e.g. 70 = 7%). */
+  taxes: Scalars['Int']['output'];
   timestamp: Scalars['DateTime']['output'];
   transactionType: TransactionType;
   /**
-   * The monetary value of the transaction. A positive sign represents
-   * revenue, a negative sign represents expenditure.
+   * Username of user who performed the transaction (null if user was not
+   * logged in).
+   */
+  username?: Maybe<Scalars['String']['output']>;
+  /**
+   * The pre-tax (brutto) value of the transaction. A positive sign
+   * represents revenue, a negative sign represents expenditure.
    */
   value: Scalars['Money']['output'];
+};
+
+export type TransactionCursor = {
+  __typename?: 'TransactionCursor';
+  cursor?: Maybe<Scalars['Cursor']['output']>;
+  results: Array<Transaction>;
+  /** Number of available results (starting with the first result). */
+  totalAvailable: Scalars['Int']['output'];
+};
+
+/**
+ * Defines a filter for transactions. The fields have OR semantic, i.e. all
+ * elements that satisfy any of the specified fields are returned.
+ * At least one field must be present.
+ */
+export type TransactionFilter = {
+  /** Any transaction where the accounting position is this list. */
+  accountingPositions?: InputMaybe<Array<Scalars['AccountingPositionId']['input']>>;
+  /** Transactions belonging to this billing point. */
+  billingPoint?: InputMaybe<Scalars['BillingPointId']['input']>;
+  createdAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  createdBefore?: InputMaybe<Scalars['DateTime']['input']>;
+  /** Any transaction where the tag matches the given pattern. */
+  tag?: InputMaybe<Scalars['String']['input']>;
+  /** Any transaction where the taxes are in this list. */
+  taxes?: InputMaybe<Array<Scalars['Int']['input']>>;
+  /** Any transaction whose type is in this list. */
+  types?: InputMaybe<Array<TransactionType>>;
+  /** Any transaction where the username matches the given pattern. */
+  username?: InputMaybe<Scalars['String']['input']>;
+  valueGreaterEqual?: InputMaybe<Scalars['Money']['input']>;
+  valueLessEqual?: InputMaybe<Scalars['Money']['input']>;
+  /** Transactions without billing point. */
+  withoutBillingPoint?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 /**
@@ -2031,6 +2213,16 @@ export type TransactionList = {
 };
 
 export type TransactionResult = GeneralError | Transaction;
+
+export type TransactionSummary = {
+  __typename?: 'TransactionSummary';
+  /** Summed tax values for included transactions, per tax. */
+  perTax: Array<ValueForTaxes>;
+  /** Summed values per type of transaction. */
+  perType: Array<ValueForType>;
+  /** Total (gross/brutto) value of included transactions. */
+  totalValue: Scalars['Money']['output'];
+};
 
 /**
  * Different categories a transaction can belong to. Determines e.g.
@@ -2134,6 +2326,19 @@ export type User = {
 export type ValidateExaminer = Examiner | InvalidIdError;
 
 export type ValidateLecture = InvalidIdError | Lecture;
+
+export type ValueForTaxes = {
+  __typename?: 'ValueForTaxes';
+  taxes: Scalars['Int']['output'];
+  value: Scalars['Money']['output'];
+};
+
+export type ValueForType = {
+  __typename?: 'ValueForType';
+  netValue: Scalars['Money']['output'];
+  transactionType: TransactionType;
+  value: Scalars['Money']['output'];
+};
 
 /**
  * An exam that is written by the students.
