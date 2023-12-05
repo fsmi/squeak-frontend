@@ -10,14 +10,12 @@ on:
   push:
     branches:
       - release
-      - master
     paths-ignore:
       - "**.md"
   pull_request:
     types: 
       - closed
     branches:
-      - release
       - master
 
 jobs:
