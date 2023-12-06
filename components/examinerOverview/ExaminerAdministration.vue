@@ -161,7 +161,12 @@
 </template>
 
 <script setup lang="ts">
-import { mdiChevronDown, mdiContentSave, mdiPlaylistPlus, mdiPlus } from "@mdi/js";
+import {
+  mdiChevronDown,
+  mdiContentSave,
+  mdiPlaylistPlus,
+  mdiPlus,
+} from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import ExaminerLine from "~/components/examinerOverview/examinerLine.vue";

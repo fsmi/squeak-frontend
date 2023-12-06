@@ -1,17 +1,21 @@
 <template>
   <tr v-if="!mobile" :key="examinerData.id">
     <td>
-      <v-switch 
+      <v-switch
+        :model-value="examinerData.validated"
         variant="text"
         density="compact"
         hide-details
-        v-model="examinerData.validated"
-        :disabled="examinerData.validated || !$hasPermission(Permission.ValidateData)"
-        @update:model-value="(event) => {
-          if (event) {
-            validateConfirmExaminer()
+        :disabled="
+          examinerData.validated || !$hasPermission(Permission.ValidateData)
+        "
+        @update:model-value="
+          (event) => {
+            if (event) {
+              validateConfirmExaminer();
+            }
           }
-        }"
+        "
       />
     </td>
     <td>{{ examinerData.displayName }}</td>
@@ -100,7 +104,7 @@
             :model-value="examinerData.prename"
             variant="filled"
             density="default"
-            @update:model-value="saveExaminer({ prename: { value: $event} })"
+            @update:model-value="saveExaminer({ prename: { value: $event } })"
           />
         </v-row>
         <v-row>
@@ -109,7 +113,7 @@
             :model-value="examinerData.institute"
             variant="filled"
             density="default"
-            @update:model-value="saveExaminer({ institute: { value: $event} })"
+            @update:model-value="saveExaminer({ institute: { value: $event } })"
           />
         </v-row>
       </v-container>
@@ -120,7 +124,6 @@
 <script setup lang="ts">
 import { useNuxtApp } from "#app";
 import {
-  mdiAccountCheck,
   mdiCheckboxMarkedCircleOutline,
   mdiChevronDown,
   mdiCloseCircleOutline,
@@ -152,6 +155,7 @@ const props = defineProps({
     required: false,
   },
 });
+
 const { $toast, $dialog } = useNuxtApp();
 const { t } = useI18n();
 const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } = useMutation(
@@ -248,7 +252,6 @@ const validateConfirmExaminer = async () => {
     abortLabel: t("settings.examiners.validateExaminerDialog.abort"),
     confirmLabel: t("settings.examiners.validateExaminerDialog.confirm"),
     callbackFn: validateExaminer,
-    abortCallback: () => props.examinerData.validated = false
   });
 };
 

@@ -157,7 +157,12 @@
 
 <script setup lang="ts">
 import { useNuxtApp } from "#app";
-import { mdiChevronDown, mdiContentSave, mdiPlaylistPlus, mdiPlus } from "@mdi/js";
+import {
+  mdiChevronDown,
+  mdiContentSave,
+  mdiPlaylistPlus,
+  mdiPlus,
+} from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import LectureLine from "~/components/lectureOverview/lectureLine.vue";

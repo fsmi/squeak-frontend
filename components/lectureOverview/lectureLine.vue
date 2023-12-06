@@ -1,17 +1,21 @@
 <template>
   <tr v-if="!mobile">
     <td>
-      <v-switch 
+      <v-switch
+        :model-value="lectureData.validated"
         variant="text"
         density="compact"
         hide-details
-        v-model="lectureData.validated"
-        :disabled="lectureData.validated || !$hasPermission(Permission.ValidateData)"
-        @update:model-value="(event) => {
-          if (event) {
-            validateConfirmLecture()
+        :disabled="
+          lectureData.validated || !$hasPermission(Permission.ValidateData)
+        "
+        @update:model-value="
+          (event) => {
+            if (event) {
+              validateConfirmLecture();
+            }
           }
-        }"
+        "
       />
     </td>
     <td>
@@ -139,7 +143,6 @@
 <script setup lang="ts">
 import { useNuxtApp } from "#app";
 import {
-  mdiCalendarCheck,
   mdiCheckboxMarkedCircleOutline,
   mdiChevronDown,
   mdiCloseCircleOutline,
@@ -331,7 +334,6 @@ const validateConfirmLecture = () => {
     abortLabel: t("settings.lectures.validateLectureDialog.abort"),
     confirmLabel: t("settings.lectures.validateLectureDialog.confirm"),
     callbackFn: validateLecture,
-    abortCallback: () => props.lectureData.validated = false
   });
 };
 

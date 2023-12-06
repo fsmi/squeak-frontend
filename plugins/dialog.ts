@@ -14,7 +14,7 @@ type DialogVars =
   | ({
       open: true;
     } & DialogProps)
-  | { open: false } & Pick<DialogProps, 'abortCallback'>;
+  | ({ open: false } & Pick<DialogProps, "abortCallback">);
 
 export default defineNuxtPlugin(() => {
   const useDialog = () =>

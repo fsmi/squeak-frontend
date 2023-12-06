@@ -1,15 +1,17 @@
 <template>
   <ClientOnly>
-    <v-dialog 
-      v-model="dialogProps.open" 
+    <v-dialog
+      v-model="dialogProps.open"
       width="auto"
       @focusout="lostFocus = true"
       @focusin="lostFocus = false"
-      @update:model-value="(event) => {
-        if (!event && !!dialogProps.abortCallback) {
-          dialogProps.abortCallback()
+      @update:model-value="
+        (event) => {
+          if (!event && !!dialogProps.abortCallback) {
+            dialogProps.abortCallback();
+          }
         }
-      }"
+      "
     >
       <v-card v-if="dialogProps.open">
         <v-card-title v-if="dialogProps.title">
@@ -33,12 +35,14 @@
           <v-btn
             v-if="dialogProps.abortLabel"
             color="primary"
-            @click="() => {
-              if (!!dialogProps.abortCallback) {
-                dialogProps.abortCallback()
+            @click="
+              () => {
+                if (!!dialogProps.abortCallback) {
+                  dialogProps.abortCallback();
+                }
+                dialogProps = { open: false };
               }
-              dialogProps = { open: false };
-            }"
+            "
           >
             {{ dialogProps.abortLabel }}
           </v-btn>
