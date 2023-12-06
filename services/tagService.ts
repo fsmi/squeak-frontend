@@ -3,14 +3,16 @@ import {
   mdiAccountRemove,
   mdiFileDocument,
   mdiFileDocumentRemove,
+  mdiOfficeBuilding,
 } from "@mdi/js";
-import { Examiner, Lecture } from "~/model/generated/graphql";
+import { Examiner, Faculty, Lecture } from "~/model/generated/graphql";
 
 export enum SearchOptionType {
   Examiner = "Examiner",
   Lecture = "Lecture",
   ExaminerUnvalidated = "ExaminerUnvalidated",
   LectureUnvalidated = "LectureUnvalidated",
+  Faculty = "Faculty",
 }
 
 export type TagSearchOption = {
@@ -23,6 +25,7 @@ export type TagSearchOption = {
 export interface TagData {
   examiners: ExaminerTagData[];
   lectures: LectureTagData[];
+  faculty: FacultyTagData[];
 }
 
 type LectureTagData = Pick<Lecture, "id" | "displayName" | "aliases"> &
@@ -30,6 +33,8 @@ type LectureTagData = Pick<Lecture, "id" | "displayName" | "aliases"> &
 
 type ExaminerTagData = Pick<Examiner, "id" | "displayName"> &
   Partial<Pick<Examiner, "validated">>;
+
+type FacultyTagData = Pick<Faculty, "id" | "displayName">;
 
 export const getTagsFromLectures = (
   lectures: LectureTagData[],
@@ -56,10 +61,21 @@ export const getTagsFromExaminers = (
   }));
 };
 
+export const getTagsFromFaculty = (
+  faculties: FacultyTagData[],
+): TagSearchOption[] => {
+  return faculties.map((faculty) => ({
+    name: faculty.displayName,
+    id: faculty.id,
+    type: SearchOptionType.Faculty
+  }))
+}
+
 export const getTagsFromData = (data: TagData): TagSearchOption[] => {
   return [
     ...getTagsFromLectures(data.lectures),
     ...getTagsFromExaminers(data.examiners),
+    ...getTagsFromFaculty(data.faculty)
   ];
 };
 
@@ -69,6 +85,7 @@ export const getIconForTag = (tag: TagSearchOption) => {
     [SearchOptionType.Examiner]: mdiAccount,
     [SearchOptionType.LectureUnvalidated]: mdiFileDocumentRemove,
     [SearchOptionType.ExaminerUnvalidated]: mdiAccountRemove,
+    [SearchOptionType.Faculty]: mdiOfficeBuilding
   };
   return iconFromTag[tag.type];
 };
@@ -79,6 +96,7 @@ export const getColorForTag = (tag: TagSearchOption) => {
     [SearchOptionType.Examiner]: "secondary",
     [SearchOptionType.LectureUnvalidated]: "red",
     [SearchOptionType.ExaminerUnvalidated]: "red",
+    [SearchOptionType.Faculty]: "primary"
   };
   return colorFromTag[tag.type];
 };

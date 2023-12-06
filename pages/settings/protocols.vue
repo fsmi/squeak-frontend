@@ -200,8 +200,6 @@ const items: ComputedRef<ProtocolSearch[]> = computed(() => {
   ];
 });
 
-console.log(items);
-watch(items, (value) => console.log(value));
 // builds filter from filter refs
 const filters = computed<UploadFilter[]>(() => {
   const result: UploadFilter[] = [];
@@ -236,8 +234,8 @@ const filters = computed<UploadFilter[]>(() => {
   if (selectedUploadStates.value.length !== 0) {
     result.push({ state: selectedUploadStates.value });
   }
-  selectedFaculties.value.forEach((_faculty) =>
-    result.push({ document: { faculty: _faculty.id } }),
+  selectedFaculties.value.forEach((faculty) =>
+    result.push({ document: { faculty: faculty.id } }),
   );
   return result;
 });

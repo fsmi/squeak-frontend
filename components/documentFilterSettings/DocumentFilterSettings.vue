@@ -246,6 +246,10 @@ const TagQuery = graphql(`
       aliases
       validated
     }
+    faculties {
+      id
+      displayName
+    }
   }
 `);
 const emitFilterValues = () => {
