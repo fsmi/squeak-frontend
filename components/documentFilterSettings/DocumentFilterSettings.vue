@@ -43,28 +43,28 @@
             </v-list-item-title>
           </v-list-item>
           <v-list-item
-            v-for="val in metadataQuickFilter(search, {
+            v-for="filterResult in metadataQuickFilter(search, {
               data: { metadata: metadatas },
               prefix: ':',
               separator: ':',
             }) ?? []"
             v-else
-            :key="val.display.filter"
+            :key="filterResult.display.filter"
             @click="
-              handleMetadataQuickFilter(val);
+              handleMetadataQuickFilter(filterResult);
               // @ts-ignore
               $refs.TagFilter.focus();
             "
           >
-            <v-list-item-title v-if="val && val.display.desc">
+            <v-list-item-title v-if="filterResult && filterResult.display.desc">
               {{
-                val.display.desc.type === "literal"
-                  ? val.display.desc.label
-                  : $t(val.display.desc.label)
+                filterResult.display.desc.type === "literal"
+                  ? filterResult.display.desc.label
+                  : $t(filterResult.display.desc.label)
               }}
             </v-list-item-title>
-            <v-list-item-subtitle v-if="val">
-              {{ val.display.filter }}
+            <v-list-item-subtitle v-if="filterResult">
+              {{ filterResult.display.filter }}
             </v-list-item-subtitle>
             <v-list-item-title v-else>
               {{ $t("documentSelection.documentFilterSettings.noquickfilter") }}
@@ -220,6 +220,7 @@ import { DocumentMetadataFilter } from "~/utils/MetadataFilter";
 import { Metadata } from "~/utils/MetadataOperation";
 import { metadataQuickFilter } from "~/utils/MetadataQuickFilter";
 import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
+import { QFSuggestion } from "~/utils/QuickFilter";
 const { $useMetadata } = useNuxtApp();
 
 enum OtherFilters {
@@ -252,7 +253,7 @@ const emitFilterValues = () => {
   const tags = selectedTags.value
     .map((tag) => (tag.type === "tag" ? tag.value : undefined))
     .filter((tag): tag is TagSearchOption => !!tag);
-  const mqf = selectedTags.value
+  const metaQuickFilter = selectedTags.value
     .map((tag) => (tag.type === "metadata" ? tag.value : undefined))
     .filter((tag): tag is FilterValue<Metadata> => !!tag)
     .map((filter) => filter.operation.toDocumentFilter(filter.metadata))
@@ -294,8 +295,8 @@ const emitFilterValues = () => {
       result.push(...metadataFilter);
     }
   }
-  if (mqf.length > 0) {
-    result.push(...mqf);
+  if (metaQuickFilter.length > 0) {
+    result.push(...metaQuickFilter);
   }
   emit("filterOptions", result);
 };
