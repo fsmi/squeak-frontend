@@ -18,7 +18,16 @@ export const examFilters: PerDocument<ExplicitMetadataDisplay[]> = {
     { key: "grade", operation: EqualFilterOperation, items: grades },
     { key: "participation", operation: EqualFilterOperation },
     { key: "degree", operation: EqualFilterOperation },
-    { key: "course_list", operation: EqualFilterOperation },
+    {
+      key: "course_list",
+      operation: EqualFilterOperation,
+      items: [
+        "course_list._fields.courses",
+        "course_list._fields.instructors",
+        "course_list._fields.year",
+        "course_list._fields.attendance",
+      ],
+    },
   ],
   [DocumentType.OralReexam]: [
     {
@@ -29,7 +38,16 @@ export const examFilters: PerDocument<ExplicitMetadataDisplay[]> = {
     { key: "passed", operation: EqualFilterOperation },
     { key: "preparation", operation: EqualFilterOperation },
     { key: "degree", operation: EqualFilterOperation },
-    { key: "course_list", operation: EqualFilterOperation },
+    {
+      key: "course_list",
+      operation: EqualFilterOperation,
+      items: [
+        "course_list._fields.courses",
+        "course_list._fields.instructors",
+        "course_list._fields.year",
+        "course_list._fields.attendance",
+      ],
+    },
   ],
   [DocumentType.WrittenExam]: [],
   [DocumentType.WrittenMock]: [],

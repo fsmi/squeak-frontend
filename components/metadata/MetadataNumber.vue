@@ -51,9 +51,9 @@ const props = defineProps<
 const texts = computed(() => {
   return props.label
     ? {
-        label: $i18n.t(`metadata.label.${props.label}`),
-        question: $i18n.t(`metadata.question.${props.label}`),
-        desc: $i18n.t(`metadata.description.${props.label}`),
+        label: $i18n.t(`metadata.${props.label}.label`),
+        question: $i18n.t(`metadata.${props.label}.question`),
+        desc: $i18n.t(`metadata.${props.label}.description`),
       }
     : undefined;
 });

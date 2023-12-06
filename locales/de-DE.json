@@ -110,62 +110,112 @@
     "usernameLabel": "Benutzername"
   },
   "metadata": {
-    "description": {
-      "arrangements": "Beschreibe, welche Absprachen für die Prüfung getroffen wurden.",
-      "assessor": "Nenne deine beisitzende Person, falls du den Namen kennst.",
-      "course_list": "Gib bitte an, welche Veranstaltungen (1. Feld) du bei welchen Dozierenden (2. Feld) in welchem Jahr (3. Feld) besucht hast und ob du diese regelmäßig besucht hast (4. Feld). Du kannst mehrere Veranstaltungen so beschreiben.",
-      "degree": "Gib bitte deinen aktuellen Studiengang an.",
-      "duration_minutes": "Gib bitte die (geschätzte) Prüfungsdauer in Minuten an.",
-      "exam_kind": "Nenne die Umstände deiner Prüfung, also z.B.: Bachelorprüfung, Masterprüfung, Staatsexamensprüfung.",
-      "examination_style": "Beschreibe möglichst genau die Art, wie die prüfenden Person die Prüfung abgehalten hat.",
-      "grade": "Gib bitte deine Note an.",
-      "hints_behavior": "Falls du irgendwelche Tipps für das Verhalten in der Prüfung geben kannst, dann gib diese bitte hier an.",
-      "hints_preparation": "Falls du irgendwelche Tipps für die erleichterung der Prüfungsvorbereitung geben kannst, dann gib diese bitte hier an.",
-      "materials_preparation": "Gib bitte die Materialien die du zur Prüfungsvorbereitung genutzt hast an.",
-      "participation": "Gib bitte an ,ob die Teilnahme an der Veranstaltung für dich nützlich war.",
-      "passed": "Gib bitte an, ob du bestanden hast.",
-      "preparation": "Gib bitte an, wie du dich auf die Prüfung vorbereitet hast.",
-      "recommendation": "Gib bitte an, ob du die Veranstaltung empfehlen kannst.",
-      "recommendation_examiner": "Gib bitte an, ob du die prüfende Person weiterempfehlen kannst.",
-      "result_appropriate": "Gib bitte an, ob du das Ergebnis der Prüfung angemessen findest."
+    "arrangements": {
+      "description": "Beschreibe, welche Absprachen für die Prüfung getroffen wurden.",
+      "label": "Vereinbarungen",
+      "question": "Fanden vor der Prüfung Absprachen zu Form oder Inhalt statt? Wurden sie eingehalten?"
     },
-    "label": {
-      "arrangements": "Vereinbarungen",
-      "assessor": "Beisitzer",
-      "course_list": "Besuchte Veranstaltung",
-      "degree": "Studiengang",
-      "duration_minutes": "Prüfungsdauer",
-      "exam_kind": "Prüfungsart",
-      "examination_style": "Prüfungsstil",
-      "grade": "Note",
-      "hints_behavior": "Hinweis Prüfungsverhalten",
-      "hints_preparation": "Hinweis Prüfungsvorbereitung",
-      "materials_preparation": "Vorbereitungsmaterialien",
-      "participation": "Veranstaltungsbesuch",
-      "passed": "Bestanden",
-      "preparation": "Prüfungsvorbereitung",
-      "recommendation": "Veranstaltungsempfehlung",
-      "recommendation_examiner": "Prüfungsempfehlung",
-      "result_appropriate": "Ergebnis angemessen"
+    "assessor": {
+      "description": "Nenne deine beisitzende Person, falls du den Namen kennst.",
+      "label": "Beisitzer",
+      "question": "Wer war die beisitzende Person?"
     },
-    "question": {
-      "arrangements": "Fanden vor der Prüfung Absprachen zu Form oder Inhalt statt? Wurden sie eingehalten?",
-      "assessor": "Wer war die beisitzende Person?",
-      "course_list": "Welche Veranstaltungen hast du bei welchen Dozierenden im welchen Jahr besucht, um dich auf diese Prüfung vorzubereiten? Hast du sie regelmäßig besucht?",
-      "degree": "Was ist dein Studiengang?",
-      "duration_minutes": "Wie lange hat die Prüfung in Minuten gedauert?",
-      "exam_kind": "War deine Prüfung eine Bachelorprüfung/Masterprüfung/Staatsexamenprüfung/Sonstige Prüfung?",
-      "examination_style": "Wie war der Prüfungstil der prüfenden Person?",
-      "grade": "Was ist deine Note?",
-      "hints_behavior": "Hast du Tipps für das Verhalten in der Prüfung?",
-      "hints_preparation": "Welche Tipps zur Vorbereitung kannst du geben?",
-      "materials_preparation": "Welche Materialien hast du zur Vorbereitung genutzt? Welche davon waren am hilfreichsten?",
-      "participation": "Hat sich der Besuch der Veranstaltung für dich gelohnt?",
-      "passed": "Hast du bestanden?",
-      "preparation": "Wie lange und wie hast du dich alleine oder mit anderen auf die Prüfung vorbereitet?",
-      "recommendation": "Kannst du die Veranstaltung weiterempfehlen?",
-      "recommendation_examiner": "Kannst du eine Prüfung bei deiner prüfenden Person anderen empfehlen?",
-      "result_appropriate": "Empfindest du das Ergebnis als angemessen?"
+    "course_list": {
+      "_fields": {
+        "attendance": {
+          "description": "Gib bitte an, ob du die Veranstaltung regelmäßig besucht hast.",
+          "label": "Besuchsverhalten",
+          "question": "Hast du die Veranstaltung regelmäßig besucht?"
+        },
+        "courses": {
+          "description": "Gib bitte den Namen der Veranstaltung an.",
+          "label": "Veranstaltung",
+          "question": "Welche Veranstaltung hast du besucht?"
+        },
+        "instructors": {
+          "description": "Gib bitte den Dozenten der Veranstaltung an.",
+          "label": "Dozent",
+          "question": "Wer hat die Veranstaltung gelesen?"
+        },
+        "year": {
+          "description": "Gib bitte an, wann du die Veranstaltung besucht hast.",
+          "label": "Jahr",
+          "question": "Wann hast du die Veranstaltung besucht?"
+        }
+      },
+      "description": "Gib bitte an, welche Veranstaltungen (1. Feld) du bei welchen Dozierenden (2. Feld) in welchem Jahr (3. Feld) besucht hast und ob du diese regelmäßig besucht hast (4. Feld). Du kannst mehrere Veranstaltungen so beschreiben.",
+      "label": "Besuchte Veranstaltung",
+      "question": "Welche Veranstaltungen hast du bei welchen Dozierenden im welchen Jahr besucht, um dich auf diese Prüfung vorzubereiten? Hast du sie regelmäßig besucht?"
+    },
+    "degree": {
+      "description": "Gib bitte deinen aktuellen Studiengang an.",
+      "label": "Studiengang",
+      "question": "Was ist dein Studiengang?"
+    },
+    "duration_minutes": {
+      "description": "Gib bitte die (geschätzte) Prüfungsdauer in Minuten an.",
+      "label": "Prüfungsdauer",
+      "question": "Wie lange hat die Prüfung in Minuten gedauert?"
+    },
+    "exam_kind": {
+      "description": "Nenne die Umstände deiner Prüfung, also z.B.: Bachelorprüfung, Masterprüfung, Staatsexamensprüfung.",
+      "label": "Prüfungsart",
+      "question": "War deine Prüfung eine Bachelorprüfung/Masterprüfung/Staatsexamenprüfung/Sonstige Prüfung?"
+    },
+    "examination_style": {
+      "description": "Beschreibe möglichst genau die Art, wie die prüfenden Person die Prüfung abgehalten hat.",
+      "label": "Prüfungsstil",
+      "question": "Wie war der Prüfungstil der prüfenden Person?"
+    },
+    "grade": {
+      "description": "Gib bitte deine Note an.",
+      "label": "Note",
+      "question": "Was ist deine Note?"
+    },
+    "hints_behavior": {
+      "description": "Falls du irgendwelche Tipps für das Verhalten in der Prüfung geben kannst, dann gib diese bitte hier an.",
+      "label": "Hinweis Prüfungsverhalten",
+      "question": "Hast du Tipps für das Verhalten in der Prüfung?"
+    },
+    "hints_preparation": {
+      "description": "Falls du irgendwelche Tipps für die erleichterung der Prüfungsvorbereitung geben kannst, dann gib diese bitte hier an.",
+      "label": "Hinweis Prüfungsvorbereitung",
+      "question": "Welche Tipps zur Vorbereitung kannst du geben?"
+    },
+    "materials_preparation": {
+      "description": "Gib bitte die Materialien die du zur Prüfungsvorbereitung genutzt hast an.",
+      "label": "Vorbereitungsmaterialien",
+      "question": "Welche Materialien hast du zur Vorbereitung genutzt? Welche davon waren am hilfreichsten?"
+    },
+    "participation": {
+      "description": "Gib bitte an, ob die Teilnahme an der Veranstaltung für dich nützlich war.",
+      "label": "Veranstaltungsbesuch",
+      "question": "Hat sich der Besuch der Veranstaltung für dich gelohnt?"
+    },
+    "passed": {
+      "description": "Gib bitte an, ob du bestanden hast.",
+      "label": "Bestanden",
+      "question": "Hast du bestanden?"
+    },
+    "preparation": {
+      "description": "Gib bitte an, wie du dich auf die Prüfung vorbereitet hast.",
+      "label": "Prüfungsvorbereitung",
+      "question": "Wie lange und wie hast du dich alleine oder mit anderen auf die Prüfung vorbereitet?"
+    },
+    "recommendation": {
+      "description": "Gib bitte an, ob du die Veranstaltung empfehlen kannst.",
+      "label": "Veranstaltungsempfehlung",
+      "question": "Kannst du die Veranstaltung weiterempfehlen?"
+    },
+    "recommendation_examiner": {
+      "description": "Gib bitte an, ob du die prüfende Person weiterempfehlen kannst.",
+      "label": "Prüfungsempfehlung",
+      "question": "Kannst du eine Prüfung bei deiner prüfenden Person anderen empfehlen?"
+    },
+    "result_appropriate": {
+      "description": "Gib bitte an, ob du das Ergebnis der Prüfung angemessen findest.",
+      "label": "Ergebnis angemessen",
+      "question": "Empfindest du das Ergebnis als angemessen?"
     }
   },
   "metadataFilter": {

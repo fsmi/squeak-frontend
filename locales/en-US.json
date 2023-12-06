@@ -110,62 +110,112 @@
     "usernameLabel": "Username"
   },
   "metadata": {
-    "description": {
-      "arrangements": "Describe any agreements made for the exam, if applicable.",
-      "assessor": "Specify the name of the assessor if known.",
-      "course_list": "List the courses (1st field) you attended with which instructors (2nd field) in which year (3rd field). Indicate if you attended them regularly (4th field). You can describe multiple courses this way.",
-      "degree": "Please indicate your current degree program.",
-      "duration_minutes": "Please provide the (estimated) duration of the exam in minutes.",
-      "exam_kind": "Specify the type of your exam, e.g., Bachelor's exam, Master's exam, State exam.",
-      "examination_style": "Describe in detail the format in which the examiner conducted the exam.",
-      "grade": "Please state your grade.",
-      "hints_behavior": "If you have any tips regarding behavior during the exam, please provide them here.",
-      "hints_preparation": "If you have any tips for easing exam preparation, please provide them here.",
-      "materials_preparation": "List the materials you used for exam preparation.",
-      "participation": "Indicate whether attending the course was beneficial for you.",
-      "passed": "Please specify whether you passed the exam.",
-      "preparation": "Please describe how you prepared for the exam.",
-      "recommendation": "Indicate whether you would recommend the course.",
-      "recommendation_examiner": "Indicate whether you would recommend the examiner.",
-      "result_appropriate": "Please state whether you find the exam result appropriate."
+    "arrangements": {
+      "description": "Describe any agreements made for the exam, if applicable.",
+      "label": "Arrangements",
+      "question": "Did any agreements regarding form or content take place before the exam? Were they adhered to?"
     },
-    "label": {
-      "arrangements": "Arrangements",
-      "assessor": "Assessor",
-      "course_list": "Attended Course",
-      "degree": "Degree Program",
-      "duration_minutes": "Exam Duration",
-      "exam_kind": "Exam Type",
-      "examination_style": "Examination Style",
-      "grade": "Grade",
-      "hints_behavior": "Behavioral Tips",
-      "hints_preparation": "Preparation Tips",
-      "materials_preparation": "Preparation Materials",
-      "participation": "Course Attendance",
-      "passed": "Passed",
-      "preparation": "Exam Preparation",
-      "recommendation": "Course Recommendation",
-      "recommendation_examiner": "Examiner Recommendation",
-      "result_appropriate": "Result Appropriateness"
+    "assessor": {
+      "description": "Specify the name of the assessor if known.",
+      "label": "Assessor",
+      "question": "Who was the assessor for your exam?"
     },
-    "question": {
-      "arrangements": "Did any agreements regarding form or content take place before the exam? Were they adhered to?",
-      "assessor": "Who was the assessor for your exam?",
-      "course_list": "Which courses did you attend with which instructors in which year to prepare for this exam? Did you attend them regularly?",
-      "degree": "What is your degree program?",
-      "duration_minutes": "How long did the exam last in minutes?",
-      "exam_kind": "Was your exam a Bachelor's/Master's/State examination/Other exam?",
-      "examination_style": "What was the examination style of the examiner?",
-      "grade": "What is your grade?",
-      "hints_behavior": "Do you have any tips for behavior during the exam?",
-      "hints_preparation": "What tips for preparation can you provide?",
-      "materials_preparation": "Which materials did you use for preparation? Which ones were most helpful?",
-      "participation": "Was attending the course worthwhile for you?",
-      "passed": "Did you pass the exam?",
-      "preparation": "How long and how did you prepare for the exam, alone or with others?",
-      "recommendation": "Can you recommend the course to others?",
-      "recommendation_examiner": "Can you recommend an exam with your examiner to others?",
-      "result_appropriate": "Do you consider the result as appropriate?"
+    "course_list": {
+      "_fields": {
+        "attendance": {
+          "description": "Please indicate if you have attended this cours regularly.",
+          "label": "Attendence",
+          "question": "Did you attend regularly?"
+        },
+        "courses": {
+          "description": "Please name the course you attended.",
+          "label": "Course",
+          "question": "Which course did you attend?"
+        },
+        "instructors": {
+          "description": "Please name the instructor of the course.",
+          "label": "Instructor",
+          "question": "Who instructed the course?"
+        },
+        "year": {
+          "description": "Please tell when you have attended this couse.",
+          "label": "Year",
+          "question": "When did you attend this course?"
+        }
+      },
+      "description": "List the courses (1st field) you attended with which instructors (2nd field) in which year (3rd field). Indicate if you attended them regularly (4th field). You can describe multiple courses this way.",
+      "label": "Attended Course",
+      "question": "Which courses did you attend with which instructors in which year to prepare for this exam? Did you attend them regularly?"
+    },
+    "degree": {
+      "description": "Please indicate your current degree program.",
+      "label": "Degree Program",
+      "question": "What is your degree program?"
+    },
+    "duration_minutes": {
+      "description": "Please provide the (estimated) duration of the exam in minutes.",
+      "label": "Exam Duration",
+      "question": "How long did the exam last in minutes?"
+    },
+    "exam_kind": {
+      "description": "Specify the type of your exam, e.g., Bachelor's exam, Master's exam, State exam.",
+      "label": "Exam Type",
+      "question": "Was your exam a Bachelor's/Master's/State examination/Other exam?"
+    },
+    "examination_style": {
+      "description": "Describe in detail the format in which the examiner conducted the exam.",
+      "label": "Examination Style",
+      "question": "What was the examination style of the examiner?"
+    },
+    "grade": {
+      "description": "Please state your grade.",
+      "label": "Grade",
+      "question": "What is your grade?"
+    },
+    "hints_behavior": {
+      "description": "If you have any tips regarding behavior during the exam, please provide them here.",
+      "label": "Behavioral Tips",
+      "question": "Do you have any tips for behavior during the exam?"
+    },
+    "hints_preparation": {
+      "description": "If you have any tips for easing exam preparation, please provide them here.",
+      "label": "Preparation Tips",
+      "question": "What tips for preparation can you provide?"
+    },
+    "materials_preparation": {
+      "description": "List the materials you used for exam preparation.",
+      "label": "Preparation Materials",
+      "question": "Which materials did you use for preparation? Which ones were most helpful?"
+    },
+    "participation": {
+      "description": "Indicate whether attending the course was beneficial for you.",
+      "label": "Course Attendance",
+      "question": "Was attending the course worthwhile for you?"
+    },
+    "passed": {
+      "description": "Please specify whether you passed the exam.",
+      "label": "Passed",
+      "question": "Did you pass the exam?"
+    },
+    "preparation": {
+      "description": "Please describe how you prepared for the exam.",
+      "label": "Exam Preparation",
+      "question": "How long and how did you prepare for the exam, alone or with others?"
+    },
+    "recommendation": {
+      "description": "Indicate whether you would recommend the course.",
+      "label": "Course Recommendation",
+      "question": "Can you recommend the course to others?"
+    },
+    "recommendation_examiner": {
+      "description": "Indicate whether you would recommend the examiner.",
+      "label": "Examiner Recommendation",
+      "question": "Can you recommend an exam with your examiner to others?"
+    },
+    "result_appropriate": {
+      "description": "Please state whether you find the exam result appropriate.",
+      "label": "Result Appropriateness",
+      "question": "Do you consider the result as appropriate?"
     }
   },
   "metadataFilter": {

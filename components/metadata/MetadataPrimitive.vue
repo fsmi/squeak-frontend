@@ -4,18 +4,21 @@
     :label="label"
     :metadata="metadata"
     @update:metadata="emitUpdate"
+    v-bind="$attrs"
   />
   <metadata-number
     v-if="metadata.type === 'Int' || metadata.type === 'Float'"
     :label="label"
     :metadata="metadata"
     @update:metadata="emitUpdate"
+    v-bind="$attrs"
   />
   <metadata-boolean
     v-else-if="metadata.type === 'Boolean'"
     :label="label"
     :metadata="metadata"
     @update:metadata="emitUpdate"
+    v-bind="$attrs"
   />
 </template>
 

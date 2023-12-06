@@ -1,5 +1,9 @@
 <template>
-  <v-card :subtitle="label" class="ma-0 pa-0" elevation="0">
+  <v-card
+    class="ma-0 pa-0"
+    elevation="0"
+    :title="$t(`metadata.${props.label}.label`)"
+  >
     <v-card-item
       v-for="(item, index) in data.value"
       :key="index"
@@ -27,6 +31,7 @@
                   emitUpdate();
                 }
               "
+              v-bind="$attrs"
             />
           </slot>
         </v-col>
@@ -73,6 +78,7 @@ const props = defineProps<{
   label?: string;
   labels?: string[];
   multiple?: boolean;
+  title?: boolean;
 }>();
 const data: ComputedRef<MetadataList<true, true>> = computed(() => {
   return {

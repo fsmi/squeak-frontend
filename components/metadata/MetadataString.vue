@@ -50,15 +50,15 @@ const props = defineProps<
 const texts = computed(() => {
   return props.label
     ? {
-        label: $i18n.t(`metadata.label.${props.label}`),
-        question: $i18n.t(`metadata.question.${props.label}`),
-        desc: $i18n.t(`metadata.description.${props.label}`),
+        label: $i18n.t(`metadata.${props.label}.label`),
+        question: $i18n.t(`metadata.${props.label}.question`),
+        desc: $i18n.t(`metadata.${props.label}.description`),
       }
     : undefined;
 });
 
 const data = ref(props.metadata);
-
+console.log("metadata", props);
 const emit = defineEmits<{
   (event: "update:metadata", data: typeof props.metadata): void;
 }>();

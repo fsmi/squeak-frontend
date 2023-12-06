@@ -219,8 +219,8 @@ import {
 import { DocumentMetadataFilter } from "~/utils/MetadataFilter";
 import { Metadata } from "~/utils/MetadataOperation";
 import { metadataQuickFilter } from "~/utils/MetadataQuickFilter";
-import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
 import { QFSuggestion } from "~/utils/QuickFilter";
+import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
 const { $useMetadata } = useNuxtApp();
 
 enum OtherFilters {

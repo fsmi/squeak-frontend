@@ -5,6 +5,7 @@
     :label="label ?? key"
     :labels="labels"
     @update:metadata="emit('update:metadata', $event)"
+    v-bind="$attrs"
   />
   <metadata-tuple
     v-else-if="metadata.type === 'Tuple'"
@@ -12,12 +13,14 @@
     :label="label ?? key"
     :labels="labels"
     @update:metadata="emit('update:metadata', $event)"
+    v-bind="$attrs"
   />
   <metadata-primitive
     v-else
     :metadata="metadata"
     :label="label ?? key"
     @update:metadata="emit('update:metadata', $event)"
+    v-bind="$attrs"
   />
 </template>
 

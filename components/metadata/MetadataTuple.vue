@@ -21,6 +21,7 @@
               emit('update:metadata', data);
             }
           "
+          v-bind="$attrs"
         />
       </slot>
     </v-col>
