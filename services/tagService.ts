@@ -25,7 +25,7 @@ export type TagSearchOption = {
 export interface TagData {
   examiners: ExaminerTagData[];
   lectures: LectureTagData[];
-  faculty: FacultyTagData[];
+  faculties: FacultyTagData[];
 }
 
 type LectureTagData = Pick<Lecture, "id" | "displayName" | "aliases"> &
@@ -67,15 +67,15 @@ export const getTagsFromFaculty = (
   return faculties.map((faculty) => ({
     name: faculty.displayName,
     id: faculty.id,
-    type: SearchOptionType.Faculty
-  }))
-}
+    type: SearchOptionType.Faculty,
+  }));
+};
 
 export const getTagsFromData = (data: TagData): TagSearchOption[] => {
   return [
     ...getTagsFromLectures(data.lectures),
     ...getTagsFromExaminers(data.examiners),
-    ...getTagsFromFaculty(data.faculty)
+    ...getTagsFromFaculty(data.faculties),
   ];
 };
 
@@ -85,7 +85,7 @@ export const getIconForTag = (tag: TagSearchOption) => {
     [SearchOptionType.Examiner]: mdiAccount,
     [SearchOptionType.LectureUnvalidated]: mdiFileDocumentRemove,
     [SearchOptionType.ExaminerUnvalidated]: mdiAccountRemove,
-    [SearchOptionType.Faculty]: mdiOfficeBuilding
+    [SearchOptionType.Faculty]: mdiOfficeBuilding,
   };
   return iconFromTag[tag.type];
 };
@@ -96,7 +96,7 @@ export const getColorForTag = (tag: TagSearchOption) => {
     [SearchOptionType.Examiner]: "secondary",
     [SearchOptionType.LectureUnvalidated]: "red",
     [SearchOptionType.ExaminerUnvalidated]: "red",
-    [SearchOptionType.Faculty]: "primary"
+    [SearchOptionType.Faculty]: "primary",
   };
   return colorFromTag[tag.type];
 };

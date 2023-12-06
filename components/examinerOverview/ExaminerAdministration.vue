@@ -7,14 +7,6 @@
   <Table :items="filteredExaminers">
     <template #header>
       <th>
-        <v-btn
-          v-if="Permission.CreateData"
-          :icon="mdiPlaylistPlus"
-          variant="text"
-          @click="() => (isAdding = !isAdding)"
-        />
-      </th>
-      <th>
         {{ $t("settings.examiners.examinerTable.verifiedColumnLabel") }}
       </th>
       <th>
@@ -29,18 +21,21 @@
       <th>
         {{ $t("settings.examiners.examinerTable.instituteColumnLabel") }}
       </th>
+      <th>
+        <v-btn
+          v-if="Permission.CreateData"
+          class="mb-1"
+          :icon="mdiPlaylistPlus"
+          variant="elevated"
+          elevation="2"
+          @click="() => (isAdding = !isAdding)"
+        />
+      </th>
     </template>
     <template #items>
       <tr v-if="isAdding">
         <td>
-          <v-btn
-            :icon="mdiPlus"
-            variant="text"
-            @click="() => addExaminer(newExaminerData)"
-          />
-        </td>
-        <td>
-          <v-checkbox
+          <v-switch
             v-model="newExaminerData.validated"
             hide-details
             density="compact"
@@ -66,6 +61,13 @@
             v-model="newExaminerData.data.institute"
             hide-details
             density="compact"
+          />
+        </td>
+        <td>
+          <v-btn
+            :icon="mdiContentSave"
+            variant="text"
+            @click="() => addExaminer(newExaminerData)"
           />
         </td>
       </tr>
@@ -159,7 +161,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiChevronDown, mdiPlaylistPlus, mdiPlus } from "@mdi/js";
+import { mdiChevronDown, mdiContentSave, mdiPlaylistPlus, mdiPlus } from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import ExaminerLine from "~/components/examinerOverview/examinerLine.vue";

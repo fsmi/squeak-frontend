@@ -1,26 +1,17 @@
 <template>
   <tr v-if="!mobile">
     <td>
-      <v-btn
-        v-if="$hasPermission(Permission.DeleteData)"
-        :icon="mdiDelete"
+      <v-switch 
         variant="text"
-        @click="deleteConfirmLecture"
-      />
-      <v-btn
-        v-if="!lectureData.validated && $hasPermission(Permission.ValidateData)"
-        :icon="mdiCalendarCheck"
-        variant="text"
-        @click="validateConfirmLecture"
-      />
-    </td>
-    <td>
-      <v-icon
-        :icon="
-          lectureData.validated
-            ? mdiCheckboxMarkedCircleOutline
-            : mdiCloseCircleOutline
-        "
+        density="compact"
+        hide-details
+        v-model="lectureData.validated"
+        :disabled="lectureData.validated || !$hasPermission(Permission.ValidateData)"
+        @update:model-value="(event) => {
+          if (event) {
+            validateConfirmLecture()
+          }
+        }"
       />
     </td>
     <td>
@@ -48,6 +39,14 @@
       <inline-combobox
         :model-value="lectureData.aliases"
         @update:model-value="saveAliases"
+      />
+    </td>
+    <td>
+      <v-btn
+        v-if="$hasPermission(Permission.DeleteData)"
+        :icon="mdiDelete"
+        variant="text"
+        @click="deleteConfirmLecture"
       />
     </td>
   </tr>
@@ -332,6 +331,7 @@ const validateConfirmLecture = () => {
     abortLabel: t("settings.lectures.validateLectureDialog.abort"),
     confirmLabel: t("settings.lectures.validateLectureDialog.confirm"),
     callbackFn: validateLecture,
+    abortCallback: () => props.lectureData.validated = false
   });
 };
 

@@ -3,7 +3,7 @@
     <div id="protocol-filters">
       <v-autocomplete
         ref="TagFilter"
-        v-model="selectedItems"
+        v-model="selectedTags"
         variant="outlined"
         :label="
           $t(
@@ -32,36 +32,20 @@
       >
         <template #item="{ props, item }">
           <v-list-item
-            v-if="item.raw.type === 'tag'"
             v-bind="props"
-            :prepend-icon="getIconForTag(item.raw.data)"
-            :title="item.raw.data.name"
-            :subtitle="item.raw.data.aliases?.join(', ')"
-          />
-          <v-list-item
-            v-if="item.raw.type === 'faculty'"
-            v-bind="props"
-            :prepend-icon="mdiOfficeBuilding"
-            :title="item.raw.data.displayName"
+            :prepend-icon="getIconForTag(item.raw)"
+            :title="item.raw.name"
+            :subtitle="item.raw.aliases?.join(', ')"
           />
         </template>
         <template #chip="{ props, item }">
           <v-chip
-            v-if="item.raw.type === 'tag'"
             v-bind="props"
-            :color="getColorForTag(item.raw.data)"
+            :color="getColorForTag(item.raw)"
             style="min-width: max-content"
           >
-            <v-icon :icon="getIconForTag(item.raw.data)" />
-            {{ item.raw.data.name }}
-          </v-chip>
-          <v-chip
-            v-if="item.raw.type === 'faculty'"
-            v-bind="props"
-            style="min-width: max-content"
-          >
-            <v-icon :icon="mdiOfficeBuilding" />
-            {{ item.raw.data.displayName }}
+            <v-icon :icon="getIconForTag(item.raw)" />
+            {{ item.raw.name }}
           </v-chip>
         </template>
       </v-autocomplete>
@@ -104,14 +88,12 @@
 
 <script setup lang="ts">
 import { useState } from "#app";
-import { mdiOfficeBuilding } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { computed, onMounted, Ref, watch } from "vue";
 import ExpandableUploadBody from "~/components/protocolsAdministration/ExpandableUploadBody.vue";
 import ProtocolDetail from "~/components/protocolsAdministration/UploadDetail.vue";
 import { graphql } from "~/model/generated/gql";
 import {
-  Faculty,
   Permission,
   UploadFilter,
   UploadState,
@@ -120,6 +102,7 @@ import {
   getColorForTag,
   getIconForTag,
   getTagsFromExaminers,
+  getTagsFromFaculty as getTagsFromFaculties,
   getTagsFromLectures,
   SearchOptionType,
   TagSearchOption,
@@ -160,45 +143,19 @@ const examinerTags = computed(() =>
 const lectureTags = computed(() =>
   getTagsFromLectures(basicData.value?.lectures ?? []),
 );
-const faculties = computed(() => basicData.value?.faculties ?? []);
-
-type ProtocolSearch =
-  | {
-      type: "tag";
-      data: TagSearchOption;
-    }
-  | {
-      type: "faculty";
-      data: Faculty;
-    };
+const facultyTags = computed(() =>
+  getTagsFromFaculties(basicData.value?.faculties ?? []),
+);
 
 // filter refs
 const selectedUploadStates: Ref<UploadState[]> = useState(() => []);
-const selectedItems: Ref<ProtocolSearch[]> = useState(() => []);
-const selectedTags: Ref<TagSearchOption[]> = computed(() =>
-  selectedItems.value
-    .filter((search) => search.type === "tag")
-    .map(({ data }) => data as TagSearchOption),
-);
-const selectedFaculties: ComputedRef<Faculty[]> = computed(() =>
-  selectedItems.value
-    .filter((search) => search.type === "faculty")
-    .map(({ data }) => data as Faculty),
-);
+const selectedTags: Ref<TagSearchOption[]> = useState(() => []);
 
-const items: ComputedRef<ProtocolSearch[]> = computed(() => {
-  return [
-    ...faculties.value.map((i) => {
-      return { type: "faculty", data: i } as ProtocolSearch;
-    }),
-    ...lectureTags.value.map((i) => {
-      return { type: "tag", data: i } as ProtocolSearch;
-    }),
-    ...examinerTags.value.map((i) => {
-      return { type: "tag", data: i } as ProtocolSearch;
-    }),
-  ];
-});
+const items: ComputedRef<TagSearchOption[]> = computed(() => [
+  ...examinerTags.value,
+  ...lectureTags.value,
+  ...facultyTags.value,
+]);
 
 // builds filter from filter refs
 const filters = computed<UploadFilter[]>(() => {
@@ -228,15 +185,20 @@ const filters = computed<UploadFilter[]>(() => {
         .map((x) => x.id),
     ),
   ];
+  const facultyIds = [
+    ...new Set(
+      selectedTags.value.filter((x) => x.type === SearchOptionType.Faculty),
+    ),
+  ];
   if (examinerIds.length !== 0) {
     result.push({ document: { examinerIds: examinerIds } });
   }
   if (selectedUploadStates.value.length !== 0) {
     result.push({ state: selectedUploadStates.value });
   }
-  selectedFaculties.value.forEach((faculty) =>
-    result.push({ document: { faculty: faculty.id } }),
-  );
+  facultyIds.forEach((faculty) => {
+    result.push({ document: { faculty: faculty.id } });
+  });
   return result;
 });
 

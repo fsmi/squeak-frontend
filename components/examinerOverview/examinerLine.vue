@@ -1,28 +1,17 @@
 <template>
   <tr v-if="!mobile" :key="examinerData.id">
     <td>
-      <v-btn
-        v-if="$hasPermission(Permission.DeleteData)"
-        :icon="mdiDelete"
+      <v-switch 
         variant="text"
-        @click="deleteConfirmLecture"
-      />
-      <v-btn
-        v-if="
-          !examinerData.validated && $hasPermission(Permission.ValidateData)
-        "
-        :icon="mdiAccountCheck"
-        variant="text"
-        @click="validateConfirmExaminer"
-      />
-    </td>
-    <td>
-      <v-icon
-        :icon="
-          examinerData.validated
-            ? mdiCheckboxMarkedCircleOutline
-            : mdiCloseCircleOutline
-        "
+        density="compact"
+        hide-details
+        v-model="examinerData.validated"
+        :disabled="examinerData.validated || !$hasPermission(Permission.ValidateData)"
+        @update:model-value="(event) => {
+          if (event) {
+            validateConfirmExaminer()
+          }
+        }"
       />
     </td>
     <td>{{ examinerData.displayName }}</td>
@@ -42,6 +31,14 @@
       <inline-edit
         :model-value="examinerData.institute"
         @update:model-value="(value) => saveExaminer({ institute: { value } })"
+      />
+    </td>
+    <td>
+      <v-btn
+        v-if="$hasPermission(Permission.DeleteData)"
+        :icon="mdiDelete"
+        variant="text"
+        @click="deleteConfirmLecture"
       />
     </td>
   </tr>
@@ -103,7 +100,7 @@
             :model-value="examinerData.prename"
             variant="filled"
             density="default"
-            @update:model-value="saveExaminer({ prename: $event })"
+            @update:model-value="saveExaminer({ prename: { value: $event} })"
           />
         </v-row>
         <v-row>
@@ -112,7 +109,7 @@
             :model-value="examinerData.institute"
             variant="filled"
             density="default"
-            @update:model-value="saveExaminer({ institute: $event })"
+            @update:model-value="saveExaminer({ institute: { value: $event} })"
           />
         </v-row>
       </v-container>
@@ -251,6 +248,7 @@ const validateConfirmExaminer = async () => {
     abortLabel: t("settings.examiners.validateExaminerDialog.abort"),
     confirmLabel: t("settings.examiners.validateExaminerDialog.confirm"),
     callbackFn: validateExaminer,
+    abortCallback: () => props.examinerData.validated = false
   });
 };
 
@@ -296,7 +294,7 @@ const deleteConfirmLecture = () => {
     message: t("settings.examiners.deleteExaminerDialog.message", {
       examinerName: props.examinerData.displayName,
     }),
-    abortLabel: t("settings.examin>ers.deleteExaminerDialog.abort"),
+    abortLabel: t("settings.examiners.deleteExaminerDialog.abort"),
     confirmLabel: t("settings.examiners.deleteExaminerDialog.confirm"),
     callbackFn: deleteExaminer,
   });

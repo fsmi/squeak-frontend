@@ -1,5 +1,5 @@
 <template>
-  <v-table>
+  <v-table v-if="!mobile">
     <thead>
       <tr>
         <slot name="header" />
@@ -9,11 +9,11 @@
       <slot name="items" :items="items" />
     </tbody>
   </v-table>
-  <!-- <v-list v-else density="compact"> -->
+  <v-list v-else density="compact">
     <ClientOnly>
       <slot name="mobile" :items="items" />
     </ClientOnly>
-  <!-- </v-list> -->
+  </v-list>
 </template>
 
 <script lang="ts" setup generic="T extends object">

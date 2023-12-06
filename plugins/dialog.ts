@@ -7,13 +7,14 @@ export interface DialogProps {
   confirmLabel: string;
   abortLabel?: string;
   callbackFn: () => void;
+  abortCallback?: () => void;
 }
 
 type DialogVars =
   | ({
       open: true;
     } & DialogProps)
-  | { open: false };
+  | { open: false } & Pick<DialogProps, 'abortCallback'>;
 
 export default defineNuxtPlugin(() => {
   const useDialog = () =>

@@ -7,14 +7,6 @@
   <Table :items="filteredLectures">
     <template #header>
       <th>
-        <v-btn
-          v-if="Permission.CreateData"
-          :icon="mdiPlaylistPlus"
-          variant="text"
-          @click="() => (isAdding = !isAdding)"
-        />
-      </th>
-      <th>
         {{ $t("settings.lectures.lectureTable.verifiedColumnLabel") }}
       </th>
       <th>
@@ -23,14 +15,24 @@
       <th>{{ $t("settings.lectures.lectureTable.facultyColumnLabel") }}</th>
       <th>{{ $t("settings.lectures.lectureTable.commentColumnLabel") }}</th>
       <th>{{ $t("settings.lectures.lectureTable.aliasesColumnLabel") }}</th>
+      <th>
+        <v-btn
+          v-if="Permission.CreateData"
+          class="mb-1"
+          :icon="mdiPlaylistPlus"
+          variant="elevated"
+          elevation="2"
+          @click="() => (isAdding = !isAdding)"
+        />
+      </th>
     </template>
     <template #items="{ items }">
       <tr v-if="isAdding">
         <td>
-          <v-btn :icon="mdiPlus" variant="text" @click="addLecture" />
+          <v-btn :icon="mdiContentSave" variant="text" @click="addLecture" />
         </td>
         <td>
-          <v-checkbox
+          <v-switch
             v-model="newLectureData.validated"
             hide-details
             density="compact"
@@ -155,7 +157,7 @@
 
 <script setup lang="ts">
 import { useNuxtApp } from "#app";
-import { mdiChevronDown, mdiPlaylistPlus, mdiPlus } from "@mdi/js";
+import { mdiChevronDown, mdiContentSave, mdiPlaylistPlus, mdiPlus } from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import LectureLine from "~/components/lectureOverview/lectureLine.vue";
