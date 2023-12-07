@@ -96,7 +96,7 @@ export const getColorForTag = (tag: TagSearchOption) => {
     [SearchOptionType.Examiner]: "secondary",
     [SearchOptionType.LectureUnvalidated]: "red",
     [SearchOptionType.ExaminerUnvalidated]: "red",
-    [SearchOptionType.Faculty]: "primary",
+    [SearchOptionType.Faculty]: "",
   };
   return colorFromTag[tag.type];
 };

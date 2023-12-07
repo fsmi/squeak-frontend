@@ -69,6 +69,7 @@
               ? mdiCheckboxMarkedCircleOutline
               : mdiCloseCircleOutline
           "
+          :disabled="lectureData.validated"
           @click="
             () => {
               if (

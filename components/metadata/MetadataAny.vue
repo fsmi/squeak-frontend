@@ -4,23 +4,23 @@
     :items="metadata"
     :label="label ?? key"
     :labels="labels"
-    @update:metadata="emit('update:metadata', $event)"
     v-bind="$attrs"
+    @update:metadata="emit('update:metadata', $event)"
   />
   <metadata-tuple
     v-else-if="metadata.type === 'Tuple'"
     :items="metadata"
     :label="label ?? key"
     :labels="labels"
-    @update:metadata="emit('update:metadata', $event)"
     v-bind="$attrs"
+    @update:metadata="emit('update:metadata', $event)"
   />
   <metadata-primitive
     v-else
     :metadata="metadata"
     :label="label ?? key"
-    @update:metadata="emit('update:metadata', $event)"
     v-bind="$attrs"
+    @update:metadata="emit('update:metadata', $event)"
   />
 </template>
 

@@ -25,13 +25,13 @@
             <metadata-any
               :labels="labels"
               :metadata="item"
+              v-bind="$attrs"
               @update:metadata="
                 {
                   data.value[index] = $event as InnerMetadata<true>;
                   emitUpdate();
                 }
               "
-              v-bind="$attrs"
             />
           </slot>
         </v-col>

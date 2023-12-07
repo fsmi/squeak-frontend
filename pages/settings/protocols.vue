@@ -15,11 +15,7 @@
         item-title="name"
         item-value="id"
         multiple
-        :filter-keys="[
-          'raw.data.name',
-          'raw.data.aliases',
-          'raw.data.displayName',
-        ]"
+        :filter-keys="['raw.name', 'raw.aliases']"
         return-object
         :items="items"
         :menu-props="{ closeOnContentClick: true }"

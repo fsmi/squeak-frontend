@@ -15,13 +15,13 @@
         <metadata-any
           :label="labels ? labels[index] : undefined"
           :metadata="item"
+          v-bind="$attrs"
           @update:metadata="
             {
               data.value[index] = $event as InnerMetadata<true>;
               emit('update:metadata', data);
             }
           "
-          v-bind="$attrs"
         />
       </slot>
     </v-col>

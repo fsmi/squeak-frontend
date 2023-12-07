@@ -3,8 +3,6 @@
     <v-dialog
       v-model="dialogProps.open"
       width="auto"
-      @focusout="lostFocus = true"
-      @focusin="lostFocus = false"
       @update:model-value="
         (event) => {
           if (!event && !!dialogProps.abortCallback) {
@@ -55,7 +53,6 @@
 <script setup lang="ts">
 import { useNuxtApp } from "#app";
 
-const lostFocus = ref(false);
 const { $dialog } = useNuxtApp();
 const dialogProps = $dialog.useDialog();
 </script>
