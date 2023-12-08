@@ -1,5 +1,6 @@
 {
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
@@ -13,7 +14,7 @@
     "gql:watch": "graphql-codegen --config codegen.ts --watch",
     "verify": "yarn prepare && yarn gql && yarn typecheck && yarn lint && yarn prettier -c . && yarn test",
     "lint": "eslint . --ext .vue,.ts --ignore-pattern model/generated/",
-    "test": "jest",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "typecheck": "nuxt typecheck"
   },
   "devDependencies": {
@@ -52,6 +53,14 @@
     "testEnvironment": "node",
     "moduleNameMapper": {
       "^~/(.*)$": "<rootDir>/$1"
+    },
+    "transform": {
+      ".ts": [
+        "ts-jest",
+        {
+          "tsconfig": "./tsconfig.jest.json"
+        }
+      ]
     }
   },
   "prettier": {
