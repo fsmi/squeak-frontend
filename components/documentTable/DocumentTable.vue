@@ -102,7 +102,7 @@ import LectureCommentBox from "~/components/documentTable/LectureCommentBox.vue"
 import DocumentTypeIcon from "~/components/iconsWithTooltip/DocumentTypeIcon.vue";
 import RatingIcon from "~/components/iconsWithTooltip/RatingIcon.vue";
 import { graphql } from "~/model/generated";
-import { DocumentFilter, Rating } from "~/model/generated/graphql";
+import { Rating, type DocumentFilter } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 
 const { $useCart, $i18n } = useNuxtApp();

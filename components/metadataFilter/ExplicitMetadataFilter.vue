@@ -64,10 +64,10 @@
   </v-container>
 </template>
 <script setup lang="ts">
-import { ExplicitMetadataDisplay, MetadataFilter } from "#imports";
+import { MetadataFilter, type ExplicitMetadataDisplay } from "#imports";
 import { DocumentType } from "~/model/generated/graphql";
 import { grades } from "~/utils/Grades";
-import { Metadata } from "~/utils/MetadataOperation";
+import type { Metadata } from "~/utils/MetadataOperation";
 
 const props = defineProps<{
   metadata: Metadata<true>[];

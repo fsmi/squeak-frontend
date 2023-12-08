@@ -1,11 +1,11 @@
 import { useNuxtApp } from "#app";
-import { computed, ComputedRef, ref, Ref } from "vue";
+import { computed, ref, type ComputedRef, type Ref } from "vue";
 import { StoredObservable } from "~/composables/Observer";
-import { DocumentType, Scalars } from "~/model/generated/graphql";
+import { DocumentType, type Scalars } from "~/model/generated/graphql";
 import { createOrder } from "~/plugins/cart/createOrderMutation";
 import { priceModule } from "~/plugins/cart/getPriceQuery";
 import { groupDocuments } from "~/plugins/cart/groupDocuments";
-import {
+import type {
   CartInterior,
   Deposit,
   DocumentGroup,

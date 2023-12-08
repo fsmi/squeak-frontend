@@ -2,7 +2,7 @@ import { useNuxtApp } from "#app";
 import { useMutation } from "@vue/apollo-composable";
 import { toastError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
-import { PrintDocumentsMutationVariables } from "~/model/generated/graphql";
+import type { PrintDocumentsMutationVariables } from "~/model/generated/graphql";
 import { moneyValueToString } from "~/utils/DataParsingService";
 
 export const printCartWithTag = async (

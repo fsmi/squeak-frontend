@@ -328,7 +328,7 @@ import {
 } from "@mdi/js";
 import Accounting from "~/components/accounting/Accounting.vue";
 import { DocumentType, Permission } from "~/model/generated/graphql";
-import { DocumentGroup, PartialDocument } from "~/plugins/cart";
+import type { DocumentGroup, PartialDocument } from "~/plugins/cart";
 import { getCombinedIds } from "~/utils/DataParsingService";
 import BillingStrategyClassic from "./BillingStrategyClassic.vue";
 import BillingStrategyRegister from "./BillingStrategyRegister.vue";

@@ -1,6 +1,6 @@
 import { DocumentType } from "~/model/generated/graphql";
-import { PerDocument } from "./DocumentType";
-import { FilterOperation } from "./MetadataOperation";
+import type { PerDocument } from "./DocumentType";
+import type { FilterOperation } from "./MetadataOperation";
 
 export type ExplicitMetadataDisplay = {
   key: string;

@@ -157,11 +157,11 @@ import InlineSelect from "~/components/core/inlineSelect.vue";
 import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
 import {
-  Lecture,
-  LectureUpdateInput,
   Permission,
+  type Lecture,
+  type LectureUpdateInput,
 } from "~/model/generated/graphql";
-import { DeepPick } from "~/utils/DeepPick";
+import type { DeepPick } from "~/utils/DeepPick";
 
 const emit = defineEmits(["update:lectureData", "delete:lecture"]);
 const props = defineProps({

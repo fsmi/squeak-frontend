@@ -3,7 +3,7 @@ import { useQuery } from "@vue/apollo-composable";
 import { computed } from "vue";
 import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
-import { GetPriceQueryVariables, Prices } from "~/model/generated/graphql";
+import type { GetPriceQueryVariables, Prices } from "~/model/generated/graphql";
 export const priceModule = () => {
   const getPriceQuery = useQuery(
     graphql(`
@@ -72,8 +72,8 @@ export const priceModule = () => {
     getPriceQuery.loading.value
       ? undefined
       : getPriceQuery.result.value?.price.__typename === "Prices"
-      ? getPriceQuery.result.value.price
-      : null,
+        ? getPriceQuery.result.value.price
+        : null,
   );
   return { prices, refetchPrices };
 };

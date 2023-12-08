@@ -5,7 +5,7 @@ import {
   mdiFileDocumentRemove,
   mdiOfficeBuilding,
 } from "@mdi/js";
-import { Examiner, Faculty, Lecture } from "~/model/generated/graphql";
+import type { Examiner, Faculty, Lecture } from "~/model/generated/graphql";
 
 export enum SearchOptionType {
   Examiner = "Examiner",

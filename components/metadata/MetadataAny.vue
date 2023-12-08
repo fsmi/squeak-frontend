@@ -25,7 +25,11 @@
 </template>
 
 <script setup lang="ts">
-import { InnerMetadata, Metadata, WithValue } from "~/utils/MetadataOperation";
+import type {
+  InnerMetadata,
+  Metadata,
+  WithValue,
+} from "~/utils/MetadataOperation";
 
 const props = defineProps<{
   metadata: WithValue<Metadata<true>> | InnerMetadata<true, boolean>;

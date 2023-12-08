@@ -23,7 +23,7 @@
 </template>
 
 <script setup lang="ts">
-import { NuxtError } from "nuxt/dist/app/composables";
+import type { NuxtError } from "nuxt/dist/app/composables";
 
 defineProps<{
   error: NuxtError;

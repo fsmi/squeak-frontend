@@ -9,7 +9,7 @@ import { useDisplay } from "vuetify";
 import DocumentFilterSettings from "~/components/documentFilterSettings/DocumentFilterSettings.vue";
 import DocumentListMobile from "~/components/documentTable/DocumentListMobile.vue";
 import DocumentTable from "~/components/documentTable/DocumentTable.vue";
-import { DocumentFilter } from "~/model/generated/graphql";
+import type { DocumentFilter } from "~/model/generated/graphql";
 
 const { mobile } = useDisplay();
 // default FilterOptions

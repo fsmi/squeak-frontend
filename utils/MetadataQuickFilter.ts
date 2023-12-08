@@ -1,19 +1,19 @@
 import { DocumentType } from "~/model/generated/graphql";
-import { PerDocument } from "./DocumentType";
+import type { PerDocument } from "./DocumentType";
 import {
-  FilterOperation,
-  FilterValue,
-  MetadataInfo,
-  MetadataPrimitive,
-  MetadataPrimitiveInfo,
-  WithValue,
   withSuppliedValue,
+  type FilterOperation,
+  type FilterValue,
+  type MetadataInfo,
+  type MetadataPrimitive,
+  type MetadataPrimitiveInfo,
+  type WithValue,
 } from "./MetadataOperation";
 import {
   QFStageResult,
-  QuickFilterStage,
   startStage,
   toQFResult,
+  type QuickFilterStage,
 } from "./QuickFilter";
 
 export type QuickFilterSuggestion = {

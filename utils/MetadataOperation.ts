@@ -1,4 +1,4 @@
-import { DocumentFilter, MetadataInput } from "~/model/generated/graphql";
+import type { DocumentFilter, MetadataInput } from "~/model/generated/graphql";
 
 /**
  * @param T This type parameter encodes a different type used as value in a metadata,

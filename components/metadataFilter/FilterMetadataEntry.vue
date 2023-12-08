@@ -62,11 +62,11 @@
 <script setup lang="ts">
 import {
   ExtendedFilterOperation,
-  FilterValue,
-  Metadata,
   NoFilterOperation,
   NormalFilterOperation,
   isValidFilterValue,
+  type FilterValue,
+  type Metadata,
 } from "~/utils/MetadataOperation";
 
 const props = defineProps({

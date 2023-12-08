@@ -196,30 +196,30 @@ import {
   mdiSeal,
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
-import { Ref, computed, ref } from "vue";
+import { computed, ref, type Ref } from "vue";
 import { graphql } from "~/model/generated";
 import {
-  DocumentFilter,
   DocumentType,
   Permission,
   Rating,
+  type DocumentFilter,
 } from "~/model/generated/graphql";
 import {
   SearchOptionType,
-  TagSearchOption,
   getColorForTag,
   getIconForTag,
   getTagsFromData,
+  type TagSearchOption,
 } from "~/services/tagService";
 import {
   DocumentTypeToIcon,
   DocumentTypeToLocalizationId,
-  PerDocument,
+  type PerDocument,
 } from "~/utils/DocumentType";
-import { DocumentMetadataFilter } from "~/utils/MetadataFilter";
-import { Metadata } from "~/utils/MetadataOperation";
+import type { DocumentMetadataFilter } from "~/utils/MetadataFilter";
+import type { Metadata } from "~/utils/MetadataOperation";
 import { metadataQuickFilter } from "~/utils/MetadataQuickFilter";
-import { QFSuggestion } from "~/utils/QuickFilter";
+import type { QFSuggestion } from "~/utils/QuickFilter";
 import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
 const { $useMetadata } = useNuxtApp();
 

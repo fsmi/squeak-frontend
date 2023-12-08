@@ -58,7 +58,7 @@ import { mdiCart, mdiCartPlus, mdiDelete } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
 import { graphql } from "~/model/generated";
-import { Order, Permission } from "~/model/generated/graphql";
+import { Permission, type Order } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 
 const { $useCart, $toast, $dialog } = useNuxtApp();

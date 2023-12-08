@@ -71,7 +71,7 @@
 <script setup lang="ts">
 import { mdiDelete, mdiPlus } from "@mdi/js";
 import clone from "nanoclone";
-import { InnerMetadata, MetadataList } from "~/utils/MetadataOperation";
+import type { InnerMetadata, MetadataList } from "~/utils/MetadataOperation";
 
 const props = defineProps<{
   items: MetadataList<true, true>;

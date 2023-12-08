@@ -1,11 +1,15 @@
 // TODO use nuxt auth module when available
 import { navigateTo, useRuntimeConfig } from "#app";
 import { useLocalePath } from "#i18n";
-import { FetchResult } from "@apollo/client/core";
+import { type FetchResult } from "@apollo/client/core";
 import { useApolloClient } from "@vue/apollo-composable";
 import { secondsInADay } from "~/config/constants";
 import { graphql } from "~/model/generated";
-import { Actor, LoginMutation, Permission } from "~/model/generated/graphql";
+import {
+  Permission,
+  type Actor,
+  type LoginMutation,
+} from "~/model/generated/graphql";
 
 export default defineNuxtPlugin((nuxtApp) => {
   // $t is not available in this context, so we have to access it through $i18n.

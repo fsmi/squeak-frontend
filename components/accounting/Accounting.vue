@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 import { graphql } from "~/model/generated";
-import { AccountingPosition, Printer } from "~/model/generated/graphql";
+import type { AccountingPosition, Printer } from "~/model/generated/graphql";
 
 const { $useAccounting } = useNuxtApp();
 interface AccountingPrinterPosition {

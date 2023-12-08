@@ -85,23 +85,23 @@
 <script setup lang="ts">
 import { useState } from "#app";
 import { useQuery } from "@vue/apollo-composable";
-import { computed, onMounted, Ref, watch } from "vue";
+import { computed, onMounted, watch, type Ref } from "vue";
 import ExpandableUploadBody from "~/components/protocolsAdministration/ExpandableUploadBody.vue";
 import ProtocolDetail from "~/components/protocolsAdministration/UploadDetail.vue";
 import { graphql } from "~/model/generated/gql";
 import {
   Permission,
-  UploadFilter,
   UploadState,
+  type UploadFilter,
 } from "~/model/generated/graphql";
 import {
+  SearchOptionType,
   getColorForTag,
   getIconForTag,
   getTagsFromExaminers,
   getTagsFromFaculty as getTagsFromFaculties,
   getTagsFromLectures,
-  SearchOptionType,
-  TagSearchOption,
+  type TagSearchOption,
 } from "~/services/tagService";
 
 definePageMeta({

@@ -23,7 +23,7 @@
 </template>
 
 <script setup lang="ts">
-import { MetadataPrimitive, WithValue } from "~/utils/MetadataOperation";
+import type { MetadataPrimitive, WithValue } from "~/utils/MetadataOperation";
 
 defineProps({
   metadata: {

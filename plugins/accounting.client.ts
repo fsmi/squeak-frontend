@@ -1,4 +1,4 @@
-import { ref, Ref } from "vue";
+import { ref, type Ref } from "vue";
 import { StoredObservable } from "~/composables/Observer";
 import { isObject } from "~/utils/DataParsingService";
 

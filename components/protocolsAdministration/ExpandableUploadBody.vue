@@ -23,9 +23,9 @@
 <script setup lang="ts">
 import DocumentTypeIcon from "~/components/iconsWithTooltip/DocumentTypeIcon.vue";
 import UploadStateIcon from "~/components/iconsWithTooltip/UploadStateIcon.vue";
-import { DocumentUpload } from "~/model/generated/graphql";
+import type { DocumentUpload } from "~/model/generated/graphql";
 import { getCombinedNameString } from "~/utils/DataParsingService";
-import { DeepPick } from "~/utils/DeepPick";
+import type { DeepPick } from "~/utils/DeepPick";
 
 defineProps({
   upload: {

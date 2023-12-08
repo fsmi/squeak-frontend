@@ -127,15 +127,15 @@ import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated/gql";
 import {
   DocumentType,
-  DocumentUpdateInput,
-  DocumentUpload,
   Rating,
   UploadState,
+  type DocumentUpdateInput,
+  type DocumentUpload,
 } from "~/model/generated/graphql";
 import {
-  TagSearchOption,
   getColorForTag,
   getIconForTag,
+  type TagSearchOption,
 } from "~/services/tagService";
 import { DocumentTypeToLocalizationId } from "~/utils/DocumentType";
 

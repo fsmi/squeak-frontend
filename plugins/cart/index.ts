@@ -1,12 +1,12 @@
 import { defineNuxtPlugin } from "#app";
 import {
-  Document,
   DocumentType,
-  Lecture,
-  Scalars,
+  type Document,
+  type Lecture,
+  type Scalars,
 } from "~/model/generated/graphql";
 import { Cart } from "~/plugins/cart/cart";
-import { DeepPick } from "~/utils/DeepPick";
+import type { DeepPick } from "~/utils/DeepPick";
 
 type LectureId = Scalars["LectureId"]["output"];
 // One Deposit maps LectureIds to LectureNames.

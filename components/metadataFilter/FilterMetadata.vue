@@ -28,7 +28,7 @@ import {
   MetadataFilter,
   type DocumentMetadataFilter,
 } from "~/utils/MetadataFilter";
-import { FilterValue, Metadata } from "~/utils/MetadataOperation";
+import type { FilterValue, Metadata } from "~/utils/MetadataOperation";
 
 import AdvancedFilterMetadata from "./AdvancedFilterMetadata.vue";
 import ExplicitMetadataFilter from "./ExplicitMetadataFilter.vue";

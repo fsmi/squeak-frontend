@@ -136,11 +136,11 @@ import InlineEdit from "~/components/core/inlineEdit.vue";
 import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
 import {
-  Examiner,
-  ExaminerUpdateInput,
   Permission,
+  type Examiner,
+  type ExaminerUpdateInput,
 } from "~/model/generated/graphql";
-import { DeepPick } from "~/utils/DeepPick";
+import type { DeepPick } from "~/utils/DeepPick";
 
 const emit = defineEmits(["update:examinerData", "delete:examiner"]);
 const props = defineProps({

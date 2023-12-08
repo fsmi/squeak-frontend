@@ -39,7 +39,7 @@
 <script setup lang="ts">
 import InlineEdit from "~/components/core/inlineEdit.vue";
 import type { CommonMetadataDiplay } from "~/utils/MetadataForm";
-import { MetadataNumber, WithValue } from "~/utils/MetadataOperation";
+import type { MetadataNumber, WithValue } from "~/utils/MetadataOperation";
 
 const { $i18n } = useNuxtApp();
 const props = defineProps<

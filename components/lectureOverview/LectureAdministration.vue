@@ -167,7 +167,7 @@ import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import LectureLine from "~/components/lectureOverview/lectureLine.vue";
 import { graphql } from "~/model/generated";
-import { Lecture, Permission } from "~/model/generated/graphql";
+import { Permission, type Lecture } from "~/model/generated/graphql";
 
 const { $toast } = useNuxtApp();
 const lectureFilter = ref<string>("");

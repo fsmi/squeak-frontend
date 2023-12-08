@@ -1,5 +1,9 @@
 import { DocumentType } from "~/model/generated/graphql";
-import { Deposit, DocumentGroup, PartialDocument } from "~/plugins/cart/index";
+import type {
+  Deposit,
+  DocumentGroup,
+  PartialDocument,
+} from "~/plugins/cart/index";
 import { getCombinedNameString } from "~/utils/DataParsingService";
 import { semesterComparator } from "~/utils/Semester";
 

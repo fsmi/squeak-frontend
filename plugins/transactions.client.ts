@@ -2,7 +2,7 @@ import { defineNuxtPlugin, useState } from "#app";
 import { useMutation } from "@vue/apollo-composable";
 import { useCatchError } from "~/composables/ResultWrapper";
 import { graphql } from "~/model/generated";
-import { Lecture, Maybe, Transaction } from "~/model/generated/graphql";
+import type { Lecture, Maybe, Transaction } from "~/model/generated/graphql";
 import { TransactionTypeToLocalizationId } from "~/utils/TransactionType";
 
 const TRANSACTION_STORAGE_IDENTIFIER = "TransactionVars";

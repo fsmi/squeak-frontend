@@ -11,6 +11,7 @@ const config: CodegenConfig = {
       plugins: [],
       config: {
         strictScalars: true,
+        useTypeImports: true,
         scalars: {
           AccountingPositionId: "string",
           BillingPointId: "string",

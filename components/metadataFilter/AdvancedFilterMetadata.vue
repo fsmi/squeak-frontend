@@ -84,7 +84,11 @@
 </template>
 
 <script setup lang="ts">
-import { DocumentMetadataFilter, MetadataFilter, PerDocument } from "#imports";
+import {
+  MetadataFilter,
+  type DocumentMetadataFilter,
+  type PerDocument,
+} from "#imports";
 import { mdiChevronDown, mdiDelete, mdiPlus } from "@mdi/js";
 import { DocumentType } from "~/model/generated/graphql";
 import FilterMetadataEntry from "./FilterMetadataEntry.vue";

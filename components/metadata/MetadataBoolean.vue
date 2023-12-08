@@ -35,8 +35,8 @@
 </template>
 
 <script setup lang="ts">
-import { CommonMetadataDiplay } from "~/utils/MetadataForm";
-import { MetadataBool, WithValue } from "~/utils/MetadataOperation";
+import type { CommonMetadataDiplay } from "~/utils/MetadataForm";
+import type { MetadataBool, WithValue } from "~/utils/MetadataOperation";
 
 const { $i18n } = useNuxtApp();
 const props = defineProps<

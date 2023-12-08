@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import clone from "nanoclone";
-import { InnerMetadata, MetadataTuple } from "~/utils/MetadataOperation";
+import type { InnerMetadata, MetadataTuple } from "~/utils/MetadataOperation";
 
 const props = defineProps<{
   items: MetadataTuple<true>;

@@ -71,7 +71,7 @@ import {
   mdiCartRemove,
   mdiClose,
 } from "@mdi/js";
-import { ComputedRef } from "vue";
+import type { ComputedRef } from "vue";
 
 const localePath = useLocalePath();
 

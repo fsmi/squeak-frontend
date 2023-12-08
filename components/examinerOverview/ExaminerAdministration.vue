@@ -171,7 +171,7 @@ import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import ExaminerLine from "~/components/examinerOverview/examinerLine.vue";
 import { graphql } from "~/model/generated";
-import { Examiner, Permission } from "~/model/generated/graphql";
+import { Permission, type Examiner } from "~/model/generated/graphql";
 
 const { $toast } = useNuxtApp();
 const examinerFilter = ref<string>("");

@@ -1,4 +1,4 @@
-import {
+import type {
   CartInterior,
   Deposit,
   Documents,

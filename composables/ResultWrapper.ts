@@ -1,5 +1,5 @@
 import { useNuxtApp } from "#app";
-import { FetchResult } from "@apollo/client";
+import type { FetchResult } from "@apollo/client";
 
 export const useCatchError = <T>(
   result: FetchResult<T> | null,
