@@ -14,13 +14,29 @@
           {{ getCombinedNameString(upload.document.lectures) }},
           {{ getCombinedNameString(upload.document.examiners) }}
         </v-list-item-subtitle>
-      </v-list-item></v-expansion-panel-title
-    >
+      </v-list-item>
+      <template #actions="{ expanded }">
+        <v-btn
+          v-if="upload.document.file"
+          :icon="mdiEye"
+          variant="flat"
+          rounded="pill"
+          @click="$useViewDocument(upload.document.file)"
+        />
+        <v-btn
+          class="animate"
+          :icon="mdiChevronDown"
+          :class="expanded ? 'rotate' : ''"
+          variant="text"
+        />
+      </template>  
+    </v-expansion-panel-title>
     <v-expansion-panel-text><slot /></v-expansion-panel-text>
   </v-expansion-panel>
 </template>
 
 <script setup lang="ts">
+import { mdiChevronDown, mdiEye } from "@mdi/js";
 import DocumentTypeIcon from "~/components/iconsWithTooltip/DocumentTypeIcon.vue";
 import UploadStateIcon from "~/components/iconsWithTooltip/UploadStateIcon.vue";
 import type { DocumentUpload } from "~/model/generated/graphql";
@@ -39,6 +55,8 @@ defineProps({
       | "document.examiners.displayName"
       | "document.lectures.displayName"
       | "document.type"
+      | "document.file"
+      | "document.downloadable"
     >,
     required: true,
   },
