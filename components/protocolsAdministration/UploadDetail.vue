@@ -33,7 +33,12 @@
               :items="a.display.items"
               item-title="name"
               item-value="id"
-              :filter-keys="['raw.name', 'raw.aliases', 'value.name', 'value.aliases']"
+              :filter-keys="[
+                'raw.name',
+                'raw.aliases',
+                'value.name',
+                'value.aliases',
+              ]"
               return-object
               @update:model-value="a.display.update"
             >
