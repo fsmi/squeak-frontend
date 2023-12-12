@@ -14,6 +14,7 @@
               v-for="transaction in $transactions.getValue.value"
               :key="transaction.id"
               :prepend-icon="transactionToIcon[transaction.transactionType]"
+              :disabled="transaction.undone"
             >
               <template #title>
                 {{
