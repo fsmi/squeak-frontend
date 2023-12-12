@@ -77,7 +77,7 @@
           hide-details
           @update:model-value="
             returned = toMoneyValue(Number($event))[0];
-            emit('update:donation', given!! - total - returned);
+            emit('update:donation', given - total - returned);
           "
           @update:focused="
             ($event) => {
@@ -89,6 +89,14 @@
             }
           "
         />
+      </v-col>
+    </v-row>
+    <v-row v-if="given && returned" justify="space-around" class="ma-0 pa-0">
+      <v-col class="px-0 mx-0 align-self-center" cols="4">
+        {{ $t("cart.donationLabel") }}
+      </v-col>
+      <v-col class="px-0 mx-0 text-right" cols="8">
+        {{ moneyValueToString(given - total - returned) }}
       </v-col>
     </v-row>
   </v-container>

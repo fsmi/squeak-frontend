@@ -18,7 +18,17 @@
             suffix="€"
             hide-details
             @update:model-value="
-              emit('update:donation', toMoneyValue(Number($event))[0])
+              donationValue = toMoneyValue(Number($event))[0];
+              emit('update:donation', toMoneyValue(Number($event))[0]);
+            "
+            @update:focused="
+              ($event) => {
+                if (!$event) {
+                  donationText = moneyValueToHumanReadableString(
+                    donationValue,
+                  );
+                }
+              }
             "
           />
         </td>
@@ -44,5 +54,6 @@ const emit = defineEmits<{
 }>();
 emit("update:donation", 0);
 
+const donationValue: Ref<number | undefined> = ref(undefined);
 const donationText: Ref<string | undefined> = ref("0.00");
 </script>

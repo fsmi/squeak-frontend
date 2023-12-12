@@ -38,15 +38,33 @@
                 suffix="€"
                 hide-details
                 @update:model-value="
+                  totalWithDonation = toMoneyValue(Number($event))[0];
                   emit(
                     'update:donation',
                     toMoneyValue(Number($event))[0] - total,
                   )
                 "
+                @update:focused="
+                  ($event) => {
+                    if (!$event) {
+                      totalWithDonationText = moneyValueToHumanReadableString(
+                        totalWithDonation,
+                      );
+                    }
+                  }
+                "
               />
             </v-col>
           </v-row>
         </v-container>
+      </v-col>
+    </v-row>
+    <v-row v-if="totalWithDonation" justify="space-around" class="ma-0 pa-0">
+      <v-col class="px-0 mx-0 align-self-center" cols="4">
+        {{ $t("cart.donationLabel") }}
+      </v-col>
+      <v-col class="px-0 mx-0 text-right" cols="8">
+        {{ moneyValueToString(totalWithDonation - total) }}
       </v-col>
     </v-row>
   </v-container>
@@ -72,4 +90,5 @@ const emit = defineEmits<{
 emit("update:donation", 0);
 
 const totalWithDonation: Ref<number | undefined> = ref(undefined);
+const totalWithDonationText: Ref<string | undefined> = ref(undefined);
 </script>

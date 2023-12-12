@@ -269,6 +269,19 @@
         v-if="amountTotal && $hasPermission(Permission.PrintDocuments)"
         :total="amountTotal"
         :donation="donation"
+        @update:donation="donation = $event"
+      />
+      <v-alert
+        v-if="donation && amountTotal && donation > toMoneyValue(5)[0]"
+        variant="tonal"
+        type="warning"
+        :text="$t('cart.donationHighWarning', { donation: moneyValueToString(donation) })"
+      />
+      <v-alert
+        v-else-if="donation && donation < 0"
+        variant="tonal"
+        type="warning"
+        :text="$t('cart.donationNegativeWarning')"
       />
 
       <v-item-group class="mt-2">
@@ -344,6 +357,7 @@ const groupedDocuments = computed(
 type DepositItemList = { title: string; value: string }[];
 const tagString = useState<string>(() => "");
 const donation: Ref<number | undefined> = ref(undefined);
+watch(donation, () => console.log("registered"))
 
 // TODO: Store the preference and reload
 const strategy = ref("total");
