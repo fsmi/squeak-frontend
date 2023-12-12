@@ -24,9 +24,7 @@
             @update:focused="
               ($event) => {
                 if (!$event) {
-                  donationText = moneyValueToHumanReadableString(
-                    donationValue,
-                  );
+                  donationText = moneyValueToHumanReadableString(donationValue);
                 }
               }
             "

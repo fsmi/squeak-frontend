@@ -29,7 +29,7 @@
           :class="expanded ? 'rotate' : ''"
           variant="text"
         />
-      </template>  
+      </template>
     </v-expansion-panel-title>
     <v-expansion-panel-text><slot /></v-expansion-panel-text>
   </v-expansion-panel>

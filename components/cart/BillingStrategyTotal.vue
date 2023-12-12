@@ -42,14 +42,13 @@
                   emit(
                     'update:donation',
                     toMoneyValue(Number($event))[0] - total,
-                  )
+                  );
                 "
                 @update:focused="
                   ($event) => {
                     if (!$event) {
-                      totalWithDonationText = moneyValueToHumanReadableString(
-                        totalWithDonation,
-                      );
+                      totalWithDonationText =
+                        moneyValueToHumanReadableString(totalWithDonation);
                     }
                   }
                 "

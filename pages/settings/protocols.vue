@@ -210,6 +210,8 @@ const { result, refetch } = useQuery(
           depositAvailable
           document {
             type
+            file
+            downloadable
             lectures {
               displayName
               validated
