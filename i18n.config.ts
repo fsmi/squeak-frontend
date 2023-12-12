@@ -10,29 +10,41 @@ export default defineI18nConfig(() => ({
     de: translationsDe,
   },
   datetimeFormats: {
-    'de': {
+    de: {
       short: {
-        day: 'numeric', month: 'short', year: 'numeric'
+        day: "numeric",
+        month: "short",
+        year: "numeric",
       },
       time: {
-        hour: 'numeric', minute: 'numeric'
+        hour: "numeric",
+        minute: "numeric",
       },
       long: {
-        day: 'numeric', month: 'short', year: 'numeric',
-        hour: 'numeric', minute: 'numeric'
-      }
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "numeric",
+      },
     },
-    'en': {
+    en: {
       short: {
-        year: 'numeric', month: 'short', day: 'numeric'
+        year: "numeric",
+        month: "short",
+        day: "numeric",
       },
       time: {
-        hour: 'numeric', minute: 'numeric'
+        hour: "numeric",
+        minute: "numeric",
       },
       long: {
-        year: 'numeric', month: 'short', day: 'numeric',
-        hour: 'numeric', minute: 'numeric'
-      }
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "numeric",
+      },
     },
-  }
+  },
 }));

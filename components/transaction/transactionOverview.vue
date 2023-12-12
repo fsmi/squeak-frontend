@@ -23,7 +23,7 @@
                       transaction.transactionType
                     ],
                   ) +
-                  `&centerdot; ${$d(new Date(transaction.timestamp), 'long')}` +
+                  `&centerdot; ${$d(new Date(transaction.timestamp), "long")}` +
                   `&centerdot; ${moneyValueToString(transaction.value)}`
                 }}
               </template>
