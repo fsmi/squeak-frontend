@@ -103,6 +103,10 @@
     "imprintLink": "Imprint",
     "privacyLink": "Privacy"
   },
+  "locales": {
+    "de": "Deutsch",
+    "en": "English"
+  },
   "login": {
     "loginPageHeading": "Please enter your FSMI credentials.",
     "passwordLabel": "Password",

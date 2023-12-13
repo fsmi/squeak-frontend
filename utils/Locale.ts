@@ -1,3 +1,15 @@
+export type LanguageData = {
+  icon: string;
+};
+export const Language: { [code: string]: LanguageData } = {
+  de: {
+    icon: "🇩🇪",
+  },
+  en: {
+    icon: "🇬🇧",
+  },
+};
+
 /**
  * Returns the given Date formatted using toLocaleDateString()
  * with some custom options applied, especially 2-digit months.
