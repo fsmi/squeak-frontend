@@ -39,7 +39,7 @@
           />
         </td>
         <td>{{ index + 1 }}</td>
-        <td class="align-center">
+        <td>
           <DocumentTypeIcon :document-type="item.type" />
           <RatingIcon
             v-if="item.rating !== Rating.Neutral"
