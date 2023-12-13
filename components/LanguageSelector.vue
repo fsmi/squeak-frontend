@@ -33,7 +33,6 @@ import { mdiChevronDown } from "@mdi/js";
 
 const switchLocalePath = useSwitchLocalePath();
 const { locale } = useI18n();
-console.log(locale, Language[locale.value]);
 </script>
 
 <style></style>

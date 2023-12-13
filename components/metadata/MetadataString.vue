@@ -58,7 +58,6 @@ const texts = computed(() => {
 });
 
 const data = ref(props.metadata);
-console.log("metadata", props);
 const emit = defineEmits<{
   (event: "update:metadata", data: typeof props.metadata): void;
 }>();
