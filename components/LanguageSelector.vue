@@ -1,7 +1,7 @@
 <template>
   <v-menu>
     <template #activator="{ props, isActive }">
-      <v-btn v-bind="props">
+      <v-btn v-bind="props" :aria-label="$t('navbar.languageSelectorLabel')">
         <span>{{ Language[locale].icon }}</span>
         <v-icon
           end
@@ -21,7 +21,7 @@
           {{ data.icon }}
         </template>
         <v-list-item-title class="ps-4">
-          {{ $t(`locales.${code}`) }}
+          {{ data.translation }}
         </v-list-item-title>
       </v-list-item>
     </v-list>

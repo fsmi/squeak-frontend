@@ -103,10 +103,6 @@
     "imprintLink": "Imprint",
     "privacyLink": "Privacy"
   },
-  "locales": {
-    "de": "Deutsch",
-    "en": "English"
-  },
   "login": {
     "loginPageHeading": "Please enter your FSMI credentials.",
     "passwordLabel": "Password",
@@ -236,6 +232,7 @@
   "navbar": {
     "administration": "Administration",
     "examSelectionLink": "Exam selection",
+    "languageSelectorLabel": "Sprachauswahl",
     "loginBtn": "Sign in",
     "logoutBtn": "Sign out",
     "preorderLink": "Pre-orders",

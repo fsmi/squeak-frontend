@@ -1,12 +1,15 @@
 export type LanguageData = {
   icon: string;
+  translation: string;
 };
 export const Language: { [code: string]: LanguageData } = {
   de: {
     icon: "🇩🇪",
+    translation: "Deutsch",
   },
   en: {
     icon: "🇬🇧",
+    translation: "English",
   },
 };
 
