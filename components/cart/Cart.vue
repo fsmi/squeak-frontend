@@ -272,7 +272,7 @@
         @update:donation="donation = $event"
       />
       <v-alert
-        v-if="donation && amountTotal && donation > toMoneyValue(5)[0]"
+        v-if="donation && amountTotal && donation > highDonationLimit"
         variant="tonal"
         type="warning"
         :text="
@@ -344,6 +344,7 @@ import {
   mdiPrinter,
 } from "@mdi/js";
 import Accounting from "~/components/accounting/Accounting.vue";
+import { highDonationLimit } from "~/config/constants";
 import { DocumentType, Permission } from "~/model/generated/graphql";
 import type { DocumentGroup, PartialDocument } from "~/plugins/cart";
 import { getCombinedIds } from "~/utils/DataParsingService";
@@ -361,7 +362,6 @@ const groupedDocuments = computed(
 type DepositItemList = { title: string; value: string }[];
 const tagString = useState<string>(() => "");
 const donation: Ref<number | undefined> = ref(undefined);
-watch(donation, () => console.log("registered"));
 
 // TODO: Store the preference and reload
 const strategy = ref("total");

@@ -13,7 +13,11 @@
                 class="h-full w-full"
                 divided
                 variant="outlined"
-                @update:model-value="emit('update:donation', $event - total)"
+                @update:model-value="
+                  totalWithDonationText =
+                    moneyValueToHumanReadableString($event);
+                  emit('update:donation', $event - total);
+                "
               >
                 <v-btn
                   v-for="value in moneyValueCeil(total, [1, 2, 5])"
@@ -28,9 +32,7 @@
             <v-col class="pa-0 ma-0" cols="12" lg="4">
               <v-text-field
                 class="h-full"
-                :model-value="
-                  moneyValueToHumanReadableString(totalWithDonation ?? total)
-                "
+                :model-value="totalWithDonationText"
                 type="number"
                 step="0.1"
                 hide-spin-buttons
@@ -72,7 +74,7 @@
 <script setup lang="ts">
 import { moneyValueToHumanReadableString } from "~/utils/DataParsingService";
 
-defineProps({
+const props = defineProps({
   total: {
     type: Number,
     required: true,
@@ -89,5 +91,7 @@ const emit = defineEmits<{
 emit("update:donation", 0);
 
 const totalWithDonation: Ref<number | undefined> = ref(undefined);
-const totalWithDonationText: Ref<string | undefined> = ref(undefined);
+const totalWithDonationText: Ref<string | undefined> = ref(
+  moneyValueToHumanReadableString(props.total),
+);
 </script>
