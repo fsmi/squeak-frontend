@@ -4,10 +4,6 @@
   </v-container>
 </template>
 
-<script setup lang="ts">
-import { useDisplay } from "vuetify";
-
-const { mobile } = useDisplay();
-</script>
+<script setup lang="ts"></script>
 
 <style scoped></style>

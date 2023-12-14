@@ -11,9 +11,9 @@
           item-value="title"
           @update:model-value="$usePreferences.setPreference(address, $event)"
         >
-          <template #item="{ item, props }">
+          <template #item="{ item, props: _props }">
             <v-list-item
-              v-bind="props"
+              v-bind="_props"
               :title="$t(`cart.billingStrategies.${item.title}.name`)"
             />
           </template>
@@ -29,7 +29,7 @@
       <v-col lg="8" cols="12" class="pa-0 ma-0">
         <v-sheet class="pa-0 ma-0" :border="true">
           <BillingStrategy
-            :strategy="strategy as 'total' | 'classic' | 'register'"
+            :strategy="strategy"
             :total="toMoneyValue(10.49)[0]"
             :exams="toMoneyValue(5.49)[0]"
             :deposits="toMoneyValue(5)[0]"
@@ -58,7 +58,12 @@ const { $usePreferences } = useNuxtApp();
 const props = defineProps<{
   address: PreferenceKeys;
 }>();
-const strategy = ref($usePreferences.getPreference(props.address, "total"));
+const strategy = ref(
+  $usePreferences.getPreference(props.address, "total") as
+    | "classic"
+    | "register"
+    | "total",
+);
 const strategies = [
   { title: "classic", value: BillingStrategyClassic },
   { title: "register", value: BillingStrategyRegister },

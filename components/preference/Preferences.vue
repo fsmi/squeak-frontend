@@ -11,15 +11,22 @@
               $t(`preferences.${top}._title`)
             }}</span>
           </v-card-title>
+          <template v-if="typeof item === 'object'">
+            <component
+              :is="
+                components[
+                  `${formatPreference(top)}-${formatPreference(group)}`
+                ] ?? DefaultPreference
+              "
+              v-for="[group] in Object.entries(item)"
+              :key="`${top}.${group}`"
+              :address="`${top}.${group}`"
+            />
+          </template>
           <component
-            v-if="typeof item === 'object'"
-            v-for="[group] in Object.entries(item)"
-            :is="
-              components[
-                `${formatPreference(top)}-${formatPreference(group)}`
-              ] ?? DefaultPreference
-            "
-            :address="`${top}.${group}`"
+            :is="components[`${formatPreference(top)}}`] ?? DefaultPreference"
+            v-else
+            :address="top"
           />
         </v-card>
       </v-col>
@@ -41,10 +48,11 @@
     <v-list>
       <v-list-item
         v-for="item in linearizePreferences($usePreferences.getFlattened())"
-        link
-        :class="`ps-${item.depth * 3}`"
-        :to="`#${item.prefKey}`"
         :id="`toc-${item.prefKey}`"
+        :key="item.prefKey"
+        :class="`ps-${item.depth * 3}`"
+        link
+        :to="`#${item.prefKey}`"
         :title="$t(`preferences.${item.prefKey}._title`)"
         color="primary"
         style="color: inherit"
@@ -73,7 +81,7 @@ const modules: Record<string, () => Promise<Component>> =
 const components = Object.fromEntries(
   Object.entries(modules).map(([key, value]) => {
     const _key = key.match(/\.\/Preference-(.*)\.vue/);
-    return [_key!![1], defineAsyncComponent(value)];
+    return [(_key ?? [])[1], defineAsyncComponent(value)];
   }),
 );
 

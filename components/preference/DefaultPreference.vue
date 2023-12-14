@@ -10,8 +10,8 @@
       <v-list-item-action>
         <v-switch
           v-if="typeof value === 'boolean'"
-          :disabled="false"
           v-model="value"
+          :disabled="false"
           @update:model-value="
             ($event) => {
               if ($event !== null) {
