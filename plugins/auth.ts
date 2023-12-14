@@ -17,9 +17,9 @@ export default defineNuxtPlugin((nuxtApp) => {
   // https://nuxt.com/docs/guide/directory-structure/plugins#typing-plugins
   const $t = useNuxtApp().$i18n.t;
 
-  const actor = markRaw(useCookie<Omit<Actor, "__typename">>("userData", {
+  const actor = useCookie<Omit<Actor, "__typename">>("userData", {
     maxAge: secondsInADay * useRuntimeConfig().public.daysAuthCookieValid,
-  }));
+  });
 
   const hasPermission = (permission: Permission) =>
     actor.value?.permissions?.includes(permission);
