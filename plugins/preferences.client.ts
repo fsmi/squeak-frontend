@@ -32,8 +32,28 @@ export class PreferenceManager extends StoredObservable<PreferenceGroup> {
       quickfilter: {
         enabled: true,
         shorted: true,
-      }
+      },
     }
+  }
+
+  private static validatePreferences(
+    loaded: PreferenceGroup,
+    def: PreferenceGroup
+  ): PreferenceGroup {
+    const filtered = Object.entries(loaded)
+    .filter(([key,]) => Object.hasOwn(def, key))
+    .map(([key, value]) => {
+      const defValue = def[key];
+      if (typeof value === 'object' && typeof defValue === 'object') {
+        return [key, PreferenceManager.validatePreferences(value, defValue)]
+      } else if (typeof value !== typeof defValue) {
+        return [key, defValue]
+      } else {
+        return [key, value]
+      }
+    });
+    const entries = [...Object.entries(def).filter(([key,]) => !Object.hasOwn(Object.fromEntries(filtered), key)), ...filtered];
+    return Object.fromEntries(entries.toSorted())
   }
 
   private constructor() {
@@ -42,7 +62,7 @@ export class PreferenceManager extends StoredObservable<PreferenceGroup> {
       PREFERENCE_MANAGER_KEY,
       PreferenceManager.default(),
       () => window?.localStorage,
-      (value) => value as PreferenceGroup,
+      (value) => PreferenceManager.validatePreferences(value as PreferenceGroup, PreferenceManager.default()),
       (v) => v,
     );
     console.log("a")
