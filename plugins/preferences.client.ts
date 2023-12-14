@@ -1,34 +1,51 @@
+import { StoredObservable } from "~/composables/Observer";
+import { defineNuxtPlugin } from "#app";
 
 export type Preference = boolean | string | number;
-export type PreferenceGroup = { [key: string]: Preference | PreferenceGroup};
+export type PreferenceGroup = { [key: string]: Preference | PreferenceGroup };
+export type FlattenedPreferenceGroup = { [key: string]: Preference };
+export type FlattenedPreferences = { [key: string]: FlattenedPreferenceGroup | Preference };
 
 const PREFERENCE_MANAGER_KEY = "preferences";
 
 export class PreferenceManager extends StoredObservable<PreferenceGroup> {
   static #instance: PreferenceManager;
 
-  public static getInstance() {
-      return PreferenceManager.#instance
+  public static instance() {
+    if (PreferenceManager.#instance === undefined) {
+      PreferenceManager.#instance = new PreferenceManager()
+    }
+    console.log("a", PreferenceManager.#instance.get())
+    return PreferenceManager.#instance
   }
 
   private static default(): PreferenceGroup {
     return {
       cart: {
         billing: {
-          strategy: "total"
+          strategy: "total",
+          display: {
+            modern: true
+          }
         }
+      },
+      quickfilter: {
+        enabled: true,
+        shorted: true,
       }
     }
   }
 
   private constructor() {
+    console.log("a")
     super(
       PREFERENCE_MANAGER_KEY,
-      {},
+      PreferenceManager.default(),
       () => window?.localStorage,
       (value) => value as PreferenceGroup,
       (v) => v,
     );
+    console.log("a")
 
     PreferenceManager.#instance = this;
   }
@@ -47,11 +64,47 @@ export class PreferenceManager extends StoredObservable<PreferenceGroup> {
     }
   }
 
-  public getPreference(key: string): Preference {
-    return this.resolveGroup(key, this.get())[this.extractKey(key)] as Preference
+  public getFlattened(): FlattenedPreferences {
+    console.log("a")
+    const flatten: (group: PreferenceGroup) => FlattenedPreferenceGroup = (group) => {
+      console.log(group)
+      return Object.entries(group).reduce((acc, [key, group]) => {
+        if (typeof group !== 'object') {
+          acc[key] = group
+        } else {
+          Object.entries(flatten(group)).forEach(([_key, pref]) => acc[key + "." + _key] = pref)
+        }
+        return acc
+      }, {} as FlattenedPreferenceGroup)
+    }
+    return Object.entries(this.get()).reduce((acc, [key, group]) => {
+      console.log(group)
+      if (typeof group !== 'object') {
+        acc[key] = group
+      } else {
+        acc[key] = flatten(group)
+      }
+      return acc
+    }, {} as FlattenedPreferences)
+  }
+
+  public getPreference(key: string, def?: Preference): Preference | undefined {
+    return (this.resolveGroup(key, this.get())[this.extractKey(key)] ?? def) as Preference | undefined
   }
 
   public setPreference(key: string, preference: Preference) {
+    this.update((pref) => {
+      this.resolveGroup(key, pref)[this.extractKey(key)] = preference
+      return pref
+    })
     this.resolveGroup(key, this.get())[this.extractKey(key)] = preference
   }
 }
+
+export default defineNuxtPlugin(() => {
+  return {
+    provide: {
+      usePreferences: PreferenceManager.instance(),
+    },
+  };
+});
