@@ -196,29 +196,6 @@
         <span class="text-wrap font-weight-bold" style="align-self: end">
           {{ $t("cart.billingLabel") }}
         </span>
-        <span v-if="$hasPermission(Permission.PrintDocuments)">
-          <v-btn
-            id="menu"
-            class="animate float-right"
-            :icon="mdiCog"
-            variant="text"
-            size="2em"
-          />
-          <v-menu activator="#menu">
-            <v-list>
-              <v-list-item
-                v-for="(item, index) in strategies"
-                :key="index"
-                :active="item.title === strategy"
-                @click="strategy = item.title"
-              >
-                <v-list-item-title>{{
-                  $t(`cart.billingStrategies.${item.title}.name`)
-                }}</v-list-item-title>
-              </v-list-item>
-            </v-list>
-          </v-menu>
-        </span>
       </v-card-title>
       <v-expansion-panels class="w-100">
         <v-expansion-panel elevation="0">
@@ -264,11 +241,10 @@
         </v-expansion-panel>
       </v-expansion-panels>
 
-      <component
-        :is="strategies.find((s) => s.title === strategy)!!.value"
+      <BillingStrategy
         v-if="amountTotal && $hasPermission(Permission.PrintDocuments)"
-        :total="amountTotal"
         :donation="donation"
+        :total="amountTotal"
         @update:donation="donation = $event"
       />
       <v-alert
@@ -338,7 +314,6 @@ import { useState } from "#app";
 import {
   mdiCartRemove,
   mdiChevronDown,
-  mdiCog,
   mdiDelete,
   mdiFloppy,
   mdiPrinter,
@@ -348,9 +323,7 @@ import { highDonationLimit } from "~/config/constants";
 import { DocumentType, Permission } from "~/model/generated/graphql";
 import type { DocumentGroup, PartialDocument } from "~/plugins/cart";
 import { getCombinedIds } from "~/utils/DataParsingService";
-import BillingStrategyClassic from "./BillingStrategyClassic.vue";
-import BillingStrategyRegister from "./BillingStrategyRegister.vue";
-import BillingStrategyTotal from "./BillingStrategyTotal.vue";
+import BillingStrategy from "./BillingStrategy.vue";
 
 const { $useCart } = useNuxtApp();
 const addDepositValue = useState<DepositItemList>(() => []);
@@ -362,14 +335,6 @@ const groupedDocuments = computed(
 type DepositItemList = { title: string; value: string }[];
 const tagString = useState<string>(() => "");
 const donation: Ref<number | undefined> = ref(undefined);
-
-// TODO: Store the preference and reload
-const strategy = ref("total");
-const strategies = [
-  { title: "classic", value: BillingStrategyClassic },
-  { title: "register", value: BillingStrategyRegister },
-  { title: "total", value: BillingStrategyTotal },
-];
 
 const amountTotal = computed(() => {
   if ($useCart.prices.value) {
