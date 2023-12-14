@@ -192,8 +192,8 @@ const { result } = useQuery(
   `),
   {},
   {
-    prefetch: false
-  }
+    prefetch: false,
+  },
 );
 
 const addLecture = () => {

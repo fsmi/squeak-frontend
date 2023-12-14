@@ -7,6 +7,6 @@
 </template>
 
 <script setup>
-import Preferences from '~/components/preference/Preferences.vue';
-import EmptyLayout from '~/layouts/EmptyLayout.vue';
+import Preferences from "~/components/preference/Preferences.vue";
+import EmptyLayout from "~/layouts/EmptyLayout.vue";
 </script>

@@ -43,7 +43,13 @@
     </v-expansion-panel>
   </v-expansion-panels>
   <component
-    :is="strategies.find((s) => s.title === (strategy ?? $usePreferences.getPreference('cart.billing.strategy')))!!.value"
+    :is="
+      strategies.find(
+        (s) =>
+          s.title ===
+          (strategy ?? $usePreferences.getPreference('cart.billing.strategy')),
+      )!!.value
+    "
     :total="total"
     :donation="donation"
   />
@@ -66,6 +72,4 @@ defineProps<{
   deposits: number;
   donation?: number;
 }>();
-
-
 </script>

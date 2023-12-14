@@ -2,17 +2,23 @@
   <v-container>
     <v-row>
       <v-col md="8" class="mx-auto">
-        <v-card 
+        <v-card
           v-for="[top, item] in Object.entries($usePreferences.getFlattened())"
           :key="top"
-          >
+        >
           <v-card-title>
-            <span :id="top" class="anchor">{{ $t(`preferences.${top}._title`) }}</span>
+            <span :id="top" class="anchor">{{
+              $t(`preferences.${top}._title`)
+            }}</span>
           </v-card-title>
-          <component 
-            v-if="(typeof item === 'object')" 
-            v-for="[group,] in Object.entries(item)"
-            :is="components[`${formatPreference(top)}-${formatPreference(group)}`] ?? DefaultPreference" 
+          <component
+            v-if="typeof item === 'object'"
+            v-for="[group] in Object.entries(item)"
+            :is="
+              components[
+                `${formatPreference(top)}-${formatPreference(group)}`
+              ] ?? DefaultPreference
+            "
             :address="`${top}.${group}`"
           />
         </v-card>
@@ -29,11 +35,11 @@
   >
     <template #prepend>
       <v-list-item class="text-h6">
-        {{ $t('preferences._title') }}
+        {{ $t("preferences._title") }}
       </v-list-item>
     </template>
     <v-list>
-      <v-list-item 
+      <v-list-item
         v-for="item in linearizePreferences($usePreferences.getFlattened())"
         link
         :class="`ps-${item.depth * 3}`"
@@ -47,43 +53,49 @@
   </v-navigation-drawer>
 </template>
 <script setup lang="ts">
-import type { FlattenedPreferences } from "~/plugins/preferences.client";
-import DefaultPreference from "./DefaultPreference.vue"
 import { useDisplay } from "vuetify/lib/framework.mjs";
+import type { FlattenedPreferences } from "~/plugins/preferences.client";
+import DefaultPreference from "./DefaultPreference.vue";
 
 const { mobile } = useDisplay();
 const { $usePreferences } = useNuxtApp();
 const formatPreference = (key: string) =>
-  key.split('.')
-    .map((s) => s.charAt(0).toUpperCase() + (s.length > 1 ? s.substring(1) : ''))
-    .join('-')
+  key
+    .split(".")
+    .map(
+      (s) => s.charAt(0).toUpperCase() + (s.length > 1 ? s.substring(1) : ""),
+    )
+    .join("-");
 
 // Import all defined custom preferences asyncly
-const modules: Record<string,() => Promise<Component>> = import.meta.glob<Component>("./Preference-*.vue")
+const modules: Record<string, () => Promise<Component>> =
+  import.meta.glob<Component>("./Preference-*.vue");
 const components = Object.fromEntries(
   Object.entries(modules).map(([key, value]) => {
     const _key = key.match(/\.\/Preference-(.*)\.vue/);
-    return [_key!![1], defineAsyncComponent(value)]
-  }
-));
+    return [_key!![1], defineAsyncComponent(value)];
+  }),
+);
 
-const linearizePreferences: (preferences: FlattenedPreferences) => {depth: number, prefKey: string}[] = (preferences) => {
+const linearizePreferences: (
+  preferences: FlattenedPreferences,
+) => { depth: number; prefKey: string }[] = (preferences) => {
   return Object.entries(preferences).flatMap(([key, value]) => {
-    if (typeof value !== 'object') {
-      return [
-        { depth: 1, prefKey: key }
-      ]
+    if (typeof value !== "object") {
+      return [{ depth: 1, prefKey: key }];
     }
     return [
       { depth: 1, prefKey: key },
       ...Object.keys(value).map((subkey) => ({
         depth: 2,
-        prefKey: key + '.' + subkey
-      }))
-    ]
-  })
-}
+        prefKey: key + "." + subkey,
+      })),
+    ];
+  });
+};
 
 const preferences = ref($usePreferences.getFlattened());
-$usePreferences.attach(() => preferences.value = $usePreferences.getFlattened())
+$usePreferences.attach(
+  () => (preferences.value = $usePreferences.getFlattened()),
+);
 </script>

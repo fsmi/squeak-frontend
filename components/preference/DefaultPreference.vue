@@ -9,52 +9,57 @@
     <template #append>
       <v-list-item-action>
         <v-switch
-          v-if="(typeof value === 'boolean')"
+          v-if="typeof value === 'boolean'"
           :disabled="false"
           v-model="value"
-          @update:model-value="($event) => {
-            if ($event !== null) {
-              $usePreferences.setPreference(address, $event)
-              value = $event
+          @update:model-value="
+            ($event) => {
+              if ($event !== null) {
+                $usePreferences.setPreference(address, $event);
+                value = $event;
+              }
             }
-          }"
+          "
         />
         <v-text-field
-          v-else-if="(typeof value === 'number')"
+          v-else-if="typeof value === 'number'"
           :model-value="value"
           type="number"
           step="0.1"
           hide-spin-buttons
           hide-details
-          @update:model-value="($event) => {
-            if ($event !== null) {
-              $usePreferences.setPreference(address, $event)
-              value = $event
+          @update:model-value="
+            ($event) => {
+              if ($event !== null) {
+                $usePreferences.setPreference(address, $event);
+                value = $event;
+              }
             }
-          }"
+          "
         />
         <v-text-field
           v-else
           :model-value="value"
           hide-details
-          @update:model-value="($event) => {
-            if ($event !== null) {
-              $usePreferences.setPreference(address, $event)
-              value = $event
+          @update:model-value="
+            ($event) => {
+              if ($event !== null) {
+                $usePreferences.setPreference(address, $event);
+                value = $event;
+              }
             }
-          }"
+          "
         />
       </v-list-item-action>
     </template>
   </v-list-item>
-
 </template>
 <script setup lang="ts">
-
 const { $usePreferences } = useNuxtApp();
+import type { PreferenceKeys } from "~/plugins/preferences.client";
 
 const props = defineProps<{
-  address: string;
+  address: PreferenceKeys;
 }>();
 const value = ref($usePreferences.getPreference(props.address));
 </script>

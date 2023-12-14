@@ -54,7 +54,6 @@ export default defineNuxtConfig({
         httpEndpoint:
           process.env.BACKEND_URL ??
           "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
-        
       },
     },
   },
@@ -64,4 +63,3 @@ export default defineNuxtConfig({
     strategy: "prefix",
   },
 });
-

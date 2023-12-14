@@ -1,5 +1,9 @@
 <template>
-  <v-container v-if="$useCart.prices.value && total" class="my-0 py-0 ml-2" fluid>
+  <v-container
+    v-if="$useCart.prices.value && total"
+    class="my-0 py-0 ml-2"
+    fluid
+  >
     <v-row justify="space-around" class="ma-0 pa-0">
       <v-col class="px-0 mx-0 align-self-center" cols="4">
         {{ $t("cart.billingStrategies.register.cashGivenLabel") }}
