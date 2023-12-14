@@ -22,7 +22,7 @@
     "@graphql-codegen/client-preset": "4.1.0",
     "@graphql-codegen/typescript-vue-apollo": "4.1.0",
     "@mdi/js": "7.3.67",
-    "@nuxtjs/apollo": "5.0.0-alpha.6",
+    "@nuxtjs/apollo": "5.0.0-alpha.11",
     "@nuxtjs/eslint-config-typescript": "12.1.0",
     "@nuxtjs/i18n": "8.0.0-rc.3",
     "@types/jest": "29.5.11",
