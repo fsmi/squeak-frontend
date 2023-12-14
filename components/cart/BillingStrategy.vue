@@ -1,4 +1,47 @@
 <template>
+  <v-expansion-panels class="w-100 ma-0 pa-0">
+    <v-expansion-panel elevation="0">
+      <v-expansion-panel-title>
+        <div class="w-100">
+          <span>{{ $t("cart.totalCostsLabel") }}</span>
+          <span class="float-right">
+            {{
+              total === undefined
+                ? $t("cart.loadingPricesLabel")
+                : moneyValueToString(total)
+            }}
+          </span>
+        </div>
+      </v-expansion-panel-title>
+      <v-expansion-panel-text>
+        <v-table>
+          <tbody>
+            <tr>
+              <td class="pr-2">{{ $t("cart.printLabel") }}</td>
+              <td class="text-right">
+                {{
+                  !$useCart.prices.value
+                    ? $t("cart.loadingPricesLabel")
+                    : moneyValueToString(exams)
+                }}
+                <!-- todo: print price w/o deposit when implemented in backend -->
+              </td>
+            </tr>
+            <tr>
+              <td class="pr-2">{{ $t("cart.depositLabel") }}</td>
+              <td class="text-right">
+                {{
+                  !$useCart.prices.value
+                    ? $t("cart.loadingPricesLabel")
+                    : moneyValueToString(deposits)
+                }}
+              </td>
+            </tr>
+          </tbody>
+        </v-table>
+      </v-expansion-panel-text>
+    </v-expansion-panel>
+  </v-expansion-panels>
   <component
     :is="strategies.find((s) => s.title === (strategy ?? $usePreferences.getPreference('cart.billing.strategy')))!!.value"
     :total="total"
@@ -6,7 +49,6 @@
   />
 </template>
 <script setup lang="ts">
-import { Permission } from "~/model/generated/graphql";
 import BillingStrategyClassic from "./BillingStrategyClassic.vue";
 import BillingStrategyRegister from "./BillingStrategyRegister.vue";
 import BillingStrategyTotal from "./BillingStrategyTotal.vue";
@@ -20,6 +62,8 @@ const strategies = [
 defineProps<{
   strategy?: "classic" | "register" | "total";
   total: number;
+  exams: number;
+  deposits: number;
   donation?: number;
 }>();
 

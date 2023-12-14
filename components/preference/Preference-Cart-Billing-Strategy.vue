@@ -30,10 +30,11 @@
           class="pa-0 ma-0"
           :border="true"
         >
-        <component
-          :is="strategies.find((s) => s.title === strategy)!!.value"
+        <BillingStrategy
+          :strategy="(strategy as 'total' | 'classic' | 'register')"
           :total="toMoneyValue(10.49)[0]"
-          
+          :exams="toMoneyValue(5.49)[0]"
+          :deposits="toMoneyValue(5)[0]"
         />
       </v-sheet>
       </v-col>
@@ -44,6 +45,7 @@
   </v-container>
 </template>
 <script setup lang="ts">
+import BillingStrategy from "~/components/cart/BillingStrategy.vue";
 import BillingStrategyClassic from "~/components/cart/BillingStrategyClassic.vue";
 import BillingStrategyRegister from "~/components/cart/BillingStrategyRegister.vue";
 import BillingStrategyTotal from "~/components/cart/BillingStrategyTotal.vue";

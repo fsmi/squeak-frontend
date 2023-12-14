@@ -197,54 +197,13 @@
           {{ $t("cart.billingLabel") }}
         </span>
       </v-card-title>
-      <v-expansion-panels class="w-100">
-        <v-expansion-panel elevation="0">
-          <v-expansion-panel-title>
-            <div class="w-100">
-              <span>{{ $t("cart.totalCostsLabel") }}</span>
-              <span class="float-right">
-                {{
-                  amountTotal === undefined
-                    ? $t("cart.loadingPricesLabel")
-                    : moneyValueToString(amountTotal)
-                }}
-              </span>
-            </div>
-          </v-expansion-panel-title>
-          <v-expansion-panel-text>
-            <v-table>
-              <tbody>
-                <tr>
-                  <td class="pr-2">{{ $t("cart.printLabel") }}</td>
-                  <td class="text-right">
-                    {{
-                      !$useCart.prices.value
-                        ? $t("cart.loadingPricesLabel")
-                        : moneyValueToString($useCart.prices.value.exams)
-                    }}
-                    <!-- todo: print price w/o deposit when implemented in backend -->
-                  </td>
-                </tr>
-                <tr>
-                  <td class="pr-2">{{ $t("cart.depositLabel") }}</td>
-                  <td class="text-right">
-                    {{
-                      !$useCart.prices.value
-                        ? $t("cart.loadingPricesLabel")
-                        : moneyValueToString($useCart.prices.value.deposits)
-                    }}
-                  </td>
-                </tr>
-              </tbody>
-            </v-table>
-          </v-expansion-panel-text>
-        </v-expansion-panel>
-      </v-expansion-panels>
 
       <BillingStrategy
         v-if="amountTotal && $hasPermission(Permission.PrintDocuments)"
         :donation="donation"
         :total="amountTotal"
+        :exams="$useCart.prices.value?.exams ?? 0"
+        :deposits="$useCart.prices.value?.deposits ?? 0"
         @update:donation="donation = $event"
       />
       <v-alert
