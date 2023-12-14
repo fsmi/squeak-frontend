@@ -21,12 +21,18 @@ const defaultPreferences = {
   },
 };
 
-type Prefix<T extends string> = T extends "" ? "" : `.${T}`
+type Prefix<T extends string> = T extends "" ? "" : `.${T}`;
 
-type NestedKeys<T> = (T extends object ?
-    { [K in Exclude<keyof T, symbol>]: `${K}${Prefix<NestedKeys<T[K]>>}` }[Exclude<keyof T, symbol>]
-    : "") extends infer D ? Extract<D, string> : never;
-  
+type NestedKeys<T> = (
+  T extends object
+    ? {
+        [K in Exclude<keyof T, symbol>]: `${K}${Prefix<NestedKeys<T[K]>>}`;
+      }[Exclude<keyof T, symbol>]
+    : ""
+) extends infer D
+  ? Extract<D, string>
+  : never;
+
 export type PreferenceKeys = NestedKeys<typeof defaultPreferences>;
 
 export class PreferenceManager extends StoredObservable<PreferenceGroup> {
@@ -69,7 +75,6 @@ export class PreferenceManager extends StoredObservable<PreferenceGroup> {
   }
 
   private constructor() {
-    console.log("a");
     super(
       PREFERENCE_MANAGER_KEY,
       PreferenceManager.default(),
@@ -81,7 +86,6 @@ export class PreferenceManager extends StoredObservable<PreferenceGroup> {
         ),
       (v) => v,
     );
-    console.log("a");
 
     PreferenceManager.#instance = this;
   }
@@ -101,11 +105,9 @@ export class PreferenceManager extends StoredObservable<PreferenceGroup> {
   }
 
   public getFlattened(): FlattenedPreferences {
-    console.log("a");
     const flatten: (group: PreferenceGroup) => FlattenedPreferenceGroup = (
       group,
     ) => {
-      console.log(group);
       return Object.entries(group).reduce((acc, [key, group]) => {
         if (typeof group !== "object") {
           acc[key] = group;
@@ -118,7 +120,6 @@ export class PreferenceManager extends StoredObservable<PreferenceGroup> {
       }, {} as FlattenedPreferenceGroup);
     };
     return Object.entries(this.get()).reduce((acc, [key, group]) => {
-      console.log(group);
       if (typeof group !== "object") {
         acc[key] = group;
       } else {
@@ -128,7 +129,10 @@ export class PreferenceManager extends StoredObservable<PreferenceGroup> {
     }, {} as FlattenedPreferences);
   }
 
-  public getPreference(key: PreferenceKeys, def?: Preference): Preference | undefined {
+  public getPreference(
+    key: PreferenceKeys,
+    def?: Preference,
+  ): Preference | undefined {
     return (this.resolveGroup(key, this.get())[this.extractKey(key)] ?? def) as
       | Preference
       | undefined;
