@@ -1,15 +1,53 @@
 <template>
-  <v-switch
-    v-if="(typeof value === 'boolean')"
-    :label="address"
-    v-model="value"
-    @update:model-value="($event) => {
-      if ($event !== null) {
-        $usePreferences.setPreference(address, $event)
-        value = $event
-      }
-    }"
-  />
+  <v-list-item>
+    <v-list-item-title :id="address" class="anchor">
+      {{ $t(`preferences.${address}._title`) }}
+    </v-list-item-title>
+    <v-list-item-subtitle>
+      {{ $t(`preferences.${address}._description`) }}
+    </v-list-item-subtitle>
+    <template #append>
+      <v-list-item-action>
+        <v-switch
+          v-if="(typeof value === 'boolean')"
+          :disabled="false"
+          v-model="value"
+          @update:model-value="($event) => {
+            if ($event !== null) {
+              $usePreferences.setPreference(address, $event)
+              value = $event
+            }
+          }"
+        />
+        <v-text-field
+          v-else-if="(typeof value === 'number')"
+          :model-value="value"
+          type="number"
+          step="0.1"
+          hide-spin-buttons
+          hide-details
+          @update:model-value="($event) => {
+            if ($event !== null) {
+              $usePreferences.setPreference(address, $event)
+              value = $event
+            }
+          }"
+        />
+        <v-text-field
+          v-else
+          :model-value="value"
+          hide-details
+          @update:model-value="($event) => {
+            if ($event !== null) {
+              $usePreferences.setPreference(address, $event)
+              value = $event
+            }
+          }"
+        />
+      </v-list-item-action>
+    </template>
+  </v-list-item>
+
 </template>
 <script setup lang="ts">
 
@@ -19,5 +57,4 @@ const props = defineProps<{
   address: string;
 }>();
 const value = ref($usePreferences.getPreference(props.address));
-console.log("reload", props.address)
 </script>

@@ -267,6 +267,39 @@
       "defaultMessage": ""
     }
   },
+  "preferences": {
+    "_title": "Preferences",
+    "cart": {
+      "_title": "Cart",
+      "billing": {
+        "strategy": {
+          "_title": "Billing Process",
+          "strategies": {
+            "classic": {
+              "description": "The classic way of billing. Calculate the change and donation manually and enter the donation amount by hand."
+            },
+            "register": {
+              "description": "A cash register will do all the calculations for you, including this billing process. Specify the amount of money given and the change you gave back. The donation will be calculated automatically."
+            },
+            "total": {
+              "description": "The fastest way to settle rounded amounts. Simply enter the final amount with the donation and give back change yourself. The donation will be calculated automatically."
+            }
+          }
+        }
+      }
+    },
+    "quickfilter": {
+      "_title": "Quick Filters",
+      "enabled": {
+        "_description": "With the quick filters, you can directly search in the query for other attributes, such as the grade.",
+        "_title": "Enable Quick Filters"
+      },
+      "shorted": {
+        "_description": "Shorten the quick filters as much as possible.",
+        "_title": "Shorten Quick Filters"
+      }
+    }
+  },
   "protocolAdministration": {
     "protocolOverview": {
       "examDateLabel": "Date",

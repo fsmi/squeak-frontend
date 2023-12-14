@@ -8,7 +8,7 @@ const runtimeConfig = {
 export default defineNuxtConfig({
   runtimeConfig,
   nitro: {},
-  modules: ["@nuxtjs/apollo", "@nuxtjs/i18n"],
+  modules: ["@nuxtjs/apollo", "@nuxtjs/i18n", "@vueuse/nuxt"],
   css: ["vuetify/lib/styles/main.sass"],
   build: {
     transpile: ["vuetify", "ts-invariant/process", "graphql"],
@@ -54,6 +54,7 @@ export default defineNuxtConfig({
         httpEndpoint:
           process.env.BACKEND_URL ??
           "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
+        
       },
     },
   },
@@ -63,3 +64,4 @@ export default defineNuxtConfig({
     strategy: "prefix",
   },
 });
+

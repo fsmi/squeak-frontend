@@ -25,4 +25,9 @@ html {
 .rotate {
   transform: rotate(180deg);
 }
+
+.anchor {
+  padding-top: 80px;
+  margin-top: -80px;
+}
 </style>

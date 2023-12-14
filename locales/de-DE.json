@@ -267,6 +267,39 @@
       "defaultMessage": ""
     }
   },
+  "preferences": {
+    "_title": "Einstellungen",
+    "cart": {
+      "_title": "Warenkorb",
+      "billing": {
+        "strategy": {
+          "_title": "Abrechnungsprozess",
+          "strategies": {
+            "classic": {
+              "description": "Die klassische Art abzurechnen. Berechne selbst das Rückgeld und die Spende aus und gib den Spendebetrag händisch ein."
+            },
+            "register": {
+              "description": "Eine Registrierkasse berechnet dir alles, so auch dieser Abrechnungsprozess. Gib an wie viel Geld gegeben wurde und wie viel Rückgeld du herausgegeben hast. Die Spende wird automatisch berechnet."
+            },
+            "total": {
+              "description": "Der schnellste Weg um aufgerundete Beträge abzurechnen. Gib einfach den entgültigen Betrag mit Spende an und gib selber Rückgeld heraus. Die Spende wird autmatisch berechnet."
+            }
+          }
+        }
+      }
+    },
+    "quickfilter": {
+      "_title": "Schnellfilter",
+      "enabled": {
+        "_description": "Mit den Schnellfilter kannst du direkt in der Suche nach anderen Attributen wie z.B. die Note suchen.",
+        "_title": "Aktiviere Schnellfilter"
+      },
+      "shorted": {
+        "_description": "Verkürze die Schnellfilter so weit wie möglich",
+        "_title": "Kürzere Schnellfilter"
+      }
+    }
+  },
   "protocolAdministration": {
     "protocolOverview": {
       "examDateLabel": "Datum",

@@ -1,23 +1,47 @@
 <template>
-  <v-select 
-    v-model="strategy"
-    :items="strategies"
-    item-value="title"
-    @update:model-value="
-      $usePreferences.setPreference(address, $event)
-    "
-  >
-    <template #item="{ item, props }">
-      <v-list-item v-bind="props" :title="$t(`cart.billingStrategies.${item.title}.name`)" />
+  <v-list-item>
+    <v-list-item-title :id="address" class="anchor">
+      {{ $t(`preferences.${address}._title`) }}
+    </v-list-item-title>
+    <template #append>
+      <v-list-item-action>
+        <v-select 
+          v-model="strategy"
+          :items="strategies"
+          item-value="title"
+          @update:model-value="
+            $usePreferences.setPreference(address, $event)
+          "
+        >
+          <template #item="{ item, props }">
+            <v-list-item v-bind="props" :title="$t(`cart.billingStrategies.${item.title}.name`)" />
+          </template>
+          <template #selection="{ item }">
+            {{ $t(`cart.billingStrategies.${item.title}.name`) }}
+          </template>
+        </v-select>
+      </v-list-item-action>
     </template>
-    <template #selection="{ item }">
-      {{ $t(`cart.billingStrategies.${item.title}.name`) }}
-    </template>
-  </v-select>
-  <component
-    :is="strategies.find((s) => s.title === strategy)!!.value"
-    :total="toMoneyValue(10.49)[0]"
-  />
+  </v-list-item>
+  <v-container class="py-0 my-4">
+    <v-row class="justify-center">
+      <v-col lg="8" cols="12" class="pa-0 ma-0">
+        <v-sheet 
+          class="pa-0 ma-0"
+          :border="true"
+        >
+        <component
+          :is="strategies.find((s) => s.title === strategy)!!.value"
+          :total="toMoneyValue(10.49)[0]"
+          
+        />
+      </v-sheet>
+      </v-col>
+      <v-col lg="4" cols="12">
+        {{ $t(`preferences.cart.billing.strategy.strategies.${strategy}.description`) }}
+      </v-col>
+    </v-row>
+  </v-container>
 </template>
 <script setup lang="ts">
 import BillingStrategyClassic from "~/components/cart/BillingStrategyClassic.vue";

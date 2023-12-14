@@ -1,21 +1,23 @@
 <template>
-  <v-container class="w-75 mx-a">
-    <v-card v-for="[top, item] in Object.entries($usePreferences.getFlattened())">
-      <v-card-title>
-        <span :id="top" class="anchor">{{ top }}</span>
-      </v-card-title>
-      <v-list>
-        <v-list-item v-if="(typeof item === 'object')" v-for="[group,] in Object.entries(item)">
-          <template #title>
-            <span :id="`${top}.${group}`" class="anchor">{{ group }}</span>
-          </template>
+  <v-container>
+    <v-row>
+      <v-col md="8" class="mx-auto">
+        <v-card 
+          v-for="[top, item] in Object.entries($usePreferences.getFlattened())"
+          :key="top"
+          >
+          <v-card-title>
+            <span :id="top" class="anchor">{{ $t(`preferences.${top}._title`) }}</span>
+          </v-card-title>
           <component 
+            v-if="(typeof item === 'object')" 
+            v-for="[group,] in Object.entries(item)"
             :is="components[`${formatPreference(top)}-${formatPreference(group)}`] ?? DefaultPreference" 
             :address="`${top}.${group}`"
           />
-        </v-list-item>
-      </v-list>
-    </v-card>
+        </v-card>
+      </v-col>
+    </v-row>
   </v-container>
   <!-- TODO: Highlight the top-most visible setting in the view area -->
   <v-navigation-drawer
@@ -27,22 +29,25 @@
   >
     <template #prepend>
       <v-list-item class="text-h6">
-        Content
+        {{ $t('preferences._title') }}
       </v-list-item>
     </template>
     <v-list>
-      <v-list-item link v-for="item in linearizePreferences($usePreferences.getFlattened())">
-        <template #title>
-          <span :class="`ps-${item.depth * 3}`">
-            <a :href="`#${item.prefKey}`" class="text-decoration-none" style="color: inherit">{{ item.prefKey }}</a>
-          </span>
-        </template>
-      </v-list-item>
+      <v-list-item 
+        v-for="item in linearizePreferences($usePreferences.getFlattened())"
+        link
+        :class="`ps-${item.depth * 3}`"
+        :to="`#${item.prefKey}`"
+        :id="`toc-${item.prefKey}`"
+        :title="$t(`preferences.${item.prefKey}._title`)"
+        color="primary"
+        style="color: inherit"
+      />
     </v-list>
   </v-navigation-drawer>
 </template>
 <script setup lang="ts">
-import { FlattenedPreferences } from "~/plugins/preferences.client";
+import type { FlattenedPreferences } from "~/plugins/preferences.client";
 import DefaultPreference from "./DefaultPreference.vue"
 import { useDisplay } from "vuetify/lib/framework.mjs";
 
@@ -82,10 +87,3 @@ const linearizePreferences: (preferences: FlattenedPreferences) => {depth: numbe
 const preferences = ref($usePreferences.getFlattened());
 $usePreferences.attach(() => preferences.value = $usePreferences.getFlattened())
 </script>
-
-<style scoped>
-.anchor {
-  padding-top: 80px;
-  margin-top: -80px;
-}
-</style>

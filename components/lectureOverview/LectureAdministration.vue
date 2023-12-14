@@ -190,6 +190,10 @@ const { result } = useQuery(
       }
     }
   `),
+  {},
+  {
+    prefetch: false
+  }
 );
 
 const addLecture = () => {

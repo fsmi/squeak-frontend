@@ -24,9 +24,6 @@ export class PreferenceManager extends StoredObservable<PreferenceGroup> {
       cart: {
         billing: {
           strategy: "total",
-          display: {
-            modern: true
-          }
         }
       },
       quickfilter: {
