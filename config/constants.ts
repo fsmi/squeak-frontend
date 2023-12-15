@@ -1,2 +1,0 @@
-export const secondsInADay = 86400;
-export const highDonationLimit = toMoneyValue(5)[0];

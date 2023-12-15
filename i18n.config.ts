@@ -1,16 +1,16 @@
-import { defineI18nConfig } from "#i18n";
-import translationsDe from "~/locales/de-DE.json";
-import translationsEn from "~/locales/en-US.json";
+import { createI18n } from "vue-i18n";
+import translationsDe from "./locales/de-DE.json";
+import translationsEn from "./locales/en-US.json";
 
-export default defineI18nConfig(() => ({
+export default createI18n({
   legacy: false,
-  fallbackLocale: "en",
+  fallbackLocale: "en-US",
   messages: {
-    en: translationsEn,
-    de: translationsDe,
+    "en-US": translationsEn,
+    "de-DE": translationsDe,
   },
   datetimeFormats: {
-    de: {
+    "de-DE": {
       short: {
         day: "numeric",
         month: "short",
@@ -28,7 +28,7 @@ export default defineI18nConfig(() => ({
         minute: "numeric",
       },
     },
-    en: {
+    "en-US": {
       short: {
         year: "numeric",
         month: "short",
@@ -47,4 +47,4 @@ export default defineI18nConfig(() => ({
       },
     },
   },
-}));
+});

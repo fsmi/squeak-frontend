@@ -1,0 +1,2654 @@
+/* eslint-disable */
+import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
+export type Maybe<T> = T | null;
+export type InputMaybe<T> = Maybe<T>;
+export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
+export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+/** All built-in and custom scalars, mapped to their actual values */
+export type Scalars = {
+  ID: { input: string; output: string; }
+  String: { input: string; output: string; }
+  Boolean: { input: boolean; output: boolean; }
+  Int: { input: number; output: number; }
+  Float: { input: number; output: number; }
+  /** format: opaque string representation */
+  AccountingPositionId: { input: string; output: string; }
+  /** format: opaque string representation */
+  BillingPointId: { input: string; output: string; }
+  /** format: opaque */
+  Cursor: { input: unknown; output: unknown; }
+  /** Date (isoformat) */
+  Date: { input: string; output: string; }
+  /** Date with time (isoformat) */
+  DateTime: { input: string; output: string; }
+  /** format: opaque string representation */
+  DepositId: { input: string; output: string; }
+  /** format: opaque string representation */
+  DocumentId: { input: string; output: string; }
+  /** format: opaque string representation */
+  ExaminerId: { input: string; output: string; }
+  /** format: opaque string representation */
+  FacultyId: { input: string; output: string; }
+  /** format: opaque string representation */
+  LectureId: { input: string; output: string; }
+  /**
+   * format: Int (signed)
+   * unit: Thousandth of a minor currency unit
+   */
+  Money: { input: number; output: number; }
+  /** format: opaque string representation */
+  OrderId: { input: string; output: string; }
+  /** format: opaque string representation */
+  PrinterId: { input: string; output: string; }
+  /** format: opaque string representation */
+  RequestId: { input: string; output: string; }
+  /** format: (WS|SS) ?(\d{2}|\d{4}) */
+  Semester: { input: string; output: string; }
+  /** format: opaque string representation */
+  TransactionId: { input: string; output: string; }
+  UUID: { input: string; output: string; }
+  Upload: { input: unknown; output: unknown; }
+  /** format: opaque string representation */
+  UploadId: { input: string; output: string; }
+  /** format: RFC 3986 URL */
+  Url: { input: string; output: string; }
+};
+
+export type AccountingPosition = {
+  __typename?: 'AccountingPosition';
+  /** All billing points of this accounting position (newest first). */
+  billingPoints: Array<BillingPoint>;
+  id: Scalars['AccountingPositionId']['output'];
+  name: Scalars['String']['output'];
+};
+
+export type Actor = {
+  __typename?: 'Actor';
+  permissions: Array<Permission>;
+  user?: Maybe<User>;
+};
+
+/**
+ * Represents a point in time where the accounting of a specific accounting
+ * position is done. Each billing point is associated to transactions of this
+ * accounting position, starting with the previous billing point.
+ */
+export type BillingPoint = {
+  __typename?: 'BillingPoint';
+  id: Scalars['BillingPointId']['output'];
+  timestamp: Scalars['DateTime']['output'];
+};
+
+export type Config = {
+  __typename?: 'Config';
+  currency: CurrencyConfig;
+  documents: DocumentsConfig;
+  price: PriceConfig;
+  printers: Array<Printer>;
+  siteName: Scalars['String']['output'];
+};
+
+export type CreateBillingPointResult = BillingPoint | InvalidIdError;
+
+export type CreateDepositResult = GeneralError | InvalidIdError | StringTooLargeError | Transaction;
+
+/** Note that it is possible here to use `... on Document`. */
+export type CreateDocumentResult = FileTooLargeError | GeneralError | InvalidIdError | MetadataError | OralExam | WrittenExam;
+
+export type CreateExamRequestResult = ExamRequest | FileTooLargeError | GeneralError | InvalidIdError | MetadataError;
+
+export type CreateExaminerResult = Examiner | GeneralError | StringTooLargeError;
+
+export type CreateOrderResult = GeneralError | InvalidIdError | Order | StringTooLargeError;
+
+export type CreatePreviewResult = FileTooLargeError | GeneralError | InvalidIdError | MetadataError | Preview;
+
+export type Credentials = {
+  __typename?: 'Credentials';
+  permissions: Array<Permission>;
+  token: Scalars['String']['output'];
+  user: User;
+};
+
+export type CurrencyConfig = {
+  __typename?: 'CurrencyConfig';
+  code: Scalars['String']['output'];
+  minorDigits: Scalars['Int']['output'];
+  symbol: Scalars['String']['output'];
+};
+
+/** Different kinds of data that can be referenced in the API. */
+export enum DataKind {
+  AccountingPosition = 'ACCOUNTING_POSITION',
+  BillingPoint = 'BILLING_POINT',
+  Deposit = 'DEPOSIT',
+  Document = 'DOCUMENT',
+  Examiner = 'EXAMINER',
+  ExamRequest = 'EXAM_REQUEST',
+  Faculty = 'FACULTY',
+  Lecture = 'LECTURE',
+  Order = 'ORDER',
+  Printer = 'PRINTER',
+  Upload = 'UPLOAD'
+}
+
+export type DeleteBillingPointResult = BillingPoint | InvalidIdError;
+
+/** Note that it is possible here to use `... on Document`. */
+export type DeleteDocumentResult = GeneralError | InvalidIdError | OralExam | WrittenExam;
+
+export type DeleteExaminerResult = Examiner | GeneralError | InvalidIdError;
+
+export type DeleteLectureResult = GeneralError | InvalidIdError | Lecture;
+
+export type DeleteOrderResult = InvalidIdError | Order;
+
+export type DeleteUploadResult = DocumentUpload | GeneralError | InvalidIdError;
+
+/** A deposit entry for oral exams. */
+export type Deposit = {
+  __typename?: 'Deposit';
+  comment?: Maybe<Scalars['String']['output']>;
+  created: Scalars['DateTime']['output'];
+  id: Scalars['DepositId']['output'];
+  lectures: Array<Lecture>;
+  /** The identifier that is entered by the user. */
+  tag: Scalars['String']['output'];
+  value: Scalars['Money']['output'];
+};
+
+/** The result of a deposit confiscation. */
+export type DepositConfiscationResult = {
+  __typename?: 'DepositConfiscationResult';
+  /** Total net value of the confiscation. */
+  netValue: Scalars['Money']['output'];
+  /** Total number of confiscated deposits. */
+  numberOfDeposits: Scalars['Int']['output'];
+  /**
+   * Taxes that were applied to this confiscation as tenth percent
+   * (e.g. 70 = 7%).
+   */
+  taxes: Scalars['Int']['output'];
+  /** Total (gross/brutto) value of confiscated deposits. */
+  value: Scalars['Money']['output'];
+};
+
+export type DepositCursor = {
+  __typename?: 'DepositCursor';
+  cursor?: Maybe<Scalars['Cursor']['output']>;
+  results: Array<Deposit>;
+  /** Number of available results (starting with the first result). */
+  totalAvailable: Scalars['Int']['output'];
+};
+
+/**
+ * Defines a filter for deposits. The fields have OR semantic, i.e. all
+ * elements that satisfy any of the specified fields are returned.
+ * At least one field must be present.
+ */
+export type DepositFilter = {
+  createdAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  createdBefore?: InputMaybe<Scalars['DateTime']['input']>;
+  /** Any deposit where one of its lectures is in this list. */
+  lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
+  /** Any deposit where the tag matches the given pattern. */
+  tag?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type DepositInput = {
+  comment?: InputMaybe<Scalars['String']['input']>;
+  lectureIds: Array<Scalars['LectureId']['input']>;
+  tag: Scalars['String']['input'];
+};
+
+export type DepositUpdateInput = {
+  comment?: InputMaybe<StringUpdateInput>;
+  lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
+  tag?: InputMaybe<Scalars['String']['input']>;
+};
+
+/**
+ * Documents are the central data type of Squeak.
+ *
+ * A documents usually corresponds to an exam. An exam has an associated date,
+ * semester, faculty, examiner(s) and lecture (in some cases, an exam can
+ * even belong to multiple lectures). Apart from that, each document has
+ * additional associated data (see the respective field documentation).
+ *
+ * Documents are associated to a file which must be a valid PDF file.
+ * For public documents, it is required that a file is present and that all
+ * examiners and lectures are validated.
+ */
+export type Document = {
+  date: Scalars['Date']['output'];
+  /** Whether the file is publicly downloadable without permissions. */
+  downloadable: Scalars['Boolean']['output'];
+  examiners: Array<Examiner>;
+  faculty: Faculty;
+  /**
+   * Link to associated PDF file (might not exist yet).
+   *
+   * The file is also null if the document is not downloadable and
+   * the user doesn't have special permissions to download it.
+   *
+   * Note that when accessing the link, the client must include the same
+   * authentication header as for GQL endpoints in order to gain access to
+   * non-downloadable files.
+   */
+  file?: Maybe<Scalars['Url']['output']>;
+  id: Scalars['DocumentId']['output'];
+  internalComment?: Maybe<Scalars['String']['output']>;
+  /**
+   * Timestamp of last change to the associated file
+   * (or the creation of the document, if no file exists).
+   */
+  lastUpdated: Scalars['DateTime']['output'];
+  lectures: Array<Lecture>;
+  /**
+   * Metadata of the document. Corresponds to the metadata definition for
+   * this document type in config.documents.
+   *
+   * Note: It is possible that legacy documents have no metadata at all.
+   */
+  metadata: Array<MetadataPair>;
+  /** Number of pages of associated file. */
+  numPages?: Maybe<Scalars['Int']['output']>;
+  /**
+   * Link to the original PDF file (i.e., before processing).
+   *
+   * Note that when accessing the link, the client must include the same
+   * authentication header as for GQL endpoints.
+   */
+  originalFile?: Maybe<Scalars['Url']['output']>;
+  /**
+   * If not public, the object is only accessible by
+   * users with the necessary permissions.
+   */
+  public: Scalars['Boolean']['output'];
+  publicComment?: Maybe<Scalars['String']['output']>;
+  publishedOn?: Maybe<Scalars['Date']['output']>;
+  /** Rating for student-created documents. */
+  rating: Rating;
+  semester: Scalars['Semester']['output'];
+  type: DocumentType;
+  /**
+   * True if all associated lectures and examiners are validated. A
+   * document must be validated before it can be published.
+   */
+  validated: Scalars['Boolean']['output'];
+};
+
+export type DocumentCursor = {
+  __typename?: 'DocumentCursor';
+  cursor?: Maybe<Scalars['Cursor']['output']>;
+  results: Array<Document>;
+  /** Number of available results (starting with the first result). */
+  totalAvailable: Scalars['Int']['output'];
+};
+
+/**
+ * Defines a filter for documents. The fields have OR semantic, i.e. all
+ * elements that satisfy any of the specified fields are returned.
+ * At least one field must be present.
+ *
+ * Note that time/date ranges are inclusive.
+ */
+export type DocumentFilter = {
+  documentType?: InputMaybe<Array<DocumentType>>;
+  /** Whether the file is publicly downloadable without permissions. */
+  downloadable?: InputMaybe<Scalars['Boolean']['input']>;
+  examAfter?: InputMaybe<Scalars['Date']['input']>;
+  examBefore?: InputMaybe<Scalars['Date']['input']>;
+  /** Any document where one of its examiners is in this list. */
+  examinerIds?: InputMaybe<Array<Scalars['ExaminerId']['input']>>;
+  faculty?: InputMaybe<Scalars['FacultyId']['input']>;
+  id?: InputMaybe<Scalars['DocumentId']['input']>;
+  /** Any document where one of its lectures is in this list. */
+  lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
+  /**
+   * Compares the metadata for the specified key. Note that an error is
+   * raised if the provided value is invalid (invalid key or invalid type).
+   *
+   * Only applied to document types that support the specified key.
+   * Documents with correct type but without the key are excluded.
+   */
+  metadataEqual?: InputMaybe<MetadataInputPair>;
+  /**
+   * Only applicable to metadata of type: String, Int, Float or Date
+   * (see metadataEqual)
+   */
+  metadataGreaterEqual?: InputMaybe<MetadataInputPair>;
+  /** Any document where this metadata key is present. */
+  metadataHasKey?: InputMaybe<Scalars['String']['input']>;
+  /**
+   * Only applicable to metadata of type: String, Int, Float or Date
+   * (see metadataEqual)
+   */
+  metadataLessEqual?: InputMaybe<MetadataInputPair>;
+  /** Any document where this metadata key is not present. */
+  metadataMissesKey?: InputMaybe<Scalars['String']['input']>;
+  /** Whether the document is publicly visible. */
+  public?: InputMaybe<Scalars['Boolean']['input']>;
+  publishedAfter?: InputMaybe<Scalars['Date']['input']>;
+  publishedBefore?: InputMaybe<Scalars['Date']['input']>;
+  rating?: InputMaybe<Array<Rating>>;
+  /** Only applied to documents with an associated exam request. */
+  requestState?: InputMaybe<Array<RequestState>>;
+  semesterAfter?: InputMaybe<Scalars['Semester']['input']>;
+  semesterBefore?: InputMaybe<Scalars['Semester']['input']>;
+  /**
+   * Full text search for documents that contain the provided string. The
+   * search includes date, semester, public comments and all metadata.
+   */
+  textSearch?: InputMaybe<Scalars['String']['input']>;
+  /** Only applied to documents with an associated upload. */
+  uploadState?: InputMaybe<Array<UploadState>>;
+  /** Applied to WrittenExams only. */
+  writtenSolutionType?: InputMaybe<Array<SolutionType>>;
+};
+
+/**
+ * Input for creating documents.
+ * The writtenExamData field must be present if and only if the type is a
+ * written exam.
+ */
+export type DocumentInput = {
+  date: Scalars['Date']['input'];
+  downloadable: Scalars['Boolean']['input'];
+  examinerIds: Array<Scalars['ExaminerId']['input']>;
+  internalComment?: InputMaybe<Scalars['String']['input']>;
+  lectureIds: Array<Scalars['LectureId']['input']>;
+  metadata?: InputMaybe<Array<MetadataInputPair>>;
+  public: Scalars['Boolean']['input'];
+  publicComment?: InputMaybe<Scalars['String']['input']>;
+  rating: Rating;
+  semester: Scalars['Semester']['input'];
+  type: DocumentType;
+  writtenExamData?: InputMaybe<WrittenExamData>;
+};
+
+/** Union of possible values of WrittenExamType and OralExamType. */
+export enum DocumentType {
+  OralExam = 'ORAL_EXAM',
+  OralReexam = 'ORAL_REEXAM',
+  WrittenExam = 'WRITTEN_EXAM',
+  WrittenMock = 'WRITTEN_MOCK'
+}
+
+/**
+ * Input for updating documents.
+ * Values that are null are not updated. The writtenExamData field can be
+ * used if and only if the type of the document is a written exam.
+ */
+export type DocumentUpdateInput = {
+  date?: InputMaybe<Scalars['Date']['input']>;
+  /**
+   * If true, any already existing metadata is deleted when applying the
+   * update. Otherwise, only specified keys are updated (default: false).
+   */
+  deleteOldMetadata?: InputMaybe<Scalars['Boolean']['input']>;
+  downloadable?: InputMaybe<Scalars['Boolean']['input']>;
+  examinerIds?: InputMaybe<Array<Scalars['ExaminerId']['input']>>;
+  internalComment?: InputMaybe<StringUpdateInput>;
+  lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
+  metadata?: InputMaybe<Array<MetadataInputPair>>;
+  public?: InputMaybe<Scalars['Boolean']['input']>;
+  publicComment?: InputMaybe<StringUpdateInput>;
+  rating?: InputMaybe<Rating>;
+  semester?: InputMaybe<Scalars['Semester']['input']>;
+  type?: InputMaybe<DocumentType>;
+  writtenExamData?: InputMaybe<WrittenExamData>;
+};
+
+/**
+ * A document that is uploaded by a user (e.g. a transcript of an oral exam).
+ * The quality of uploads should be checked before accepting them, which is
+ * represented by the "state" field that allows to either accept or reject an
+ * upload.
+ *
+ * Note: It is guaranteed that the associated document of an upload always
+ * has a non-null file (assuming the correct permissions).
+ */
+export type DocumentUpload = {
+  __typename?: 'DocumentUpload';
+  created: Scalars['DateTime']['output'];
+  /**
+   * The associated deposit, or null if none is specified.
+   *
+   * This is intended to be set by the creator of the upload, and thus can
+   * be expected to be the correct deposit for this upload.
+   */
+  deposit?: Maybe<Deposit>;
+  /** True if a deposit might be returned for this upload. */
+  depositAvailable: Scalars['Boolean']['output'];
+  document: Document;
+  id: Scalars['UploadId']['output'];
+  /** True if a reward may be paid out for this upload. */
+  rewardAvailable: Scalars['Boolean']['output'];
+  state: UploadState;
+  /**
+   * The identifier that is entered by the user,
+   * or null if the upload is anonymous.
+   */
+  tag?: Maybe<Scalars['String']['output']>;
+};
+
+export type DocumentsConfig = {
+  __typename?: 'DocumentsConfig';
+  /** Document types that are allowed for exam requests. */
+  allowedExamRequestTypes: Array<DocumentType>;
+  /** Document types that are allowed for uploads. */
+  allowedUploadTypes: Array<DocumentType>;
+  /**
+   * The metadata definition for the specified document type (empty list if
+   * no metadata is supported).
+   *
+   * The definition is a list of key-value pairs, where some keys may be
+   * optional. For a document of this type, a value must be provided for
+   * each of the required keys (except if opt-out is allowed).
+   *
+   * Note: The types of the keys are only represented as strings and not
+   * really intended for dynamic interpretation. Instead, it is expected
+   * that clients either configure or hardcode which input is required for
+   * which key (based on this endpoint).
+   *
+   * See also: MetaDefinition, MetadataInput.
+   */
+  metadataDefinition: Array<MetaDefinition>;
+  /**
+   * If true, it is allowed to create documents without any metadata
+   * although there are required metadata keys for the document type.
+   */
+  metadataOptOutAllowed: Scalars['Boolean']['output'];
+};
+
+
+export type DocumentsConfigMetadataDefinitionArgs = {
+  documentType: DocumentType;
+};
+
+/**
+ * Common interface for all error types in the GQL API. Usually, mutations
+ * return an union of all possible errors for the endpoint, where each error
+ * implements this interface. The `errorCode` field is used to specify the
+ * exact kind of error that occurred. Additionally, a message is provided
+ * that describes the error. Generally, clients should map the error code to
+ * a client-defined message they want to display to the user. However,
+ * the provided message can be used as a fallback in case the client does not
+ * know the error code.
+ *
+ * Important note for clients:
+ * This interface allows to add a catch-all when querying the return value of
+ * a mutation, by adding "... on Error { ... }" to the query. Because the set
+ * of possible errors might change in the future, it is recommandable to do
+ * this for all queries (instead of e.g. querying `GeneralError`).
+ */
+export type Error = {
+  errorCode: Scalars['String']['output'];
+  msg: Scalars['String']['output'];
+};
+
+/**
+ * A request for an exam (e.g. towards the examiner). The state is used to
+ * track the progress from the initial request until publication.
+ *
+ * Contains the requested document. Depending on the state of the request,
+ * the file of the document might be null.
+ */
+export type ExamRequest = {
+  __typename?: 'ExamRequest';
+  created: Scalars['DateTime']['output'];
+  document: Document;
+  id: Scalars['RequestId']['output'];
+  state: RequestState;
+};
+
+export type ExamRequestCursor = {
+  __typename?: 'ExamRequestCursor';
+  cursor?: Maybe<Scalars['Cursor']['output']>;
+  results: Array<ExamRequest>;
+  /** Number of available results (starting with the first result). */
+  totalAvailable: Scalars['Int']['output'];
+};
+
+/**
+ * Defines a filter for exam requests. The fields have OR semantic, i.e. all
+ * elements that satisfy any of the specified fields are returned.
+ * At least one field must be present.
+ *
+ * It is possible to filter by document data via the according field.
+ */
+export type ExamRequestFilter = {
+  createdAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  createdBefore?: InputMaybe<Scalars['DateTime']['input']>;
+  /** Applies the filter to the associated document of the exam request. */
+  document?: InputMaybe<DocumentFilter>;
+  state?: InputMaybe<Array<RequestState>>;
+};
+
+export type Examiner = {
+  __typename?: 'Examiner';
+  /** Combines prename, surname and institute (if available). */
+  displayName: Scalars['String']['output'];
+  id: Scalars['ExaminerId']['output'];
+  institute?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  prename?: Maybe<Scalars['String']['output']>;
+  validated: Scalars['Boolean']['output'];
+};
+
+export type ExaminerInput = {
+  institute?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  prename?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Values that are null are not updated. */
+export type ExaminerUpdateInput = {
+  institute?: InputMaybe<StringUpdateInput>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  prename?: InputMaybe<StringUpdateInput>;
+};
+
+/** Represents the faculty where a lecture is located. */
+export type Faculty = {
+  __typename?: 'Faculty';
+  displayName: Scalars['String']['output'];
+  id: Scalars['FacultyId']['output'];
+};
+
+/** The uploaded file is too large and thus rejected by the server. */
+export type FileTooLargeError = Error & {
+  __typename?: 'FileTooLargeError';
+  errorCode: Scalars['String']['output'];
+  /** Maximum allowed file size in kilobytes. */
+  maximumFileSize: Scalars['Int']['output'];
+  msg: Scalars['String']['output'];
+};
+
+/** General error without specific fields. */
+export type GeneralError = Error & {
+  __typename?: 'GeneralError';
+  errorCode: Scalars['String']['output'];
+  msg: Scalars['String']['output'];
+};
+
+/** This error occurs if a provided UUID is not known to the server. */
+export type InvalidIdError = Error & {
+  __typename?: 'InvalidIdError';
+  /**
+   * Describes the kind of data referenced by the invalid UUID
+   * (e.g. a document).
+   */
+  dataKind: DataKind;
+  errorCode: Scalars['String']['output'];
+  /** The offending UUID. */
+  invalidId: Scalars['UUID']['output'];
+  msg: Scalars['String']['output'];
+};
+
+/**
+ * Lecture to which an exam belongs.
+ *
+ * A lecture can have multiple aliases (to simplify searching for it)
+ * and a comment that is shown publicly for this lecture.
+ */
+export type Lecture = {
+  __typename?: 'Lecture';
+  aliases: Array<Scalars['String']['output']>;
+  /**
+   * Returns all document types for which a reward is currently available
+   * for this lecture.
+   */
+  availableRewards: Array<DocumentType>;
+  comment?: Maybe<Scalars['String']['output']>;
+  displayName: Scalars['String']['output'];
+  faculty: Faculty;
+  id: Scalars['LectureId']['output'];
+  validated: Scalars['Boolean']['output'];
+};
+
+export type LectureInput = {
+  comment?: InputMaybe<Scalars['String']['input']>;
+  facultyId: Scalars['FacultyId']['input'];
+  name: Scalars['String']['input'];
+};
+
+export type LectureResult = GeneralError | InvalidIdError | Lecture | StringTooLargeError;
+
+/** Values that are null are not updated. */
+export type LectureUpdateInput = {
+  comment?: InputMaybe<StringUpdateInput>;
+  facultyId?: InputMaybe<Scalars['FacultyId']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type LoginResult = Credentials | GeneralError;
+
+/** Metadata is defined as pairs of keys and associated metadata values. */
+export type MetaDefinition = {
+  __typename?: 'MetaDefinition';
+  /**
+   * Description of the meaning of this metadatum. Can be used as
+   * placeholder in the UI if the client has no own description text.
+   */
+  description: Scalars['String']['output'];
+  key: Scalars['String']['output'];
+  /** If true, no value needs to be provided for this key. */
+  optional: Scalars['Boolean']['output'];
+  /**
+   * Whether comparisons on this metadatum are supported.
+   *
+   * More precisely, if true, the fields `metadataLessEqual` and
+   * `metadataGreaterEqual` of `DocumentFilter` can be used with this key.
+   */
+  supportsComparison: Scalars['Boolean']['output'];
+  /**
+   * The type of values associated to this key. Represented as string with a
+   * similar syntax as the GraphQL type system uses.
+   *
+   * However, types never allow null, and lists and strings may not be empty
+   * (an empty list/string is considered as if the value is not present).
+   * Also, tuples are supported, e.g. (String, Int).
+   */
+  type: Scalars['String']['output'];
+};
+
+/** A metadata value. */
+export type Metadata = {
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String']['output'];
+};
+
+export type MetadataBoolean = Metadata & {
+  __typename?: 'MetadataBoolean';
+  boolean: Scalars['Boolean']['output'];
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String']['output'];
+};
+
+export type MetadataDate = Metadata & {
+  __typename?: 'MetadataDate';
+  date: Scalars['Date']['output'];
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String']['output'];
+};
+
+/** Error that indicates invalid metadata input. */
+export type MetadataError = Error & {
+  __typename?: 'MetadataError';
+  errorCode: Scalars['String']['output'];
+  /** Only present if it makes sense for the specific error. */
+  expectedType?: Maybe<Scalars['String']['output']>;
+  /** The erroneous key. */
+  key: Scalars['String']['output'];
+  msg: Scalars['String']['output'];
+};
+
+/**
+ * Metadata input value. Exactly one field must be non-null.
+ *
+ * A metadata input value must always correspond to type that is defined for
+ * this key (see config.documents). The list field is used to represent both
+ * lists and tuples.
+ *
+ * Note that empty strings/empty lists are considered as if no value was
+ * provided (i.e. they can be used instead of null for optional values, but
+ * empty strings/lists within another list cause a type error).
+ */
+export type MetadataInput = {
+  boolean?: InputMaybe<Scalars['Boolean']['input']>;
+  date?: InputMaybe<Scalars['Date']['input']>;
+  float?: InputMaybe<Scalars['Float']['input']>;
+  int?: InputMaybe<Scalars['Int']['input']>;
+  list?: InputMaybe<Array<MetadataInput>>;
+  semester?: InputMaybe<Scalars['Semester']['input']>;
+  string?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type MetadataInputPair = {
+  key: Scalars['String']['input'];
+  value: MetadataInput;
+};
+
+export type MetadataInt = Metadata & {
+  __typename?: 'MetadataInt';
+  int: Scalars['Int']['output'];
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String']['output'];
+};
+
+export type MetadataList = Metadata & {
+  __typename?: 'MetadataList';
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String']['output'];
+  values: Array<Metadata>;
+};
+
+export type MetadataPair = {
+  __typename?: 'MetadataPair';
+  key: Scalars['String']['output'];
+  value: Metadata;
+};
+
+export type MetadataSemester = Metadata & {
+  __typename?: 'MetadataSemester';
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String']['output'];
+  semester: Scalars['Semester']['output'];
+};
+
+export type MetadataString = Metadata & {
+  __typename?: 'MetadataString';
+  /** Returns a JSON representation of the metadata. */
+  json: Scalars['String']['output'];
+  string: Scalars['String']['output'];
+};
+
+export type Mutation = {
+  __typename?: 'Mutation';
+  /**
+   * Performs a deposit confiscation, i.e., deletes all deposits that are
+   * older than the given threshold (the value transfers into equity). If no
+   * threshold is specified, the configured default is used.
+   *
+   * As long as `commit` is set to false, nothing is deleted and only the
+   * result is calculated.
+   *
+   * Note that the endpoint requires `MODIFY_FINANCE_DATA` permissions to
+   * actually perform the deletion.
+   *
+   * Returns a summary of the confiscation.
+   */
+  confiscateDeposits: DepositConfiscationResult;
+  /**
+   * Creates a new billing point for the specified accounting position.
+   * Optionally, a timestamp can be specified instead of using the current
+   * time (this should not be necessary in most cases).
+   *
+   * Returns the new billing point or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID
+   */
+  createBillingPoint: CreateBillingPointResult;
+  /**
+   * Creates a new deposit. At least one associated lecture must be
+   * provided. Optionally, the associated order and a comment can be
+   * specified. Also, an according monetary transaction is recorded.
+   *
+   * Note that this endpoint is not intended to be used in regular
+   * operation. The intention is to allow creating a deposit that was
+   * missing from the original print request.
+   *
+   * Returns the new transaction or an according error.
+   *
+   * Possible errors:
+   *   EMPTY_TAG, NO_LECTURE_PROVIDED, INVALID_ID, DUPLICATE_ID, STRING_TOO_LARGE
+   */
+  createDeposit: CreateDepositResult;
+  /**
+   * Creates a new document with the provided data and file (or no file).
+   * In the data, at least one lecture and at least one examiner must be
+   * provided. For public documents, the lectures and examiners must be
+   * validated and a file must be present. The file must be a valid PDF.
+   * Metadata must be provided as specified for the document type.
+   *
+   * Returns the created document or an according error.
+   *
+   * Possible errors:
+   *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, LECTURE_NOT_VALIDATED,
+   *   EXAMINER_NOT_VALIDATED, DUPLICATE_ID, FILE_TOO_LARGE, PDF_PROCESSING,
+   *   INVALID_DOCUMENT_DATA, NO_FILE_AVAILABLE, METADATA_MISSING_KEY,
+   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
+   */
+  createDocument: CreateDocumentResult;
+  /**
+   * Creates a new exam request with the provided data and file (or no
+   * file). In the data, at least one lecture and at least one examiner must
+   * be provided. For public documents, the lectures and examiners must be
+   * validated and a file must be present. The file must be a valid PDF.
+   * Further, the server might restrict which document types are allowed for
+   * exam requests (see config.documents).
+   *
+   * Returns the created exam request or an according error.
+   *
+   * Possible errors:
+   *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, LECTURE_NOT_VALIDATED,
+   *   EXAMINER_NOT_VALIDATED, DUPLICATE_ID, FILE_TOO_LARGE, PDF_PROCESSING,
+   *   INVALID_DOCUMENT_DATA, NO_FILE_AVAILABLE, INVALID_TYPE_FOR_EXAM_REQUEST,
+   *   METADATA_MISSING_KEY, METADATA_INVALID_KEY, METADATA_TYPE_ERROR,
+   *   METADATA_TOO_LARGE
+   */
+  createExamRequest: CreateExamRequestResult;
+  /**
+   * Creates a new examiner. The name may not be empty and the combination
+   * of prename, name and institute must be unique.
+   *
+   * Returns the created examiner or an according error.
+   *
+   * Possible errors:
+   *   EMPTY_NAME, STRING_TOO_LARGE, DUPLICATE_NAME
+   */
+  createExaminer: CreateExaminerResult;
+  /**
+   * Creates a new lecture. A valid faculty id must be provided. The name
+   * may not be empty and must be different to already existing lectures.
+   *
+   * Returns the created lecture or an according error.
+   *
+   * Possible errors:
+   *   EMPTY_NAME, STRING_TOO_LARGE, DUPLICATE_NAME, INVALID_ID
+   */
+  createLecture: LectureResult;
+  /**
+   * Creates a new order with the specified tag containing the documents
+   * with the provided ids. The order must not be empty, i.e. at least one
+   * document must be provided.
+   *
+   * Returns the created order or an according error.
+   *
+   * Possible errors:
+   *   EMPTY_TAG, STRING_TOO_LARGE, NO_DOCUMENT_PROVIDED, INVALID_ID, DUPLICATE_ID
+   */
+  createOrder: CreateOrderResult;
+  /**
+   * Generates a preview PDf as if a new document was created with the
+   * specified input data and file. This is intended so that clients can
+   * provide a preview in cases where part of the PDF is generated by the
+   * server (from the metadata). In case of invalid data, the same errors
+   * as for a new document are returned.
+   *
+   * Returns the preview or an according error.
+   *
+   * Possible errors:
+   *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, DUPLICATE_ID,
+   *   FILE_TOO_LARGE, PDF_PROCESSING, METADATA_MISSING_KEY, METADATA_INVALID_KEY,
+   *   METADATA_TYPE_ERROR
+   */
+  createPreview: CreatePreviewResult;
+  /**
+   * Creates a new examiner that is not yet validated. The name may not
+   * be empty and the combination of prename, name and institute must be
+   * unique.
+   *
+   * Returns the created examiner or an according error.
+   *
+   * Note: This endpoint is more restricted, but can be used with less
+   * permissions than "createExaminer".
+   *
+   * Possible errors:
+   *   EMPTY_NAME, STRING_TOO_LARGE, DUPLICATE_NAME
+   */
+  createUnvalidatedExaminer: CreateExaminerResult;
+  /**
+   * Creates a new lecture that is not yet validated. A valid faculty id
+   * must be provided. The name may not be empty and must be different
+   * to already existing lectures.
+   *
+   * Returns the created lecture or an according error.
+   *
+   * Note: This endpoint is more restricted, but can be used with less
+   * permissions than "createLecture".
+   *
+   * Possible errors:
+   *   EMPTY_NAME, STRING_TOO_LARGE, DUPLICATE_NAME, INVALID_ID
+   */
+  createUnvalidatedLecture: LectureResult;
+  /**
+   * Creates a new document upload that is assigned to the specified
+   * deposit. The document is initialized with the provided data and file.
+   * In the data, at least one lecture and at least one examiner must be
+   * provided. The file must be a valid PDF. Further, the server might
+   * restrict which document types are allowed for uploads (see
+   * config.documents).
+   * Metadata must be provided as specified for the document type.
+   *
+   * Returns the created upload or an according error.
+   *
+   * This endpoint only allows to specify a restricted subset of the
+   * available attributes of a document, while the remainder is set by
+   * the server as fitting for a newly created upload.
+   *
+   * Possible errors:
+   *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, DUPLICATE_ID,
+   *   FILE_TOO_LARGE, PDF_PROCESSING, INVALID_TYPE_FOR_UPLOAD,
+   *   INVALID_DOCUMENT_DATA, DEPOSIT_ALREADY_REFERENCED, METADATA_MISSING_KEY,
+   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
+   */
+  createUploadForDeposit: UploadResult;
+  /**
+   * Creates a new document upload that uses the specified tag for
+   * assigning the upload to a deposit. If no tag is provided, an anonymous
+   * upload is created. The document is initialized with the provided data
+   * and file. In the data, at least one lecture and at least one examiner
+   * must be provided. The file must be a valid PDF. Further, the server
+   * might restrict which document types are allowed for uploads (see
+   * config.documents).
+   * Metadata must be provided as specified for the document type.
+   *
+   * Returns the created upload or an according error.
+   *
+   * This endpoint only allows to specify a restricted subset of the
+   * available attributes of a document, while the remainder is set by
+   * the server as fitting for a newly created upload.
+   *
+   * Possible errors:
+   *   EMPTY_TAG, NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID,
+   *   DUPLICATE_ID, STRING_TOO_LARGE, FILE_TOO_LARGE, PDF_PROCESSING,
+   *   INVALID_TYPE_FOR_UPLOAD, INVALID_DOCUMENT_DATA, METADATA_MISSING_KEY,
+   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
+   */
+  createUploadForTag: UploadWithTagResult;
+  /**
+   * Deletes the specified billing point.
+   *
+   * Note: It is allowed to delete a billing point which is not the newest
+   * of its accounting position. Its transactions are then contained in the
+   * next billing point.
+   *
+   * Returns the deleted billing point or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID
+   */
+  deleteBillingPoint: DeleteBillingPointResult;
+  /**
+   * Deletes the existing document with the specified id. If the document
+   * is contained in one or multiple orders and `deleteFromOrders` is false,
+   * the document is not deleted and an error is returned.
+   *
+   * If `deleteFromOrders` is true, the document is deleted and removed from
+   * all orders. Orders that contain no other document are deleted.
+   *
+   * Returns the deleted document or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID, DOCUMENT_STILL_REFERENCED
+   */
+  deleteDocument: DeleteDocumentResult;
+  /**
+   * Deletes the existing examiner with the specified id. If any document
+   * references this examiner, the examiner is not deleted and an error is
+   * returned.
+   *
+   * Returns the deleted examiner or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID, EXAMINER_STILL_REFERENCED
+   */
+  deleteExaminer: DeleteExaminerResult;
+  /**
+   * Deletes the existing lecture with the specified id (including aliases).
+   * If any document references this lecture, the lecture is not deleted
+   * and an error is returned.
+   *
+   * Returns the deleted lecture or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID, LECTURE_STILL_REFERENCED
+   */
+  deleteLecture: DeleteLectureResult;
+  /**
+   * Deletes the existing order with the specified id.
+   *
+   * Returns the deleted order or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID
+   */
+  deleteOrder: DeleteOrderResult;
+  /**
+   * Deletes the existing upload with the specified id. If the upload
+   * is contained in one or multiple orders it is not deleted and an error
+   * is returned. Also, the upload is not deleted if the associated document
+   * is already published.
+   *
+   * Note: The endpoint is intended for users to delete uploads created by
+   * themselves. For other cases, "deleteDocument" should be used instead.
+   *
+   * Returns the deleted upload or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID, DOCUMENT_STILL_REFERENCED, UPLOAD_ALREADY_PUBLISHED
+   */
+  deleteUpload: DeleteUploadResult;
+  /**
+   * Tries to authenticate the user by using the configured authentication
+   * provider. If successful, a JSON Web Token (JWT) containing username,
+   * display name and permissions is generated.
+   *
+   * Returns the credentials (JWT and user info) or an according error.
+   *
+   * Possible errors:
+   *   INTERNAL_AUTHENTICATION, INVALID_CREDENTIALS
+   */
+  login: LoginResult;
+  /**
+   * Payout of a reward. A reward is always tied to an upload and available
+   * only once for each upload (and only if permitted by the reward policy
+   * of the server). Also creates an according transaction.
+   *
+   * If the state of the upload is REJECTED, the server will per default
+   * return an error. This can be ignored by setting "force" to true.
+   * Note that clients should only use this option after displaying an
+   * explicit warning to the user.
+   *
+   * Returns the created transaction or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID, REWARD_INVALID
+   */
+  payoutReward: ReturnDepositResult;
+  /**
+   * Prints the given list of documents. In addition, the endpoint allows to
+   * specify deposits that are created (via the lectures of each deposit)
+   * as well as a (positive) donation. To ensure that the price displayed by
+   * the client is correct, the total price must be specified
+   * (i.e., printing + deposits + donation) and an error is returned if the
+   * price is incorrect. Clients can either calculate the price themselves
+   * with the values in config.price or use the "price" endpoint.
+   *
+   * Depending on the configuration, the server per default prints a
+   * frontpage before the documents are printed. The client can explicitly
+   * request that no frontpage is printed using the according flag.
+   *
+   * The tag is used for the created deposits and possibly printed on the
+   * frontpage. Further, a valid combination of a printer and an accounting
+   * position must be specified (see config.printers).
+   *
+   * Note that it is not possible to print a document multiple times. At
+   * least one document must be provided and a file must be available for
+   * each of the documents.
+   *
+   * One transaction is created for the printing, one for each of the
+   * deposits and one for the donation (if not zero). Returns a list of the
+   * created transactions or an according error.
+   *
+   * Possible errors:
+   *   EMPTY_TAG, NO_DOCUMENT_PROVIDED, NO_LECTURE_PROVIDED, INVALID_ID,
+   *   DUPLICATE_ID, STRING_TOO_LARGE, ACCOUNTING_POSITION_NOT_AVAILABLE,
+   *   INCORRECT_PRICE, FILE_DOES_NOT_EXIST, PRINTER_UNAVAILABLE
+   */
+  printDocuments: PrintResult;
+  /**
+   * Records an accounting correction, i.e. a correction of a previous
+   * incorrect transaction. Accounting corrections only relate to printing
+   * (not deposits or exams). Note that it should generally be preferred to
+   * undo a transaction; accounting corections should only be used if this
+   * is not possible.
+   *
+   * Returns the new transaction or an according error.
+   *
+   * Possible errors:
+   *   INVALID_MONETARY_VALUE
+   */
+  recordAccountingCorrection: TransactionResult;
+  /**
+   * Records a donation. Both positive amount (revenue) and negative amount
+   * (expenditure) are supported.
+   *
+   * Returns the new transaction or an according error.
+   *
+   * Possible errors:
+   *   INVALID_MONETARY_VALUE
+   */
+  recordDonation: TransactionResult;
+  /**
+   * Payout of a deposit. That includes deleting the deposit as well as
+   * recording an appropriate transaction for the specified accounting
+   * position. If an upload is specified, it is updated to indicate that
+   * the deposit was returned.
+   *
+   * This endpoint performs a number of sanity checks and returns an error
+   * if any check fails:
+   *  - If a deposit is directly referenced by an upload, it can only be
+   *    returned in combination with the referencing upload and vice versa.
+   *  - For each upload, a deposit can be returned only once.
+   *  - Per default, an upload must be specified and the state of the
+   *    upload may not be REJECTED.
+   *
+   * The last check can be ignored by setting "force" to true. However,
+   * in order to avoid errors clients should only use this option after
+   * displaying an explicit warning to the user.
+   *
+   * Returns the created transaction or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID, DEPOSIT_RETURN_INVALID, UPLOAD_DEPOSIT_MISMATCH
+   */
+  returnDeposit: ReturnDepositResult;
+  /**
+   * Undo the transaction with the specified id.
+   *
+   * This has two effects:
+   * First, a new transaction with the inversed monetary value is created,
+   * such that the balance of the cashbox is restored.
+   * Second, any state changes related to the transaction are undone (e.g.
+   * a deposit that was returned by the transaction is restored).
+   *
+   * The new transaction is also undoable using this endpoint (and so on).
+   * However, each transaction can be undone only once. It is possible that
+   * undoing fails because the data to restore the previous state is no
+   * longer available (e.g. the associated upload was deleted).
+   *
+   * Returns the new transaction or an according error.
+   *
+   * Possible errors:
+   *   DOUBLE_UNDO, UNDO_TRANSACTION_FAILED
+   */
+  undoTransaction: TransactionResult;
+  /**
+   * Updates the data of the specified, already existing, deposit. The
+   * data is subject to the same restrictions as if creating a new deposit.
+   *
+   * The lectures of the deposit are not preserved but fully replaced.
+   *
+   * Returns the updated deposit or an according error.
+   *
+   * Possible errors:
+   *   EMPTY_TAG, NO_LECTURE_PROVIDED, INVALID_ID, DUPLICATE_ID, STRING_TOO_LARGE
+   */
+  updateDeposit: UpdateDepositResult;
+  /**
+   * Updates the data of the specified, already existing, document.
+   * The data is subject to the same restrictions as if creating a new
+   * document.
+   *
+   * Returns the updated document or an according error.
+   *
+   * Possible errors:
+   *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, DUPLICATE_ID,
+   *   INVALID_DOCUMENT_DATA, NO_FILE_AVAILABLE, LECTURE_NOT_VALIDATED,
+   *   EXAMINER_NOT_VALIDATED, METADATA_MISSING_KEY, METADATA_INVALID_KEY,
+   *   METADATA_TYPE_ERROR, METADATA_TOO_LARGE
+   */
+  updateDocumentData: UpdateDocumentDataResult;
+  /**
+   * Updates or deletes (if the parameter is null) the file of the
+   * specified, already existing, document. Files of public documents can
+   * not be deleted.
+   *
+   * Returns the updated document or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID, FILE_TOO_LARGE, PDF_PROCESSING, NO_FILE_AVAILABLE
+   */
+  updateDocumentFile: UpdateDocumentFileResult;
+  /**
+   * Updates the state of the specified, already existing, exam request.
+   *
+   * Returns the updated exam request or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID
+   */
+  updateExamRequestState: CreateExamRequestResult;
+  /**
+   * Updates the data of the specified, already existing, examiner. The
+   * data is subject to the same restrictions as if creating a new
+   * examiner.
+   *
+   * Returns the updated examiner or an according error.
+   *
+   * Possible errors:
+   *   EMPTY_NAME, STRING_TOO_LARGE, DUPLICATE_NAME, INVALID_ID
+   */
+  updateExaminer: UpdateExaminerResult;
+  /**
+   * Updates the data of the specified, already existing, lecture. The
+   * data is subject to the same restrictions as if creating a new lecture.
+   *
+   * Returns the updated lecture or an according error.
+   *
+   * Possible errors:
+   *   EMPTY_NAME, STRING_TOO_LARGE, DUPLICATE_NAME, INVALID_ID
+   */
+  updateLecture: LectureResult;
+  /**
+   * Updates the aliases of the specified, already existing, lecture. Per
+   * default, the new aliases are added to the existing aliases.
+   * Alternatively, the existing aliases can be removed. Aliases must
+   * be different from each other and from already existing lectures.
+   *
+   * Returns the updated lecture or an according error.
+   *
+   * Possible errors:
+   *   EMPTY_NAME, STRING_TOO_LARGE, DUPLICATE_NAME, INVALID_ID
+   */
+  updateLectureAliases: LectureResult;
+  /**
+   * Updates the documents of the specified, already existing, order. The
+   * current documents are replaced with the provided list, which must
+   * contain at least one document id.
+   *
+   * Returns the updated order or an according error.
+   *
+   * Possible errors:
+   *   NO_DOCUMENT_PROVIDED, INVALID_ID, DUPLICATE_ID
+   */
+  updateOrderDocuments: UpdateOrderResult;
+  /**
+   * Updates the data and/or file of the specified, already existing,
+   * upload. Both data and file may be null (and are not changed in this
+   * case). Accordingly, clients should not upload a file if they only want
+   * to change the data of the upload. Both the data and the file are
+   * subject to same restrictions as if creating a new upload.
+   *
+   * This will always reset the state of the upload to PENDING. Further, the
+   * update is rejected if the associated document is already published.
+   *
+   * Note: The endpoint is intended for users to update uploads created by
+   * themselves. For general purpose document editing, "updateDocumentData"
+   * should be used instead.
+   *
+   * Returns the updated upload or an according error.
+   *
+   * Possible errors:
+   *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, DUPLICATE_ID,
+   *   FILE_TOO_LARGE, PDF_PROCESSING, INVALID_TYPE_FOR_UPLOAD,
+   *   INVALID_DOCUMENT_DATA, UPLOAD_ALREADY_PUBLISHED, METADATA_MISSING_KEY,
+   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
+   */
+  updateUploadData: UploadResult;
+  /**
+   * Reassigns the specified, already existing, upload by providing a new
+   * associated deposit. Note that this is intended to be used only by the
+   * creator of the upload, such that the associated deposit can (mostly)
+   * be guaranteed to be correct.
+   *
+   * Returns the updated upload or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID, DEPOSIT_ALREADY_REFERENCED
+   */
+  updateUploadDeposit: UpdateUploadDepositResult;
+  /**
+   * Updates data related to the state of the specified, already existing,
+   * upload. Additionally, the endpoint allows to publish or unpublish the
+   * associated document.
+   *
+   * Returns the updated upload or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID, LECTURE_NOT_VALIDATED, EXAMINER_NOT_VALIDATED
+   */
+  updateUploadState: UpdateUploadStateResult;
+  /**
+   * Reassigns the specified, already existing, upload by providing a new
+   * tag. If the tag is null, the upload is set to anonymous.
+   *
+   * Returns the updated upload or an according error.
+   *
+   * Possible errors:
+   *   EMPTY_TAG, INVALID_ID, STRING_TOO_LARGE
+   */
+  updateUploadTag: UpdateUploadTagResult;
+  /**
+   * Validates the specified, already existing, examiner. This is a no-op
+   * if the examiner is already validated.
+   *
+   * Returns the examiner or an error if the examiner does not exist.
+   *
+   * Note: Validation can not be undone.
+   *
+   * Possible errors:
+   *   INVALID_ID
+   */
+  validateExaminer: ValidateExaminer;
+  /**
+   * Validates the specified, already existing, lecture. This is a no-op
+   * if the lecture is already validated.
+   *
+   * Returns the lecture or an error if the lecture does not exist.
+   *
+   * Note: Validation can not be undone.
+   *
+   * Possible errors:
+   *   INVALID_ID
+   */
+  validateLecture: ValidateLecture;
+};
+
+
+export type MutationConfiscateDepositsArgs = {
+  commit?: Scalars['Boolean']['input'];
+  thresholdDays?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type MutationCreateBillingPointArgs = {
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  timestamp?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+
+export type MutationCreateDepositArgs = {
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  data: DepositInput;
+};
+
+
+export type MutationCreateDocumentArgs = {
+  data: DocumentInput;
+  file?: InputMaybe<Scalars['Upload']['input']>;
+};
+
+
+export type MutationCreateExamRequestArgs = {
+  data: DocumentInput;
+  file?: InputMaybe<Scalars['Upload']['input']>;
+  state: RequestState;
+};
+
+
+export type MutationCreateExaminerArgs = {
+  data: ExaminerInput;
+  validated?: Scalars['Boolean']['input'];
+};
+
+
+export type MutationCreateLectureArgs = {
+  data: LectureInput;
+  validated?: Scalars['Boolean']['input'];
+};
+
+
+export type MutationCreateOrderArgs = {
+  documentIds: Array<Scalars['DocumentId']['input']>;
+  tag?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationCreatePreviewArgs = {
+  data: RestrictedDocumentInput;
+  file: Scalars['Upload']['input'];
+};
+
+
+export type MutationCreateUnvalidatedExaminerArgs = {
+  institute?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  prename?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationCreateUnvalidatedLectureArgs = {
+  facultyId: Scalars['FacultyId']['input'];
+  name: Scalars['String']['input'];
+};
+
+
+export type MutationCreateUploadForDepositArgs = {
+  data: RestrictedDocumentInput;
+  depositId: Scalars['DepositId']['input'];
+  file: Scalars['Upload']['input'];
+};
+
+
+export type MutationCreateUploadForTagArgs = {
+  data: RestrictedDocumentInput;
+  file: Scalars['Upload']['input'];
+  tag?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationDeleteBillingPointArgs = {
+  billingPointId: Scalars['BillingPointId']['input'];
+};
+
+
+export type MutationDeleteDocumentArgs = {
+  deleteFromOrders?: Scalars['Boolean']['input'];
+  documentId: Scalars['DocumentId']['input'];
+};
+
+
+export type MutationDeleteExaminerArgs = {
+  examinerId: Scalars['ExaminerId']['input'];
+};
+
+
+export type MutationDeleteLectureArgs = {
+  lectureId: Scalars['LectureId']['input'];
+};
+
+
+export type MutationDeleteOrderArgs = {
+  orderId: Scalars['OrderId']['input'];
+};
+
+
+export type MutationDeleteUploadArgs = {
+  uploadId: Scalars['UploadId']['input'];
+};
+
+
+export type MutationLoginArgs = {
+  password: Scalars['String']['input'];
+  username: Scalars['String']['input'];
+};
+
+
+export type MutationPayoutRewardArgs = {
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  force?: Scalars['Boolean']['input'];
+  uploadId: Scalars['UploadId']['input'];
+};
+
+
+export type MutationPrintDocumentsArgs = {
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  deposits: Array<Array<Scalars['LectureId']['input']>>;
+  documentIds: Array<Scalars['DocumentId']['input']>;
+  donation?: Scalars['Money']['input'];
+  printFrontpage?: Scalars['Boolean']['input'];
+  printerId: Scalars['PrinterId']['input'];
+  tag: Scalars['String']['input'];
+  totalPrice: Scalars['Money']['input'];
+};
+
+
+export type MutationRecordAccountingCorrectionArgs = {
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  amount: Scalars['Money']['input'];
+};
+
+
+export type MutationRecordDonationArgs = {
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  amount: Scalars['Money']['input'];
+};
+
+
+export type MutationReturnDepositArgs = {
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  depositId: Scalars['DepositId']['input'];
+  force?: Scalars['Boolean']['input'];
+  uploadId?: InputMaybe<Scalars['UploadId']['input']>;
+};
+
+
+export type MutationUndoTransactionArgs = {
+  transactionId: Scalars['TransactionId']['input'];
+};
+
+
+export type MutationUpdateDepositArgs = {
+  data: DepositUpdateInput;
+  depositId: Scalars['DepositId']['input'];
+};
+
+
+export type MutationUpdateDocumentDataArgs = {
+  data: DocumentUpdateInput;
+  documentId: Scalars['DocumentId']['input'];
+};
+
+
+export type MutationUpdateDocumentFileArgs = {
+  documentId: Scalars['DocumentId']['input'];
+  file?: InputMaybe<Scalars['Upload']['input']>;
+};
+
+
+export type MutationUpdateExamRequestStateArgs = {
+  requestId: Scalars['RequestId']['input'];
+  state: RequestState;
+};
+
+
+export type MutationUpdateExaminerArgs = {
+  data: ExaminerUpdateInput;
+  examinerId: Scalars['ExaminerId']['input'];
+};
+
+
+export type MutationUpdateLectureArgs = {
+  data: LectureUpdateInput;
+  lectureId: Scalars['LectureId']['input'];
+};
+
+
+export type MutationUpdateLectureAliasesArgs = {
+  aliases: Array<Scalars['String']['input']>;
+  lectureId: Scalars['LectureId']['input'];
+  removeExisting?: Scalars['Boolean']['input'];
+};
+
+
+export type MutationUpdateOrderDocumentsArgs = {
+  documentIds: Array<Scalars['DocumentId']['input']>;
+  orderId: Scalars['OrderId']['input'];
+};
+
+
+export type MutationUpdateUploadDataArgs = {
+  data?: InputMaybe<RestrictedDocumentUpdateInput>;
+  file?: InputMaybe<Scalars['Upload']['input']>;
+  uploadId: Scalars['UploadId']['input'];
+};
+
+
+export type MutationUpdateUploadDepositArgs = {
+  depositId: Scalars['DepositId']['input'];
+  uploadId: Scalars['UploadId']['input'];
+};
+
+
+export type MutationUpdateUploadStateArgs = {
+  public?: InputMaybe<Scalars['Boolean']['input']>;
+  uploadId: Scalars['UploadId']['input'];
+  uploadInput: UploadStateInput;
+};
+
+
+export type MutationUpdateUploadTagArgs = {
+  tag?: InputMaybe<Scalars['String']['input']>;
+  uploadId: Scalars['UploadId']['input'];
+};
+
+
+export type MutationValidateExaminerArgs = {
+  examinerId: Scalars['ExaminerId']['input'];
+};
+
+
+export type MutationValidateLectureArgs = {
+  lectureId: Scalars['LectureId']['input'];
+};
+
+/**
+ * An oral exam.
+ *
+ * Usually, this is a transcript written from memory by a student.
+ */
+export type OralExam = Document & {
+  __typename?: 'OralExam';
+  date: Scalars['Date']['output'];
+  /** Whether the file is publicly downloadable without permissions. */
+  downloadable: Scalars['Boolean']['output'];
+  examiners: Array<Examiner>;
+  faculty: Faculty;
+  /**
+   * Link to associated PDF file (might not exist yet).
+   *
+   * The file is also null if the document is not downloadable and
+   * the user doesn't have special permissions to download it.
+   *
+   * Note that when accessing the link, the client must include the same
+   * authentication header as for GQL endpoints in order to gain access to
+   * non-downloadable files.
+   */
+  file?: Maybe<Scalars['Url']['output']>;
+  id: Scalars['DocumentId']['output'];
+  internalComment?: Maybe<Scalars['String']['output']>;
+  /**
+   * Timestamp of last change to the associated file
+   * (or the creation of the document, if no file exists).
+   */
+  lastUpdated: Scalars['DateTime']['output'];
+  lectures: Array<Lecture>;
+  /**
+   * Metadata of the document. Corresponds to the metadata definition for
+   * this document type in config.documents.
+   *
+   * Note: It is possible that legacy documents have no metadata at all.
+   */
+  metadata: Array<MetadataPair>;
+  /** Number of pages of associated file. */
+  numPages?: Maybe<Scalars['Int']['output']>;
+  oralType: OralExamType;
+  /**
+   * Link to the original PDF file (i.e., before processing).
+   *
+   * Note that when accessing the link, the client must include the same
+   * authentication header as for GQL endpoints.
+   */
+  originalFile?: Maybe<Scalars['Url']['output']>;
+  /**
+   * If not public, the object is only accessible by
+   * users with the necessary permissions.
+   */
+  public: Scalars['Boolean']['output'];
+  publicComment?: Maybe<Scalars['String']['output']>;
+  publishedOn?: Maybe<Scalars['Date']['output']>;
+  /** Rating for student-created documents. */
+  rating: Rating;
+  semester: Scalars['Semester']['output'];
+  type: DocumentType;
+  /**
+   * True if all associated lectures and examiners are validated. A
+   * document must be validated before it can be published.
+   */
+  validated: Scalars['Boolean']['output'];
+};
+
+export enum OralExamType {
+  Exam = 'EXAM',
+  /**
+   * An oral exam that provides a last chance for passing an exam
+   * that is otherwise written.
+   */
+  Reexam = 'REEXAM'
+}
+
+/**
+ * An order consists of a set of documents selected by the user.
+ *
+ * The user enters a tag (identifier) for the order. Afterwards, an order
+ * is paid by the user and then printed. This is represented by the state
+ * of the order.
+ */
+export type Order = {
+  __typename?: 'Order';
+  created: Scalars['DateTime']['output'];
+  documents: Array<Document>;
+  examiners: Array<Examiner>;
+  id: Scalars['OrderId']['output'];
+  /** Timestamp of last change of the selected documents or the state. */
+  lastUpdated: Scalars['DateTime']['output'];
+  lectures: Array<Lecture>;
+  numPages: Scalars['Int']['output'];
+  /** The current price for the order. */
+  price: Prices;
+  state: OrderState;
+  /** The identifier that is entered by the user. */
+  tag?: Maybe<Scalars['String']['output']>;
+};
+
+
+/**
+ * An order consists of a set of documents selected by the user.
+ *
+ * The user enters a tag (identifier) for the order. Afterwards, an order
+ * is paid by the user and then printed. This is represented by the state
+ * of the order.
+ */
+export type OrderPriceArgs = {
+  donation?: Scalars['Money']['input'];
+  numOralExamDeposits?: Scalars['Int']['input'];
+};
+
+export type OrderCursor = {
+  __typename?: 'OrderCursor';
+  cursor?: Maybe<Scalars['Cursor']['output']>;
+  results: Array<Order>;
+  /** Number of available results (starting with the first result). */
+  totalAvailable: Scalars['Int']['output'];
+};
+
+/**
+ * Defines a filter for orders. The fields have OR semantic, i.e. all
+ * elements that satisfy any of the specified fields are returned.
+ * At least one field must be present.
+ */
+export type OrderFilter = {
+  createdAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  createdBefore?: InputMaybe<Scalars['DateTime']['input']>;
+  /** Any order where one of its examiners is in this list. */
+  examinerIds?: InputMaybe<Array<Scalars['ExaminerId']['input']>>;
+  /** Any order where one of its lectures is in this list. */
+  lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
+  state?: InputMaybe<Array<OrderState>>;
+  /** Any order where the tag matches the given pattern. */
+  tag?: InputMaybe<Scalars['String']['input']>;
+  /** Whether the tag is null. */
+  tagIsPresent?: InputMaybe<Scalars['Boolean']['input']>;
+  updatedAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  updatedBefore?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export enum OrderState {
+  Paid = 'PAID',
+  Pending = 'PENDING',
+  Printed = 'PRINTED'
+}
+
+/** Set of available permissions for users. */
+export enum Permission {
+  AccessDocumentMetadata = 'ACCESS_DOCUMENT_METADATA',
+  AccessInternalDocumentData = 'ACCESS_INTERNAL_DOCUMENT_DATA',
+  CreateData = 'CREATE_DATA',
+  CreateDeposits = 'CREATE_DEPOSITS',
+  CreateExamRequests = 'CREATE_EXAM_REQUESTS',
+  CreateOrders = 'CREATE_ORDERS',
+  CreateUnvalidatedData = 'CREATE_UNVALIDATED_DATA',
+  CreateUploads = 'CREATE_UPLOADS',
+  DeleteData = 'DELETE_DATA',
+  DeleteOrders = 'DELETE_ORDERS',
+  DeleteUploads = 'DELETE_UPLOADS',
+  ModifyFinanceData = 'MODIFY_FINANCE_DATA',
+  PayoutRewards = 'PAYOUT_REWARDS',
+  PrintDocuments = 'PRINT_DOCUMENTS',
+  QueryDeposits = 'QUERY_DEPOSITS',
+  QueryDepositsById = 'QUERY_DEPOSITS_BY_ID',
+  QueryDocuments = 'QUERY_DOCUMENTS',
+  QueryDocumentsById = 'QUERY_DOCUMENTS_BY_ID',
+  QueryFinanceData = 'QUERY_FINANCE_DATA',
+  QueryNonPublicDocuments = 'QUERY_NON_PUBLIC_DOCUMENTS',
+  QueryOrders = 'QUERY_ORDERS',
+  QueryOrdersById = 'QUERY_ORDERS_BY_ID',
+  QueryPrice = 'QUERY_PRICE',
+  QueryRequests = 'QUERY_REQUESTS',
+  QueryRequestsById = 'QUERY_REQUESTS_BY_ID',
+  QueryUploads = 'QUERY_UPLOADS',
+  QueryUploadsById = 'QUERY_UPLOADS_BY_ID',
+  RecordTransactions = 'RECORD_TRANSACTIONS',
+  ReturnDeposits = 'RETURN_DEPOSITS',
+  UndoTransactions = 'UNDO_TRANSACTIONS',
+  UpdateData = 'UPDATE_DATA',
+  UpdateDeposits = 'UPDATE_DEPOSITS',
+  UpdateExamRequests = 'UPDATE_EXAM_REQUESTS',
+  UpdateOrders = 'UPDATE_ORDERS',
+  UpdateUploads = 'UPDATE_UPLOADS',
+  ValidateData = 'VALIDATE_DATA',
+  ValidateUploads = 'VALIDATE_UPLOADS'
+}
+
+export type Preview = {
+  __typename?: 'Preview';
+  file: Scalars['Url']['output'];
+};
+
+export type PriceConfig = {
+  __typename?: 'PriceConfig';
+  perDocument: Scalars['Money']['output'];
+  /** Price of deposit that is taken for transcripts of oral exams. */
+  perOralExamDeposit: Scalars['Money']['output'];
+  perOrder: Scalars['Money']['output'];
+  perPage: Scalars['Money']['output'];
+  roundingMode: RoundingMode;
+  /** We round to a multiple of this value. */
+  roundingTarget: Scalars['Money']['output'];
+};
+
+/** Returned by print endpoints if the provided price is wrong. */
+export type PriceError = Error & {
+  __typename?: 'PriceError';
+  correctPrice: Scalars['Money']['output'];
+  errorCode: Scalars['String']['output'];
+  msg: Scalars['String']['output'];
+};
+
+export type PriceResult = GeneralError | InvalidIdError | Prices;
+
+export type Prices = {
+  __typename?: 'Prices';
+  deposits: Scalars['Money']['output'];
+  donation: Scalars['Money']['output'];
+  exams: Scalars['Money']['output'];
+  total: Scalars['Money']['output'];
+};
+
+export type PrintResult = GeneralError | InvalidIdError | PriceError | StringTooLargeError | TransactionList;
+
+export type Printer = {
+  __typename?: 'Printer';
+  /** Accounting positions that can be used with this printer. */
+  accountingPositions: Array<AccountingPosition>;
+  id: Scalars['PrinterId']['output'];
+  name: Scalars['String']['output'];
+};
+
+export type Query = {
+  __typename?: 'Query';
+  /** Returns a list of all available accounting positions. */
+  accountingPositions: Array<AccountingPosition>;
+  config: Config;
+  /**
+   * Returns all deposits that satisfy every specified filter in the given
+   * list. The returned deposits are sorted by time of creation
+   * (newest first).
+   *
+   * The endpoint is paginated, i.e. it returns at most 100 results at once.
+   * If there are more values available, the result contains a cursor object
+   * that can be used to query subsequent values. The client can
+   * additionally provide a number to further limit the number of returned
+   * results.
+   */
+  deposits: DepositCursor;
+  /**
+   * Returns the deposits with the specified ids. If no deposit
+   * with that id exists, the corresponding entry in the list is null.
+   */
+  depositsById: Array<Maybe<Deposit>>;
+  /**
+   * Returns all documents that satisfy every specified filter in the given
+   * list. The returned documents are sorted by exam date (recent first).
+   *
+   * Filters that are specific to the type of the document (e.g.
+   * writtenSolutionType) don't affect documents of another type.
+   *
+   * The endpoint is paginated, i.e. it returns at most 100 results at once.
+   * If there are more values available, the result contains a cursor object
+   * that can be used to query subsequent values. The client can
+   * additionally provide a number to further limit the number of returned
+   * results.
+   *
+   * Note that without special permissions, only public documents are
+   * returned.
+   */
+  documents: DocumentCursor;
+  /**
+   * Returns the documents with the specified ids. If no document
+   * with that id exists, the corresponding entry in the list is null.
+   */
+  documentsById: Array<Maybe<Document>>;
+  /**
+   * Returns all exam requests that satisfy every specified filter in the
+   * given list. The returned exam requests are sorted by time of creation
+   * (newest first).
+   *
+   * The endpoint is paginated, i.e. it returns at most 100 results at once.
+   * If there are more values available, the result contains a cursor object
+   * that can be used to query subsequent values. The client can
+   * additionally provide a number to further limit the number of returned
+   * results.
+   */
+  examRequests: ExamRequestCursor;
+  /**
+   * Returns the exam requests with the specified ids. If no request
+   * with that id exists, the corresponding entry in the list is null.
+   */
+  examRequestsById: Array<Maybe<ExamRequest>>;
+  /**
+   * Returns a list of all available examiners. It is possible to filter
+   * for examiners that are (not) validated. With null, no filter is
+   * applied.
+   */
+  examiners: Array<Examiner>;
+  /** Returns a list of all available faculties. */
+  faculties: Array<Faculty>;
+  /**
+   * Returns a list of all available lectures. It is possible to filter for
+   * lectures that are (not) validated. With null, no filter is applied.
+   */
+  lectures: Array<Lecture>;
+  me: Actor;
+  /**
+   * Returns all orders that satisfy every specified filter in the given
+   * list. The returned orders are sorted by time of the last update
+   * (newest first).
+   *
+   * The endpoint is paginated, i.e. it returns at most 100 results at once.
+   * If there are more values available, the result contains a cursor object
+   * that can be used to query subsequent values. The client can
+   * additionally provide a number to further limit the number of returned
+   * results.
+   */
+  orders: OrderCursor;
+  /**
+   * Returns the orders with the specified ids. If no order
+   * with that id exists, the corresponding entry in the list is null.
+   */
+  ordersById: Array<Maybe<Order>>;
+  /**
+   * Calculates the price for printing the specified list of documents.
+   * Also, a number of deposits can be added to the price.
+   *
+   * Returns the prices or an error, if one of the ids is invalid.
+   *
+   * Possible errors:
+   *   INVALID_ID, DUPLICATE_ID
+   */
+  price: PriceResult;
+  /**
+   * Returns all transactions that satisfy every specified filter in the
+   * given list. The returned transactions are sorted by time of creation
+   * (newest first).
+   *
+   * The endpoint is paginated, i.e. it returns at most 100 results at once.
+   * If there are more values available, the result contains a cursor object
+   * that can be used to query subsequent values. The client can
+   * additionally provide a number to further limit the number of returned
+   * results.
+   */
+  transactions: TransactionCursor;
+  /**
+   * Returns a financial summary of the transactions that satisfy every
+   * specified filter. The summary includes gross (brutto) as well as net
+   * (netto) values for each transaction type, as well as all applied taxes.
+   */
+  transactionsSummary: TransactionSummary;
+  /**
+   * Returns all uploads that satisfy every specified filter in the given
+   * list. The returned uploads are sorted by time of creation
+   * (newest first).
+   *
+   * The endpoint is paginated, i.e. it returns at most 100 results at once.
+   * If there are more values available, the result contains a cursor object
+   * that can be used to query subsequent values. The client can
+   * additionally provide a number to further limit the number of returned
+   * results.
+   */
+  uploads: UploadCursor;
+  /**
+   * Returns the uploads with the specified ids. If no upload
+   * with that id exists, the corresponding entry in the list is null.
+   */
+  uploadsById: Array<Maybe<DocumentUpload>>;
+};
+
+
+export type QueryDepositsArgs = {
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
+  filters: Array<DepositFilter>;
+};
+
+
+export type QueryDepositsByIdArgs = {
+  ids: Array<Scalars['DepositId']['input']>;
+};
+
+
+export type QueryDocumentsArgs = {
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
+  filters: Array<DocumentFilter>;
+};
+
+
+export type QueryDocumentsByIdArgs = {
+  ids: Array<Scalars['DocumentId']['input']>;
+};
+
+
+export type QueryExamRequestsArgs = {
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
+  filters: Array<ExamRequestFilter>;
+};
+
+
+export type QueryExamRequestsByIdArgs = {
+  ids: Array<Scalars['RequestId']['input']>;
+};
+
+
+export type QueryExaminersArgs = {
+  validated?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type QueryLecturesArgs = {
+  validated?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type QueryOrdersArgs = {
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
+  filters: Array<OrderFilter>;
+};
+
+
+export type QueryOrdersByIdArgs = {
+  ids: Array<Scalars['OrderId']['input']>;
+};
+
+
+export type QueryPriceArgs = {
+  documentIds: Array<Scalars['DocumentId']['input']>;
+  donation?: Scalars['Money']['input'];
+  numOralExamDeposits?: Scalars['Int']['input'];
+};
+
+
+export type QueryTransactionsArgs = {
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
+  filters: Array<TransactionFilter>;
+};
+
+
+export type QueryTransactionsSummaryArgs = {
+  filters: Array<TransactionFilter>;
+};
+
+
+export type QueryUploadsArgs = {
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
+  filters: Array<UploadFilter>;
+};
+
+
+export type QueryUploadsByIdArgs = {
+  ids: Array<Scalars['UploadId']['input']>;
+};
+
+/**
+ * A rating of a student-created document
+ * (e.g. for a transcript of an oral exam).
+ */
+export enum Rating {
+  /** Transcripts of oral exams with particularly high quality. */
+  Excellent = 'EXCELLENT',
+  /**
+   * Unofficial solutions for written exams that could be improved,
+   * or transcripts of oral exams with low quality.
+   */
+  NeedsImprovement = 'NEEDS_IMPROVEMENT',
+  /** Default rating. */
+  Neutral = 'NEUTRAL'
+}
+
+/** States from requesting to publishing a written exam. */
+export enum RequestState {
+  /** Exam is layouted and publicly available. */
+  Done = 'DONE',
+  /** Exam will or has taken place. */
+  New = 'NEW',
+  /** The examiner doesn't want to provide the exam. */
+  Rejected = 'REJECTED',
+  /** Document was requested from the examiner. */
+  Requested = 'REQUESTED',
+  /**
+   * The exam was received, but it is not layouted yet.
+   * The original might still be public anyway.
+   */
+  Todo = 'TODO'
+}
+
+/**
+ * Input for creating documents with restricted permissions.
+ * The writtenExamData field must be present if and only if the type is a
+ * written exam.
+ */
+export type RestrictedDocumentInput = {
+  date: Scalars['Date']['input'];
+  examinerIds: Array<Scalars['ExaminerId']['input']>;
+  lectureIds: Array<Scalars['LectureId']['input']>;
+  metadata?: InputMaybe<Array<MetadataInputPair>>;
+  semester: Scalars['Semester']['input'];
+  type: DocumentType;
+  writtenExamData?: InputMaybe<WrittenExamData>;
+};
+
+/**
+ * Input for updating documents with restricted permissions.
+ * Values that are null are not updated. The writtenExamData field can be
+ * used if and only if the type of the document is a written exam.
+ */
+export type RestrictedDocumentUpdateInput = {
+  date?: InputMaybe<Scalars['Date']['input']>;
+  /**
+   * If true, any already existing metadata is deleted when applying the
+   * update. Otherwise, only specified keys are updated (default: false).
+   */
+  deleteOldMetadata?: InputMaybe<Scalars['Boolean']['input']>;
+  examinerIds?: InputMaybe<Array<Scalars['ExaminerId']['input']>>;
+  lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
+  metadata?: InputMaybe<Array<MetadataInputPair>>;
+  semester?: InputMaybe<Scalars['Semester']['input']>;
+  type?: InputMaybe<DocumentType>;
+  writtenExamData?: InputMaybe<WrittenExamData>;
+};
+
+export type ReturnDepositResult = GeneralError | InvalidIdError | Transaction;
+
+/**
+ * Available Rounding Modes.
+ * New modes might be added, so a client must handle the case, that it doesn't
+ * know about a rounding mode.
+ */
+export enum RoundingMode {
+  AwayFromZero = 'AWAY_FROM_ZERO',
+  HalfAwayFromZero = 'HALF_AWAY_FROM_ZERO',
+  TowardsZero = 'TOWARDS_ZERO'
+}
+
+export enum SolutionType {
+  None = 'NONE',
+  Official = 'OFFICIAL',
+  Unofficial = 'UNOFFICIAL'
+}
+
+/** This error occurs if a provided string is longer than allowed. */
+export type StringTooLargeError = Error & {
+  __typename?: 'StringTooLargeError';
+  errorCode: Scalars['String']['output'];
+  /** Maximum allowed number of chars for this input. */
+  maximumNumChars: Scalars['Int']['output'];
+  msg: Scalars['String']['output'];
+};
+
+/**
+ * Input for either replacing or deleting an optional string. If `value` is
+ * null, the string is deleted.
+ */
+export type StringUpdateInput = {
+  value?: InputMaybe<Scalars['String']['input']>;
+};
+
+/**
+ * A monetary transaction recorded for accounting. Once recorded, a
+ * transaction can not be modified. If a transaction needs to be undone,
+ * this can be achieved via a new (cancellation) transaction.
+ */
+export type Transaction = {
+  __typename?: 'Transaction';
+  accountingPosition: AccountingPosition;
+  /** Tag of the order or deposit that is associated to the transaction. */
+  associatedTag?: Maybe<Scalars['String']['output']>;
+  id: Scalars['TransactionId']['output'];
+  /**
+   * If the transaction is deposit taken/returned, contains the lectures
+   * associated to the deposit. This might be useful to distinguish
+   * between multiple deposits associated to the same order.
+   *
+   * Note: For transactions that are read from the database instead of being
+   * created by the current mutation, this field is always null.
+   */
+  lectures?: Maybe<Array<Lecture>>;
+  /**
+   * The net (netto) value of the transaction. A positive sign
+   * represents revenue, a negative sign represents expenditure.
+   */
+  netValue: Scalars['Money']['output'];
+  /** Each transaction has a serial id in ascending order. */
+  serialId: Scalars['Int']['output'];
+  /** Taxes for this transaction as tenth percent (e.g. 70 = 7%). */
+  taxes: Scalars['Int']['output'];
+  timestamp: Scalars['DateTime']['output'];
+  transactionType: TransactionType;
+  /**
+   * Username of user who performed the transaction (null if user was not
+   * logged in).
+   */
+  username?: Maybe<Scalars['String']['output']>;
+  /**
+   * The pre-tax (brutto) value of the transaction. A positive sign
+   * represents revenue, a negative sign represents expenditure.
+   */
+  value: Scalars['Money']['output'];
+};
+
+export type TransactionCursor = {
+  __typename?: 'TransactionCursor';
+  cursor?: Maybe<Scalars['Cursor']['output']>;
+  results: Array<Transaction>;
+  /** Number of available results (starting with the first result). */
+  totalAvailable: Scalars['Int']['output'];
+};
+
+/**
+ * Defines a filter for transactions. The fields have OR semantic, i.e. all
+ * elements that satisfy any of the specified fields are returned.
+ * At least one field must be present.
+ */
+export type TransactionFilter = {
+  /** Any transaction where the accounting position is this list. */
+  accountingPositions?: InputMaybe<Array<Scalars['AccountingPositionId']['input']>>;
+  /** Transactions belonging to this billing point. */
+  billingPoint?: InputMaybe<Scalars['BillingPointId']['input']>;
+  createdAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  createdBefore?: InputMaybe<Scalars['DateTime']['input']>;
+  /** Any transaction where the tag matches the given pattern. */
+  tag?: InputMaybe<Scalars['String']['input']>;
+  /** Any transaction where the taxes are in this list. */
+  taxes?: InputMaybe<Array<Scalars['Int']['input']>>;
+  /** Any transaction whose type is in this list. */
+  types?: InputMaybe<Array<TransactionType>>;
+  /** Any transaction where the username matches the given pattern. */
+  username?: InputMaybe<Scalars['String']['input']>;
+  valueGreaterEqual?: InputMaybe<Scalars['Money']['input']>;
+  valueLessEqual?: InputMaybe<Scalars['Money']['input']>;
+  /** Transactions without billing point. */
+  withoutBillingPoint?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/**
+ * A list of transactions. Needed for endpoints that return either multiple
+ * transaction or an error, as lists can not be used directly in GQL unions.
+ */
+export type TransactionList = {
+  __typename?: 'TransactionList';
+  transactions: Array<Transaction>;
+};
+
+export type TransactionResult = GeneralError | Transaction;
+
+export type TransactionSummary = {
+  __typename?: 'TransactionSummary';
+  /** Summed tax values for included transactions, per tax. */
+  perTax: Array<ValueForTaxes>;
+  /** Summed values per type of transaction. */
+  perType: Array<ValueForType>;
+  /** Total (gross/brutto) value of included transactions. */
+  totalValue: Scalars['Money']['output'];
+};
+
+/**
+ * Different categories a transaction can belong to. Determines e.g.
+ * whether taxes are applied.
+ */
+export enum TransactionType {
+  AccountingCorrection = 'ACCOUNTING_CORRECTION',
+  DepositReturned = 'DEPOSIT_RETURNED',
+  DepositTaken = 'DEPOSIT_TAKEN',
+  Donation = 'DONATION',
+  ExamPrinted = 'EXAM_PRINTED',
+  Reward = 'REWARD'
+}
+
+export type UpdateDepositResult = Deposit | GeneralError | InvalidIdError | StringTooLargeError;
+
+/** Note that it is possible here to use `... on Document`. */
+export type UpdateDocumentDataResult = GeneralError | InvalidIdError | MetadataError | OralExam | WrittenExam;
+
+/** Note that it is possible here to use `... on Document`. */
+export type UpdateDocumentFileResult = FileTooLargeError | GeneralError | InvalidIdError | OralExam | WrittenExam;
+
+export type UpdateExaminerResult = Examiner | GeneralError | InvalidIdError | StringTooLargeError;
+
+export type UpdateOrderResult = GeneralError | InvalidIdError | Order;
+
+export type UpdateUploadDepositResult = DocumentUpload | GeneralError | InvalidIdError;
+
+export type UpdateUploadStateResult = DocumentUpload | GeneralError | InvalidIdError;
+
+export type UpdateUploadTagResult = DocumentUpload | GeneralError | InvalidIdError | StringTooLargeError;
+
+export type UploadCursor = {
+  __typename?: 'UploadCursor';
+  cursor?: Maybe<Scalars['Cursor']['output']>;
+  results: Array<DocumentUpload>;
+  /** Number of available results (starting with the first result). */
+  totalAvailable: Scalars['Int']['output'];
+};
+
+/**
+ * Defines a filter for uploads. The fields have OR semantic, i.e. all
+ * elements that satisfy any of the specified fields are returned.
+ * At least one field must be present.
+ *
+ * It is possible to filter by document data via the according field.
+ */
+export type UploadFilter = {
+  createdAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  createdBefore?: InputMaybe<Scalars['DateTime']['input']>;
+  depositAvailable?: InputMaybe<Scalars['Boolean']['input']>;
+  /** Applies the filter to the associated document of the upload. */
+  document?: InputMaybe<DocumentFilter>;
+  rewardAvailable?: InputMaybe<Scalars['Boolean']['input']>;
+  state?: InputMaybe<Array<UploadState>>;
+  /** Any upload where the tag matches the given pattern. */
+  tag?: InputMaybe<Scalars['String']['input']>;
+  /** Whether the tag is null. */
+  tagIsPresent?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type UploadResult = DocumentUpload | FileTooLargeError | GeneralError | InvalidIdError | MetadataError;
+
+/**
+ * Used to purport whether deposit and/or reward can be paid out. Note that
+ * this is orthogonal to whether an upload is published, i.e. an upload might
+ * not be published even if approved.
+ */
+export enum UploadState {
+  /** Upload was checked and the deposit (or reward) can be returned. */
+  Approved = 'APPROVED',
+  /** Document was uploaded by a student, but it is not checked yet. */
+  Pending = 'PENDING',
+  /** Upload was checked and the deposit should _not_ be returned. */
+  Rejected = 'REJECTED'
+}
+
+/**
+ * Input for updating data related to the state of an upload.
+ * Values that are null are not updated.
+ */
+export type UploadStateInput = {
+  depositAvailable?: InputMaybe<Scalars['Boolean']['input']>;
+  /**
+   * Warning: Setting rewardAvailable to true might be ignored (i.e., the
+   * reward might still not be available) depending on the reward policy of
+   * the server.
+   */
+  rewardAvailable?: InputMaybe<Scalars['Boolean']['input']>;
+  state?: InputMaybe<UploadState>;
+};
+
+export type UploadWithTagResult = DocumentUpload | FileTooLargeError | GeneralError | InvalidIdError | MetadataError | StringTooLargeError;
+
+export type User = {
+  __typename?: 'User';
+  displayName: Scalars['String']['output'];
+  username: Scalars['String']['output'];
+};
+
+export type ValidateExaminer = Examiner | InvalidIdError;
+
+export type ValidateLecture = InvalidIdError | Lecture;
+
+export type ValueForTaxes = {
+  __typename?: 'ValueForTaxes';
+  taxes: Scalars['Int']['output'];
+  value: Scalars['Money']['output'];
+};
+
+export type ValueForType = {
+  __typename?: 'ValueForType';
+  netValue: Scalars['Money']['output'];
+  transactionType: TransactionType;
+  value: Scalars['Money']['output'];
+};
+
+/**
+ * An exam that is written by the students.
+ *
+ * There is not always an official solution of the exam available, which is
+ * represented by the "solution" field.
+ */
+export type WrittenExam = Document & {
+  __typename?: 'WrittenExam';
+  date: Scalars['Date']['output'];
+  /** Whether the file is publicly downloadable without permissions. */
+  downloadable: Scalars['Boolean']['output'];
+  examiners: Array<Examiner>;
+  faculty: Faculty;
+  /**
+   * Link to associated PDF file (might not exist yet).
+   *
+   * The file is also null if the document is not downloadable and
+   * the user doesn't have special permissions to download it.
+   *
+   * Note that when accessing the link, the client must include the same
+   * authentication header as for GQL endpoints in order to gain access to
+   * non-downloadable files.
+   */
+  file?: Maybe<Scalars['Url']['output']>;
+  id: Scalars['DocumentId']['output'];
+  internalComment?: Maybe<Scalars['String']['output']>;
+  /**
+   * Timestamp of last change to the associated file
+   * (or the creation of the document, if no file exists).
+   */
+  lastUpdated: Scalars['DateTime']['output'];
+  lectures: Array<Lecture>;
+  /**
+   * Metadata of the document. Corresponds to the metadata definition for
+   * this document type in config.documents.
+   *
+   * Note: It is possible that legacy documents have no metadata at all.
+   */
+  metadata: Array<MetadataPair>;
+  /** Number of pages of associated file. */
+  numPages?: Maybe<Scalars['Int']['output']>;
+  /**
+   * Link to the original PDF file (i.e., before processing).
+   *
+   * Note that when accessing the link, the client must include the same
+   * authentication header as for GQL endpoints.
+   */
+  originalFile?: Maybe<Scalars['Url']['output']>;
+  /**
+   * If not public, the object is only accessible by
+   * users with the necessary permissions.
+   */
+  public: Scalars['Boolean']['output'];
+  publicComment?: Maybe<Scalars['String']['output']>;
+  publishedOn?: Maybe<Scalars['Date']['output']>;
+  /** Rating for student-created documents. */
+  rating: Rating;
+  semester: Scalars['Semester']['output'];
+  solution: SolutionType;
+  type: DocumentType;
+  /**
+   * True if all associated lectures and examiners are validated. A
+   * document must be validated before it can be published.
+   */
+  validated: Scalars['Boolean']['output'];
+  writtenType: WrittenExamType;
+};
+
+/**
+ * Provides input data that is specific to written exams
+ * (in addition to general document data).
+ */
+export type WrittenExamData = {
+  solutionType: SolutionType;
+};
+
+export enum WrittenExamType {
+  Exam = 'EXAM',
+  Mock = 'MOCK'
+}
+
+export type PrintersAndAccoutingPositionsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type PrintersAndAccoutingPositionsQuery = { __typename?: 'Query', config: { __typename?: 'Config', printers: Array<{ __typename?: 'Printer', id: string, name: string, accountingPositions: Array<{ __typename?: 'AccountingPosition', id: string, name: string, billingPoints: Array<{ __typename?: 'BillingPoint', id: string, timestamp: string }> }> }> } };
+
+export type GetDepositsQueryVariables = Exact<{
+  filters: Array<DepositFilter> | DepositFilter;
+}>;
+
+
+export type GetDepositsQuery = { __typename?: 'Query', deposits: { __typename?: 'DepositCursor', results: Array<{ __typename?: 'Deposit', id: string, tag: string, created: string, value: number, lectures: Array<{ __typename?: 'Lecture', displayName: string }> }> } };
+
+export type TagDataQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type TagDataQuery = { __typename?: 'Query', examiners: Array<{ __typename?: 'Examiner', id: string, displayName: string, validated: boolean }>, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string, aliases: Array<string>, validated: boolean }>, faculties: Array<{ __typename?: 'Faculty', id: string, displayName: string }> };
+
+export type DocumentDataQueryVariables = Exact<{
+  filters: Array<DocumentFilter> | DocumentFilter;
+}>;
+
+
+export type DocumentDataQuery = { __typename?: 'Query', documents: { __typename?: 'DocumentCursor', results: Array<{ __typename?: 'OralExam', id: string, type: DocumentType, numPages?: number | null, semester: string, rating: Rating, downloadable: boolean, file?: string | null, public: boolean, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string, comment?: string | null }>, examiners: Array<{ __typename?: 'Examiner', displayName: string }> } | { __typename?: 'WrittenExam', id: string, type: DocumentType, numPages?: number | null, semester: string, rating: Rating, downloadable: boolean, file?: string | null, public: boolean, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string, comment?: string | null }>, examiners: Array<{ __typename?: 'Examiner', displayName: string }> }> } };
+
+export type ExaminersQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ExaminersQuery = { __typename?: 'Query', examiners: Array<{ __typename?: 'Examiner', displayName: string, id: string, institute?: string | null, name: string, prename?: string | null, validated: boolean }> };
+
+export type CreateExaminerMutationVariables = Exact<{
+  data: ExaminerInput;
+  validated: Scalars['Boolean']['input'];
+}>;
+
+
+export type CreateExaminerMutation = { __typename?: 'Mutation', createExaminer: { __typename: 'Examiner', displayName: string, id: string, institute?: string | null, name: string, prename?: string | null, validated: boolean } | { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'StringTooLargeError', errorCode: string, msg: string } };
+
+export type UpdateExaminerMutationVariables = Exact<{
+  examinerId: Scalars['ExaminerId']['input'];
+  examinerData: ExaminerUpdateInput;
+}>;
+
+
+export type UpdateExaminerMutation = { __typename?: 'Mutation', updateExaminer: { __typename: 'Examiner', id: string, displayName: string, name: string, prename?: string | null, institute?: string | null, validated: boolean } | { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'StringTooLargeError', errorCode: string, msg: string } };
+
+export type ValidateExaminerMutationVariables = Exact<{
+  examinerId: Scalars['ExaminerId']['input'];
+}>;
+
+
+export type ValidateExaminerMutation = { __typename?: 'Mutation', validateExaminer: { __typename: 'Examiner', displayName: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } };
+
+export type DeleteExaminerMutationVariables = Exact<{
+  examinerId: Scalars['ExaminerId']['input'];
+}>;
+
+
+export type DeleteExaminerMutation = { __typename?: 'Mutation', deleteExaminer: { __typename: 'Examiner', id: string, displayName: string } | { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } };
+
+export type LecturesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type LecturesQuery = { __typename?: 'Query', lectures: Array<{ __typename?: 'Lecture', displayName: string, id: string, aliases: Array<string>, comment?: string | null, validated: boolean, faculty: { __typename?: 'Faculty', id: string } }>, faculties: Array<{ __typename?: 'Faculty', displayName: string, id: string }> };
+
+export type CreateLectureMutationVariables = Exact<{
+  data: LectureInput;
+  validated: Scalars['Boolean']['input'];
+}>;
+
+
+export type CreateLectureMutation = { __typename?: 'Mutation', createLecture: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Lecture', displayName: string, id: string, aliases: Array<string>, comment?: string | null, validated: boolean, faculty: { __typename?: 'Faculty', id: string } } | { __typename: 'StringTooLargeError', errorCode: string, msg: string } };
+
+export type UpdateLectureMutationVariables = Exact<{
+  lectureId: Scalars['LectureId']['input'];
+  lectureData: LectureUpdateInput;
+}>;
+
+
+export type UpdateLectureMutation = { __typename?: 'Mutation', updateLecture: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Lecture', displayName: string, id: string, aliases: Array<string>, comment?: string | null, validated: boolean, faculty: { __typename?: 'Faculty', id: string } } | { __typename: 'StringTooLargeError', errorCode: string, msg: string } };
+
+export type UpdateAliasesMutationVariables = Exact<{
+  lectureId: Scalars['LectureId']['input'];
+  lectureAliases: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+
+export type UpdateAliasesMutation = { __typename?: 'Mutation', updateLectureAliases: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Lecture', displayName: string, id: string, aliases: Array<string>, comment?: string | null, validated: boolean, faculty: { __typename?: 'Faculty', id: string } } | { __typename: 'StringTooLargeError', errorCode: string, msg: string } };
+
+export type ValidateLectureMutationVariables = Exact<{
+  lectureId: Scalars['LectureId']['input'];
+}>;
+
+
+export type ValidateLectureMutation = { __typename?: 'Mutation', validateLecture: { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Lecture', displayName: string } };
+
+export type DeleteLectureMutationVariables = Exact<{
+  lectureId: Scalars['LectureId']['input'];
+}>;
+
+
+export type DeleteLectureMutation = { __typename?: 'Mutation', deleteLecture: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'Lecture', id: string, displayName: string } };
+
+export type OrdersQueryVariables = Exact<{
+  tagString?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type OrdersQuery = { __typename?: 'Query', orders: { __typename?: 'OrderCursor', results: Array<{ __typename?: 'Order', id: string, tag?: string | null, state: OrderState, created: string, numPages: number, documents: Array<{ __typename?: 'OralExam', id: string, public: boolean, rating: Rating, downloadable: boolean, file?: string | null, type: DocumentType, semester: string, numPages?: number | null, examiners: Array<{ __typename?: 'Examiner', displayName: string }>, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string }> } | { __typename?: 'WrittenExam', id: string, public: boolean, rating: Rating, downloadable: boolean, file?: string | null, type: DocumentType, semester: string, numPages?: number | null, examiners: Array<{ __typename?: 'Examiner', displayName: string }>, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string }> }>, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string }> }> } };
+
+export type DeleteOrderMutationVariables = Exact<{
+  orderId: Scalars['OrderId']['input'];
+}>;
+
+
+export type DeleteOrderMutation = { __typename?: 'Mutation', deleteOrder: { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'Order', id: string, tag?: string | null } };
+
+export type GetUploadDetailBaseDataQueryVariables = Exact<{
+  uploadId: Scalars['UploadId']['input'];
+}>;
+
+
+export type GetUploadDetailBaseDataQuery = { __typename?: 'Query', uploadsById: Array<{ __typename?: 'DocumentUpload', tag?: string | null, id: string, state: UploadState, created: string, depositAvailable: boolean, rewardAvailable: boolean, deposit?: { __typename?: 'Deposit', id: string } | null, document: { __typename?: 'OralExam', id: string, date: string, numPages?: number | null, type: DocumentType, public: boolean, publicComment?: string | null, rating: Rating, internalComment?: string | null, semester: string, examiners: Array<{ __typename?: 'Examiner', displayName: string, id: string }>, lectures: Array<{ __typename?: 'Lecture', displayName: string, id: string }> } | { __typename?: 'WrittenExam', id: string, date: string, numPages?: number | null, type: DocumentType, public: boolean, publicComment?: string | null, rating: Rating, internalComment?: string | null, semester: string, examiners: Array<{ __typename?: 'Examiner', displayName: string, id: string }>, lectures: Array<{ __typename?: 'Lecture', displayName: string, id: string }> } } | null> };
+
+export type UpdateDocumentDataMutationVariables = Exact<{
+  documentId: Scalars['DocumentId']['input'];
+  documentData: DocumentUpdateInput;
+}>;
+
+
+export type UpdateDocumentDataMutation = { __typename?: 'Mutation', updateDocumentData: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'MetadataError', errorCode: string, msg: string } | { __typename: 'OralExam', id: string, type: DocumentType } | { __typename: 'WrittenExam', id: string, type: DocumentType } };
+
+export type UpdateUploadStateMutationVariables = Exact<{
+  uploadId: Scalars['UploadId']['input'];
+  public: Scalars['Boolean']['input'];
+  state: UploadStateInput;
+}>;
+
+
+export type UpdateUploadStateMutation = { __typename?: 'Mutation', updateUploadState: { __typename: 'DocumentUpload', tag?: string | null } | { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } };
+
+export type UploadsQueryVariables = Exact<{
+  tagString?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type UploadsQuery = { __typename?: 'Query', uploads: { __typename?: 'UploadCursor', results: Array<{ __typename?: 'DocumentUpload', id: string, tag?: string | null, created: string, state: UploadState, rewardAvailable: boolean, depositAvailable: boolean, document: { __typename?: 'OralExam', file?: string | null, type: DocumentType, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string }> } | { __typename?: 'WrittenExam', file?: string | null, type: DocumentType, lectures: Array<{ __typename?: 'Lecture', id: string, displayName: string }> }, deposit?: { __typename?: 'Deposit', id: string, tag: string, value: number } | null }> } };
+
+export type ReturnDepositMutationVariables = Exact<{
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  depositId: Scalars['DepositId']['input'];
+  force: Scalars['Boolean']['input'];
+  uploadId?: InputMaybe<Scalars['UploadId']['input']>;
+}>;
+
+
+export type ReturnDepositMutation = { __typename?: 'Mutation', returnDeposit: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Transaction', associatedTag?: string | null, id: string, netValue: number, serialId: number, taxes: number, timestamp: string, transactionType: TransactionType, value: number, accountingPosition: { __typename?: 'AccountingPosition', id: string, name: string, billingPoints: Array<{ __typename?: 'BillingPoint', id: string, timestamp: string }> }, lectures?: Array<{ __typename?: 'Lecture', displayName: string }> | null } };
+
+export type PayoutRewardMutationVariables = Exact<{
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  uploadId: Scalars['UploadId']['input'];
+  force: Scalars['Boolean']['input'];
+}>;
+
+
+export type PayoutRewardMutation = { __typename?: 'Mutation', payoutReward: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Transaction', associatedTag?: string | null, id: string, netValue: number, serialId: number, taxes: number, timestamp: string, transactionType: TransactionType, value: number, accountingPosition: { __typename?: 'AccountingPosition', id: string, name: string, billingPoints: Array<{ __typename?: 'BillingPoint', id: string, timestamp: string }> }, lectures?: Array<{ __typename?: 'Lecture', displayName: string }> | null } };
+
+export type GetMetadataQueryVariables = Exact<{
+  documentType: DocumentType;
+}>;
+
+
+export type GetMetadataQuery = { __typename?: 'Query', config: { __typename?: 'Config', documents: { __typename?: 'DocumentsConfig', metadataDefinition: Array<{ __typename?: 'MetaDefinition', key: string, optional: boolean, type: string, supportsComparison: boolean }> } } };
+
+export type CreateOrderMutationVariables = Exact<{
+  documentIds: Array<Scalars['DocumentId']['input']> | Scalars['DocumentId']['input'];
+  tag?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type CreateOrderMutation = { __typename: 'Mutation', createOrder: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'Order', tag?: string | null, price: { __typename?: 'Prices', total: number } } | { __typename: 'StringTooLargeError', msg: string, errorCode: string } };
+
+export type GetPriceQueryVariables = Exact<{
+  numDeposits: Scalars['Int']['input'];
+  documentIds: Array<Scalars['DocumentId']['input']> | Scalars['DocumentId']['input'];
+  donation: Scalars['Money']['input'];
+}>;
+
+
+export type GetPriceQuery = { __typename?: 'Query', config: { __typename?: 'Config', price: { __typename?: 'PriceConfig', perOralExamDeposit: number } }, price: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'Prices', exams: number, deposits: number, donation: number, total: number } };
+
+export type PrintDocumentsMutationVariables = Exact<{
+  accountingPositionId: Scalars['AccountingPositionId']['input'];
+  deposits: Array<Array<Scalars['LectureId']['input']> | Scalars['LectureId']['input']> | Array<Scalars['LectureId']['input']> | Scalars['LectureId']['input'];
+  documentIds: Array<Scalars['DocumentId']['input']> | Scalars['DocumentId']['input'];
+  printerId: Scalars['PrinterId']['input'];
+  tag: Scalars['String']['input'];
+  donation: Scalars['Money']['input'];
+  totalPrice: Scalars['Money']['input'];
+}>;
+
+
+export type PrintDocumentsMutation = { __typename?: 'Mutation', printDocuments: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'PriceError', msg: string, errorCode: string } | { __typename: 'StringTooLargeError', msg: string, errorCode: string } | { __typename: 'TransactionList', transactions: Array<{ __typename?: 'Transaction', associatedTag?: string | null, id: string, netValue: number, serialId: number, username?: string | null, taxes: number, timestamp: string, transactionType: TransactionType, value: number, accountingPosition: { __typename?: 'AccountingPosition', id: string, name: string, billingPoints: Array<{ __typename?: 'BillingPoint', id: string, timestamp: string }> }, lectures?: Array<{ __typename?: 'Lecture', displayName: string }> | null }> } };
+
+
+export const PrintersAndAccoutingPositionsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"printersAndAccoutingPositions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"config"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"printers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"accountingPositions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"billingPoints"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"timestamp"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<PrintersAndAccoutingPositionsQuery, PrintersAndAccoutingPositionsQueryVariables>;
+export const GetDepositsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getDeposits"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filters"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DepositFilter"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deposits"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filters"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filters"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"results"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"tag"}},{"kind":"Field","name":{"kind":"Name","value":"created"}},{"kind":"Field","name":{"kind":"Name","value":"value"}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetDepositsQuery, GetDepositsQueryVariables>;
+export const TagDataDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"tagData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"examiners"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"validated"}}]}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"aliases"}},{"kind":"Field","name":{"kind":"Name","value":"validated"}}]}},{"kind":"Field","name":{"kind":"Name","value":"faculties"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}}]}}]} as unknown as DocumentNode<TagDataQuery, TagDataQueryVariables>;
+export const DocumentDataDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"documentData"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filters"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentFilter"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"documents"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"cursor"},"value":{"kind":"NullValue"}},{"kind":"Argument","name":{"kind":"Name","value":"filters"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filters"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"results"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"comment"}}]}},{"kind":"Field","name":{"kind":"Name","value":"examiners"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"numPages"}},{"kind":"Field","name":{"kind":"Name","value":"semester"}},{"kind":"Field","name":{"kind":"Name","value":"rating"}},{"kind":"Field","name":{"kind":"Name","value":"downloadable"}},{"kind":"Field","name":{"kind":"Name","value":"file"}},{"kind":"Field","name":{"kind":"Name","value":"public"}}]}}]}}]}}]} as unknown as DocumentNode<DocumentDataQuery, DocumentDataQueryVariables>;
+export const ExaminersDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"examiners"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"examiners"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"validated"},"value":{"kind":"NullValue"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"institute"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"prename"}},{"kind":"Field","name":{"kind":"Name","value":"validated"}}]}}]}}]} as unknown as DocumentNode<ExaminersQuery, ExaminersQueryVariables>;
+export const CreateExaminerDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createExaminer"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ExaminerInput"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"validated"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createExaminer"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}},{"kind":"Argument","name":{"kind":"Name","value":"validated"},"value":{"kind":"Variable","name":{"kind":"Name","value":"validated"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Examiner"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"institute"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"prename"}},{"kind":"Field","name":{"kind":"Name","value":"validated"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<CreateExaminerMutation, CreateExaminerMutationVariables>;
+export const UpdateExaminerDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"updateExaminer"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"examinerId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ExaminerId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"examinerData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ExaminerUpdateInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateExaminer"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"examinerId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"examinerId"}}},{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"examinerData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Examiner"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"prename"}},{"kind":"Field","name":{"kind":"Name","value":"institute"}},{"kind":"Field","name":{"kind":"Name","value":"validated"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<UpdateExaminerMutation, UpdateExaminerMutationVariables>;
+export const ValidateExaminerDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"validateExaminer"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"examinerId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ExaminerId"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"validateExaminer"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"examinerId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"examinerId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Examiner"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<ValidateExaminerMutation, ValidateExaminerMutationVariables>;
+export const DeleteExaminerDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"deleteExaminer"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"examinerId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ExaminerId"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteExaminer"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"examinerId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"examinerId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Examiner"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}}]}}]}}]} as unknown as DocumentNode<DeleteExaminerMutation, DeleteExaminerMutationVariables>;
+export const LecturesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"lectures"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"validated"},"value":{"kind":"NullValue"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"aliases"}},{"kind":"Field","name":{"kind":"Name","value":"comment"}},{"kind":"Field","name":{"kind":"Name","value":"faculty"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"validated"}}]}},{"kind":"Field","name":{"kind":"Name","value":"faculties"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<LecturesQuery, LecturesQueryVariables>;
+export const CreateLectureDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createLecture"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"LectureInput"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"validated"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createLecture"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}},{"kind":"Argument","name":{"kind":"Name","value":"validated"},"value":{"kind":"Variable","name":{"kind":"Name","value":"validated"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Lecture"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"aliases"}},{"kind":"Field","name":{"kind":"Name","value":"comment"}},{"kind":"Field","name":{"kind":"Name","value":"faculty"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"validated"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<CreateLectureMutation, CreateLectureMutationVariables>;
+export const UpdateLectureDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"updateLecture"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"lectureId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"LectureId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"lectureData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"LectureUpdateInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateLecture"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"lectureId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"lectureId"}}},{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"lectureData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Lecture"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"aliases"}},{"kind":"Field","name":{"kind":"Name","value":"comment"}},{"kind":"Field","name":{"kind":"Name","value":"faculty"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"validated"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<UpdateLectureMutation, UpdateLectureMutationVariables>;
+export const UpdateAliasesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"updateAliases"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"lectureId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"LectureId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"lectureAliases"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateLectureAliases"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"lectureId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"lectureId"}}},{"kind":"Argument","name":{"kind":"Name","value":"aliases"},"value":{"kind":"Variable","name":{"kind":"Name","value":"lectureAliases"}}},{"kind":"Argument","name":{"kind":"Name","value":"removeExisting"},"value":{"kind":"BooleanValue","value":true}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Lecture"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"aliases"}},{"kind":"Field","name":{"kind":"Name","value":"comment"}},{"kind":"Field","name":{"kind":"Name","value":"faculty"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"validated"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<UpdateAliasesMutation, UpdateAliasesMutationVariables>;
+export const ValidateLectureDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"validateLecture"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"lectureId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"LectureId"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"validateLecture"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"lectureId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"lectureId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Lecture"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<ValidateLectureMutation, ValidateLectureMutationVariables>;
+export const DeleteLectureDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"deleteLecture"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"lectureId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"LectureId"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteLecture"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"lectureId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"lectureId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Lecture"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}}]}}]}}]} as unknown as DocumentNode<DeleteLectureMutation, DeleteLectureMutationVariables>;
+export const OrdersDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"orders"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"tagString"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"orders"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filters"},"value":{"kind":"ListValue","values":[{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"tag"},"value":{"kind":"Variable","name":{"kind":"Name","value":"tagString"}}}]}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"results"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"tag"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"created"}},{"kind":"Field","name":{"kind":"Name","value":"numPages"}},{"kind":"Field","name":{"kind":"Name","value":"documents"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"public"}},{"kind":"Field","name":{"kind":"Name","value":"rating"}},{"kind":"Field","name":{"kind":"Name","value":"downloadable"}},{"kind":"Field","name":{"kind":"Name","value":"file"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"semester"}},{"kind":"Field","name":{"kind":"Name","value":"numPages"}},{"kind":"Field","name":{"kind":"Name","value":"examiners"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}}]}}]}}]}}]} as unknown as DocumentNode<OrdersQuery, OrdersQueryVariables>;
+export const DeleteOrderDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"deleteOrder"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"orderId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"OrderId"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteOrder"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"orderId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"orderId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Order"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"tag"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}}]}}]}}]} as unknown as DocumentNode<DeleteOrderMutation, DeleteOrderMutationVariables>;
+export const GetUploadDetailBaseDataDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getUploadDetailBaseData"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"uploadId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UploadId"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"uploadsById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"ids"},"value":{"kind":"ListValue","values":[{"kind":"Variable","name":{"kind":"Name","value":"uploadId"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tag"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"created"}},{"kind":"Field","name":{"kind":"Name","value":"depositAvailable"}},{"kind":"Field","name":{"kind":"Name","value":"rewardAvailable"}},{"kind":"Field","name":{"kind":"Name","value":"deposit"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"document"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"date"}},{"kind":"Field","name":{"kind":"Name","value":"numPages"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"public"}},{"kind":"Field","name":{"kind":"Name","value":"publicComment"}},{"kind":"Field","name":{"kind":"Name","value":"rating"}},{"kind":"Field","name":{"kind":"Name","value":"internalComment"}},{"kind":"Field","name":{"kind":"Name","value":"semester"}},{"kind":"Field","name":{"kind":"Name","value":"examiners"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetUploadDetailBaseDataQuery, GetUploadDetailBaseDataQueryVariables>;
+export const UpdateDocumentDataDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"updateDocumentData"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentUpdateInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateDocumentData"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"documentId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documentId"}}},{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documentData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Document"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"type"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<UpdateDocumentDataMutation, UpdateDocumentDataMutationVariables>;
+export const UpdateUploadStateDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"updateUploadState"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"uploadId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UploadId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"public"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"state"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UploadStateInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateUploadState"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"public"},"value":{"kind":"Variable","name":{"kind":"Name","value":"public"}}},{"kind":"Argument","name":{"kind":"Name","value":"uploadId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"uploadId"}}},{"kind":"Argument","name":{"kind":"Name","value":"uploadInput"},"value":{"kind":"Variable","name":{"kind":"Name","value":"state"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentUpload"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tag"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<UpdateUploadStateMutation, UpdateUploadStateMutationVariables>;
+export const UploadsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"uploads"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"tagString"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"uploads"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filters"},"value":{"kind":"ListValue","values":[{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"tag"},"value":{"kind":"Variable","name":{"kind":"Name","value":"tagString"}}}]},{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"document"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"documentType"},"value":{"kind":"ListValue","values":[{"kind":"EnumValue","value":"ORAL_EXAM"},{"kind":"EnumValue","value":"ORAL_REEXAM"}]}}]}}]},{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"rewardAvailable"},"value":{"kind":"BooleanValue","value":true}},{"kind":"ObjectField","name":{"kind":"Name","value":"depositAvailable"},"value":{"kind":"BooleanValue","value":true}}]}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"results"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"tag"}},{"kind":"Field","name":{"kind":"Name","value":"created"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"rewardAvailable"}},{"kind":"Field","name":{"kind":"Name","value":"depositAvailable"}},{"kind":"Field","name":{"kind":"Name","value":"document"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"file"}},{"kind":"Field","name":{"kind":"Name","value":"type"}}]}},{"kind":"Field","name":{"kind":"Name","value":"deposit"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"tag"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}}]}}]}}]}}]} as unknown as DocumentNode<UploadsQuery, UploadsQueryVariables>;
+export const ReturnDepositDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"returnDeposit"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"accountingPositionId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"AccountingPositionId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"depositId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DepositId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"force"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"uploadId"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"UploadId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"returnDeposit"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"accountingPositionId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"accountingPositionId"}}},{"kind":"Argument","name":{"kind":"Name","value":"depositId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"depositId"}}},{"kind":"Argument","name":{"kind":"Name","value":"force"},"value":{"kind":"Variable","name":{"kind":"Name","value":"force"}}},{"kind":"Argument","name":{"kind":"Name","value":"uploadId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"uploadId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Transaction"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"accountingPosition"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"billingPoints"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"timestamp"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"associatedTag"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"netValue"}},{"kind":"Field","name":{"kind":"Name","value":"serialId"}},{"kind":"Field","name":{"kind":"Name","value":"taxes"}},{"kind":"Field","name":{"kind":"Name","value":"timestamp"}},{"kind":"Field","name":{"kind":"Name","value":"transactionType"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<ReturnDepositMutation, ReturnDepositMutationVariables>;
+export const PayoutRewardDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"payoutReward"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"accountingPositionId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"AccountingPositionId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"uploadId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UploadId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"force"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"payoutReward"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"accountingPositionId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"accountingPositionId"}}},{"kind":"Argument","name":{"kind":"Name","value":"uploadId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"uploadId"}}},{"kind":"Argument","name":{"kind":"Name","value":"force"},"value":{"kind":"Variable","name":{"kind":"Name","value":"force"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Transaction"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"accountingPosition"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"billingPoints"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"timestamp"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"associatedTag"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"netValue"}},{"kind":"Field","name":{"kind":"Name","value":"serialId"}},{"kind":"Field","name":{"kind":"Name","value":"taxes"}},{"kind":"Field","name":{"kind":"Name","value":"timestamp"}},{"kind":"Field","name":{"kind":"Name","value":"transactionType"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<PayoutRewardMutation, PayoutRewardMutationVariables>;
+export const GetMetadataDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getMetadata"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentType"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"config"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"documents"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"metadataDefinition"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"documentType"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documentType"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"key"}},{"kind":"Field","name":{"kind":"Name","value":"optional"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"supportsComparison"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetMetadataQuery, GetMetadataQueryVariables>;
+export const CreateOrderDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createOrder"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"tag"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"Field","name":{"kind":"Name","value":"createOrder"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"documentIds"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}}},{"kind":"Argument","name":{"kind":"Name","value":"tag"},"value":{"kind":"Variable","name":{"kind":"Name","value":"tag"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Order"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tag"}},{"kind":"Field","name":{"kind":"Name","value":"price"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}}]}}]}}]} as unknown as DocumentNode<CreateOrderMutation, CreateOrderMutationVariables>;
+export const GetPriceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPrice"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"numDeposits"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"donation"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Money"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"config"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"price"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"perOralExamDeposit"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"price"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"numOralExamDeposits"},"value":{"kind":"Variable","name":{"kind":"Name","value":"numDeposits"}}},{"kind":"Argument","name":{"kind":"Name","value":"documentIds"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}}},{"kind":"Argument","name":{"kind":"Name","value":"donation"},"value":{"kind":"Variable","name":{"kind":"Name","value":"donation"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Prices"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"exams"}},{"kind":"Field","name":{"kind":"Name","value":"deposits"}},{"kind":"Field","name":{"kind":"Name","value":"donation"}},{"kind":"Field","name":{"kind":"Name","value":"total"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}}]}}]}}]} as unknown as DocumentNode<GetPriceQuery, GetPriceQueryVariables>;
+export const PrintDocumentsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"printDocuments"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"accountingPositionId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"AccountingPositionId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"deposits"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"LectureId"}}}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"printerId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PrinterId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"tag"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"donation"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Money"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"totalPrice"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Money"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"printDocuments"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"accountingPositionId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"accountingPositionId"}}},{"kind":"Argument","name":{"kind":"Name","value":"deposits"},"value":{"kind":"Variable","name":{"kind":"Name","value":"deposits"}}},{"kind":"Argument","name":{"kind":"Name","value":"donation"},"value":{"kind":"Variable","name":{"kind":"Name","value":"donation"}}},{"kind":"Argument","name":{"kind":"Name","value":"documentIds"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}}},{"kind":"Argument","name":{"kind":"Name","value":"printerId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"printerId"}}},{"kind":"Argument","name":{"kind":"Name","value":"tag"},"value":{"kind":"Variable","name":{"kind":"Name","value":"tag"}}},{"kind":"Argument","name":{"kind":"Name","value":"totalPrice"},"value":{"kind":"Variable","name":{"kind":"Name","value":"totalPrice"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"TransactionList"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"transactions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"accountingPosition"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"billingPoints"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"timestamp"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"associatedTag"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"netValue"}},{"kind":"Field","name":{"kind":"Name","value":"serialId"}},{"kind":"Field","name":{"kind":"Name","value":"username"}},{"kind":"Field","name":{"kind":"Name","value":"taxes"}},{"kind":"Field","name":{"kind":"Name","value":"timestamp"}},{"kind":"Field","name":{"kind":"Name","value":"transactionType"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}}]}}]}}]}}]} as unknown as DocumentNode<PrintDocumentsMutation, PrintDocumentsMutationVariables>;

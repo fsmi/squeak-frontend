@@ -1,0 +1,78 @@
+<template>
+  <v-expansion-panels class="w-100 ma-0 pa-0">
+    <v-expansion-panel elevation="0">
+      <v-expansion-panel-title>
+        <div class="w-100">
+          <span>{{ $t("cart.totalCostsLabel") }}</span>
+          <span class="float-right">
+            {{
+              total === undefined
+                ? $t("cart.loadingPricesLabel")
+                : moneyValueToString(total)
+            }}
+          </span>
+        </div>
+      </v-expansion-panel-title>
+      <v-expansion-panel-text>
+        <v-table>
+          <tbody>
+            <tr>
+              <td class="pr-2">{{ $t("cart.printLabel") }}</td>
+              <td class="text-right">
+                {{
+                  !cart.prices
+                    ? $t("cart.loadingPricesLabel")
+                    : moneyValueToString(exams)
+                }}
+                <!-- todo: print price w/o deposit when implemented in backend -->
+              </td>
+            </tr>
+            <tr>
+              <td class="pr-2">{{ $t("cart.depositLabel") }}</td>
+              <td class="text-right">
+                {{
+                  !cart.prices
+                    ? $t("cart.loadingPricesLabel")
+                    : moneyValueToString(deposits)
+                }}
+              </td>
+            </tr>
+          </tbody>
+        </v-table>
+      </v-expansion-panel-text>
+    </v-expansion-panel>
+  </v-expansion-panels>
+  <!-- <component
+    :is="
+      strategies.find(
+        (s) =>
+          s.title ===
+          (strategy ?? $usePreferences.getPreference('cart.billing.strategy')),
+      )!!.value
+    "
+    :total="total"
+    :donation="donation"
+  /> -->
+</template>
+<script setup lang="ts">
+import { moneyValueToString } from "@/utils/DataParsingService";
+import BillingStrategyClassic from "./BillingStrategyClassic.vue";
+import BillingStrategyRegister from "./BillingStrategyRegister.vue";
+import BillingStrategyTotal from "./BillingStrategyTotal.vue";
+import { useCartStore } from "@/stores";
+
+const { cart } = useCartStore();
+const strategies = [
+  { title: "classic", value: BillingStrategyClassic },
+  { title: "register", value: BillingStrategyRegister },
+  { title: "total", value: BillingStrategyTotal },
+];
+
+defineProps<{
+  strategy?: "classic" | "register" | "total";
+  total: number;
+  exams: number;
+  deposits: number;
+  donation?: number;
+}>();
+</script>

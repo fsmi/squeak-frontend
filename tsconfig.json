@@ -1,7 +1,29 @@
 {
-  // https://v3.nuxtjs.org/concepts/typescript
-  "extends": "./.nuxt/tsconfig.json",
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "locales/*.json", "./*.config.ts"],
+  "exclude": ["src/**/__tests__/*"],
   "compilerOptions": {
-    "types": ["node", "jest"]
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "useDefineForClassFields": true,
+    "strict": true,
+    "noImplicitThis": true,
+    "esModuleInterop": true,
+    "types": [],
+    "verbatimModuleSyntax": true,
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "composite": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "vue-i18n": ["./node_modules/vue-i18n/dist/vue-i18n"],
+      "vue-i18n-routing": ["./node_modules/vue-i18n-routing/dist/vue-i18n-routing"]
+    }
   }
 }

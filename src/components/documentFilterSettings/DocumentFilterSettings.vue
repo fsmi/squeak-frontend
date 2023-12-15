@@ -1,0 +1,410 @@
+<template>
+    <v-form>
+      <v-autocomplete
+        v-if="!loading"
+        ref="TagFilter"
+        v-model="selectedTags"
+        v-model:search="search"
+        variant="outlined"
+        :label="
+          $t(
+            'documentSelection.documentFilterSettings.documentFilterComboboxPlaceholder',
+          )
+        "
+        chips
+        closable-chips
+        :hide-no-data="false"
+        hide-selected
+        item-title="name"
+        item-value="id"
+        multiple
+        :filter-keys="[
+          'raw.value.name',
+          'raw.value.aliases',
+          'value.name',
+          'value.aliases',
+        ]"
+        return-object
+        :items="tags"
+        :menu-props="{ closeOnContentClick: true }"
+        @update:model-value="
+          (event) => {
+            emitFilterValues();
+            search = '';
+          }
+        "
+      >
+        <template #no-data>
+          <v-list-item v-if="!search.startsWith(':')">
+            <v-list-item-title>
+              {{ $t("documentSelection.documentFilterSettings.nodata") }}
+              <strong>{{ search }}</strong>
+            </v-list-item-title>
+          </v-list-item>
+          <v-list-item
+            v-for="filterResult in metadataQuickFilter(search, {
+              data: { metadata: metadatas },
+              prefix: ':',
+              separator: ':',
+            }) ?? []"
+            v-else
+            :key="filterResult.display.filter"
+            @click="
+              handleMetadataQuickFilter(filterResult);
+              // @ts-ignore
+              $refs.TagFilter.focus();
+            "
+          >
+            <v-list-item-title v-if="filterResult && filterResult.display.desc">
+              {{
+                filterResult.display.desc.type === "literal"
+                  ? filterResult.display.desc.label
+                  : $t(filterResult.display.desc.label)
+              }}
+            </v-list-item-title>
+            <v-list-item-subtitle v-if="filterResult">
+              {{ filterResult.display.filter }}
+            </v-list-item-subtitle>
+            <v-list-item-title v-else>
+              {{ $t("documentSelection.documentFilterSettings.noquickfilter") }}
+              <strong>{{ search }}</strong>
+            </v-list-item-title>
+          </v-list-item>
+        </template>
+        <template #item="{ props, item }">
+          <v-list-item
+            v-if="item.raw.type === 'tag'"
+            v-bind="props"
+            :prepend-icon="getIconForTag(item.raw.value)"
+            :title="item.raw.value.name"
+            :subtitle="item.raw.value.aliases?.join(', ')"
+          />
+        </template>
+        <template #chip="{ props, item }">
+          <v-chip
+            v-if="item.raw.type === 'tag'"
+            v-bind="props"
+            :color="getColorForTag(item.raw.value)"
+            style="min-width: max-content"
+          >
+            <v-icon :icon="getIconForTag(item.raw.value)" />
+            {{ item.raw.value.name }}
+          </v-chip>
+          <v-chip v-else v-bind="props" style="min-width: max-content">
+            <v-icon :icon="mdiFilter" />
+            {{ item.raw.str }}
+          </v-chip>
+        </template>
+      </v-autocomplete>
+      <v-expansion-panels>
+        <v-expansion-panel>
+          <v-expansion-panel-title>
+            <template #actions="{ expanded }">
+              <v-icon
+                v-if="selectedDocTypes.length > 0"
+                class="animate"
+                :icon="mdiChevronDown"
+                :class="expanded ? 'rotate' : ''"
+              />
+            </template>
+            <div>
+              <v-chip-group
+                v-model="selectedDocTypes"
+                multiple
+                filter
+                selected-class="text-primary"
+                class="d-inline"
+                @update:model-value="emitFilterValues()"
+              >
+                <v-chip
+                  v-for="docType in Object.values(DocumentType)"
+                  :key="docType"
+                  hide-details
+                  :text="$t(DocumentTypeToLocalizationId[docType])"
+                  :prepend-icon="DocumentTypeToIcon[docType]"
+                  :value="docType"
+                  @click.stop
+                />
+              </v-chip-group>
+              <v-chip-group
+                v-model="selectedOtherFilters"
+                multiple
+                filter
+                selected-class="text-primary"
+                class="d-inline"
+                @update:model-value="emitFilterValues()"
+              >
+                <!-- <v-chip
+                  v-if="$auth.hasPermission(Permission.QueryNonPublicDocuments)"
+                  key="hidden"
+                  :value="OtherFilters.ShowHidden"
+                  hide-details
+                  :prepend-icon="mdiEyeOff"
+                  :text="
+                    $t(
+                      'documentSelection.documentFilterSettings.hiddenDocumentsLabel',
+                    )
+                  "
+                  @click.stop
+                ></v-chip> -->
+                <v-chip
+                  key="downloadable"
+                  :value="OtherFilters.OnlyDownloadable"
+                  hide-details
+                  :prepend-icon="mdiDownload"
+                  :text="
+                    $t(
+                      'documentSelection.documentFilterSettings.downloadableDocumentsLabel',
+                    )
+                  "
+                  @click.stop
+                />
+                <v-chip
+                  key="excellent"
+                  :value="OtherFilters.OnlyExcellent"
+                  hide-details
+                  :prepend-icon="mdiSeal"
+                  :text="
+                    $t(
+                      'documentSelection.documentFilterSettings.ratingExcellentLabel',
+                    )
+                  "
+                  @click.stop
+                />
+              </v-chip-group>
+            </div>
+          </v-expansion-panel-title>
+          <v-expansion-panel-text v-if="selectedDocTypes.length > 0">
+            <FilterMetadata
+              :filter="metadataFilter"
+              :metadata="selectedDocTypeMetadata"
+            />
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+      </v-expansion-panels>
+    </v-form>
+</template>
+
+<script setup lang="ts">
+import {
+  mdiChevronDown,
+  mdiDownload,
+  mdiEyeOff,
+  mdiFilter,
+  mdiSeal,
+} from "@mdi/js";
+import { useQuery } from "@vue/apollo-composable";
+import { computed, ref, type Ref } from "vue";
+import { graphql } from "@/model/generated";
+import {
+  DocumentType,
+  Permission,
+  Rating,
+  type DocumentFilter,
+} from "@/model/generated/graphql";
+import {
+  SearchOptionType,
+  getColorForTag,
+  getIconForTag,
+  getTagsFromData,
+  type TagSearchOption,
+} from "@/services/tagService";
+import {
+  DocumentTypeToIcon,
+  DocumentTypeToLocalizationId,
+  type PerDocument,
+} from "@/utils/DocumentType";
+import { getDocumentMetadata } from "@/utils/Metadata";
+import { MetadataFilter, type DocumentMetadataFilter } from "@/utils/MetadataFilter";
+import { isValidFilterValue, type FilterValue, type Metadata } from "@/utils/MetadataOperation";
+import { metadataQuickFilter } from "@/utils/MetadataQuickFilter";
+import type { QFSuggestion } from "@/utils/QuickFilter";
+import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
+import type { ComputedRef } from "vue";
+
+enum OtherFilters {
+  OnlyDownloadable = "OnlyDownloadable",
+  OnlyExcellent = "OnlyExcellent",
+  ShowHidden = "ShowHidden",
+}
+const search = ref("");
+//TODO The typing should be derived from gql when the backend names are updated
+const emit = defineEmits<{
+  (e: "filterOptions", filter: DocumentFilter[]): void;
+}>();
+const TagQuery = graphql(`
+  query tagData {
+    examiners {
+      id
+      displayName
+      validated
+    }
+    lectures {
+      id
+      displayName
+      aliases
+      validated
+    }
+    faculties {
+      id
+      displayName
+    }
+  }
+`);
+const emitFilterValues = () => {
+  const result: DocumentFilter[] = [];
+  const tags = selectedTags.value
+    .map((tag) => (tag.type === "tag" ? tag.value : undefined))
+    .filter((tag): tag is TagSearchOption => !!tag);
+  const metaQuickFilter = selectedTags.value
+    .map((tag) => (tag.type === "metadata" ? tag.value : undefined))
+    .filter((tag): tag is FilterValue<Metadata> => !!tag)
+    .map((filter) => filter.operation.toDocumentFilter(filter.metadata))
+    .filter((filter) => filter.state === "Success")
+    .map((filter) => filter.result as DocumentFilter);
+  const lectureIds = [
+    ...new Set(
+      tags.filter((x) => x.type === SearchOptionType.Lecture).map((x) => x.id),
+    ),
+  ];
+  if (lectureIds.length !== 0) {
+    result.push({ lectureIds: lectureIds });
+  }
+  const examinerIds = [
+    ...new Set(
+      tags.filter((x) => x.type === SearchOptionType.Examiner).map((x) => x.id),
+    ),
+  ];
+  if (examinerIds.length !== 0) {
+    result.push({ examinerIds: examinerIds });
+  }
+  if (selectedDocTypes.value.length !== 0) {
+    result.push({ documentType: selectedDocTypes.value });
+  }
+  if (!selectedOtherFilters.value.includes(OtherFilters.ShowHidden)) {
+    result.push({ public: true });
+  }
+  if (selectedOtherFilters.value.includes(OtherFilters.OnlyDownloadable)) {
+    result.push({ downloadable: true });
+  }
+  if (selectedOtherFilters.value.includes(OtherFilters.OnlyExcellent)) {
+    result.push({ rating: [Rating.Excellent] });
+  }
+  if (!!selectedMetadataFilter.value) {
+    const metadataFilter = metadataToDocumentFilter(
+      selectedMetadataFilter.value,
+    );
+    if (metadataFilter.length > 0) {
+      result.push(...metadataFilter);
+    }
+  }
+  if (metaQuickFilter.length > 0) {
+    result.push(...metaQuickFilter);
+  }
+  emit("filterOptions", result);
+};
+
+const metadataQueries = Object.values(DocumentType).map((documentType) => {
+  return {
+    documentType,
+    ...getDocumentMetadata(documentType),
+  };
+});
+const metadataFilter = new MetadataFilter();
+metadataFilter.attach((filters) => {
+  selectedMetadataFilter.value = filters;
+  emitFilterValues();
+});
+const metadatas: ComputedRef<Partial<PerDocument<Metadata[]>>> = computed(
+  () => {
+    return metadataQueries.reduce(
+      (acc, { documentType, metadata, loading }) => {
+        return {
+          ...acc,
+          [documentType]: metadata.effect.run(),
+        };
+      },
+      {},
+    );
+  },
+);
+
+const { result, loading } = useQuery(TagQuery);
+const tags: ComputedRef<MetadataTagSearchOption[]> = computed(() =>
+  result.value
+    ? getTagsFromData(result.value).map((t) => {
+        return {
+          type: "tag",
+          value: t,
+        };
+      })
+    : [],
+);
+const selectedDocTypes: Ref<DocumentType[]> = ref([]);
+
+type MetadataTagSearchOption =
+  | {
+      type: "tag";
+      value: TagSearchOption;
+    }
+  | {
+      type: "metadata";
+      str: string;
+      value: FilterValue<Metadata>;
+    };
+const selectedTags: Ref<MetadataTagSearchOption[]> = ref([]);
+
+const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
+
+const selectedMetadataFilter = ref<DocumentMetadataFilter | undefined>(
+  undefined,
+);
+
+const selectedDocTypeMetadata = computed(() =>
+  selectedDocTypes.value.reduce((acc, documentType) => {
+    return {
+      ...acc,
+      [documentType]: metadatas.value[documentType],
+    };
+  }, {}),
+);
+
+const metadataToDocumentFilter: (
+  metadata: DocumentMetadataFilter,
+) => DocumentFilter[] = (metadata) => {
+  return Object.entries(metadata).flatMap(([document, value]) => {
+    return Object.values(value)
+      .filter(isValidFilterValue)
+      .flatMap(({ operation, metadata }) =>
+        operation.toDocumentFilter(metadata),
+      )
+      .filter((result) => result.state === "Success")
+      .map((result) => result.result as DocumentFilter);
+  });
+};
+
+const handleMetadataQuickFilter = (
+  value: QFSuggestion<FilterValue<Metadata>> | undefined,
+) => {
+  if (value) {
+    if (value.state === "fulfilled" && value.data) {
+      selectedTags.value.push({
+        type: "metadata",
+        str: value.display.filter,
+        value: value.data,
+      });
+      emitFilterValues();
+      search.value = "";
+    } else {
+      search.value = value.display.filter;
+    }
+  }
+};
+</script>
+
+<script lang="ts">
+export type DocumentFilterByType = {
+  type: DocumentType;
+  filters: DocumentFilter[];
+};
+</script>

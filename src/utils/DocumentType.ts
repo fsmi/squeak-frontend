@@ -1,0 +1,29 @@
+import { mdiMessage, mdiMessagePlus, mdiPencil, mdiPencilPlus } from "@mdi/js";
+import { DocumentType } from "@/model/generated/graphql";
+
+export type PerDocument<T> = {
+  [key in DocumentType]: T;
+};
+
+export const DocumentTypeToIcon: { [key in DocumentType]: string } = {
+  [DocumentType.WrittenExam]: mdiPencil,
+  [DocumentType.WrittenMock]: mdiPencilPlus,
+  [DocumentType.OralExam]: mdiMessage,
+  [DocumentType.OralReexam]: mdiMessagePlus,
+};
+
+export const DocumentTypeToLocalizationId: { [key in DocumentType]: string } = {
+  [DocumentType.WrittenExam]: "documents.typeLabels.singular.WrittenExam",
+  [DocumentType.WrittenMock]: "documents.typeLabels.singular.WrittenMock",
+  [DocumentType.OralExam]: "documents.typeLabels.singular.OralExam",
+  [DocumentType.OralReexam]: "documents.typeLabels.singular.OralReexam",
+};
+
+export const DocumentTypeToLocalizationIdPlural: {
+  [key in DocumentType]: string;
+} = {
+  [DocumentType.WrittenExam]: "documents.typeLabels.plural.WrittenExam",
+  [DocumentType.WrittenMock]: "documents.typeLabels.plural.WrittenMock",
+  [DocumentType.OralExam]: "documents.typeLabels.plural.OralExam",
+  [DocumentType.OralReexam]: "documents.typeLabels.plural.OralReexam",
+};
