@@ -1,6 +1,6 @@
 import './assets/main.css'
 
-import { createApp, h, provide } from 'vue'
+import { createApp, h, onBeforeMount, provide } from 'vue'
 import App from './App.vue'
 import router from './router'
 
@@ -63,34 +63,27 @@ const vuetify = createVuetify({
 import { createPinia } from 'pinia'
 
 // Apollo
-import { createApolloProvider } from '@vue/apollo-option';
-import { ApolloClient, InMemoryCache } from '@apollo/client/core'
+import { DefaultApolloClient, provideApolloClient } from '@vue/apollo-composable'
+import { apolloClient, apolloProvider } from './apollo'
 
 // i18n
 import i18n from "../i18n.config"
-import { DefaultApolloClient, provideApolloClients } from '@vue/apollo-composable'
 
-const cache = new InMemoryCache()
-const apolloClient = new ApolloClient({
-  cache,
-  uri: () => import.meta.env.VITE_BACKEND_URL ?? "https://api.squeak-test.fsmi.uni-karlsruhe.de/"
-})
-
-const apolloProvider = createApolloProvider({
-  defaultClient: apolloClient
-})
+import { useAuth } from './stores'
 
 const app = createApp({
   setup: () => {
     provide(DefaultApolloClient, apolloClient)
+    
+    onBeforeMount(async () => await useAuth().fetchCurrentActor())
   },
   render: () => h(App)
 })
 
 app.use(router)
 app.use(vuetify)
-app.use(createPinia())
 app.use(apolloProvider)
+app.use(createPinia())
 app.use(i18n)
 
 app.mount('#app')

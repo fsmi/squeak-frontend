@@ -1,5 +1,4 @@
-import { defineNuxtPlugin } from "#app";
-import { StoredObservable } from "~/composables/Observer";
+import { StoredObservable } from "@/utils/Observer";
 
 export type Preference = boolean | string | number;
 export type PreferenceGroup = { [key: string]: Preference | PreferenceGroup };
@@ -36,14 +35,6 @@ type NestedKeys<T> = (
 export type PreferenceKeys = NestedKeys<typeof defaultPreferences>;
 
 export class PreferenceManager extends StoredObservable<PreferenceGroup> {
-  static #instance: PreferenceManager;
-
-  public static instance() {
-    if (PreferenceManager.#instance === undefined) {
-      PreferenceManager.#instance = new PreferenceManager();
-    }
-    return PreferenceManager.#instance;
-  }
 
   private static default(): PreferenceGroup {
     return defaultPreferences;
@@ -71,10 +62,10 @@ export class PreferenceManager extends StoredObservable<PreferenceGroup> {
       ),
       ...filtered,
     ];
-    return Object.fromEntries(entries.toSorted());
+    return Object.fromEntries(entries.sort());
   }
 
-  private constructor() {
+  public constructor() {
     super(
       PREFERENCE_MANAGER_KEY,
       PreferenceManager.default(),
@@ -86,8 +77,6 @@ export class PreferenceManager extends StoredObservable<PreferenceGroup> {
         ),
       (v) => v,
     );
-
-    PreferenceManager.#instance = this;
   }
 
   private extractKey(key: string): string {
@@ -146,11 +135,3 @@ export class PreferenceManager extends StoredObservable<PreferenceGroup> {
     this.resolveGroup(key, this.get())[this.extractKey(key)] = preference;
   }
 }
-
-export default defineNuxtPlugin(() => {
-  return {
-    provide: {
-      usePreferences: PreferenceManager.instance(),
-    },
-  };
-});

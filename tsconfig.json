@@ -3,7 +3,8 @@
   "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "locales/*.json", "./*.config.ts"],
   "exclude": ["src/**/__tests__/*"],
   "compilerOptions": {
-    "target": "ESNext",
+    "lib": ["ES2022", "DOM"],
+    "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "Node",
     "skipLibCheck": true,

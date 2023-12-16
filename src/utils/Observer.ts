@@ -112,8 +112,9 @@ export class StoredObservable<T> extends Observable<T> {
   ) {
     const st = storage();
     const saved = st?.getItem(key) ?? undefined;
+    let data;
     if (saved == undefined) {
-      super(initial);
+      data = initial;
     } else {
       const init: T = JSON.parse(saved, (key, entry) => {
         if (typeof entry === "object" && entry !== null) {
@@ -123,9 +124,9 @@ export class StoredObservable<T> extends Observable<T> {
         }
         return entry;
       });
-      super(buildFromLoadedData(init));
+      data = buildFromLoadedData(init);
     }
-
+    super(data)
     this.#storage = storage;
     super.attach((value) => {
       const storage = this.#storage();

@@ -1,7 +1,19 @@
-import { defineNuxtPlugin, useState } from "#app";
 import { mdiAlert, mdiAlertCircle, mdiCheck, mdiInformation } from "@mdi/js";
-import type { vuetifyColors } from "~/plugins/vuetify";
+import { useI18n } from "vue-i18n";
+import type { VuetifyOptions } from "vuetify/lib/framework.mjs";
 
+type ValueOf<T> = T[keyof T];
+type vuetifyColors = 
+  | "background"
+  | "surface"
+  | "primary"
+  | "secondary"
+  | "tertiary"
+  | "quaternary"
+  | "error"
+  | "info"
+  | "success"
+  | "warning"
 export interface ToastProps {
   message: string;
   color: vuetifyColors;
@@ -14,13 +26,14 @@ interface ToastVars extends Omit<ToastProps, "timer"> {
 }
 
 export default defineNuxtPlugin(() => {
+  const { t: $t} = useI18n();
   const useToasts = () => useState<ToastVars[]>("toastVars", () => []);
 
   const show = (data: ToastProps) => {
     const visibleTime = data.timer || 3000;
     useToasts().value.push({
       message:
-        data.message || useNuxtApp().$i18n.t("page.toast.defaultMessage"),
+        data.message || $t("page.toast.defaultMessage"),
       color: data.color || "error",
       deleteAt: visibleTime + Date.now(),
       icon: data.icon || "mdi-check",

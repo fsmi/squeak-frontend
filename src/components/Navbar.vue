@@ -41,15 +41,15 @@
           </v-list>
         </v-menu>
       </v-btn>
-      <!-- <v-btn
-        v-if="!actor?.user"
+      <v-btn
+        v-if="!$auth.actor"
         :to="localePath('/login')"
         variant="tonal"
         :prepend-icon="mdiLogin"
         rounded
       >
         {{ $t("navbar.loginBtn") }}
-      </v-btn> -->
+      </v-btn>
       <!-- <v-btn
         v-else
         variant="tonal"
@@ -175,8 +175,9 @@ import LanguageSelector from "./LanguageSelector.vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useLocalePath } from "vue-i18n-routing";
+import { useAuth } from "@/stores";
 
-// const { logout, actor } = $auth;
+const $auth = useAuth();
 const localePath = useLocalePath();
 const navigateTo = useRouter().push
 

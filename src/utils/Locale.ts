@@ -1,3 +1,5 @@
+import { useI18n } from "vue-i18n";
+
 export type LanguageData = {
   icon: string;
   translation: string;
@@ -21,15 +23,15 @@ export const Language: { [code: string]: LanguageData } = {
  * @param date Date to format
  * @returns Date.toLocaleDateString()-formatted date
  */
-// export const toCustomLocaleDateString = (date: Date) => {
-//   const $t = useNuxtApp().$i18n.t;
+export const toCustomLocaleDateString = (date: Date) => {
+  const $t = useI18n().t;
 
-//   return date.toLocaleDateString($t("bcp47"), {
-//     day: "2-digit",
-//     month: "2-digit",
-//     year: "numeric",
-//   });
-// };
+  return date.toLocaleDateString($t("bcp47"), {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+};
 
 /**
  * Returns the given Date formatted using toLocaleDateString()
@@ -39,14 +41,14 @@ export const Language: { [code: string]: LanguageData } = {
  * @param date Date to format
  * @returns Date.toLocaleDateString()-formatted date
  */
-// export const toCustomLocaleDateTimeString = (date: Date) => {
-//   const $t = useNuxtApp().$i18n.t;
+export const toCustomLocaleDateTimeString = (date: Date) => {
+  const $t = useI18n().t;
 
-//   return date.toLocaleDateString($t("bcp47"), {
-//     minute: "2-digit",
-//     hour: "2-digit",
-//     day: "2-digit",
-//     month: "2-digit",
-//     year: "numeric",
-//   });
-// };
+  return date.toLocaleDateString($t("bcp47"), {
+    minute: "2-digit",
+    hour: "2-digit",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+};

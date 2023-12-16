@@ -1,4 +1,5 @@
 import type { DocumentFilter, MetadataInput } from "@/model/generated/graphql";
+import type { Result } from "./Result";
 
 /**
  * @param T This type parameter encodes a different type used as value in a metadata,
@@ -68,16 +69,6 @@ export function isValidFilterValue<M extends BaseMetadata<unknown, string>>(
   return !!f.metadata;
 }
 export type MetadataPrimitiveInfo = MetadataPrimitive & MetadataInfo;
-
-export type Result<Success, Error> =
-  | {
-      state: "Success";
-      result: Success;
-    }
-  | {
-      state: "Error";
-      result: Error;
-    };
 
 export type FilterDisplay = "none" | "eq" | "lt" | "gt" | "has" | "misses";
 export interface FilterOperation {

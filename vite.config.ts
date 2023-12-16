@@ -16,6 +16,7 @@ export default defineConfig({
     }
   },
   build: {
-    sourcemap: true
+    sourcemap: true,
+    target: 'es2022'
   }
 })

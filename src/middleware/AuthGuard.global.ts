@@ -1,4 +1,4 @@
-import { logicPermissionAnd, type AuthGuardPageMeta } from "~/utils/AuthGuard";
+import { logicPermissionAnd, type AuthGuardPageMeta } from "@/utils/AuthGuard";
 
 export default defineNuxtRouteMiddleware((to) => {
   const meta = to.meta as AuthGuardPageMeta;

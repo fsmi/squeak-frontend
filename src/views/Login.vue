@@ -48,8 +48,7 @@
               :prepend-icon="mdiLogin"
               color="primary"
               class="mt-6"
-              :loading="loading"
-              @click="executeLogin"
+              @click="executeLogin()"
             >
               {{ $t("login.submitLabel") }}
             </v-btn>
@@ -61,67 +60,38 @@
 </template>
 
 <script setup lang="ts">
-import { navigateTo, useNuxtApp } from "#app";
 import { mdiAccount, mdiLock, mdiLogin } from "@mdi/js";
-import { useMutation } from "@vue/apollo-composable";
-import { graphql } from "@/model/generated";
+import { useRoute } from "vue-router";
+import { ref } from "vue";
+import { useAuth } from "@/stores";
+import router from "@/router";
 
 const formData = ref({ username: "", password: "", valid: false });
-const { $auth } = useNuxtApp();
+const $auth = useAuth();
 const formRules = [(v: string) => !!v || "Der Benutzername wird benötigt"];
 const next = useRoute().query.next as string;
 
-if ($auth.actor.value?.user) {
+if ($auth.actor) {
   if (next) {
-    await navigateTo({ path: next });
+    router.push({ path: next });
   } else {
-    await navigateTo({ path: "/" });
+    router.push({ path: "/" });
   }
 }
 
-const localePath = useLocalePath();
-
-const loginMutation = useMutation(
-  graphql(`
-    mutation login($username: String!, $password: String!) {
-      login(username: $username, password: $password) {
-        __typename
-        ... on Credentials {
-          token
-          permissions
-          user {
-            displayName
-            username
-          }
-        }
-        ... on GeneralError {
-          errorCode
-          msg
-        }
-      }
-    }
-  `),
-);
-loginMutation.onDone(
-  async (res) =>
-    await $auth
-      .handleLogin(res)
-      .then(async () => {
-        if (next) {
-          await navigateTo({ path: next });
-        } else {
-          await navigateTo(localePath("/"));
-        }
-      })
-      .catch(),
-);
-
-const loading = loginMutation.loading;
-
 const executeLogin = () => {
-  loginMutation.mutate({
+  $auth.login({
     username: formData.value.username,
     password: formData.value.password,
-  });
+  })
+  .then(async () => {
+    console.log("success")
+    if (next) {
+      await router.push({ path: next });
+    } else {
+      await router.push("/");
+    }
+  })
+  .catch((a) => console.log(a))
 };
 </script>

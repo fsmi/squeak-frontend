@@ -4,9 +4,9 @@ const config: CodegenConfig = {
   overwrite: true,
   schema:
     process.env.BACKEND_URL ?? "https://api.squeak-test.fsmi.uni-karlsruhe.de",
-  documents: "(plugins|components|pages|middleware)/**/*.(vue|ts)",
+  documents: "src/**/*.(vue|ts)",
   generates: {
-    "model/generated/": {
+    "src/model/generated/": {
       preset: "client",
       plugins: [],
       config: {
