@@ -14,8 +14,12 @@
 <script setup lang="ts">
 import { graphql } from "@/model/generated";
 import type { AccountingPosition, Printer } from "@/model/generated/graphql";
+import { useAccounting } from "@/stores";
+import { useQuery } from "@vue/apollo-composable";
+import { computed } from "vue";
 
-const { $useAccounting } = useNuxtApp();
+const $accounting = useAccounting();
+
 interface AccountingPrinterPosition {
   printer: Pick<Printer, "id" | "name">;
   accounting: AccountingPosition;
@@ -66,11 +70,11 @@ const selectedAccountingPosition = computed<
   AccountingPrinterPosition | undefined
 >(() => {
   return accountings.value.find(
-    (acc) => acc.accounting.id === $useAccounting.getAccountingPosition(),
+    (acc) => acc.accounting.id === $accounting.accountingPosition,
   );
 });
 const savePosition = (position: AccountingPrinterPosition) => {
-  $useAccounting.setPrinter(position.printer.id),
-    $useAccounting.setAccountingPosition(position.accounting.id);
+  $accounting.printer = position.printer.id,
+    $accounting.accountingPosition = position.accounting.id;
 };
 </script>

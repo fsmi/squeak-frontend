@@ -1,6 +1,6 @@
 <template>
   <v-container
-    v-if="useCartStore().cart.prices && total"
+    v-if="useCart().prices && total"
     class="my-0 py-0 ml-2"
     fluid
   >
@@ -107,7 +107,7 @@
 </template>
 
 <script setup lang="ts">
-import { useCartStore } from "@/stores";
+import { useCart } from "@/stores";
 import { moneyValueCeil, moneyValueToHumanReadableString, moneyValueToString, toMoneyValue } from "@/utils/DataParsingService";
 import type { Ref } from "vue";
 import { watch } from "vue";

@@ -8,7 +8,7 @@ import vuetify from 'vite-plugin-vuetify'
 export default defineConfig({
   plugins: [
     vue(),
-    vuetify({ autoImport: true, styles: 'sass' })
+    vuetify({ autoImport: true, styles: 'sass' }),
   ],
   resolve: {
     alias: {

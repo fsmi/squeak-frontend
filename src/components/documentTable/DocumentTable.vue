@@ -28,7 +28,7 @@
         :key="item.id"
         :class="{
           'public-doc': !item.public,
-          'selected-doc': cart.hasDocument(item.id),
+          'selected-doc': $cart.hasDocument(item.id),
         }"
       >
         <td>
@@ -53,7 +53,7 @@
         <td>
           <div style="display: flex; gap: 0.25em">
               <v-btn
-                v-if="!cart.hasDocument(item.id)"
+                v-if="!$cart.hasDocument(item.id)"
                 :icon="mdiCart"
                 variant="text"
                 rounded="pill"
@@ -103,10 +103,10 @@ import { graphql } from "@/model/generated";
 import { Rating, type DocumentFilter } from "@/model/generated/graphql";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { useI18n } from 'vue-i18n';
-import { useCartStore } from "@/stores";
+import { useCart } from "@/stores";
 
 const { t: $t } = useI18n();
-const { cart } = useCartStore();
+const $cart = useCart();
 // const { $useCart, $i18n } = useNuxtApp();
 
 const selectedDocumentsIds = ref<string[]>([]);
@@ -131,7 +131,7 @@ function isSelected(documentId: string): boolean {
 
 function addToCart(documentId: string): void {
   function addOne(documentId: string) {
-    if (!cart.hasDocument(documentId)) {
+    if (!$cart.hasDocument(documentId)) {
       const document = documents.value.find(
         (someDoc) => someDoc.id === documentId,
       );
@@ -144,7 +144,7 @@ function addToCart(documentId: string): void {
         );
       }
 
-      cart.addDocument(document);
+      $cart.addDocument(document);
     }
   }
 
@@ -160,10 +160,10 @@ function addToCart(documentId: string): void {
 function removeFromCart(documentId: string): void {
   if (isSelected(documentId)) {
     for (let selectedDocId of selectedDocumentsIds.value) {
-      cart.removeDocument(selectedDocId);
+      $cart.removeDocument(selectedDocId);
     }
   } else {
-    cart.removeDocument(documentId);
+    $cart.removeDocument(documentId);
   }
 }
 

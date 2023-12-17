@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Index from '../views/Index.vue'
 import LoginVue from '@/views/Login.vue'
+import PreferencesVue from '@/views/Preferences.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -13,6 +14,10 @@ const router = createRouter({
       path: '/login',
       component: LoginVue
     },
+    {
+      path: '/preferences',
+      component: PreferencesVue
+    }
     // {
     //   path: '/about',
     //   name: 'about',

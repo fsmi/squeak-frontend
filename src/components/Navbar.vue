@@ -50,15 +50,15 @@
       >
         {{ $t("navbar.loginBtn") }}
       </v-btn>
-      <!-- <v-btn
+      <v-btn
         v-else
         variant="tonal"
         :prepend-icon="mdiLogout"
         rounded
-        @click="logout"
+        @click="$auth.logout"
       >
-        {{ actor.user.displayName }} - {{ $t("navbar.logoutBtn") }}
-      </v-btn> -->
+        {{ $auth.actor.displayName }} - {{ $t("navbar.logoutBtn") }}
+      </v-btn>
     </div>
     <LanguageSelector />
     <v-btn

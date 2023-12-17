@@ -1,5 +1,5 @@
 <template>
-  <v-container v-if="useCartStore().cart.prices && total" class="my-4 ml-2" fluid>
+  <v-container v-if="useCart().prices && total" class="my-4 ml-2" fluid>
     <v-row justify="space-around" class="ma-0 pa-0">
       <v-col class="px-0 mx-0 align-self-center" cols="4">
         {{ $t("cart.billingStrategies.total.totalWithDonationLabel") }}
@@ -72,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { useCartStore } from "@/stores";
+import { useCart } from "@/stores";
 import { moneyValueCeil, moneyValueToHumanReadableString, moneyValueToString, toMoneyValue } from "@/utils/DataParsingService";
 import type { Ref } from "vue";
 import { ref } from "vue";

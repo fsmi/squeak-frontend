@@ -34,9 +34,9 @@
                 variant="text"
                 @click="
                   () => {
-                    cart.removeDocument(...getCombinedIds(group.documents));
+                    $cart.removeDocument(...getCombinedIds(group.documents));
                     if (group.deposit) {
-                      cart.removeDeposit(group.deposit);
+                      $cart.removeDeposit(group.deposit);
                     }
                   }
                 "
@@ -94,16 +94,14 @@
                     variant="plain"
                     class="text-error"
                     color="black"
-                    @click="cart.removeDocument(document.id)"
+                    @click="$cart.removeDocument(document.id)"
                   />
                 </template>
               </v-list-item>
             </v-list>
             <v-autocomplete
               v-if="
-                !isWrittenExam(group) 
-                // &&
-                //$hasPermission(Permission.PrintDocuments)
+                !isWrittenExam(group) && $hasPermission(Permission.PrintDocuments)
               "
               :label="$t('cart.depositCheckbox')"
               :model-value="
@@ -127,7 +125,7 @@
               return-object
               @update:model-value="
                 (value) => {
-                  cart.replaceDeposit(
+                  $cart.replaceDeposit(
                     Object.assign(
                       {},
                       ...(value as DepositItemList).map((entry) => ({
@@ -146,9 +144,7 @@
 
     <v-card
       v-if="
-        cart.groupedDocuments.length !== 0 
-        //&&
-        //$hasPermission(Permission.PrintDocuments)
+        $cart.groupedDocuments.length !== 0 && $hasPermission(Permission.PrintDocuments)
       "
       class="ma-2 rounded-lg"
       elevation="0"
@@ -163,7 +159,7 @@
         :label="$t('cart.depositCheckbox')"
         :items="
           uniq(
-            cart.groupedDocuments
+            $cart.groupedDocuments
               .flatMap((group) => group.documents)
               .flatMap((doc) => doc.lectures)
               .map((lec) => {
@@ -178,7 +174,7 @@
         @update:focused="
           (value) => {
             if (value === false) {
-              cart.addDeposit(
+              $cart.addDeposit(
                 Object.assign(
                   {},
                   ...addDepositValue.map((entry) => ({
@@ -200,16 +196,16 @@
         </span>
       </v-card-title>
 
-      <!-- <BillingStrategy
-        v-if="amountTotal && $hasPermission(Permission.PrintDocuments)"
+      <BillingStrategy
+        v-if="prices && $hasPermission(Permission.PrintDocuments)"
         :donation="donation"
-        :total="amountTotal"
-        :exams="cart.prices?.exams ?? 0"
-        :deposits="cart.prices?.deposits ?? 0"
+        :total="prices.total"
+        :exams="prices?.exams ?? 0"
+        :deposits="prices?.deposits ?? 0"
         @update:donation="donation = $event"
-      /> -->
+      />
       <v-alert
-        v-if="donation && amountTotal && donation > highDonationLimit"
+        v-if="donation && prices && donation > highDonationLimit"
         variant="tonal"
         type="warning"
         :text="
@@ -227,9 +223,9 @@
 
       <v-item-group class="mt-2">
         <v-container>
-          <!-- <v-row v-if="$hasPermission(Permission.PrintDocuments)">
+          <v-row v-if="$hasPermission(Permission.PrintDocuments)">
             <accounting />
-          </v-row> -->
+          </v-row>
           <v-row>
             <v-text-field
               v-model="tagString"
@@ -238,11 +234,11 @@
               density="compact"
               class="mr-2"
             />
-            <!-- <v-btn-group v-if="$hasPermission(Permission.PrintDocuments)">
+            <v-btn-group v-if="$hasPermission(Permission.PrintDocuments)">
               <v-btn
                 :prepend-icon="mdiPrinter"
                 color="primary"
-                @click="cart.printCart(tagString)"
+                @click="$cart.printCart(tagString)"
               >
                 {{ $t("cart.printButton") }}
               </v-btn>
@@ -250,7 +246,7 @@
                 :icon="mdiFloppy"
                 variant="tonal"
                 color="primary"
-                @click="cart.saveCart(tagString)"
+                @click="$cart.saveCart(tagString)"
               >
               </v-btn>
             </v-btn-group>
@@ -259,10 +255,10 @@
               :prepend-icon="mdiFloppy"
               variant="tonal"
               color="primary"
-              @click="cart.saveCart(tagString)"
+              @click="$cart.saveCart(tagString)"
             >
               {{ $t("cart.saveButton") }}
-            </v-btn> -->
+            </v-btn>
           </v-row>
         </v-container>
       </v-item-group>
@@ -281,33 +277,43 @@ import {
 import Accounting from "@/components/accounting/Accounting.vue";
 import { highDonationLimit } from "@/config/constants";
 import { DocumentType, Permission } from "@/model/generated/graphql";
-import type { DocumentGroup, PartialDocument } from "@/utils/cart";
+import type { DocumentGroup, PartialDocument } from "@/stores/cart";
 import { getCombinedIds, getCombinedNameString, moneyValueToString, uniq } from "@/utils/DataParsingService";
 import BillingStrategy from "./BillingStrategy.vue";
 import { DocumentTypeToLocalizationIdPlural } from "@/utils/DocumentType";
 import { computed } from "vue";
-import { useCartStore } from "@/stores";
+import { useAuth, useCart } from "@/stores";
 import type { Ref } from "vue";
 import { ref } from "vue";
+import {computedAsync } from "@vueuse/core";
+import { watch } from "vue";
 
-const { cart } = useCartStore();
+const $cart = useCart();
+const { hasPermission: $hasPermission } = useAuth();
 const addDepositValue = ref<DepositItemList>([]);
 
 const groupedDocuments = computed(
-  () => {console.log("cart", cart.groupedDocumentsByExamType); return cart.groupedDocumentsByExamType},
+  () => {console.log("cart", $cart.groupedDocumentsByExamType); return $cart.groupedDocumentsByExamType},
 );
 
 type DepositItemList = { title: string; value: string }[];
 const tagString = ref<string>("");
 const donation: Ref<number | undefined> = ref(undefined);
 
-const amountTotal = computed(() => {
-  if (cart.prices) {
-    return cart.prices.deposits + cart.prices.exams;
+const prices = computedAsync(async () => {
+  const prices = await $cart.prices;
+  console.log("got prices", prices)
+  if (prices) {
+    return {
+      total: prices.deposits + prices.exams,
+      deposits: prices.deposits,
+      exams: prices.exams
+    };
   } else {
     return undefined;
   }
 });
+watch(prices, () => console.log("prices calculated", prices))
 
 const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;

@@ -6,7 +6,7 @@
       <v-list-item
         v-for="item in documents"
         :key="item.id"
-        :variant="cart.hasDocument(item.id) ? 'tonal' : 'text'"
+        :variant="$cart.hasDocument(item.id) ? 'tonal' : 'text'"
         :class="{
           'private-doc': !item.public,
         }"
@@ -75,11 +75,11 @@
             @click.stop
           />
           <v-btn
-            v-if="!cart.hasDocument(item.id)"
+            v-if="!$cart.hasDocument(item.id)"
             variant="text"
             density="compact"
             :icon="mdiCart"
-            @click="cart.addDocument(item)"
+            @click="$cart.addDocument(item)"
             @click.stop
           />
           <v-btn
@@ -88,7 +88,7 @@
             class="text-error"
             density="compact"
             :icon="mdiCartRemove"
-            @click="cart.removeDocument(item.id)"
+            @click="$cart.removeDocument(item.id)"
             @click.stop
           />
         </v-card-actions>
@@ -111,13 +111,13 @@ import { watch } from "vue";
 import LectureCommentBox from "@/components/documentTable/LectureCommentBox.vue";
 import { graphql } from "@/model/generated";
 import { Rating, type DocumentFilter } from "@/model/generated/graphql";
-import type { PartialDocument } from "@/utils/cart";
+import type { PartialDocument } from "@/stores/cart";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { DocumentTypeToIcon } from "@/utils/DocumentType";
-import { useCartStore } from "@/stores";
+import { useCart } from "@/stores";
 import { computed } from "vue";
 
-const { cart } = useCartStore();
+const $cart = useCart();
 const props = defineProps({
   filterData: {
     type: Object as () => DocumentFilter[],
@@ -163,10 +163,10 @@ watch(
 const documents = computed(() => result.value?.documents.results || []);
 
 function toggleCartItem(item: PartialDocument) {
-  if (cart.hasDocument(item.id)) {
-    cart.removeDocument(item.id);
+  if ($cart.hasDocument(item.id)) {
+    $cart.removeDocument(item.id);
   } else {
-    cart.addDocument(item);
+    $cart.addDocument(item);
   }
 }
 </script>

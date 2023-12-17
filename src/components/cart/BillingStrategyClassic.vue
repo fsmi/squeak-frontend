@@ -1,6 +1,6 @@
 <template>
   <v-table
-    v-if="useCartStore().cart.prices !== null"
+    v-if="useCart().prices !== null"
     style="border-collapse: collapse"
     class="my-4 ml-2"
   >
@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { useCartStore } from '@/stores';
+import { useCart } from '@/stores';
 import { moneyValueToHumanReadableString, toMoneyValue } from '@/utils/DataParsingService';
 import type { Ref } from 'vue';
 import { ref } from 'vue';

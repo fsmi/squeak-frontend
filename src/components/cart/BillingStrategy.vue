@@ -20,7 +20,7 @@
               <td class="pr-2">{{ $t("cart.printLabel") }}</td>
               <td class="text-right">
                 {{
-                  !cart.prices
+                  !$cart.prices
                     ? $t("cart.loadingPricesLabel")
                     : moneyValueToString(exams)
                 }}
@@ -31,7 +31,7 @@
               <td class="pr-2">{{ $t("cart.depositLabel") }}</td>
               <td class="text-right">
                 {{
-                  !cart.prices
+                  !$cart.prices
                     ? $t("cart.loadingPricesLabel")
                     : moneyValueToString(deposits)
                 }}
@@ -42,26 +42,27 @@
       </v-expansion-panel-text>
     </v-expansion-panel>
   </v-expansion-panels>
-  <!-- <component
+  <component
     :is="
       strategies.find(
         (s) =>
           s.title ===
-          (strategy ?? $usePreferences.getPreference('cart.billing.strategy')),
+          (strategy ?? $preferences.getPreference('cart.billing.strategy')),
       )!!.value
     "
     :total="total"
     :donation="donation"
-  /> -->
+  />
 </template>
 <script setup lang="ts">
 import { moneyValueToString } from "@/utils/DataParsingService";
 import BillingStrategyClassic from "./BillingStrategyClassic.vue";
 import BillingStrategyRegister from "./BillingStrategyRegister.vue";
 import BillingStrategyTotal from "./BillingStrategyTotal.vue";
-import { useCartStore } from "@/stores";
+import { useCart, usePreferences } from "@/stores";
 
-const { cart } = useCartStore();
+const $cart = useCart();
+const $preferences = usePreferences();
 const strategies = [
   { title: "classic", value: BillingStrategyClassic },
   { title: "register", value: BillingStrategyRegister },

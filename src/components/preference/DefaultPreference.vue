@@ -15,7 +15,7 @@
           @update:model-value="
             ($event) => {
               if ($event !== null) {
-                $usePreferences.setPreference(address, $event);
+                $preferences.setPreference(address, $event);
                 value = $event;
               }
             }
@@ -31,7 +31,7 @@
           @update:model-value="
             ($event) => {
               if ($event !== null) {
-                $usePreferences.setPreference(address, $event);
+                $preferences.setPreference(address, $event);
                 value = $event;
               }
             }
@@ -44,7 +44,7 @@
           @update:model-value="
             ($event) => {
               if ($event !== null) {
-                $usePreferences.setPreference(address, $event);
+                $preferences.setPreference(address, $event);
                 value = $event;
               }
             }
@@ -55,11 +55,12 @@
   </v-list-item>
 </template>
 <script setup lang="ts">
-const { $usePreferences } = useNuxtApp();
-import type { PreferenceKeys } from "@/plugins/preferences.client";
+import { usePreferences, type PreferenceKeys } from "@/stores/preferences";
+import { ref } from "vue";
+const $preferences = usePreferences();
 
 const props = defineProps<{
   address: PreferenceKeys;
 }>();
-const value = ref($usePreferences.getPreference(props.address));
+const value = ref($preferences.getPreference(props.address));
 </script>

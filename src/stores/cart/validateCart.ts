@@ -3,7 +3,7 @@ import type {
   Deposit,
   Documents,
   PartialDocument,
-} from "@/plugins/cart/index";
+} from "@/stores/cart";
 import { isObject } from "@/utils/DataParsingService";
 
 export const CART_DEFAULT = {

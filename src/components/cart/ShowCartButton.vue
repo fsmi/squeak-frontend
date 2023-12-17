@@ -27,7 +27,7 @@
             {{ $t("cart.title") }}
           </v-toolbar-title>
           <v-spacer />
-          <v-btn variant="outlined" @click="cart.clearCart()">
+          <v-btn variant="outlined" @click="$cart.clear()">
             ∀ <v-icon :icon="mdiCartRemove" />
           </v-btn>
           <v-btn
@@ -56,7 +56,6 @@
             </v-btn>
           </div>
         </div>
-        <cart />
       </v-card>
     </v-dialog>
   </div>
@@ -64,7 +63,7 @@
 
 <script setup lang="ts">
 import router from "@/router";
-import { useCartStore } from "@/stores";
+import { useCart } from "@/stores";
 import {
   mdiBee,
   mdiCart,
@@ -77,7 +76,7 @@ import { computed } from "vue";
 import { ref } from "vue";
 import { useLocalePath } from "vue-i18n-routing";
 
-const { cart } = useCartStore();
+const $cart = useCart();
 const localePath = useLocalePath();
 const showCart = ref(false);
 
@@ -86,6 +85,7 @@ const cartEmpty: ComputedRef<boolean> = computed(() => {
 });
 
 const cartSize: ComputedRef<number> = computed(() => {
-  return Object.keys(cart.get().documents).length;
+  console.log($cart)
+  return Object.keys($cart.cart.documents).length;
 });
 </script>

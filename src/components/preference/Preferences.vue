@@ -3,7 +3,7 @@
     <v-row>
       <v-col md="8" class="mx-auto">
         <v-card
-          v-for="[top, item] in Object.entries($usePreferences.getFlattened())"
+          v-for="[top, item] in Object.entries($preferences.flattened)"
           :key="top"
         >
           <v-card-title>
@@ -47,7 +47,7 @@
     </template>
     <v-list>
       <v-list-item
-        v-for="item in linearizePreferences($usePreferences.getFlattened())"
+        v-for="item in linearizePreferences($preferences.flattened)"
         :id="`toc-${item.prefKey}`"
         :key="item.prefKey"
         :class="`ps-${item.depth * 3}`"
@@ -62,11 +62,14 @@
 </template>
 <script setup lang="ts">
 import { useDisplay } from "vuetify/lib/framework.mjs";
-import type { FlattenedPreferences } from "@/plugins/preferences.client";
+import type { FlattenedPreferences } from "@/stores/preferences";
 import DefaultPreference from "./DefaultPreference.vue";
+import type { Component } from "vue";
+import { defineAsyncComponent } from "vue";
+import { usePreferences } from "@/stores";
 
+const $preferences = usePreferences();
 const { mobile } = useDisplay();
-const { $usePreferences } = useNuxtApp();
 const formatPreference = (key: string) =>
   key
     .split(".")
@@ -101,9 +104,4 @@ const linearizePreferences: (
     ];
   });
 };
-
-const preferences = ref($usePreferences.getFlattened());
-$usePreferences.attach(
-  () => (preferences.value = $usePreferences.getFlattened()),
-);
 </script>

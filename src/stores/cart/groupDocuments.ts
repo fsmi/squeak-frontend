@@ -3,7 +3,7 @@ import type {
   Deposit,
   DocumentGroup,
   PartialDocument,
-} from "@/plugins/cart/index";
+} from "@/stores/cart/index";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { semesterComparator } from "@/utils/Semester";
 

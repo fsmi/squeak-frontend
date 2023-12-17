@@ -1,0 +1,240 @@
+import {
+  DocumentType,
+  type Document,
+  type Lecture,
+  type Scalars,
+  type GeneralError,
+} from "@/model/generated/graphql";
+import type { DeepPick } from "@/utils/DeepPick";
+import { defineStore } from "pinia";
+import { useLocalStorage } from "@vueuse/core";
+import { fetchPrices } from "./getPriceQuery";
+import type { ApolloError } from "@apollo/client";
+import { groupDocuments } from "./groupDocuments";
+import { printCartWithTag } from "./printCartMutation";
+import { createOrder } from "./createOrderMutation";
+import { CART_DEFAULT } from "./validateCart";
+
+type LectureId = Scalars["LectureId"]["output"];
+// One Deposit maps LectureIds to LectureNames.
+export type Deposit = { [key: LectureId]: Lecture["displayName"] };
+export type Documents = {
+  [key: Scalars["DocumentId"]["output"]]: PartialDocument;
+};
+export interface CartInterior {
+  documents: Documents;
+  deposits: Deposit[];
+  donation: Scalars["Money"]["output"];
+}
+export type PartialDocument = DeepPick<
+  Document,
+  | "id"
+  | "type"
+  | "numPages"
+  | "examiners.displayName"
+  | "lectures.displayName"
+  | "lectures.id"
+  | "semester"
+>;
+
+export interface DocumentGroup {
+  name: string;
+  type: DocumentType;
+  documents: PartialDocument[];
+  deposit?: Deposit;
+}
+
+function def(): CartInterior {
+    return JSON.parse(JSON.stringify(CART_DEFAULT));
+  }
+
+export const useCart = defineStore({
+  id: 'cart',
+  state: () => {
+    console.log("def", def())
+    return {
+      cart: useLocalStorage('cart', def()),
+    }
+  },
+  actions: {
+    /**
+     * Clear the entire cart.
+     */
+    clear() {
+      this.cart = def()
+    },
+
+    /**
+     * Checks whether a given document is stored inside the cart.
+     * @param ids the document to be checked.
+     * @returns `true` if the document is in the cart.
+     */
+    hasDocument(...ids: string[]): boolean {
+      const documentKeys = Object.keys(this.cart.documents);
+      return ids.every((id) => documentKeys.includes(id));
+    },
+
+    /**
+     * Add one or multiple documents to the cart.
+     * @param documents the documents to be added.
+     */
+    addDocument(...documents: PartialDocument[]) {
+      // Add deposits for new oral groups
+      documents
+        .filter(
+          (doc) =>
+            doc.type === DocumentType.OralExam ||
+            doc.type === DocumentType.OralReexam,
+        )
+        .forEach((doc) => {
+          if (
+            !this.cart.deposits.find((deposit) =>
+              Object.keys(deposit ?? {}).some((lectureId) =>
+                doc.lectures.map((le) => le.id).includes(lectureId),
+              ),
+            )
+          ) {
+            this.cart.deposits.push(
+              Object.assign(
+                {},
+                ...doc.lectures.map((lec) => ({ [lec.id]: lec.displayName })),
+              ),
+            );
+          }
+        });
+      // Add documents
+      documents.forEach((document) => {
+        this.cart.documents[document.id] = document;
+      });
+      // this.#refetchPrices();
+
+    },
+
+    /**
+     * Removes documents.
+     * @param ids the documents to be deleted.
+     */
+    removeDocument(...ids: string[]) {
+      ids.forEach((id) => delete this.cart.documents[id]);
+      // this.#refetchPrices();
+    },
+
+    /**
+     * Adds a deposit to the cart
+     * @param deposit the deposit
+     */
+    addDeposit(deposit: Deposit) {
+      if (Object.keys(deposit).length === 0) {
+        return
+      }
+      this.cart.deposits.push(deposit);
+      // this.#refetchPrices();
+    },
+
+    /**
+     * Removes a deposit from the cart
+     * @param deposit the deposit or its lectureIds to be removed
+     */
+    removeDeposit(deposit: Scalars['LectureId'][] | Deposit) {
+      const lectureIds = Array.isArray(deposit) ? deposit : Object.keys(deposit);
+      const toRemove = this.cart.deposits.find(
+        (ids) =>
+          JSON.stringify(Object.keys(ids)) === JSON.stringify(lectureIds),
+      );
+      if (toRemove) {
+        this.cart.deposits.splice(this.cart.deposits.indexOf(toRemove), 1);
+        // this.#refetchPrices();
+      }
+    },
+
+    /**
+     * Replaces a deposit
+     * @param newDeposit the deposit to be added
+     * @param oldDeposit the deposit or its lectureIds to be removed
+     */
+    replaceDeposit(newDeposit: Deposit, oldDeposit?: Scalars["LectureId"][] | Deposit) {
+      if (oldDeposit) {
+        this.removeDeposit(oldDeposit)
+      }
+      this.addDeposit(newDeposit)
+    },
+
+    async printCart(tag: string) {
+      const price = await this.prices
+      if (price === undefined) {
+              // useNuxtApp().$toast.error(
+      //   useNuxtApp().$i18n.t("cart.printingErrorNoPricesToastMessage"),
+      // );
+        return false;
+      }
+      return await printCartWithTag(
+        tag,
+        this.cart.deposits.map((dep) => Object.keys(dep)),
+        this.cart.donation,
+        Object.keys(super.get().documents),
+        price.total,
+      )
+    },
+
+    async saveCart(tag: string) {
+      if (tag === "") {
+              // useNuxtApp().$toast.error(
+      //   useNuxtApp().$i18n.t("cart.noEmptyTagToastMessage"),
+      // );
+        return false;
+      }
+      return createOrder(Object.keys(this.cart.documents), tag);
+    }
+  },
+  getters: {
+    prices: ({cart: {deposits, documents, donation}}) => {
+      const result = fetchPrices({
+        numDeposits: deposits.length,
+        documentIds: Object.keys(documents),
+        donation
+      });
+      if (result === undefined) {
+        return undefined;
+      }
+      return result.then(({state, result}) => {
+        if (state === 'Success') {
+          return result
+        }
+        // never happens as promise is only resolved on state === 'Success'
+        throw result
+      }).catch(({result}: {result: string | GeneralError | ApolloError}) => {
+        console.log(result);
+        return undefined
+      })
+    },
+
+    /**
+     * All documents and deposits inside the cart are grouped.
+     */
+    groupedDocuments: ({cart: {documents, deposits}}) => {
+      return groupDocuments(
+        [...Object.values(documents)],
+        JSON.parse(JSON.stringify(deposits)),
+      )
+    },
+
+    /**
+     * All documents and deposits inside the cart grouped by the exam type.
+     */
+    groupedDocumentsByExamType: ({cart: {documents, deposits}}) => {
+      const groups = groupDocuments(
+        [...Object.values(documents)],
+        JSON.parse(JSON.stringify(deposits)),
+      );
+      return groups.reduce<{ [Key in DocumentType]?: DocumentGroup[] }>(
+        (acc, val) => {
+          return {
+            ...acc,
+            [val.type]: [...(acc[val.type] ?? []), val],
+          };
+        },
+        {},
+      );
+    }
+  }
+})

@@ -3,8 +3,8 @@ import { toastError } from "@/utils/ResultWrapper";
 import { graphql } from "@/model/generated";
 import type { PrintDocumentsMutationVariables } from "@/model/generated/graphql";
 import { moneyValueToString } from "@/utils/DataParsingService";
-
-import { useCartStore } from "@/stores";
+import { useCart } from ".";
+import { useAccounting } from "..";
 
 export const printCartWithTag = async (
   tag: string,
@@ -68,9 +68,7 @@ export const printCartWithTag = async (
     `),
   );
 
-  const cart = useCartStore();
-  const accountingPositionId = cart.accounting.getAccountingPosition();
-  const printerId = cart.accounting.getPrinter();
+  const {accountingPosition: accountingPositionId, printer: printerId} = useAccounting();
 
   if (accountingPositionId === undefined || printerId === undefined) {
     // $toast.error($i18n.t("accounting.noAccountingPositionSelectedMessage"));

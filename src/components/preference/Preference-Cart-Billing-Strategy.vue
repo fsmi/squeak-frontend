@@ -9,7 +9,7 @@
           v-model="strategy"
           :items="strategies"
           item-value="title"
-          @update:model-value="$usePreferences.setPreference(address, $event)"
+          @update:model-value="$preferences.setPreference(address, $event)"
         >
           <template #item="{ item, props: _props }">
             <v-list-item
@@ -51,15 +51,18 @@ import BillingStrategy from "@/components/cart/BillingStrategy.vue";
 import BillingStrategyClassic from "@/components/cart/BillingStrategyClassic.vue";
 import BillingStrategyRegister from "@/components/cart/BillingStrategyRegister.vue";
 import BillingStrategyTotal from "@/components/cart/BillingStrategyTotal.vue";
-import type { PreferenceKeys } from "@/plugins/preferences.client";
+import { usePreferences } from "@/stores";
+import type { PreferenceKeys } from "@/stores/preferences";
+import { toMoneyValue } from "@/utils/DataParsingService";
+import { ref } from "vue";
 
-const { $usePreferences } = useNuxtApp();
+const $preferences = usePreferences();
 
 const props = defineProps<{
   address: PreferenceKeys;
 }>();
 const strategy = ref(
-  $usePreferences.getPreference(props.address, "total") as
+  $preferences.getPreference(props.address, "total") as
     | "classic"
     | "register"
     | "total",
