@@ -7,20 +7,20 @@
       max-width="40"
       contain
       color="surface"
-      @click="navigateTo(localePath('/'))"
+      @click="navigateTo('/')"
     />
-    <v-app-bar-title class="pointer" @click="navigateTo(localePath('/'))">
+    <v-app-bar-title class="pointer" @click="navigateTo('/')">
       {{ $t("navbar.title") }}
     </v-app-bar-title>
     <div class="mr-2 d-none d-lg-inline">
-      <v-btn :to="localePath('/')" :prepend-icon="mdiFileDocumentOutline">
+      <v-btn :to="'/'" :prepend-icon="mdiFileDocumentOutline">
         {{ $t("navbar.examSelectionLink") }}
       </v-btn>
-      <v-btn :to="localePath('/orders')" :prepend-icon="mdiBookmarkOutline">
+      <v-btn :to="'/orders'" :prepend-icon="mdiBookmarkOutline">
         {{ $t("navbar.preorderLink") }}
       </v-btn>
       <v-btn
-        :to="localePath('/return-deposit')"
+        :to="'/deposits'"
         :prepend-icon="mdiFileUploadOutline"
       >
         {{ $t("navbar.protocolReturnLink") }}
@@ -29,13 +29,13 @@
         {{ $t("navbar.administration") }}
         <v-menu activator="parent">
           <v-list>
-            <v-list-item :to="localePath('/settings/examiner')">
+            <v-list-item :to="'/settings/examiner'">
               {{ $t("settings.examinerPageLink") }}
             </v-list-item>
-            <v-list-item :to="localePath('/settings/lectures')">
+            <v-list-item :to="'/settings/lectures'">
               {{ $t("settings.lecturePageLink") }}
             </v-list-item>
-            <v-list-item :to="localePath('/settings/protocols')">
+            <v-list-item :to="'/settings/protocols'">
               {{ $t("settings.protocolAdministrationLink") }}
             </v-list-item>
           </v-list>
@@ -43,7 +43,7 @@
       </v-btn>
       <v-btn
         v-if="!$auth.actor"
-        :to="localePath('/login')"
+        :to="'/login'"
         variant="tonal"
         :prepend-icon="mdiLogin"
         rounded
@@ -78,7 +78,7 @@
       <v-list-item
         :append-icon="mdiFileDocumentOutline"
         @click="
-          navigateTo(localePath('/'));
+          navigateTo('/');
           closeDrawer();
         "
       >
@@ -87,7 +87,7 @@
       <v-list-item
         :append-icon="mdiBookmarkOutline"
         @click="
-          navigateTo(localePath('/orders'));
+          navigateTo('/orders');
           closeDrawer();
         "
       >
@@ -95,9 +95,9 @@
       </v-list-item>
       <v-list-item
         :append-icon="mdiFileUploadOutline"
-        :to="localePath('/return-deposit')"
+        :to="'/deposits'"
         @click="
-          navigateTo(localePath('/return-deposit'));
+          navigateTo('/deposits');
           closeDrawer();
         "
       >
@@ -111,7 +111,7 @@
         </template>
         <v-list-item
           @click="
-            navigateTo(localePath('/settings/examiner'));
+            navigateTo('/settings/examiner');
             closeDrawer();
           "
         >
@@ -119,7 +119,7 @@
         </v-list-item>
         <v-list-item
           @click="
-            navigateTo(localePath('/settings/lectures'));
+            navigateTo('/settings/lectures');
             closeDrawer();
           "
         >
@@ -127,7 +127,7 @@
         </v-list-item>
         <v-list-item
           @click="
-            navigateTo(localePath('/settings/protocols'));
+            navigateTo('/settings/protocols');
             closeDrawer();
           "
         >
@@ -141,7 +141,7 @@
         class="px-5"
         :append-icon="mdiLogin"
         @click="
-          navigateTo(localePath('/login'));
+          navigateTo('/login');
           closeDrawer();
         "
       >
@@ -174,11 +174,9 @@ import {
 import LanguageSelector from "./LanguageSelector.vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { useLocalePath } from "vue-i18n-routing";
 import { useAuth } from "@/stores";
 
 const $auth = useAuth();
-const localePath = useLocalePath();
 const navigateTo = useRouter().push
 
 const drawer = ref(false);
