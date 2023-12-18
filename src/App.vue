@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
-import Navbar from './components/Navbar.vue';
-import type DialogVue from './components/Dialog.vue';
-// import Toast from './components/Toast.vue';
-import Footer from './components/Footer.vue';
+import { RouterView } from 'vue-router'
+import Navbar from '@/components/Navbar.vue';
+import Dialog from '@/components/Dialog.vue';
+import Toast from '@/components/Toast.vue';
+import Footer from '@/components/Footer.vue';
 </script>
 
 <template>
   <v-app class="w-full" style="width: 100vw !important;">
-    <!-- <Toast /> -->
-    <DialogVue />
+    <Toast />
+    <Dialog />
     <Navbar />
     <v-main>
       <RouterView />

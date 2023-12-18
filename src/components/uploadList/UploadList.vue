@@ -100,7 +100,6 @@
 </template>
 
 <script setup lang="ts">
-import { useNuxtApp, useState } from "#app";
 import { mdiCashPlus, mdiCashRefund, mdiEye, mdiLink } from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
@@ -115,8 +114,14 @@ import {
   getCombinedNameString,
   moneyValueToString,
 } from "@/utils/DataParsingService";
+import { useStores } from "@/stores";
+import { useToasts } from "@/stores";
+import { useCatchError } from "@/utils/ResultWrapper";
+import { toCustomLocaleDateString } from "@/utils/Locale";
+import Accounting from "../accounting/Accounting.vue";
 
-const { $toast, $transactions, $useAccounting } = useNuxtApp();
+const { $transactions, $accounting } = useStores();
+const $toast = useToasts();
 const { t } = useI18n();
 const uploadFilter = ref<string>("");
 const { result, refetch } = useQuery(
@@ -158,13 +163,11 @@ const { result, refetch } = useQuery(
 
 watch(uploadFilter, () => refetch({ tagString: uploadFilter.value }));
 const uploads = computed(() => result.value?.uploads.results || []);
-const dialogProps = useState<{
+const dialogProps = ref<{
   isOpen: boolean;
   lectureIds?: string[];
   tagFilter?: string;
-}>(() => {
-  return { isOpen: false };
-});
+}>({ isOpen: false });
 
 const { mutate: mutateReturnDeposit } = useMutation(
   graphql(`
@@ -215,7 +218,7 @@ const returnDeposit = async (
   uploadId: string | null,
   force = false,
 ) => {
-  const accountingPositionId = $useAccounting.getAccountingPosition();
+  const accountingPositionId = $accounting.accountingPosition;
   if (accountingPositionId === undefined) {
     $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
     return false;
@@ -228,7 +231,7 @@ const returnDeposit = async (
   });
   useCatchError(result, (data) => {
     if (data.returnDeposit.__typename === "Transaction") {
-      $transactions.addTransaction(data.returnDeposit);
+      $transactions.add(data.returnDeposit);
       refetch();
       $toast.success(
         t("depositReturn.returnedUploadToastMessage", {
@@ -287,7 +290,7 @@ const { mutate: mutatePayoutReward } = useMutation(
   `),
 );
 const payoutReward = async (uploadId: string) => {
-  const accountingPositionId = $useAccounting.getAccountingPosition();
+  const accountingPositionId = $accounting.accountingPosition;
   if (accountingPositionId === undefined) {
     $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
     return false;
@@ -299,7 +302,7 @@ const payoutReward = async (uploadId: string) => {
   });
   useCatchError(result, (data) => {
     if (data.payoutReward.__typename === "Transaction") {
-      $transactions.addTransaction(data.payoutReward);
+      $transactions.add(data.payoutReward);
       refetch();
       $toast.success(
         t("depositReturn.payedOutRewardToastMessage", {

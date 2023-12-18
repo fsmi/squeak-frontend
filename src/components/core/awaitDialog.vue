@@ -11,6 +11,8 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
+
 const resolve = ref<(value: unknown) => void>(() => null);
 const reject = ref<(value: unknown) => void>(() => null);
 const emit = defineEmits(["update:modelValue"]);

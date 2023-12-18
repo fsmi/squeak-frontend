@@ -8,7 +8,7 @@ export { useCart } from "@/stores/cart";
 export { usePreferences } from "@/stores/preferences"
 export { useToasts } from "@/stores/toasts"
 export { useDialog } from "@/stores/dialog"
-
+export { useTransactions } from "@/stores/transactions";
 
 export const useAuth = defineStore({
     id: 'auth',
@@ -65,6 +65,9 @@ export const useAuth = defineStore({
 import type { Printer } from "@/model/generated/graphql";
 import { useToasts } from ".";
 import { useI18n } from "vue-i18n";
+import { useCart } from ".";
+import { usePreferences } from ".";
+import { useTransactions } from "@/stores/transactions";
 
 export const useAccounting = defineStore({
     id: 'accounting',
@@ -75,4 +78,12 @@ export const useAccounting = defineStore({
         printer: undefined,
         accountingPosition: undefined
     })
+})
+
+export const useStores = () => ({
+    $auth: useAuth(),
+    $accounting: useAccounting(),
+    $cart: useCart(),
+    $preferences: usePreferences(),
+    $transactions: useTransactions(),
 })

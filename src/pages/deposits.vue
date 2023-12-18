@@ -1,10 +1,12 @@
 <template>
-  <NuxtLayout>
+  <DefaultLayout>
     <UploadList />
-  </NuxtLayout>
+  </DefaultLayout>
 </template>
 
 <script setup lang="ts">
+import UploadList from "@/components/uploadList/UploadList.vue";
+import DefaultLayout from "@/layouts/DefaultLayout.vue";
 import { definePage } from "vue-router/auto";
 
 definePage({
