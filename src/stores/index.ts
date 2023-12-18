@@ -6,6 +6,9 @@ import { useLocalStorage } from "@vueuse/core";
 
 export { useCart } from "@/stores/cart";
 export { usePreferences } from "@/stores/preferences"
+export { useToasts } from "@/stores/toasts"
+export { useDialog } from "@/stores/dialog"
+
 
 export const useAuth = defineStore({
     id: 'auth',
@@ -13,12 +16,13 @@ export const useAuth = defineStore({
         return {
             actor: undefined as Omit<Credentials['user'], '__typename'> | undefined,
             token: useLocalStorage("auth", undefined as Credentials['token'] | undefined),
-            permissions: undefined as Credentials['permissions'] | undefined,
+            permissions: [] as Credentials['permissions'],
         }
     },
     actions: {
         async login (data: MutationLoginArgs) {
             return await login(data).then(({state, result}) => {
+                console.log("login state", state, result)
                 if (state === 'Success') {
                     this.actor = result.user
                     this.token = result.token
@@ -28,16 +32,30 @@ export const useAuth = defineStore({
         },
         async fetchCurrentActor() {
             const { user, permissions } = await fetchCurrentActor();
+            console.log(user, permissions);
             this.actor = user ?? undefined;
             this.permissions = permissions
         },
         async logout () {
             this.token = undefined;
-            await this.fetchCurrentActor()
-            router.push("/")
-            // $toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
+            await this.fetchCurrentActor();
+            router.push("/");
+            const $toast = useToasts();
+            const $t = useI18n().t;
+            $toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
+        },
+        async user() {
+            if (this.permissions.length === 0) {
+                await fetchCurrentActor();
+            }
+            return {
+                actor: this.actor,
+                token: this.token,
+                permissions: this.permissions
+            }
         },
         hasPermission(permission: Permission) {
+            console.log(permission)
             return this.permissions?.includes(permission) ?? false
         }
     }
@@ -45,6 +63,8 @@ export const useAuth = defineStore({
 })
 
 import type { Printer } from "@/model/generated/graphql";
+import { useToasts } from ".";
+import { useI18n } from "vue-i18n";
 
 export const useAccounting = defineStore({
     id: 'accounting',

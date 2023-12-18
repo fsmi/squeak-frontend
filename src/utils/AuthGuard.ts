@@ -3,14 +3,12 @@ import { Permission } from "@/model/generated/graphql";
 export type PermissionCallback = (permitted: boolean) => void;
 
 export type AuthGuardPageMeta = {
-  access: Permission[];
+  access?: () => Promise<Permission[]>;
 };
 
-export const logicPermissionAnd = (
-  permissions: Permission[],
-  checker: (permission: Permission) => boolean | undefined,
+export const accessGranted = (
+  required: Permission[],
+  granted: Permission[]
 ) => {
-  return permissions
-    .map((permission) => checker(permission))
-    .reduce((prev, current) => prev && current, true);
+  return required.reduce((acc, perm) => acc && granted.includes(perm), true)
 };

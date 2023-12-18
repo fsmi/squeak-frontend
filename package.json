@@ -20,6 +20,7 @@
     "@vue/apollo-option": "^4.0.0-beta.12",
     "@vueuse/core": "^10.7.0",
     "@vueuse/integrations": "^10.7.0",
+    "unhead": "^1.8.9",
     "universal-cookie": "^6.1.1",
     "vite-plugin-vuetify": "^2.0.1",
     "vue": "^3.3.10",

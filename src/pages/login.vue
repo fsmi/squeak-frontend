@@ -84,12 +84,12 @@ const executeLogin = () => {
     username: formData.value.username,
     password: formData.value.password,
   })
-  .then(async () => {
-    console.log("success")
+  .then(() => {
+    console.log("success", next)
     if (next) {
-      await router.push({ path: next });
+      router.push({ path: next });
     } else {
-      await router.push("/");
+      router.push("/");
     }
   })
   .catch((a) => console.log(a))

@@ -10,7 +10,7 @@
       v-for="order in orders"
       :key="order.id"
       :variant="
-        $useCart?.hasDocument(...order.documents.map((doc) => doc.id))
+        $cart?.hasDocument(...order.documents.map((doc) => doc.id))
           ? 'tonal'
           : 'text'
       "
@@ -28,7 +28,7 @@
       <template #append>
           <v-btn
             :disabled="
-              $useCart.hasDocument(...order.documents.map((doc) => doc.id))
+              $cart.hasDocument(...order.documents.map((doc) => doc.id))
             "
             :icon="mdiCartPlus"
             variant="text"
@@ -40,7 +40,7 @@
             @click="() => addOrderToCartOrReplace(order.id)"
           />
           <v-btn
-            v-if="$hasPermission(Permission.DeleteOrders)"
+            v-if="$auth.hasPermission(Permission.DeleteOrders)"
             :icon="mdiDelete"
             variant="text"
             @click="() => deleteConfirmOrder(order)"
@@ -51,15 +51,22 @@
 </template>
 
 <script setup lang="ts">
-import { useNuxtApp } from "#app";
 import { mdiCart, mdiCartPlus, mdiDelete } from "@mdi/js";
-import { useQuery } from "@vue/apollo-composable";
+import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
 import { graphql } from "@/model/generated";
 import { Permission, type Order } from "@/model/generated/graphql";
 import { getCombinedNameString } from "@/utils/DataParsingService";
+import { useI18n } from "vue-i18n";
+import { useAuth, useCart, useDialog } from "@/stores";
+import { toCustomLocaleDateString } from "@/utils/Locale";
+import { useCatchError } from "@/utils/ResultWrapper";
+import { useToasts } from "@/stores/toasts";
 
-const { $useCart, $toast, $dialog } = useNuxtApp();
+const $dialog = useDialog();
+const $cart = useCart();
+const $auth = useAuth();
+const $toast = useToasts();
 const { t } = useI18n();
 const orderFilter = ref<string>("");
 
@@ -107,15 +114,15 @@ watch(orderFilter, () => refetch({ tagString: orderFilter.value }));
 const addOrderToCartOrReplace = (orderId: string) => {
   const order = orders.value.find((order) => order.id == orderId);
   if (order) {
-    $useCart.clearCart();
-    $useCart.addDocument(...order.documents);
+    $cart.clear();
+    $cart.addDocument(...order.documents);
   }
 };
 
 const addOrderToCart = (orderId: string) => {
   const order = orders.value.find((order) => order.id == orderId);
   if (order) {
-    $useCart.addDocument(...order.documents);
+    $cart.addDocument(...order.documents);
   }
 };
 

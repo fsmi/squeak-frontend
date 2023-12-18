@@ -5,9 +5,16 @@
 </template>
 
 <script setup lang="ts">
-import { Permission } from "@/model/generated/graphql";
+import { definePage } from "vue-router/auto";
 
-definePageMeta({
-  access: [Permission.QueryDeposits],
+definePage({
+  meta: {
+    access: async () => {
+      // This is currently a restriction of the unplug-vue-router package
+      // This will be resolved as stated in https://github.com/posva/unplugin-vue-router/issues/231
+      const permissions = (await import("@/model/generated/graphql")).Permission;
+      return [permissions.QueryDeposits]
+    }
+  },
 });
 </script>

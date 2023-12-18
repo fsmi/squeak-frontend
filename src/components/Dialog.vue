@@ -1,47 +1,47 @@
 <template>
     <v-dialog
-      v-model="dialogProps.open"
+      v-model="dialog.open"
       width="auto"
       @update:model-value="
         (event) => {
-          if (!event && !!dialogProps.abortCallback) {
-            dialogProps.abortCallback();
+          if (!event && !!dialog.abortCallback) {
+            dialog.abortCallback();
           }
         }
       "
     >
-      <v-card v-if="dialogProps.open">
-        <v-card-title v-if="dialogProps.title">
-          {{ dialogProps.title }}
+      <v-card v-if="dialog.open">
+        <v-card-title v-if="dialog.title">
+          {{ dialog.title }}
         </v-card-title>
-        <v-card-subtitle v-if="dialogProps.subtitle">
-          {{ dialogProps.subtitle }}
+        <v-card-subtitle v-if="dialog.subtitle">
+          {{ dialog.subtitle }}
         </v-card-subtitle>
-        <v-card-text>{{ dialogProps.message }}</v-card-text>
+        <v-card-text>{{ dialog.message }}</v-card-text>
         <v-card-actions>
           <v-btn
             variant="elevated"
             color="primary"
             @click="
-              dialogProps.callbackFn();
-              dialogProps = { open: false };
+              dialog.callbackFn();
+              dialog = { open: false };
             "
           >
-            {{ dialogProps.confirmLabel }}
+            {{ dialog.confirmLabel }}
           </v-btn>
           <v-btn
-            v-if="dialogProps.abortLabel"
+            v-if="dialog.abortLabel"
             color="primary"
             @click="
               () => {
-                if (!!dialogProps.abortCallback) {
-                  dialogProps.abortCallback();
+                if (!!dialog.abortCallback) {
+                  dialog.abortCallback();
                 }
-                dialogProps = { open: false };
+                dialog = { open: false };
               }
             "
           >
-            {{ dialogProps.abortLabel }}
+            {{ dialog.abortLabel }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -49,8 +49,6 @@
 </template>
 
 <script setup lang="ts">
-import { useNuxtApp } from "#app";
-
-const { $dialog } = useNuxtApp();
-const dialogProps = $dialog.useDialog();
+import { useDialog } from "@/stores";
+const { dialog } = useDialog();
 </script>

@@ -5,7 +5,7 @@
       style="position: fixed; z-index: 3; top: 70px"
     >
       <v-alert
-        v-for="toast in toasts"
+        v-for="toast in $toasts.toasts"
         :key="toast.deleteAt"
         :type="toast.color"
         style="margin-top: 10px"
@@ -19,8 +19,8 @@
 </template>
 
 <script setup lang="ts">
-import { useNuxtApp } from "#app";
+import { useToasts } from '@/stores/toasts';
 
-const { $toast } = useNuxtApp();
-const toasts = $toast.toasts();
+
+const $toasts = useToasts();
 </script>
