@@ -156,7 +156,6 @@
 </template>
 
 <script setup lang="ts">
-import { useNuxtApp } from "#app";
 import {
   mdiChevronDown,
   mdiContentSave,
@@ -168,8 +167,11 @@ import { computed, ref } from "vue";
 import LectureLine from "@/components/lectureOverview/lectureLine.vue";
 import { graphql } from "@/model/generated";
 import { Permission, type Lecture } from "@/model/generated/graphql";
+import { useToasts } from "@/stores";
+import { useCatchError } from "@/utils/ResultWrapper";
+import Table from "../table/Table.vue";
 
-const { $toast } = useNuxtApp();
+const $toast = useToasts();
 const lectureFilter = ref<string>("");
 const { result } = useQuery(
   graphql(`

@@ -7,7 +7,7 @@
         density="compact"
         hide-details
         :disabled="
-          examinerData.validated || !$hasPermission(Permission.ValidateData)
+          examinerData.validated || !hasPermission(Permission.ValidateData)
         "
         @update:model-value="
           (event) => {
@@ -39,7 +39,7 @@
     </td>
     <td>
       <v-btn
-        v-if="$hasPermission(Permission.DeleteData)"
+        v-if="hasPermission(Permission.DeleteData)"
         :icon="mdiDelete"
         variant="text"
         @click="deleteConfirmLecture"
@@ -65,7 +65,7 @@
             () => {
               if (
                 !examinerData.validated &&
-                $hasPermission(Permission.ValidateData)
+                hasPermission(Permission.ValidateData)
               ) {
                 validateConfirmExaminer();
               }
@@ -73,7 +73,7 @@
           "
         />
         <v-btn
-          v-if="$hasPermission(Permission.DeleteData)"
+          v-if="hasPermission(Permission.DeleteData)"
           :icon="mdiDelete"
           variant="text"
           @click="deleteConfirmLecture"
@@ -123,7 +123,6 @@
 </template>
 
 <script setup lang="ts">
-import { useNuxtApp } from "#app";
 import {
   mdiCheckboxMarkedCircleOutline,
   mdiChevronDown,
@@ -133,7 +132,7 @@ import {
 import { useMutation } from "@vue/apollo-composable";
 import { useI18n } from "vue-i18n";
 import InlineEdit from "@/components/core/inlineEdit.vue";
-import { useCatchError } from "@/composables/ResultWrapper";
+import { useCatchError } from "@/utils/ResultWrapper";
 import { graphql } from "@/model/generated";
 import {
   Permission,
@@ -141,6 +140,7 @@ import {
   type ExaminerUpdateInput,
 } from "@/model/generated/graphql";
 import type { DeepPick } from "@/utils/DeepPick";
+import { useAuth, useDialog, useToasts } from "@/stores";
 
 const emit = defineEmits(["update:examinerData", "delete:examiner"]);
 const props = defineProps({
@@ -157,7 +157,9 @@ const props = defineProps({
   },
 });
 
-const { $toast, $dialog } = useNuxtApp();
+const $toast = useToasts();
+const $dialog = useDialog();
+const { hasPermission } = useAuth();
 const { t } = useI18n();
 const { mutate: mutateExaminer, onDone: onDoneMutateExaminer } = useMutation(
   graphql(`

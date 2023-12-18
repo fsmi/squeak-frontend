@@ -1,14 +1,22 @@
 <template>
-  <NuxtLayout>
+  <DefaultLayout>
     <ExaminerAdministration />
-  </NuxtLayout>
+  </DefaultLayout>
 </template>
 
 <script setup lang="ts">
 import ExaminerAdministration from "@/components/examinerOverview/ExaminerAdministration.vue";
-import { Permission } from "@/model/generated/graphql";
+import DefaultLayout from "@/layouts/DefaultLayout.vue";
+import { definePage } from "vue-router/auto";
 
-definePageMeta({
-  access: [Permission.UpdateData],
+definePage({
+  meta: {
+    access: async () => {
+      // This is currently a restriction of the unplug-vue-router package
+      // This will be resolved as stated in https://github.com/posva/unplugin-vue-router/issues/231
+      const permissions = (await import("@/model/generated/graphql")).Permission;
+      return [permissions.UpdateData]
+    }
+  },
 });
 </script>

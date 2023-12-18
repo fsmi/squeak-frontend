@@ -7,7 +7,7 @@
         density="compact"
         hide-details
         :disabled="
-          lectureData.validated || !$hasPermission(Permission.ValidateData)
+          lectureData.validated || !hasPermission(Permission.ValidateData)
         "
         @update:model-value="
           (event) => {
@@ -47,7 +47,7 @@
     </td>
     <td>
       <v-btn
-        v-if="$hasPermission(Permission.DeleteData)"
+        v-if="hasPermission(Permission.DeleteData)"
         :icon="mdiDelete"
         variant="text"
         @click="deleteConfirmLecture"
@@ -74,7 +74,7 @@
             () => {
               if (
                 !lectureData.validated &&
-                $hasPermission(Permission.ValidateData)
+                hasPermission(Permission.ValidateData)
               ) {
                 validateConfirmLecture();
               }
@@ -82,7 +82,7 @@
           "
         />
         <v-btn
-          v-if="$hasPermission(Permission.DeleteData)"
+          v-if="hasPermission(Permission.DeleteData)"
           :icon="mdiDelete"
           variant="text"
           @click="deleteConfirmLecture"
@@ -142,7 +142,6 @@
 </template>
 
 <script setup lang="ts">
-import { useNuxtApp } from "#app";
 import {
   mdiCheckboxMarkedCircleOutline,
   mdiChevronDown,
@@ -154,7 +153,7 @@ import { useI18n } from "vue-i18n";
 import InlineCombobox from "@/components/core/inlineCombobox.vue";
 import InlineEdit from "@/components/core/inlineEdit.vue";
 import InlineSelect from "@/components/core/inlineSelect.vue";
-import { useCatchError } from "@/composables/ResultWrapper";
+import { useCatchError } from "@/utils/ResultWrapper";
 import { graphql } from "@/model/generated";
 import {
   Permission,
@@ -162,6 +161,7 @@ import {
   type LectureUpdateInput,
 } from "@/model/generated/graphql";
 import type { DeepPick } from "@/utils/DeepPick";
+import { useAuth, useDialog, useToasts } from "@/stores";
 
 const emit = defineEmits(["update:lectureData", "delete:lecture"]);
 const props = defineProps({
@@ -181,7 +181,9 @@ const props = defineProps({
     required: false,
   },
 });
-const { $toast, $dialog } = useNuxtApp();
+const $toast = useToasts();
+const $dialog = useDialog();
+const { hasPermission } = useAuth();
 const { t } = useI18n();
 
 const { mutate: mutateLecture, onDone: onDoneMutateLecture } = useMutation(

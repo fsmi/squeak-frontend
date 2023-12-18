@@ -1,7 +1,7 @@
 import { useAuth } from "../stores";
 
 export const useViewDocument = async (document: string) => {
-  const token = useAuth().token;
+  const token = (await useAuth().user()).token;
   if (token === undefined) {
     return Promise.reject();
   }

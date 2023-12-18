@@ -172,8 +172,11 @@ import { computed, ref } from "vue";
 import ExaminerLine from "@/components/examinerOverview/examinerLine.vue";
 import { graphql } from "@/model/generated";
 import { Permission, type Examiner } from "@/model/generated/graphql";
+import { useToasts } from "@/stores";
+import { useCatchError } from "@/utils/ResultWrapper";
+import Table from "../table/Table.vue";
 
-const { $toast } = useNuxtApp();
+const $toast = useToasts();
 const examinerFilter = ref<string>("");
 const { result } = useQuery(
   graphql(`

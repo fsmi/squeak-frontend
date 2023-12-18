@@ -1,5 +1,5 @@
 <template>
-  <NuxtLayout>
+  <DefaultLayout>
     <div id="protocol-filters">
       <v-autocomplete
         ref="TagFilter"
@@ -79,13 +79,12 @@
         />
       </expandable-upload-body>
     </v-expansion-panels>
-  </NuxtLayout>
+  </DefaultLayout>
 </template>
 
 <script setup lang="ts">
-import { useState } from "#app";
 import { useQuery } from "@vue/apollo-composable";
-import { computed, onMounted, watch, type Ref } from "vue";
+import { computed, onMounted, watch, type Ref, type ComputedRef } from "vue";
 import ExpandableUploadBody from "@/components/protocolsAdministration/ExpandableUploadBody.vue";
 import ProtocolDetail from "@/components/protocolsAdministration/UploadDetail.vue";
 import { graphql } from "@/model/generated/gql";
@@ -104,8 +103,20 @@ import {
   type TagSearchOption,
 } from "@/services/tagService";
 
-definePageMeta({
-  access: [Permission.ValidateData],
+import { definePage } from "vue-router/auto";
+import { ref } from "vue";
+import { UploadStateToIcon, UploadStateToLocalizationId } from "@/utils/UploadState";
+import DefaultLayout from "@/layouts/DefaultLayout.vue";
+
+definePage({
+  meta: {
+    access: async () => {
+      // This is currently a restriction of the unplug-vue-router package
+      // This will be resolved as stated in https://github.com/posva/unplugin-vue-router/issues/231
+      const permissions = (await import("@/model/generated/graphql")).Permission;
+      return [permissions.ValidateData]
+    }
+  },
 });
 
 // query for static data
@@ -144,8 +155,8 @@ const facultyTags = computed(() =>
 );
 
 // filter refs
-const selectedUploadStates: Ref<UploadState[]> = useState(() => []);
-const selectedTags: Ref<TagSearchOption[]> = useState(() => []);
+const selectedUploadStates: Ref<UploadState[]> = ref([]);
+const selectedTags: Ref<TagSearchOption[]> = ref([]);
 
 const items: ComputedRef<TagSearchOption[]> = computed(() => [
   ...examinerTags.value,

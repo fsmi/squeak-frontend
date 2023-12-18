@@ -120,7 +120,6 @@
 </template>
 
 <script setup lang="ts">
-import { useNuxtApp } from "#app";
 import { mdiChevronDown } from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed } from "vue";
@@ -128,7 +127,7 @@ import { useI18n } from "vue-i18n";
 import InlineAutocomplete from "@/components/core/inlineAutocomplete.vue";
 import InlineEdit from "@/components/core/inlineEdit.vue";
 import InlineSelect from "@/components/core/inlineSelect.vue";
-import { useCatchError } from "@/composables/ResultWrapper";
+import { useCatchError } from "@/utils/ResultWrapper";
 import { graphql } from "@/model/generated/gql";
 import {
   DocumentType,
@@ -143,13 +142,15 @@ import {
   type TagSearchOption,
 } from "@/services/tagService";
 import { DocumentTypeToLocalizationId } from "@/utils/DocumentType";
+import { useToasts } from "@/stores";
+import { RatingToLocalizationId } from "@/utils/Rating";
 
 const props = defineProps({
   uploadId: { type: String, required: true },
   lectureTags: { type: Object as () => TagSearchOption[], required: true },
   examinerTags: { type: Object as () => TagSearchOption[], required: true },
 });
-const { $toast } = useNuxtApp();
+const $toast = useToasts();
 const { t } = useI18n();
 
 const { result, loading, refetch } = useQuery(
