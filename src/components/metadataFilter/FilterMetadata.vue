@@ -32,6 +32,9 @@ import type { FilterValue, Metadata } from "@/utils/MetadataOperation";
 
 import AdvancedFilterMetadata from "./AdvancedFilterMetadata.vue";
 import ExplicitMetadataFilter from "./ExplicitMetadataFilter.vue";
+import { DocumentTypeToLocalizationIdPlural } from "@/utils/DocumentType";
+import { examFilters } from "@/utils/MetadataExplicit";
+import type { Ref } from "vue";
 
 const props = defineProps<{
   metadata: { [key in DocumentType]?: Metadata<true>[] };

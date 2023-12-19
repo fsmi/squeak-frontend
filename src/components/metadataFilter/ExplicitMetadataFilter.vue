@@ -68,6 +68,10 @@ import { DocumentType } from "@/model/generated/graphql";
 import type { MetadataFilter } from "@/utils/MetadataFilter";
 import type { Metadata } from "@/utils/MetadataOperation";
 import type { ExplicitMetadataDisplay } from "@/utils/MetadataExplicit";
+import { grades } from "@/utils/Grades";
+import type { Ref } from "vue";
+import { computed } from "vue";
+import { ref } from "vue";
 
 const props = defineProps<{
   metadata: Metadata<true>[];

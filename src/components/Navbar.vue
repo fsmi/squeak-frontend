@@ -134,8 +134,8 @@
           {{ $t("settings.protocolAdministrationLink") }}
         </v-list-item>
       </v-list-group>
-      <!-- <v-btn
-        v-if="!actor?.user"
+      <v-btn
+        v-if="!$auth.actor"
         variant="tonal"
         color="primary"
         class="px-5"
@@ -146,17 +146,17 @@
         "
       >
         {{ $t("navbar.loginBtn") }}
-      </v-btn> -->
-      <!-- <v-btn
+      </v-btn>
+      <v-btn
         v-else
         variant="tonal"
         :append-icon="mdiLogout"
         color="primary"
         class="px-5"
-        @click="logout"
+        @click="$auth.logout"
       >
-        {{ actor.user.displayName }} - {{ $t("navbar.logoutBtn") }}
-      </v-btn> -->
+        {{ $auth.actor.displayName }} - {{ $t("navbar.logoutBtn") }}
+      </v-btn>
     </v-list>
   </v-navigation-drawer>
 </template>

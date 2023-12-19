@@ -44,6 +44,7 @@ import { useQuery } from "@vue/apollo-composable";
 import { ref, watch } from "vue";
 import { graphql } from "@/model/generated";
 import { getCombinedNameString } from "@/utils/DataParsingService";
+import { toCustomLocaleDateString } from "@/utils/Locale";
 
 const props = defineProps({
   initialTagFilter: { type: String, default: "" },

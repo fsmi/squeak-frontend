@@ -1,5 +1,5 @@
 <template>
-  <metadata-list
+  <MetadataList
     v-if="metadata.type === 'List'"
     :items="metadata"
     :label="label ?? key"
@@ -7,7 +7,7 @@
     v-bind="$attrs"
     @update:metadata="emit('update:metadata', $event)"
   />
-  <metadata-tuple
+  <MetadataTuple
     v-else-if="metadata.type === 'Tuple'"
     :items="metadata"
     :label="label ?? key"
@@ -15,7 +15,7 @@
     v-bind="$attrs"
     @update:metadata="emit('update:metadata', $event)"
   />
-  <metadata-primitive
+  <MetadataPrimitive
     v-else
     :metadata="metadata"
     :label="label ?? key"
@@ -30,6 +30,10 @@ import type {
   Metadata,
   WithValue,
 } from "@/utils/MetadataOperation";
+import { computed } from "vue";
+import MetadataList from "./MetadataList.vue";
+import MetadataTuple from "./MetadataTuple.vue";
+import MetadataPrimitive from "./MetadataPrimitive.vue";
 
 const props = defineProps<{
   metadata: WithValue<Metadata<true>> | InnerMetadata<true, boolean>;

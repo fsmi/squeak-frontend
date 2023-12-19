@@ -39,8 +39,11 @@
 <script setup lang="ts" generic="T extends string">
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
 import type { MetadataString, WithValue } from "@/utils/MetadataOperation";
+import { ref } from "vue";
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 
-const { $i18n } = useNuxtApp();
+const $i18n = useI18n();
 const props = defineProps<
   {
     metadata: WithValue<MetadataString, true>;

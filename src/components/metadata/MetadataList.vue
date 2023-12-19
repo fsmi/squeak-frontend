@@ -71,7 +71,10 @@
 <script setup lang="ts">
 import { mdiDelete, mdiPlus } from "@mdi/js";
 import clone from "nanoclone";
-import type { InnerMetadata, MetadataList } from "@/utils/MetadataOperation";
+import { removeValue, type InnerMetadata, type MetadataList } from "@/utils/MetadataOperation";
+import type { ComputedRef } from "vue";
+import { computed } from "vue";
+import MetadataAny from "./MetadataAny.vue";
 
 const props = defineProps<{
   items: MetadataList<true, true>;

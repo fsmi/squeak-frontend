@@ -78,13 +78,13 @@
               rounded="pill"
               target="_blank"
             />
-            <!-- <v-btn
+            <v-btn
               v-else-if="item.file && !item.downloadable"
               :icon="mdiEye"
               variant="flat"
               rounded="pill"
-              @click="$useViewDocument(item.file)"
-            /> -->
+              @click="useViewDocument(item.file)"
+            />
           </div>
         </td>
       </tr>
@@ -104,10 +104,10 @@ import { Rating, type DocumentFilter } from "@/model/generated/graphql";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { useI18n } from 'vue-i18n';
 import { useCart } from "@/stores";
+import { useViewDocument } from "@/utils/ViewDocument";
 
 const { t: $t } = useI18n();
 const $cart = useCart();
-// const { $useCart, $i18n } = useNuxtApp();
 
 const selectedDocumentsIds = ref<string[]>([]);
 

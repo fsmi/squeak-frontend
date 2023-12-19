@@ -31,6 +31,9 @@
 <script setup lang="ts">
 import clone from "nanoclone";
 import type { InnerMetadata, MetadataTuple } from "@/utils/MetadataOperation";
+import type { Ref } from "vue";
+import { ref } from "vue";
+import MetadataAny from "./MetadataAny.vue";
 
 const props = defineProps<{
   items: MetadataTuple<true>;

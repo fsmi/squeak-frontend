@@ -10,7 +10,7 @@
         <v-expansion-panel-text>
           <v-list>
             <v-list-item
-              v-for="transaction in $transactions.getValue.value"
+              v-for="transaction in $transactions.transactions"
               :key="transaction.id"
               :prepend-icon="transactionToIcon[transaction.transactionType]"
               :disabled="transaction.undone"
@@ -46,7 +46,7 @@
                   <v-btn
                     variant="flat"
                     :icon="mdiRestore"
-                    @click="$transactions.undoTransaction(transaction.id)"
+                    @click="$transactions.undo(transaction.id)"
                   />
                 </v-list-item-action>
               </template>
@@ -68,6 +68,11 @@ import {
   mdiRestore,
 } from "@mdi/js";
 import { TransactionType } from "@/model/generated/graphql";
+import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
+import { moneyValueToString } from "@/utils/DataParsingService";
+import { useTransactions } from "@/stores";
+
+const $transactions = useTransactions();
 
 const transactionToIcon: { [key in TransactionType]: string } = {
   [TransactionType.AccountingCorrection]: mdiPrinterPosWrench,

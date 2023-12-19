@@ -57,7 +57,7 @@
             target="_blank"
             @click.stop
           />
-          <!-- <v-btn
+          <v-btn
             v-else-if="item.file"
             density="compact"
             variant="text"
@@ -65,8 +65,8 @@
             :href="item.file"
             target="_blank"
             @click.stop
-            @click="$useViewDocument(item.file)"
-          /> -->
+            @click="useViewDocument(item.file)"
+          />
           <v-btn
             v-if="item.file"
             density="compact"
@@ -116,6 +116,7 @@ import { getCombinedNameString } from "@/utils/DataParsingService";
 import { DocumentTypeToIcon } from "@/utils/DocumentType";
 import { useCart } from "@/stores";
 import { computed } from "vue";
+import { useViewDocument } from "@/utils/ViewDocument";
 
 const $cart = useCart();
 const props = defineProps({

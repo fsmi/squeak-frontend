@@ -68,6 +68,9 @@ import {
   type FilterValue,
   type Metadata,
 } from "@/utils/MetadataOperation";
+import type { Ref } from "vue";
+import { ref } from "vue";
+import MetadataAny from "../metadata/MetadataAny.vue";
 
 const props = defineProps({
   metadatas: {
