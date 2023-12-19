@@ -7,18 +7,18 @@
           class="pa-5 mx-0 mx-md-2 rounded-lg"
         >
           <v-container class="ma-0 pa-0" fluid>
-              <!-- <v-row
+              <v-row
                 v-if="
                   mobile &&
-                  $hasPermission(Permission.PrintDocuments) &&
-                  $transactions.getValue.value.length > 0
+                  $auth.hasPermission(Permission.PrintDocuments) &&
+                  $transactions.transactions.length > 0
                 "
                 class="ma-0 pa-0"
               >
                 <v-col class="mb-4 pa-0">
                   <TransactionOverview />
                 </v-col>
-              </v-row> -->
+              </v-row>
             <v-row class="ma-0 pa-0">
               <v-col class="ma-0 pa-0">
                 <slot />
@@ -32,14 +32,14 @@
 
       <v-col class="d-none d-md-inline" sm="12" md="4">
         <v-container class="ma-0 pa-0" fluid>
-            <!-- <v-row
-              v-if="$transactions.getValue.value.length > 0"
+            <v-row
+              v-if="$transactions.transactions.length > 0"
               class="ma-0 pa-0"
             >
               <v-col class="mb-4 pa-0">
                 <TransactionOverview />
               </v-col>
-            </v-row> -->
+            </v-row>
           <v-row class="ma-0 pa-0">
             <v-col class="ma-0 pa-0">
               <CartCard />
@@ -56,6 +56,9 @@ import { useDisplay } from "vuetify";
 import CartCard from "@/components/cart/CartCard.vue";
 import ShowCartButton from "@/components/cart/ShowCartButton.vue";
 import { Permission } from "@/model/generated/graphql";
+import TransactionOverview from "@/components/transaction/transactionOverview.vue";
+import { useStores } from "@/stores";
 
+const { $auth, $transactions } = useStores();
 const { mobile } = useDisplay();
 </script>

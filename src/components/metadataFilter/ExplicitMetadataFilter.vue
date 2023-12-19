@@ -72,6 +72,10 @@ import { grades } from "@/utils/Grades";
 import type { Ref } from "vue";
 import { computed } from "vue";
 import { ref } from "vue";
+import MetadataString from "../metadata/MetadataString.vue";
+import MetadataNumber from "../metadata/MetadataNumber.vue";
+import MetadataBoolean from "../metadata/MetadataBoolean.vue";
+import MetadataList from "../metadata/MetadataList.vue";
 
 const props = defineProps<{
   metadata: Metadata<true>[];

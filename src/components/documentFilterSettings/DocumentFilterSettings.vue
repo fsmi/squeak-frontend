@@ -134,7 +134,7 @@
                 class="d-inline"
                 @update:model-value="emitFilterValues()"
               >
-                <!-- <v-chip
+                <v-chip
                   v-if="$auth.hasPermission(Permission.QueryNonPublicDocuments)"
                   key="hidden"
                   :value="OtherFilters.ShowHidden"
@@ -146,7 +146,7 @@
                     )
                   "
                   @click.stop
-                ></v-chip> -->
+                ></v-chip>
                 <v-chip
                   key="downloadable"
                   :value="OtherFilters.OnlyDownloadable"
@@ -221,6 +221,9 @@ import { metadataQuickFilter } from "@/utils/MetadataQuickFilter";
 import type { QFSuggestion } from "@/utils/QuickFilter";
 import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
 import type { ComputedRef } from "vue";
+import { useAuth } from "@/stores";
+
+const $auth = useAuth();
 
 enum OtherFilters {
   OnlyDownloadable = "OnlyDownloadable",

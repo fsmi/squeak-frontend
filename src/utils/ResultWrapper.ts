@@ -1,3 +1,4 @@
+import { useToasts } from "@/stores";
 import type { FetchResult } from "@apollo/client";
 
 export const useCatchError = <T>(
@@ -14,10 +15,10 @@ export const useCatchError = <T>(
 export const toastError = <T>(result: FetchResult<T> | null) => {
   if (!result) return;
   if (result.errors) {
-    // const { $toast } = useNuxtApp();
-    // result.errors.forEach((e) => {
-    //   $toast.error(e.name + ": " + e.message);
-    // });
+    const $toast = useToasts();
+    result.errors.forEach((e) => {
+      $toast.error(e.name + ": " + e.message);
+    });
   }
   return result.data;
 };

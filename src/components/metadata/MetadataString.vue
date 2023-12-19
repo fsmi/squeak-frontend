@@ -1,6 +1,6 @@
 <template>
   <div>
-    <core-inline-edit
+    <inline-edit
       v-if="!items"
       :label="texts?.label"
       variant="outlined"
@@ -42,6 +42,7 @@ import type { MetadataString, WithValue } from "@/utils/MetadataOperation";
 import { ref } from "vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import InlineEdit from "@/components/core/inlineEdit.vue";
 
 const $i18n = useI18n();
 const props = defineProps<
