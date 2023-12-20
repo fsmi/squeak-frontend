@@ -163,7 +163,12 @@
     "exam_kind": {
       "description": "Specify the type of your exam, e.g., Bachelor's exam, Master's exam, State exam.",
       "label": "Exam Type",
-      "question": "Was your exam a Bachelor's/Master's/State examination/Other exam?"
+      "question": "Was your exam a Bachelor's/Master's/State examination/Other exam?",
+      "values": {
+        "bachelor": "Bachelor's examination",
+        "master": "Master's examination",
+        "state": "State examination"
+      }
     },
     "examination_style": {
       "description": "Describe in detail the format in which the examiner conducted the exam.",
