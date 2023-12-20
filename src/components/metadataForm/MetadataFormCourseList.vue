@@ -1,5 +1,5 @@
 <template>
-  <MetadataList
+  <MetadataListVue
     :items="metadata"
     :label="metadata.key"
     :tooltip="tooltip"
@@ -22,7 +22,7 @@
     <template #default="{ item, emit }">
       <v-row v-if="item.type === 'Tuple'">
         <v-col>
-          <MetadataString
+          <MetadataStringVue
             v-if="item.value[0].type === 'String'"
             :metadata="item.value[0]"
             label="course_list._fields.courses"
@@ -33,7 +33,7 @@
           />
         </v-col>
         <v-col>
-          <MetadataString
+          <MetadataStringVue
             v-if="item.value[1].type === 'String'"
             :metadata="item.value[1]"
             label="course_list._fields.instructors"
@@ -44,7 +44,7 @@
           />
         </v-col>
         <v-col>
-          <MetadataNumber
+          <MetadataNumberVue
             v-if="item.value[2].type === 'Int'"
             :metadata="item.value[2]"
             :label="metadata.key"
@@ -56,7 +56,7 @@
           />
         </v-col>
         <v-col>
-          <MetadataString
+          <MetadataStringVue
             v-if="item.value[3].type === 'String'"
             :metadata="item.value[3]"
             label="course_list._fields.instructors"
@@ -68,19 +68,24 @@
         </v-col>
       </v-row>
     </template>
-  </MetadataList>
+  </MetadataListVue>
 </template>
 
 <script lang="ts" setup>
 import {
-  MetadataFilter,
+  type FilterOperation,
   type InnerMetadata,
   type MetadataList as MList,
+  type MetadataInfo,
   type MetadataTuple,
   type WithValue,
-} from "#imports";
-import { DocumentType } from "~/model/generated/graphql";
-import type { CommonMetadataDiplay } from "~/utils/MetadataForm";
+} from "@/utils/MetadataOperation";
+import { DocumentType } from "@/model/generated/graphql";
+import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
+import type { MetadataFilter } from "@/utils/MetadataFilter";
+import MetadataListVue from "../metadata/MetadataList.vue";
+import MetadataStringVue from "../metadata/MetadataString.vue";
+import MetadataNumberVue from "../metadata/MetadataNumber.vue";
 
 const props = defineProps<
   {

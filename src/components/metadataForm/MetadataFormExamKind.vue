@@ -1,7 +1,7 @@
 <template>
-  <MetadataNumber
+  <MetadataStringVue
     :metadata="metadata"
-    :items="grades"
+    :items="items"
     :label="metadata.key"
     :tooltip="tooltip"
     :title="title"
@@ -22,13 +22,21 @@
 </template>
 
 <script lang="ts" setup>
-import { MetadataFilter, type MetadataNumber } from "#imports";
-import { DocumentType } from "~/model/generated/graphql";
-import type { CommonMetadataDiplay } from "~/utils/MetadataForm";
+import { $t } from "@/i18n";
+import { DocumentType } from "@/model/generated/graphql";
+import type { MetadataFilter } from "@/utils/MetadataFilter";
+import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
+import type {
+  FilterOperation,
+  MetadataInfo,
+  MetadataString,
+  WithValue,
+} from "@/utils/MetadataOperation";
+import MetadataStringVue from "../metadata/MetadataString.vue";
 
 const props = defineProps<
   {
-    value?: number;
+    value?: string;
     filtering?: {
       filter: MetadataFilter;
       operation: FilterOperation;
@@ -37,10 +45,13 @@ const props = defineProps<
   } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
 >();
 
-const metadata: WithValue<MetadataNumber> & MetadataInfo = {
-  type: "Float",
-  key: "grade",
-  value: props.value ?? 0,
+const metadata: WithValue<MetadataString> & MetadataInfo = {
+  type: "String",
+  key: "exam_kind",
+  value: props.value ?? "",
   supportsComparison: false,
 };
+const items = ["bachelor", "master", "state"].map((k) =>
+  $t(`metadata.${metadata.key}.values.${k}`),
+);
 </script>

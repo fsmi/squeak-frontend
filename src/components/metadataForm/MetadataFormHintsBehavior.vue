@@ -1,7 +1,6 @@
 <template>
-  <MetadataString
+  <MetadataStringVue
     :metadata="metadata"
-    :items="items"
     :label="metadata.key"
     :tooltip="tooltip"
     :title="title"
@@ -22,11 +21,17 @@
 </template>
 
 <script lang="ts" setup>
-import { MetadataFilter } from "#imports";
-import { DocumentType } from "~/model/generated/graphql";
-import type { CommonMetadataDiplay } from "~/utils/MetadataForm";
+import { DocumentType } from "@/model/generated/graphql";
+import type { MetadataFilter } from "@/utils/MetadataFilter";
+import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
+import type {
+  FilterOperation,
+  MetadataInfo,
+  MetadataString,
+  WithValue,
+} from "@/utils/MetadataOperation";
+import MetadataStringVue from "../metadata/MetadataString.vue";
 
-const { $i18n } = useNuxtApp();
 const props = defineProps<
   {
     value?: string;
@@ -40,11 +45,8 @@ const props = defineProps<
 
 const metadata: WithValue<MetadataString> & MetadataInfo = {
   type: "String",
-  key: "exam_kind",
+  key: "hints_behavior",
   value: props.value ?? "",
   supportsComparison: false,
 };
-const items = ["bachelor", "master", "state"].map((k) =>
-  $i18n.t(`metadata.${metadata.key}.values.${k}`),
-);
 </script>

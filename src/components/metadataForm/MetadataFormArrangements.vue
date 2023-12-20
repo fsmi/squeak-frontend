@@ -1,12 +1,12 @@
 <template>
-  <MetadataBoolean
+  <MetadataStringVue
     :metadata="metadata"
     :label="metadata.key"
     :tooltip="tooltip"
     :title="title"
     :desc="desc"
+    :rules="rules"
     :validate-on="validateOn"
-    :checkbox="checkbox"
     @update:metadata="
       () => {
         if (!!filtering) {
@@ -21,14 +21,20 @@
 </template>
 
 <script lang="ts" setup>
-import { MetadataFilter, type MetadataBool } from "#imports";
-import { DocumentType } from "~/model/generated/graphql";
-import type { CommonMetadataDiplay } from "~/utils/MetadataForm";
+import type { MetadataFilter } from "@/utils/MetadataFilter";
+import type {
+  FilterOperation,
+  MetadataInfo,
+  MetadataString,
+  WithValue,
+} from "@/utils/MetadataOperation";
+import { DocumentType } from "@/model/generated/graphql";
+import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
+import MetadataStringVue from "@/components/metadata/MetadataString.vue";
 
 const props = defineProps<
   {
-    value?: boolean;
-    checkbox?: boolean;
+    value?: string;
     filtering?: {
       filter: MetadataFilter;
       operation: FilterOperation;
@@ -37,10 +43,10 @@ const props = defineProps<
   } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
 >();
 
-const metadata: WithValue<MetadataBool> & MetadataInfo = {
-  type: "Boolean",
-  key: "passed",
-  value: props.value ?? false,
+const metadata: WithValue<MetadataString> & MetadataInfo = {
+  type: "String",
+  key: "arrangements",
+  value: props.value ?? "",
   supportsComparison: false,
 };
 </script>
