@@ -2,7 +2,7 @@ import { fileURLToPath, URL } from "node:url";
 
 import vue from "@vitejs/plugin-vue";
 import VueRouter from "unplugin-vue-router/vite";
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import vuetify from "vite-plugin-vuetify";
 
 // https://vitejs.dev/config/
@@ -23,4 +23,7 @@ export default defineConfig({
     sourcemap: true,
     target: "es2022",
   },
+  test: {
+    globals: true
+  }
 });
