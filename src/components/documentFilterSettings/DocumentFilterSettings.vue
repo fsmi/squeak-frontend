@@ -228,7 +228,7 @@ import { metadataQuickFilter } from "@/utils/MetadataQuickFilter";
 import type { QFSuggestion } from "@/utils/QuickFilter";
 import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
 import type { ComputedRef } from "vue";
-import { useAuth } from "@/stores";
+import { useAuth } from "@/stores/auth";
 
 const $auth = useAuth();
 

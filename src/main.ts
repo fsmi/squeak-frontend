@@ -69,8 +69,7 @@ import { apolloClient, apolloProvider } from "./apollo";
 // i18n
 import { $i18n } from "@/i18n";
 
-import { useAuth } from "./stores";
-
+import { useAuth } from "@/stores/auth";
 const app = createApp({
   setup: () => {
     provide(DefaultApolloClient, apolloClient);

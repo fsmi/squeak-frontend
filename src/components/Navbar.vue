@@ -171,7 +171,7 @@ import {
 import LanguageSelector from "./LanguageSelector.vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { useAuth } from "@/stores";
+import { useAuth } from "@/stores/auth";
 
 const $auth = useAuth();
 const navigateTo = useRouter().push;

@@ -61,7 +61,7 @@ import { useCatchError } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
 import { useDialog } from "@/stores/dialog";
 import { useCart } from "@/stores/cart";
-import { useAuth } from "@/stores";
+import { useAuth } from "@/stores/auth";
 
 const $dialog = useDialog();
 const $cart = useCart();

@@ -10,6 +10,7 @@
 //   });
 // });
 
+import { useAuth } from "@/stores/auth";
 import {
   ApolloClient,
   InMemoryCache,
@@ -17,8 +18,6 @@ import {
 } from "@apollo/client/core";
 import { setContext } from "@apollo/client/link/context";
 import { createApolloProvider } from "@vue/apollo-option";
-import { useAuth } from "./stores";
-
 const cache = new InMemoryCache();
 const httpLink = createHttpLink({
   uri: () =>

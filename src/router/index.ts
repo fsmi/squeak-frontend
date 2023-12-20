@@ -1,4 +1,4 @@
-import { useAuth } from "@/stores";
+import { useAuth } from "@/stores/auth";
 import { accessGranted, type AuthGuardPageMeta } from "@/utils/AuthGuard";
 import { createRouter, createWebHistory } from "vue-router/auto";
 

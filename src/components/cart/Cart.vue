@@ -297,7 +297,7 @@ import type { Ref } from "vue";
 import { ref } from "vue";
 import { computedAsync } from "@vueuse/core";
 import { watch } from "vue";
-import { useAuth } from "@/stores";
+import { useAuth } from "@/stores/auth";
 
 const $cart = useCart();
 const { hasPermission: $hasPermission } = useAuth();

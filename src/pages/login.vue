@@ -63,7 +63,7 @@
 import { mdiAccount, mdiLock, mdiLogin } from "@mdi/js";
 import { useRoute } from "vue-router";
 import { ref } from "vue";
-import { useAuth } from "@/stores";
+import { useAuth } from "@/stores/auth";
 import router from "@/router";
 
 const formData = ref({ username: "", password: "", valid: false });

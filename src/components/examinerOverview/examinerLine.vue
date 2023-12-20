@@ -142,7 +142,7 @@ import {
 import type { DeepPick } from "@/utils/DeepPick";
 import { useToasts } from "@/stores/toasts";
 import { useDialog } from "@/stores/dialog";
-import { useAuth } from "@/stores";
+import { useAuth } from "@/stores/auth";
 
 const emit = defineEmits(["update:examinerData", "delete:examiner"]);
 const props = defineProps({

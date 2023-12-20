@@ -1,4 +1,4 @@
-import { useAuth } from "../stores";
+import { useAuth } from "@/stores/auth";
 
 export const useViewDocument = async (document: string) => {
   const token = (await useAuth().user()).token;
