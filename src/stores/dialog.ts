@@ -23,7 +23,6 @@ export const useDialog = defineStore({
   }),
   actions: {
     show(data: DialogProps) {
-      console.log("asdad", data);
       this.dialog = { ...data, open: true };
     },
   },

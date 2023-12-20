@@ -85,7 +85,6 @@ const cartEmpty: ComputedRef<boolean> = computed(() => {
 });
 
 const cartSize: ComputedRef<number> = computed(() => {
-  console.log($cart);
   return Object.keys($cart.cart.documents).length;
 });
 </script>

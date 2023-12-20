@@ -296,7 +296,6 @@ import { computed } from "vue";
 import type { Ref } from "vue";
 import { ref } from "vue";
 import { computedAsync } from "@vueuse/core";
-import { watch } from "vue";
 import { useAuth } from "@/stores/auth";
 
 const $cart = useCart();
@@ -304,7 +303,6 @@ const { hasPermission: $hasPermission } = useAuth();
 const addDepositValue = ref<DepositItemList>([]);
 
 const groupedDocuments = computed(() => {
-  console.log("cart", $cart.groupedDocumentsByExamType);
   return $cart.groupedDocumentsByExamType;
 });
 
@@ -314,7 +312,6 @@ const donation: Ref<number | undefined> = ref(undefined);
 
 const prices = computedAsync(async () => {
   const prices = await $cart.prices;
-  console.log("got prices", prices);
   if (prices) {
     return {
       total: prices.deposits + prices.exams,
@@ -325,7 +322,6 @@ const prices = computedAsync(async () => {
     return undefined;
   }
 });
-watch(prices, () => console.log("prices calculated", prices));
 
 const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;

@@ -53,7 +53,6 @@ function def(): CartInterior {
 export const useCart = defineStore({
   id: "cart",
   state: () => {
-    console.log("def", def());
     return {
       cart: useLocalStorage("cart", def()),
     };
@@ -192,6 +191,7 @@ export const useCart = defineStore({
   },
   getters: {
     prices: ({ cart: { deposits, documents, donation } }) => {
+      const $toast = useToasts();
       const result = fetchPrices({
         numDeposits: deposits.length,
         documentIds: Object.keys(documents),
@@ -210,7 +210,7 @@ export const useCart = defineStore({
         })
         .catch(
           ({ result }: { result: string | GeneralError | ApolloError }) => {
-            console.log(result);
+            $toast.error(result.toString())
             return undefined;
           },
         );

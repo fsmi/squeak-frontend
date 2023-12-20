@@ -86,13 +86,11 @@ const executeLogin = () => {
       password: formData.value.password,
     })
     .then(() => {
-      console.log("success", next);
       if (next) {
         router.push({ path: next });
       } else {
         router.push("/");
       }
-    })
-    .catch((a) => console.log(a));
+    });
 };
 </script>

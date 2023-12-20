@@ -44,7 +44,6 @@ export const useAuth = defineStore({
     },
     async fetchCurrentActor() {
       const { user, permissions } = await fetchCurrentActor();
-      console.log(user, permissions);
       this.data.actor = user ?? undefined;
       this.data.permissions = permissions;
     },
@@ -68,7 +67,6 @@ export const useAuth = defineStore({
       };
     },
     hasPermission(permission: Permission) {
-      console.log(permission);
       return this.permissions?.includes(permission) ?? false;
     },
   },
