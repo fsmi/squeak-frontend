@@ -210,7 +210,7 @@ export const useCart = defineStore({
         })
         .catch(
           ({ result }: { result: string | GeneralError | ApolloError }) => {
-            $toast.error(result.toString())
+            $toast.error(result.toString());
             return undefined;
           },
         );
