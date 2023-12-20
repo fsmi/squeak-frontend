@@ -7,12 +7,13 @@
     :desc="desc"
     :rules="rules"
     :validate-on="validateOn"
-    @update:metadata="() => {
+    @update:metadata="
+      () => {
         if (!!filtering) {
           filtering.filter.setFilter(filtering.type, metadata.key, {
             operation: filtering.operation,
             metadata: metadata,
-          })
+          });
         }
       }
     "
@@ -24,19 +25,21 @@ import { MetadataFilter } from "#imports";
 import { DocumentType } from "~/model/generated/graphql";
 import type { CommonMetadataDiplay } from "~/utils/MetadataForm";
 
-const props = defineProps<{
-  value?: string;
-  filtering?: {
-    filter: MetadataFilter;
-    operation: FilterOperation;
-    type: DocumentType;
-  }
-} & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">>();
+const props = defineProps<
+  {
+    value?: string;
+    filtering?: {
+      filter: MetadataFilter;
+      operation: FilterOperation;
+      type: DocumentType;
+    };
+  } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
+>();
 
 const metadata: WithValue<MetadataString> & MetadataInfo = {
   type: "String",
   key: "hints_behavior",
   value: props.value ?? "",
-  supportsComparison: false
+  supportsComparison: false,
 };
 </script>
