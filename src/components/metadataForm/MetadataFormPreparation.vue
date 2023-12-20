@@ -1,5 +1,5 @@
 <template>
-  <MetadataString
+  <MetadataStringVue
     :metadata="metadata"
     :label="metadata.key"
     :tooltip="tooltip"
@@ -21,9 +21,16 @@
 </template>
 
 <script lang="ts" setup>
-import { MetadataFilter } from "#imports";
-import { DocumentType } from "~/model/generated/graphql";
-import type { CommonMetadataDiplay } from "~/utils/MetadataForm";
+import { DocumentType } from "@/model/generated/graphql";
+import type { MetadataFilter } from "@/utils/MetadataFilter";
+import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
+import type {
+  FilterOperation,
+  MetadataInfo,
+  MetadataString,
+  WithValue,
+} from "@/utils/MetadataOperation";
+import MetadataStringVue from "../metadata/MetadataString.vue";
 
 const props = defineProps<
   {
@@ -38,7 +45,7 @@ const props = defineProps<
 
 const metadata: WithValue<MetadataString> & MetadataInfo = {
   type: "String",
-  key: "recommendation_examiner",
+  key: "preparation",
   value: props.value ?? "",
   supportsComparison: false,
 };

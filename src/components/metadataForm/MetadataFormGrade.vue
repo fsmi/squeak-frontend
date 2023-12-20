@@ -1,6 +1,7 @@
 <template>
-  <MetadataNumber
+  <MetadataNumberVue
     :metadata="metadata"
+    :items="grades"
     :label="metadata.key"
     :tooltip="tooltip"
     :title="title"
@@ -21,9 +22,17 @@
 </template>
 
 <script lang="ts" setup>
-import { MetadataFilter, type MetadataNumber } from "#imports";
-import { DocumentType } from "~/model/generated/graphql";
-import type { CommonMetadataDiplay } from "~/utils/MetadataForm";
+import { DocumentType } from "@/model/generated/graphql";
+import { grades } from "@/utils/Grades";
+import type { MetadataFilter } from "@/utils/MetadataFilter";
+import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
+import type {
+  FilterOperation,
+  MetadataInfo,
+  MetadataNumber,
+  WithValue,
+} from "@/utils/MetadataOperation";
+import MetadataNumberVue from "../metadata/MetadataNumber.vue";
 
 const props = defineProps<
   {
@@ -33,12 +42,13 @@ const props = defineProps<
       operation: FilterOperation;
       type: DocumentType;
     };
-  } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
+    rules: ((value: number) => boolean)[];
+  } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items" | "rules">
 >();
 
 const metadata: WithValue<MetadataNumber> & MetadataInfo = {
-  type: "Int",
-  key: "duration_minutes",
+  type: "Float",
+  key: "grade",
   value: props.value ?? 0,
   supportsComparison: false,
 };

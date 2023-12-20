@@ -1,5 +1,5 @@
 <template>
-  <MetadataBoolean
+  <MetadataBooleanVue
     :metadata="metadata"
     :label="metadata.key"
     :tooltip="tooltip"
@@ -21,9 +21,16 @@
 </template>
 
 <script lang="ts" setup>
-import { MetadataFilter, type MetadataBool } from "#imports";
-import { DocumentType } from "~/model/generated/graphql";
-import type { CommonMetadataDiplay } from "~/utils/MetadataForm";
+import type { MetadataFilter } from "@/utils/MetadataFilter";
+import type {
+  FilterOperation,
+  MetadataBool,
+  MetadataInfo,
+  WithValue,
+} from "@/utils/MetadataOperation";
+import { DocumentType } from "@/model/generated/graphql";
+import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
+import MetadataBooleanVue from "../metadata/MetadataBoolean.vue";
 
 const props = defineProps<
   {
@@ -39,7 +46,7 @@ const props = defineProps<
 
 const metadata: WithValue<MetadataBool> & MetadataInfo = {
   type: "Boolean",
-  key: "recommendation",
+  key: "passed",
   value: props.value ?? false,
   supportsComparison: false,
 };
