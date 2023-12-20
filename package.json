@@ -72,7 +72,6 @@
     },
     "extends": [
       "plugin:@typescript-eslint/recommended",
-      "plugin:nuxt/recommended",
       "plugin:vue/vue3-recommended",
       "prettier"
     ],
@@ -83,7 +82,7 @@
       "sourceType": "module"
     },
     "ignorePatterns": [
-      "gql",
+      "generated",
       "node_modules"
     ],
     "plugins": [

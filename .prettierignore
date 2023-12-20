@@ -11,4 +11,5 @@
 node_modules
 dist
 schema
-model/generated
+src/model/generated
+typed-router.d.ts

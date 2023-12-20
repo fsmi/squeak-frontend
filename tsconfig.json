@@ -20,7 +20,7 @@
     "strict": true,
     "noImplicitThis": true,
     "esModuleInterop": true,
-    "types": ["vite/client"],
+    "types": ["vite/client", "vitest/globals"],
     "verbatimModuleSyntax": true,
     "allowJs": true,
     "resolveJsonModule": true,

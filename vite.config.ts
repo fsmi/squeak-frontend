@@ -2,8 +2,8 @@ import { fileURLToPath, URL } from "node:url";
 
 import vue from "@vitejs/plugin-vue";
 import VueRouter from "unplugin-vue-router/vite";
-import { defineConfig } from "vitest/config";
 import vuetify from "vite-plugin-vuetify";
+import { defineConfig } from "vitest/config";
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -24,6 +24,6 @@ export default defineConfig({
     target: "es2022",
   },
   test: {
-    globals: true
-  }
+    globals: true,
+  },
 });

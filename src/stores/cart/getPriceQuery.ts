@@ -66,45 +66,15 @@ export const fetchPrices: (
         result: `${result.data.price.errorCode}: ${result.data.price.msg}`,
       });
     }
+    const { deposits, donation, exams, total } = result.data.price;
     return Promise.resolve({
       state: "Success",
-      result: [result.data.price].map(({ __typename, ...rest }) => rest)[0],
+      result: {
+        deposits,
+        donation,
+        exams,
+        total,
+      },
     });
   });
 };
-// export const priceModule = () => {
-
-//   const refetchPrices = (
-//     numDeposits: number,
-//     documentIds: GetPriceQueryVariables["documentIds"],
-//     donation: number,
-//   ) =>
-//     getPriceQuery
-//       .refetch({
-//         numDeposits,
-//         documentIds,
-//         donation,
-//       })
-//       ?.then((result) =>
-//         useCatchError(result, (data) => {
-//           if (data.price.__typename === "Prices") return;
-//           // useNuxtApp().$toast.error(
-//           //   `${data.price.errorCode}: ${data.price.msg}`,
-//           // );
-//         }),
-//       );
-
-//   /**
-//    * Returns the prices, which were calculated by the server.
-//    * Returns undefined, when the calculation is pending.
-//    * Returns null if the prices couldn't be fetched.
-//    */
-//   const prices = computed<Omit<Prices, "__typename"> | null | undefined>(() =>
-//     getPriceQuery.loading.value
-//       ? undefined
-//       : getPriceQuery.result.value?.price.__typename === "Prices"
-//         ? getPriceQuery.result.value.price
-//         : null,
-//   );
-//   return { prices, refetchPrices };
-// };

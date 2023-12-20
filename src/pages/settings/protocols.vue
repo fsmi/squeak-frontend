@@ -88,11 +88,7 @@ import { computed, onMounted, watch, type Ref, type ComputedRef } from "vue";
 import ExpandableUploadBody from "@/components/protocolsAdministration/ExpandableUploadBody.vue";
 import ProtocolDetail from "@/components/protocolsAdministration/UploadDetail.vue";
 import { graphql } from "@/model/generated/gql";
-import {
-  Permission,
-  UploadState,
-  type UploadFilter,
-} from "@/model/generated/graphql";
+import { UploadState, type UploadFilter } from "@/model/generated/graphql";
 import {
   SearchOptionType,
   getColorForTag,

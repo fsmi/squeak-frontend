@@ -14,7 +14,7 @@ import {
 import type { VariablesParameter } from "@vue/apollo-composable/dist/useQuery";
 
 export const useMutation: <
-  TResult = any,
+  TResult,
   TVariables extends OperationVariables = OperationVariables,
 >(
   document: TypedDocumentNode<TResult, TVariables>,
@@ -24,7 +24,7 @@ export const useMutation: <
 };
 
 export const useQuery: <
-  TResult = any,
+  TResult,
   TVariables extends OperationVariables = OperationVariables,
 >(
   document: TypedDocumentNode<TResult, TVariables>,
@@ -33,7 +33,7 @@ export const useQuery: <
 };
 
 export const useQueryV: <
-  TResult = any,
+  TResult,
   TVariables extends OperationVariables = OperationVariables,
 >(
   document: TypedDocumentNode<TResult, TVariables>,
