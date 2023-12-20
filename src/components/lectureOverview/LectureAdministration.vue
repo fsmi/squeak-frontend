@@ -29,9 +29,6 @@
     <template #items="{ items }">
       <tr v-if="isAdding">
         <td>
-          <v-btn :icon="mdiContentSave" variant="text" @click="addLecture" />
-        </td>
-        <td>
           <v-switch
             v-model="newLectureData.validated"
             hide-details
@@ -64,6 +61,9 @@
           />
         </td>
         <td />
+        <td>
+          <v-btn :icon="mdiContentSave" variant="text" @click="addLecture" />
+        </td>
       </tr>
       <LectureLine
         v-for="lecture in items"
