@@ -171,7 +171,12 @@
     "exam_kind": {
       "description": "Nenne die Umstände deiner Prüfung, also z.B.: Bachelorprüfung, Masterprüfung, Staatsexamensprüfung.",
       "label": "Prüfungsart",
-      "question": "War deine Prüfung eine Bachelorprüfung/Masterprüfung/Staatsexamenprüfung/Sonstige Prüfung?"
+      "question": "War deine Prüfung eine Bachelorprüfung/Masterprüfung/Staatsexamenprüfung/Sonstige Prüfung?",
+      "values": {
+        "bachelor": "Bachelorprüfung",
+        "master": "Masterprüfung",
+        "state": "Staatsexamen"
+      }
     },
     "examination_style": {
       "description": "Beschreibe möglichst genau die Art, wie die prüfenden Person die Prüfung abgehalten hat.",
