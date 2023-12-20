@@ -1,4 +1,4 @@
-import { useI18n } from "vue-i18n";
+import { $t } from "@/i18n";
 
 export type LanguageData = {
   icon: string;
@@ -24,7 +24,6 @@ export const Language: { [code: string]: LanguageData } = {
  * @returns Date.toLocaleDateString()-formatted date
  */
 export const toCustomLocaleDateString = (date: Date) => {
-  const $t = useI18n().t;
 
   return date.toLocaleDateString($t("bcp47"), {
     day: "2-digit",
@@ -42,8 +41,6 @@ export const toCustomLocaleDateString = (date: Date) => {
  * @returns Date.toLocaleDateString()-formatted date
  */
 export const toCustomLocaleDateTimeString = (date: Date) => {
-  const $t = useI18n().t;
-
   return date.toLocaleDateString($t("bcp47"), {
     minute: "2-digit",
     hour: "2-digit",

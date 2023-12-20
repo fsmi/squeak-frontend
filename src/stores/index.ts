@@ -22,11 +22,14 @@ export const useAuth = defineStore({
     actions: {
         async login (data: MutationLoginArgs) {
             return await login(data).then(({state, result}) => {
-                console.log("login state", state, result)
                 if (state === 'Success') {
                     this.actor = result.user
                     this.token = result.token
                     this.permissions = result.permissions
+
+                    const $toast = useToasts();
+                    $toast.success($t("page.loginFlow.loginSuccessfulMessage"));
+
                 }
             })
         },
@@ -38,10 +41,11 @@ export const useAuth = defineStore({
         },
         async logout () {
             this.token = undefined;
+            this.actor = undefined;
+            this.permissions = [];
             await this.fetchCurrentActor();
             router.push("/");
             const $toast = useToasts();
-            const $t = useI18n().t;
             $toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
         },
         async user() {
@@ -58,16 +62,16 @@ export const useAuth = defineStore({
             console.log(permission)
             return this.permissions?.includes(permission) ?? false
         }
-    }
+    },
 
 })
 
 import type { Printer } from "@/model/generated/graphql";
 import { useToasts } from ".";
-import { useI18n } from "vue-i18n";
 import { useCart } from ".";
 import { usePreferences } from ".";
 import { useTransactions } from "@/stores/transactions";
+import { $t } from "@/i18n";
 
 export const useAccounting = defineStore({
     id: 'accounting',

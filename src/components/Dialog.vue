@@ -1,47 +1,47 @@
 <template>
     <v-dialog
-      v-model="dialog.open"
+      v-model="data.open"
       width="auto"
       @update:model-value="
         (event) => {
-          if (!event && !!dialog.abortCallback) {
-            dialog.abortCallback();
+          if (!event && !!data.abortCallback) {
+            data.abortCallback();
           }
         }
       "
     >
-      <v-card v-if="dialog.open">
-        <v-card-title v-if="dialog.title">
-          {{ dialog.title }}
+      <v-card v-if="data.open">
+        <v-card-title v-if="data.title">
+          {{ data.title }}
         </v-card-title>
-        <v-card-subtitle v-if="dialog.subtitle">
-          {{ dialog.subtitle }}
+        <v-card-subtitle v-if="data.subtitle">
+          {{ data.subtitle }}
         </v-card-subtitle>
-        <v-card-text>{{ dialog.message }}</v-card-text>
+        <v-card-text>{{ data.message }}</v-card-text>
         <v-card-actions>
           <v-btn
             variant="elevated"
             color="primary"
             @click="
-              dialog.callbackFn();
-              dialog = { open: false };
+              data.callbackFn();
+              data = { open: false };
             "
           >
-            {{ dialog.confirmLabel }}
+            {{ data.confirmLabel }}
           </v-btn>
           <v-btn
-            v-if="dialog.abortLabel"
+            v-if="data.abortLabel"
             color="primary"
             @click="
               () => {
-                if (!!dialog.abortCallback) {
-                  dialog.abortCallback();
+                if (!!data.abortCallback) {
+                  data.abortCallback();
                 }
-                dialog = { open: false };
+                data = { open: false };
               }
             "
           >
-            {{ dialog.abortLabel }}
+            {{ data.abortLabel }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -50,5 +50,7 @@
 
 <script setup lang="ts">
 import { useDialog } from "@/stores";
-const { dialog } = useDialog();
+import { ref } from "vue";
+const data = ref(useDialog().dialog);
+useDialog().$subscribe(() => data.value = useDialog().dialog);
 </script>

@@ -166,14 +166,16 @@ import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import LectureLine from "@/components/lectureOverview/lectureLine.vue";
 import { graphql } from "@/model/generated";
-import { Permission, type Lecture } from "@/model/generated/graphql";
+import { Permission, type Lecture, type Faculty } from "@/model/generated/graphql";
 import { useToasts } from "@/stores";
 import { useCatchError } from "@/utils/ResultWrapper";
 import Table from "../table/Table.vue";
 
 const $toast = useToasts();
 const lectureFilter = ref<string>("");
-const { result } = useQuery(
+const lectures = ref<Omit<Lecture, 'availableRewards'>[]>([]);
+const faculties = ref<Faculty[]>([]);
+useQuery(
   graphql(`
     query lectures {
       lectures(validated: null) {
@@ -182,6 +184,7 @@ const { result } = useQuery(
         aliases
         comment
         faculty {
+          displayName
           id
         }
         validated
@@ -196,7 +199,10 @@ const { result } = useQuery(
   {
     prefetch: false,
   },
-);
+).onResult((result) => {
+  lectures.value = [...result.data?.lectures || []];
+  faculties.value = [...result.data?.faculties || []];
+})
 
 const addLecture = () => {
   if (!newLectureData.value.data.facultyId) {
@@ -221,6 +227,7 @@ const { mutate, onDone } = useMutation(
           aliases
           comment
           faculty {
+            displayName
             id
           }
           validated
@@ -263,8 +270,6 @@ const newLectureData = ref<{
   };
   validated: boolean;
 }>(JSON.parse(JSON.stringify(defaultLectureDate)));
-const lectures = computed(() => result.value?.lectures ?? []);
-const faculties = computed(() => result.value?.faculties ?? []);
 const filteredLectures = computed(
   () =>
     lectures.value.filter((le) =>
@@ -281,8 +286,8 @@ const updateLecture = (lecture: Lecture) => {
     lecture;
 };
 const deleteLecture = (lectureId: string) => {
-  if (!result.value) return;
-  result.value.lectures = lectures.value.filter(
+  if (!lectures.value) return;
+  lectures.value = lectures.value.filter(
     (lecture) => lecture.id != lectureId,
   );
   lectures.value.map((lecture) => lecture.id).indexOf(lectureId);

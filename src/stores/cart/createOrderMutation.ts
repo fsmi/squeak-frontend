@@ -1,8 +1,10 @@
-import { useMutation } from "@vue/apollo-composable";
 import { toastError } from "@/utils/ResultWrapper";
 import { graphql } from "@/model/generated";
 import type { CreateOrderMutationVariables } from "@/model/generated/graphql";
 import { moneyValueToString } from "@/utils/DataParsingService";
+import { useToasts } from "../toasts";
+import { $t } from "@/i18n";
+import { useMutation } from "@/utils/Apollo";
 export const createOrder = async (
   documentIds: CreateOrderMutationVariables["documentIds"],
   tag: string,
@@ -28,7 +30,7 @@ export const createOrder = async (
     `),
   );
 
-  // const { $toast, $i18n } = useNuxtApp();
+  const $toast = useToasts();
   
   const result = await createOrderMutation.mutate({
     documentIds,
@@ -38,14 +40,14 @@ export const createOrder = async (
   if (!data) return false;
 
   if (data.createOrder.__typename !== "Order") {
-    // $toast.error(`${data.createOrder.errorCode} - ${data.createOrder.msg}`);
+    $toast.error(`${data.createOrder.errorCode} - ${data.createOrder.msg}`);
     return false;
   }
-  // $toast.success(
-  //   $i18n.t("cart.createdOrderToastMessage", {
-  //     tag: data.createOrder.tag,
-  //     price: moneyValueToString(data.createOrder.price.total),
-  //   }),
-  // );
+  $toast.success(
+    $t("cart.createdOrderToastMessage", {
+      tag: data.createOrder.tag,
+      price: moneyValueToString(data.createOrder.price.total),
+    }),
+  );
   return true;
 };

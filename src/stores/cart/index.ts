@@ -14,6 +14,8 @@ import { groupDocuments } from "./groupDocuments";
 import { printCartWithTag } from "./printCartMutation";
 import { createOrder } from "./createOrderMutation";
 import { CART_DEFAULT } from "./validateCart";
+import { useToasts } from "../toasts";
+import { $t } from "@/i18n";
 
 type LectureId = Scalars["LectureId"]["output"];
 // One Deposit maps LectureIds to LectureNames.
@@ -160,27 +162,29 @@ export const useCart = defineStore({
     },
 
     async printCart(tag: string) {
-      const price = await this.prices
+      const price = await this.prices;
+      const $toast = useToasts();
       if (price === undefined) {
-              // useNuxtApp().$toast.error(
-      //   useNuxtApp().$i18n.t("cart.printingErrorNoPricesToastMessage"),
-      // );
+        $toast.error(
+          $t("cart.printingErrorNoPricesToastMessage"),
+        );
         return false;
       }
       return await printCartWithTag(
         tag,
         this.cart.deposits.map((dep) => Object.keys(dep)),
         this.cart.donation,
-        Object.keys(super.get().documents),
+        Object.keys(this.cart.documents),
         price.total,
       )
     },
 
     async saveCart(tag: string) {
+      const $toast = useToasts();
       if (tag === "") {
-              // useNuxtApp().$toast.error(
-      //   useNuxtApp().$i18n.t("cart.noEmptyTagToastMessage"),
-      // );
+        $toast.error(
+          $t("cart.noEmptyTagToastMessage"),
+        );
         return false;
       }
       return createOrder(Object.keys(this.cart.documents), tag);

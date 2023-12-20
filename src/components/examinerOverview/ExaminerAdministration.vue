@@ -178,7 +178,8 @@ import Table from "../table/Table.vue";
 
 const $toast = useToasts();
 const examinerFilter = ref<string>("");
-const { result } = useQuery(
+const examiners = ref<Examiner[]>([]);
+useQuery(
   graphql(`
     query examiners {
       examiners(validated: null) {
@@ -191,7 +192,7 @@ const { result } = useQuery(
       }
     }
   `),
-);
+).onResult((result) => examiners.value = [...result.data?.examiners || []]);
 
 const { mutate: addExaminer, onDone } = useMutation(
   graphql(`
@@ -244,7 +245,6 @@ const newExaminerData = ref<{
   };
   validated: boolean;
 }>(JSON.parse(JSON.stringify(defaultExaminerDate)));
-const examiners = computed(() => result.value?.examiners || []);
 const filteredExaminers = computed(
   () =>
     examiners.value.filter((ex) =>
@@ -257,8 +257,8 @@ const updateExaminer = (examiner: Examiner) => {
   ] = examiner;
 };
 const deleteExaminer = (examinerId: string) => {
-  if (!result.value) return;
-  result.value.examiners = examiners.value.filter(
+  if (!examiners.value) return;
+  examiners.value = examiners.value.filter(
     (examiner) => examiner.id != examinerId,
   );
   examiners.value.map((examiner) => examiner.id).indexOf(examinerId);

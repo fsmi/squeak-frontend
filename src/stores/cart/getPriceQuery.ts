@@ -1,12 +1,10 @@
-import { provideApolloClient, useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
 import type { GeneralError, GetPriceQueryVariables, Prices } from "@/model/generated/graphql";
-import { apolloClient } from "@/apollo";
+import { useQueryV } from "@/utils/Apollo";
 import type { Result } from "@/utils/Result";
 import type { ApolloError } from "@apollo/client";
 
-const getPriceQuery = provideApolloClient(apolloClient)(() => 
-useQuery(
+const getPriceQuery = useQueryV(
   graphql(`
     query getPrice(
       $numDeposits: Int!
@@ -42,7 +40,7 @@ useQuery(
     documentIds: [],
     donation: 0,
   },
-))
+)
 
 export const fetchPrices: (bill: GetPriceQueryVariables) => Promise<Result<Omit<Prices, "__typename">, string | GeneralError | ApolloError>> | undefined = (bill: GetPriceQueryVariables) => {
   return getPriceQuery.refetch(bill)?.then((result) => {

@@ -63,11 +63,11 @@ const vuetify = createVuetify({
 import { createPinia } from 'pinia'
 
 // Apollo
-import { DefaultApolloClient, provideApolloClient } from '@vue/apollo-composable'
+import { DefaultApolloClient } from '@vue/apollo-composable'
 import { apolloClient, apolloProvider } from './apollo'
 
 // i18n
-import i18n from "../i18n.config"
+import { $i18n } from "@/i18n";
 
 import { useAuth } from './stores'
 
@@ -84,6 +84,6 @@ app.use(router)
 app.use(vuetify)
 app.use(apolloProvider)
 app.use(createPinia())
-app.use(i18n)
+app.use($i18n)
 
 app.mount('#app')

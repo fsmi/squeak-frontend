@@ -1,6 +1,6 @@
 import { mdiAlert, mdiAlertCircle, mdiCheck, mdiInformation } from "@mdi/js";
 import { defineStore } from "pinia";
-import { useI18n } from "vue-i18n";
+import { $t } from "@/i18n";
 
 type vuetifyColors = 
   | "error"
@@ -23,10 +23,9 @@ export const useToasts = defineStore({
     state: () => ({ toasts: [] as ToastVars[]}),
     actions: {
         show(data: ToastProps) {
-            const { t } = useI18n();
             const visibleTime = data.timer || 3000;
             this.toasts.push({
-                message: data.message || t("page.toast.defaultMessage"),
+                message: data.message || $t("page.toast.defaultMessage"),
                 color: data.color || "error",
                 deleteAt: visibleTime + Date.now(),
                 icon: data.icon || "mdi-check"

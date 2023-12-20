@@ -1,10 +1,10 @@
-import { useMutation } from "@vue/apollo-composable";
 import { toastError } from "@/utils/ResultWrapper";
 import { graphql } from "@/model/generated";
 import type { PrintDocumentsMutationVariables } from "@/model/generated/graphql";
+import { useAccounting, useToasts, useTransactions } from "..";
+import { useMutation } from "@/utils/Apollo";
+import { $t } from "@/i18n";
 import { moneyValueToString } from "@/utils/DataParsingService";
-import { useCart } from ".";
-import { useAccounting } from "..";
 
 export const printCartWithTag = async (
   tag: string,
@@ -68,10 +68,11 @@ export const printCartWithTag = async (
     `),
   );
 
+  const $toast = useToasts();
   const {accountingPosition: accountingPositionId, printer: printerId} = useAccounting();
 
   if (accountingPositionId === undefined || printerId === undefined) {
-    // $toast.error($i18n.t("accounting.noAccountingPositionSelectedMessage"));
+    $toast.error($t("accounting.noAccountingPositionSelectedMessage"));
     return false;
   }
   const result = await printCartMutation.mutate({
@@ -87,22 +88,24 @@ export const printCartWithTag = async (
   const data = toastError(result);
   if (!data) return false;
   if (data.printDocuments.__typename !== "TransactionList") {
-    // $toast.error(
-    //   `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
-    // );
+    $toast.error(
+      `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
+    );
     return false;
   }
 
-  // $transactions.addTransactionBatch(data.printDocuments.transactions);
-  // $toast.success(
-  //   $i18n.t("cart.printedOrderToastMessage", {
-  //     tag,
-  //     price: moneyValueToString(
-  //       data.printDocuments.transactions.reduce<number>((sum, current) => {
-  //         return sum + current.value;
-  //       }, 0),
-  //     ),
-  //   }),
-  // );
+  const $transactions = useTransactions()
+
+  $transactions.add(...data.printDocuments.transactions);
+  $toast.success(
+    $t("cart.printedOrderToastMessage", {
+      tag,
+      price: moneyValueToString(
+        data.printDocuments.transactions.reduce<number>((sum, current) => {
+          return sum + current.value;
+        }, 0),
+      ),
+    }),
+  );
   return true;
 };

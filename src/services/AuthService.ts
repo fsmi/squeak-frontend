@@ -1,12 +1,14 @@
 import { graphql } from "@/model/generated";
-import type { Credentials, GeneralError, LoginMutation, MutationLoginArgs } from "@/model/generated/graphql";
+import type { Credentials, GeneralError, MutationLoginArgs } from "@/model/generated/graphql";
 import type { Result } from "@/utils/Result";
-import { provideApolloClient, useApolloClient, useMutation } from "@vue/apollo-composable";
 import type { DeepPick } from "@/utils/DeepPick";
-import { useI18n } from "vue-i18n";
 import { apolloClient } from "@/apollo";
+import { $t } from "@/i18n";
+import { useToasts } from "@/stores";
+import { useMutation } from "@/utils/Apollo";
+import { provideApolloClient, useApolloClient } from "@vue/apollo-composable";
 
-const loginMutation = provideApolloClient(apolloClient)(() => 
+const loginMutation = 
 useMutation(
   graphql(`
     mutation login($username: String!, $password: String!) {
@@ -27,7 +29,7 @@ useMutation(
       }
     }
   `),
-));
+);
 
 const currentActorQuery = graphql(`
   query getCurrentActor {
@@ -55,9 +57,9 @@ export type LoginInformation = DeepPick<Credentials, 'permissions' | 'token' | '
 export const login: (data: MutationLoginArgs) => Promise<Result<LoginInformation, GeneralError | string>>
 = (data: MutationLoginArgs) => {
   return loginMutation.mutate(data).then((result) => {
+    const $toast = useToasts();
     if (!result || !result.data) {
-      // $toast.error($t("page.loginFlow.serverUnreachableMessage"));
-      const { t: $t } = useI18n();
+      $toast.error($t("page.loginFlow.serverUnreachableMessage"));
       return Promise.reject({
         state: 'Error',
         result: $t("page.loginFlow.serverUnreachableMessage")
@@ -76,13 +78,8 @@ export const login: (data: MutationLoginArgs) => Promise<Result<LoginInformation
           }
         }
       })
-      // Promise.resolve(data)
-      // const token = data.token;
-      // useApolloClient.client.onLogin(token);
-      // actor.value = { user: data.user, permissions: data.permissions };
-      // $toast.success($t("page.loginFlow.loginSuccessfulMessage"));
     } else {
-      // $toast.error(data.errorCode + " - " + data.msg);
+      $toast.error(data.errorCode + " - " + data.msg);
       return Promise.reject({
         state: 'Error',
         result: data.errorCode + " - " + data.msg
@@ -90,63 +87,3 @@ export const login: (data: MutationLoginArgs) => Promise<Result<LoginInformation
     }
   })
 };
-
-// export default defineNuxtPlugin((nuxtApp) => {
-//     // $t is not available in this context, so we have to access it through $i18n.
-//     // https://stackoverflow.com/a/57749219
-//     // https://nuxt.com/docs/guide/directory-structure/plugins#typing-plugins
-//     const $t = useNuxtApp().$i18n.t;
-  
-//     const actor = useCookie<Omit<Actor, "__typename">>("userData", {
-//       maxAge: secondsInADay * useRuntimeConfig().public.daysAuthCookieValid,
-//     });
-  
-//     const hasPermission = (permission: Permission) =>
-//       actor.value?.permissions?.includes(permission);
-  
-
-//     const localePath = useLocalePath();
-//     const logout = async () => {
-//       const { $toast, $transactions } = useNuxtApp();
-//       $transactions.clearTransactions();
-//       await useApollo().onLogout();
-//       actor.value = await fetchDefaultActor();
-//       $toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
-//       navigateTo(localePath("/"));
-//     };
-  
-    const fetchDefaultActor = async () =>
-      (
-        await useApolloClient()
-          .resolveClient()
-          .query({
-            query: graphql(`
-              query getCurrentActor {
-                __typename
-                me {
-                  user {
-                    displayName
-                    username
-                  }
-                  permissions
-                }
-              }
-            `),
-          })
-      ).data.me;
-  
-//     nuxtApp.hook("app:beforeMount", async () => {
-//       if (actor.value !== undefined) {
-//         return;
-//       }
-//       actor.value = await fetchDefaultActor();
-//     });
-  
-//     return {
-//       provide: {
-//         auth: { handleLogin, logout, actor, hasPermission },
-//         hasPermission,
-//       },
-//     };
-//   });
-  

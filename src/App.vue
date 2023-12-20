@@ -1,11 +1,3 @@
-<script setup lang="ts">
-import { RouterView } from 'vue-router'
-import Navbar from '@/components/Navbar.vue';
-import Dialog from '@/components/Dialog.vue';
-import Toast from '@/components/Toast.vue';
-import Footer from '@/components/Footer.vue';
-</script>
-
 <template>
   <v-app class="w-full" style="width: 100vw !important;">
     <Toast />
@@ -16,8 +8,18 @@ import Footer from '@/components/Footer.vue';
     </v-main>
     <Footer />
   </v-app>
-
 </template>
+<script setup lang="ts">
+import { RouterView } from 'vue-router'
+import Navbar from '@/components/Navbar.vue';
+import Dialog from '@/components/Dialog.vue';
+import Toast from '@/components/Toast.vue';
+import Footer from '@/components/Footer.vue';
+import { useTitle } from "@vueuse/core";
+
+// TODO: Translate
+useTitle('FSMI Klausurenverkauf')
+</script>
 
 <style>
 :root {

@@ -5,8 +5,8 @@ import {
   type InnerMetadata,
   type Metadata,
 } from "@/utils/MetadataOperation";
-import { useQuery } from "@vue/apollo-composable";
 import { computed, type ComputedRef, type Ref } from "vue";
+import { useQueryV } from "./Apollo";
 
 export type GroupedMetadata = { [key in Metadata["type"]]?: Metadata[] };
 
@@ -29,7 +29,7 @@ function fetchAndParseMetadata(documentType: DocumentType): {
   loading: Ref<boolean>;
   metadata: ComputedRef<Metadata[]>;
 } {
-  const { result, loading } = useQuery(metadataQuery, { documentType });
+  const { result, loading } = useQueryV(metadataQuery, { documentType });
   const metadata = computed<Metadata[]>(() => {
     const metadata = result.value?.config.documents.metadataDefinition ?? [];
     const data: Metadata[] = metadata
