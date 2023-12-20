@@ -103,7 +103,7 @@ import { graphql } from "@/model/generated";
 import { Rating, type DocumentFilter } from "@/model/generated/graphql";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { useI18n } from "vue-i18n";
-import { useCart } from "@/stores";
+import { useCart } from "@/stores/cart";
 import { useViewDocument } from "@/utils/ViewDocument";
 
 const { t: $t } = useI18n();

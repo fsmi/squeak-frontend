@@ -172,7 +172,7 @@ import { computed, ref } from "vue";
 import ExaminerLine from "@/components/examinerOverview/examinerLine.vue";
 import { graphql } from "@/model/generated";
 import { Permission, type Examiner } from "@/model/generated/graphql";
-import { useToasts } from "@/stores";
+import { useToasts } from "@/stores/toasts";
 import { useCatchError } from "@/utils/ResultWrapper";
 import Table from "../table/Table.vue";
 

@@ -6,7 +6,7 @@ import type {
   GeneralError,
   MutationLoginArgs,
 } from "@/model/generated/graphql";
-import { useToasts } from "@/stores";
+import { useToasts } from "@/stores/toasts";
 import { useMutation } from "@/utils/Apollo";
 import type { DeepPick } from "@/utils/DeepPick";
 import type { Result } from "@/utils/Result";

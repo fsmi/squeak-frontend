@@ -1,4 +1,4 @@
-import { useToasts } from "@/stores";
+import { useToasts } from "@/stores/toasts";
 import type { FetchResult } from "@apollo/client";
 
 export const useCatchError = <T>(

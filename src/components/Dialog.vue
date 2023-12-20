@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { useDialog } from "@/stores";
+import { useDialog } from "@/stores/dialog";
 import { ref } from "vue";
 const data = ref(useDialog().dialog);
 useDialog().$subscribe(() => (data.value = useDialog().dialog));

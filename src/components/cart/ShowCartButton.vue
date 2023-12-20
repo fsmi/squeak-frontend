@@ -63,7 +63,7 @@
 
 <script setup lang="ts">
 import router from "@/router";
-import { useCart } from "@/stores";
+import { useCart } from "@/stores/cart";
 import {
   mdiBee,
   mdiCart,

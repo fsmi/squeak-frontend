@@ -9,12 +9,6 @@ import { fetchCurrentActor, login } from "@/services/AuthService";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 
-export { useCart } from "@/stores/cart";
-export { useDialog } from "@/stores/dialog";
-export { usePreferences } from "@/stores/preferences";
-export { useToasts } from "@/stores/toasts";
-export { useTransactions } from "@/stores/transactions";
-
 export const useAuth = defineStore({
   id: "auth",
   state: () => {
@@ -75,7 +69,9 @@ export const useAuth = defineStore({
 import { $t } from "@/i18n";
 import type { Printer } from "@/model/generated/graphql";
 import { useTransactions } from "@/stores/transactions";
-import { useCart, usePreferences, useToasts } from ".";
+import { useCart } from "./cart";
+import { usePreferences } from "./preferences";
+import { useToasts } from "./toasts";
 
 export const useAccounting = defineStore({
   id: "accounting",

@@ -142,7 +142,7 @@ import {
   type TagSearchOption,
 } from "@/services/tagService";
 import { DocumentTypeToLocalizationId } from "@/utils/DocumentType";
-import { useToasts } from "@/stores";
+import { useToasts } from "@/stores/toasts";
 import { RatingToLocalizationId } from "@/utils/Rating";
 
 const props = defineProps({

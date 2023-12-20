@@ -68,7 +68,7 @@ import {
 import { TransactionType } from "@/model/generated/graphql";
 import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
 import { moneyValueToString } from "@/utils/DataParsingService";
-import { useTransactions } from "@/stores";
+import { useTransactions } from "@/stores/transactions";
 
 const $transactions = useTransactions();
 

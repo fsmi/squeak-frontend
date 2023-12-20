@@ -115,7 +115,7 @@ import {
   moneyValueToString,
 } from "@/utils/DataParsingService";
 import { useStores } from "@/stores";
-import { useToasts } from "@/stores";
+import { useToasts } from "@/stores/toasts";
 import { useCatchError } from "@/utils/ResultWrapper";
 import { toCustomLocaleDateString } from "@/utils/Locale";
 import Accounting from "../accounting/Accounting.vue";

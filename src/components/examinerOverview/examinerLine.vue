@@ -140,7 +140,9 @@ import {
   type ExaminerUpdateInput,
 } from "@/model/generated/graphql";
 import type { DeepPick } from "@/utils/DeepPick";
-import { useAuth, useDialog, useToasts } from "@/stores";
+import { useToasts } from "@/stores/toasts";
+import { useDialog } from "@/stores/dialog";
+import { useAuth } from "@/stores";
 
 const emit = defineEmits(["update:examinerData", "delete:examiner"]);
 const props = defineProps({

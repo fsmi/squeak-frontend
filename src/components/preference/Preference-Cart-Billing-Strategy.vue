@@ -51,7 +51,7 @@ import BillingStrategy from "@/components/cart/BillingStrategy.vue";
 import BillingStrategyClassic from "@/components/cart/BillingStrategyClassic.vue";
 import BillingStrategyRegister from "@/components/cart/BillingStrategyRegister.vue";
 import BillingStrategyTotal from "@/components/cart/BillingStrategyTotal.vue";
-import { usePreferences } from "@/stores";
+import { usePreferences } from "@/stores/preferences";
 import type { PreferenceKeys } from "@/stores/preferences";
 import { toMoneyValue } from "@/utils/DataParsingService";
 import { ref } from "vue";

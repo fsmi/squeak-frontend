@@ -66,7 +66,7 @@ import type { FlattenedPreferences } from "@/stores/preferences";
 import DefaultPreference from "./DefaultPreference.vue";
 import type { Component } from "vue";
 import { defineAsyncComponent } from "vue";
-import { usePreferences } from "@/stores";
+import { usePreferences } from "@/stores/preferences";
 
 const $preferences = usePreferences();
 const { mobile } = useDisplay();

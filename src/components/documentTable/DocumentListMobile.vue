@@ -114,7 +114,7 @@ import { Rating, type DocumentFilter } from "@/model/generated/graphql";
 import type { PartialDocument } from "@/stores/cart";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { DocumentTypeToIcon } from "@/utils/DocumentType";
-import { useCart } from "@/stores";
+import { useCart } from "@/stores/cart";
 import { computed } from "vue";
 import { useViewDocument } from "@/utils/ViewDocument";
 

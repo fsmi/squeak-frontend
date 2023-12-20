@@ -4,7 +4,9 @@ import type { PrintDocumentsMutationVariables } from "@/model/generated/graphql"
 import { useMutation } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { toastError } from "@/utils/ResultWrapper";
-import { useAccounting, useToasts, useTransactions } from "..";
+import { useAccounting } from "..";
+import { useToasts } from "../toasts";
+import { useTransactions } from "../transactions";
 
 export const printCartWithTag = async (
   tag: string,

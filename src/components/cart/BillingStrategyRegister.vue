@@ -103,7 +103,7 @@
 </template>
 
 <script setup lang="ts">
-import { useCart } from "@/stores";
+import { useCart } from "@/stores/cart";
 import {
   moneyValueCeil,
   moneyValueToHumanReadableString,

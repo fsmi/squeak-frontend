@@ -56,10 +56,12 @@ import { graphql } from "@/model/generated";
 import { Permission, type Order } from "@/model/generated/graphql";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { useI18n } from "vue-i18n";
-import { useAuth, useCart, useDialog } from "@/stores";
 import { toCustomLocaleDateString } from "@/utils/Locale";
 import { useCatchError } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
+import { useDialog } from "@/stores/dialog";
+import { useCart } from "@/stores/cart";
+import { useAuth } from "@/stores";
 
 const $dialog = useDialog();
 const $cart = useCart();

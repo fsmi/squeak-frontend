@@ -59,7 +59,8 @@ import { moneyValueToString } from "@/utils/DataParsingService";
 import BillingStrategyClassic from "./BillingStrategyClassic.vue";
 import BillingStrategyRegister from "./BillingStrategyRegister.vue";
 import BillingStrategyTotal from "./BillingStrategyTotal.vue";
-import { useCart, usePreferences } from "@/stores";
+import { useCart } from "@/stores/cart";
+import { usePreferences } from "@/stores/preferences";
 
 const $cart = useCart();
 const $preferences = usePreferences();

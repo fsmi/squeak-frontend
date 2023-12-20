@@ -171,7 +171,7 @@ import {
   type Lecture,
   type Faculty,
 } from "@/model/generated/graphql";
-import { useToasts } from "@/stores";
+import { useToasts } from "@/stores/toasts";
 import { useCatchError } from "@/utils/ResultWrapper";
 import Table from "../table/Table.vue";
 

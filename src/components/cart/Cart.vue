@@ -279,7 +279,11 @@ import {
 import Accounting from "@/components/accounting/Accounting.vue";
 import { highDonationLimit } from "@/config/constants";
 import { DocumentType, Permission } from "@/model/generated/graphql";
-import type { DocumentGroup, PartialDocument } from "@/stores/cart";
+import {
+  useCart,
+  type DocumentGroup,
+  type PartialDocument,
+} from "@/stores/cart";
 import {
   getCombinedIds,
   getCombinedNameString,
@@ -289,11 +293,11 @@ import {
 import BillingStrategy from "./BillingStrategy.vue";
 import { DocumentTypeToLocalizationIdPlural } from "@/utils/DocumentType";
 import { computed } from "vue";
-import { useAuth, useCart } from "@/stores";
 import type { Ref } from "vue";
 import { ref } from "vue";
 import { computedAsync } from "@vueuse/core";
 import { watch } from "vue";
+import { useAuth } from "@/stores";
 
 const $cart = useCart();
 const { hasPermission: $hasPermission } = useAuth();
