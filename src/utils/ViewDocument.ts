@@ -18,4 +18,4 @@ export const useViewDocument = async (document: string) => {
   const blob = await response.blob();
   const uri = URL.createObjectURL(blob);
   window.open(uri, "_blank");
-}
+};

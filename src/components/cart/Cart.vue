@@ -101,7 +101,8 @@
             </v-list>
             <v-autocomplete
               v-if="
-                !isWrittenExam(group) && $hasPermission(Permission.PrintDocuments)
+                !isWrittenExam(group) &&
+                $hasPermission(Permission.PrintDocuments)
               "
               :label="$t('cart.depositCheckbox')"
               :model-value="
@@ -144,7 +145,8 @@
 
     <v-card
       v-if="
-        $cart.groupedDocuments.length !== 0 && $hasPermission(Permission.PrintDocuments)
+        $cart.groupedDocuments.length !== 0 &&
+        $hasPermission(Permission.PrintDocuments)
       "
       class="ma-2 rounded-lg"
       elevation="0"
@@ -278,23 +280,29 @@ import Accounting from "@/components/accounting/Accounting.vue";
 import { highDonationLimit } from "@/config/constants";
 import { DocumentType, Permission } from "@/model/generated/graphql";
 import type { DocumentGroup, PartialDocument } from "@/stores/cart";
-import { getCombinedIds, getCombinedNameString, moneyValueToString, uniq } from "@/utils/DataParsingService";
+import {
+  getCombinedIds,
+  getCombinedNameString,
+  moneyValueToString,
+  uniq,
+} from "@/utils/DataParsingService";
 import BillingStrategy from "./BillingStrategy.vue";
 import { DocumentTypeToLocalizationIdPlural } from "@/utils/DocumentType";
 import { computed } from "vue";
 import { useAuth, useCart } from "@/stores";
 import type { Ref } from "vue";
 import { ref } from "vue";
-import {computedAsync } from "@vueuse/core";
+import { computedAsync } from "@vueuse/core";
 import { watch } from "vue";
 
 const $cart = useCart();
 const { hasPermission: $hasPermission } = useAuth();
 const addDepositValue = ref<DepositItemList>([]);
 
-const groupedDocuments = computed(
-  () => {console.log("cart", $cart.groupedDocumentsByExamType); return $cart.groupedDocumentsByExamType},
-);
+const groupedDocuments = computed(() => {
+  console.log("cart", $cart.groupedDocumentsByExamType);
+  return $cart.groupedDocumentsByExamType;
+});
 
 type DepositItemList = { title: string; value: string }[];
 const tagString = ref<string>("");
@@ -302,18 +310,18 @@ const donation: Ref<number | undefined> = ref(undefined);
 
 const prices = computedAsync(async () => {
   const prices = await $cart.prices;
-  console.log("got prices", prices)
+  console.log("got prices", prices);
   if (prices) {
     return {
       total: prices.deposits + prices.exams,
       deposits: prices.deposits,
-      exams: prices.exams
+      exams: prices.exams,
     };
   } else {
     return undefined;
   }
 });
-watch(prices, () => console.log("prices calculated", prices))
+watch(prices, () => console.log("prices calculated", prices));
 
 const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;

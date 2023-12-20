@@ -166,14 +166,18 @@ import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import LectureLine from "@/components/lectureOverview/lectureLine.vue";
 import { graphql } from "@/model/generated";
-import { Permission, type Lecture, type Faculty } from "@/model/generated/graphql";
+import {
+  Permission,
+  type Lecture,
+  type Faculty,
+} from "@/model/generated/graphql";
 import { useToasts } from "@/stores";
 import { useCatchError } from "@/utils/ResultWrapper";
 import Table from "../table/Table.vue";
 
 const $toast = useToasts();
 const lectureFilter = ref<string>("");
-const lectures = ref<Omit<Lecture, 'availableRewards'>[]>([]);
+const lectures = ref<Omit<Lecture, "availableRewards">[]>([]);
 const faculties = ref<Faculty[]>([]);
 useQuery(
   graphql(`
@@ -200,9 +204,9 @@ useQuery(
     prefetch: false,
   },
 ).onResult((result) => {
-  lectures.value = [...result.data?.lectures || []];
-  faculties.value = [...result.data?.faculties || []];
-})
+  lectures.value = [...(result.data?.lectures || [])];
+  faculties.value = [...(result.data?.faculties || [])];
+});
 
 const addLecture = () => {
   if (!newLectureData.value.data.facultyId) {
@@ -287,9 +291,7 @@ const updateLecture = (lecture: Lecture) => {
 };
 const deleteLecture = (lectureId: string) => {
   if (!lectures.value) return;
-  lectures.value = lectures.value.filter(
-    (lecture) => lecture.id != lectureId,
-  );
+  lectures.value = lectures.value.filter((lecture) => lecture.id != lectureId);
   lectures.value.map((lecture) => lecture.id).indexOf(lectureId);
 };
 </script>

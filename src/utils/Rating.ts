@@ -1,5 +1,5 @@
-import { mdiMinusCircleOutline, mdiSeal, mdiThumbDown } from "@mdi/js";
 import { Rating } from "@/model/generated/graphql";
+import { mdiMinusCircleOutline, mdiSeal, mdiThumbDown } from "@mdi/js";
 
 export const RatingToIcon: { [key in Rating]: string } = {
   [Rating.NeedsImprovement]: mdiThumbDown,

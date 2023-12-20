@@ -1,6 +1,6 @@
 <template>
   <EmptyLayout>
-      <Preferences />
+    <Preferences />
   </EmptyLayout>
 </template>
 

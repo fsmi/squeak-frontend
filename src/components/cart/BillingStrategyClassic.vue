@@ -36,10 +36,13 @@
 </template>
 
 <script setup lang="ts">
-import { useCart } from '@/stores';
-import { moneyValueToHumanReadableString, toMoneyValue } from '@/utils/DataParsingService';
-import type { Ref } from 'vue';
-import { ref } from 'vue';
+import { useCart } from "@/stores";
+import {
+  moneyValueToHumanReadableString,
+  toMoneyValue,
+} from "@/utils/DataParsingService";
+import type { Ref } from "vue";
+import { ref } from "vue";
 
 defineProps({
   total: {

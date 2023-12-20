@@ -1,7 +1,10 @@
 import { DocumentType } from "@/model/generated/graphql";
 import type { PerDocument } from "./DocumentType";
-import { EqualFilterOperation, type FilterOperation } from "./MetadataOperation";
 import { grades } from "./Grades";
+import {
+  EqualFilterOperation,
+  type FilterOperation,
+} from "./MetadataOperation";
 
 export type ExplicitMetadataDisplay = {
   key: string;

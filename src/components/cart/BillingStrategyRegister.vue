@@ -1,9 +1,5 @@
 <template>
-  <v-container
-    v-if="useCart().prices && total"
-    class="my-0 py-0 ml-2"
-    fluid
-  >
+  <v-container v-if="useCart().prices && total" class="my-0 py-0 ml-2" fluid>
     <v-row justify="space-around" class="ma-0 pa-0">
       <v-col class="px-0 mx-0 align-self-center" cols="4">
         {{ $t("cart.billingStrategies.register.cashGivenLabel") }}
@@ -108,7 +104,12 @@
 
 <script setup lang="ts">
 import { useCart } from "@/stores";
-import { moneyValueCeil, moneyValueToHumanReadableString, moneyValueToString, toMoneyValue } from "@/utils/DataParsingService";
+import {
+  moneyValueCeil,
+  moneyValueToHumanReadableString,
+  moneyValueToString,
+  toMoneyValue,
+} from "@/utils/DataParsingService";
 import type { Ref } from "vue";
 import { watch } from "vue";
 import { ref } from "vue";

@@ -1,14 +1,14 @@
 <template>
-    <v-combobox
-      v-if="!loading"
-      :label="$t(`accounting.title`)"
-      variant="outlined"
-      :items="accountings"
-      :item-title="displayAccountingPrinterPosition"
-      :model-value="selectedAccountingPosition"
-      return-object
-      @update:model-value="savePosition"
-    />
+  <v-combobox
+    v-if="!loading"
+    :label="$t(`accounting.title`)"
+    variant="outlined"
+    :items="accountings"
+    :item-title="displayAccountingPrinterPosition"
+    :model-value="selectedAccountingPosition"
+    return-object
+    @update:model-value="savePosition"
+  />
 </template>
 
 <script setup lang="ts">
@@ -74,7 +74,7 @@ const selectedAccountingPosition = computed<
   );
 });
 const savePosition = (position: AccountingPrinterPosition) => {
-  $accounting.printer = position.printer.id,
-    $accounting.accountingPosition = position.accounting.id;
+  ($accounting.printer = position.printer.id),
+    ($accounting.accountingPosition = position.accounting.id);
 };
 </script>

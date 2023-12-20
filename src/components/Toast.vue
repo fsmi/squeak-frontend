@@ -19,8 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { useToasts } from '@/stores/toasts';
-
+import { useToasts } from "@/stores/toasts";
 
 const $toasts = useToasts();
 </script>

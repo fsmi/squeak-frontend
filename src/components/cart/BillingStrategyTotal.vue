@@ -73,7 +73,12 @@
 
 <script setup lang="ts">
 import { useCart } from "@/stores";
-import { moneyValueCeil, moneyValueToHumanReadableString, moneyValueToString, toMoneyValue } from "@/utils/DataParsingService";
+import {
+  moneyValueCeil,
+  moneyValueToHumanReadableString,
+  moneyValueToString,
+  toMoneyValue,
+} from "@/utils/DataParsingService";
 import type { Ref } from "vue";
 import { ref } from "vue";
 

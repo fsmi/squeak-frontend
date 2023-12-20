@@ -19,10 +19,7 @@
       <v-btn :to="'/orders'" :prepend-icon="mdiBookmarkOutline">
         {{ $t("navbar.preorderLink") }}
       </v-btn>
-      <v-btn
-        :to="'/deposits'"
-        :prepend-icon="mdiFileUploadOutline"
-      >
+      <v-btn :to="'/deposits'" :prepend-icon="mdiFileUploadOutline">
         {{ $t("navbar.protocolReturnLink") }}
       </v-btn>
       <v-btn>
@@ -177,7 +174,7 @@ import { useRouter } from "vue-router";
 import { useAuth } from "@/stores";
 
 const $auth = useAuth();
-const navigateTo = useRouter().push
+const navigateTo = useRouter().push;
 
 const drawer = ref(false);
 

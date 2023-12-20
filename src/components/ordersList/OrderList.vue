@@ -26,25 +26,23 @@
         {{ getCombinedNameString(order.lectures) }}
       </v-list-item-subtitle>
       <template #append>
-          <v-btn
-            :disabled="
-              $cart.hasDocument(...order.documents.map((doc) => doc.id))
-            "
-            :icon="mdiCartPlus"
-            variant="text"
-            @click="() => addOrderToCart(order.id)"
-          />
-          <v-btn
-            :icon="mdiCart"
-            variant="text"
-            @click="() => addOrderToCartOrReplace(order.id)"
-          />
-          <v-btn
-            v-if="$auth.hasPermission(Permission.DeleteOrders)"
-            :icon="mdiDelete"
-            variant="text"
-            @click="() => deleteConfirmOrder(order)"
-          />
+        <v-btn
+          :disabled="$cart.hasDocument(...order.documents.map((doc) => doc.id))"
+          :icon="mdiCartPlus"
+          variant="text"
+          @click="() => addOrderToCart(order.id)"
+        />
+        <v-btn
+          :icon="mdiCart"
+          variant="text"
+          @click="() => addOrderToCartOrReplace(order.id)"
+        />
+        <v-btn
+          v-if="$auth.hasPermission(Permission.DeleteOrders)"
+          :icon="mdiDelete"
+          variant="text"
+          @click="() => deleteConfirmOrder(order)"
+        />
       </template>
     </v-list-item>
   </v-list>

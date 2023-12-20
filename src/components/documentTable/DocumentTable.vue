@@ -52,20 +52,20 @@
         <td class="text-right">{{ item.numPages }}</td>
         <td>
           <div style="display: flex; gap: 0.25em">
-              <v-btn
-                v-if="!$cart.hasDocument(item.id)"
-                :icon="mdiCart"
-                variant="text"
-                rounded="pill"
-                @click="() => addToCart(item.id)"
-              />
-              <v-btn
-                v-else
-                :icon="mdiCartRemove"
-                variant="text"
-                rounded="pill"
-                @click="() => removeFromCart(item.id)"
-              />
+            <v-btn
+              v-if="!$cart.hasDocument(item.id)"
+              :icon="mdiCart"
+              variant="text"
+              rounded="pill"
+              @click="() => addToCart(item.id)"
+            />
+            <v-btn
+              v-else
+              :icon="mdiCartRemove"
+              variant="text"
+              rounded="pill"
+              @click="() => removeFromCart(item.id)"
+            />
           </div>
         </td>
         <td>
@@ -102,7 +102,7 @@ import RatingIcon from "@/components/iconsWithTooltip/RatingIcon.vue";
 import { graphql } from "@/model/generated";
 import { Rating, type DocumentFilter } from "@/model/generated/graphql";
 import { getCombinedNameString } from "@/utils/DataParsingService";
-import { useI18n } from 'vue-i18n';
+import { useI18n } from "vue-i18n";
 import { useCart } from "@/stores";
 import { useViewDocument } from "@/utils/ViewDocument";
 

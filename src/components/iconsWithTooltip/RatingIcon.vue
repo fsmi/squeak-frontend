@@ -13,6 +13,10 @@
 
 <script setup lang="ts">
 import { Rating } from "@/model/generated/graphql";
-import { RatingToColor, RatingToIcon, RatingToLocalizationId } from "@/utils/Rating";
+import {
+  RatingToColor,
+  RatingToIcon,
+  RatingToLocalizationId,
+} from "@/utils/Rating";
 defineProps<{ rating: Rating }>();
 </script>

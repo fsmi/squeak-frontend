@@ -43,8 +43,7 @@ import type { DocumentUpload } from "@/model/generated/graphql";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import type { DeepPick } from "@/utils/DeepPick";
 import { toCustomLocaleDateString } from "@/utils/Locale";
-import { useViewDocument } from "@/utils/ViewDocument"; 
-
+import { useViewDocument } from "@/utils/ViewDocument";
 
 defineProps({
   upload: {

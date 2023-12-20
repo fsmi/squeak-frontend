@@ -40,7 +40,7 @@
         </v-chip>
       </v-list-item-title>
       <v-list-item-subtitle class="text-wrap">
-          <document-type-icon :document-type="upload.document.type" />
+        <document-type-icon :document-type="upload.document.type" />
         {{ getCombinedNameString(upload.document.lectures) }}
       </v-list-item-subtitle>
       <template #append>

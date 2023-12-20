@@ -24,7 +24,6 @@ export const Language: { [code: string]: LanguageData } = {
  * @returns Date.toLocaleDateString()-formatted date
  */
 export const toCustomLocaleDateString = (date: Date) => {
-
   return date.toLocaleDateString($t("bcp47"), {
     day: "2-digit",
     month: "2-digit",

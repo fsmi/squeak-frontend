@@ -126,7 +126,7 @@ export class StoredObservable<T> extends Observable<T> {
       });
       data = buildFromLoadedData(init);
     }
-    super(data)
+    super(data);
     this.#storage = storage;
     super.attach((value) => {
       const storage = this.#storage();

@@ -23,7 +23,11 @@
 </template>
 
 <script setup lang="ts">
-import { isValidMetadata, type MetadataPrimitive, type WithValue } from "@/utils/MetadataOperation";
+import {
+  isValidMetadata,
+  type MetadataPrimitive,
+  type WithValue,
+} from "@/utils/MetadataOperation";
 import MetadataString from "./MetadataString.vue";
 import MetadataNumber from "./MetadataNumber.vue";
 import MetadataBoolean from "./MetadataBoolean.vue";

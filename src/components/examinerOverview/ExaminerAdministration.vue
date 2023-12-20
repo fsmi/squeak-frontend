@@ -192,7 +192,7 @@ useQuery(
       }
     }
   `),
-).onResult((result) => examiners.value = [...result.data?.examiners || []]);
+).onResult((result) => (examiners.value = [...(result.data?.examiners || [])]));
 
 const { mutate: addExaminer, onDone } = useMutation(
   graphql(`

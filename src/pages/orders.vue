@@ -14,9 +14,10 @@ definePage({
     access: async () => {
       // This is currently a restriction of the unplug-vue-router package
       // This will be resolved as stated in https://github.com/posva/unplugin-vue-router/issues/231
-      const permissions = (await import("@/model/generated/graphql")).Permission;
-      return [permissions.QueryOrders]
-    }
+      const permissions = (await import("@/model/generated/graphql"))
+        .Permission;
+      return [permissions.QueryOrders];
+    },
   },
 });
 </script>

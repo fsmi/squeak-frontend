@@ -105,7 +105,10 @@ import {
 
 import { definePage } from "vue-router/auto";
 import { ref } from "vue";
-import { UploadStateToIcon, UploadStateToLocalizationId } from "@/utils/UploadState";
+import {
+  UploadStateToIcon,
+  UploadStateToLocalizationId,
+} from "@/utils/UploadState";
 import DefaultLayout from "@/layouts/DefaultLayout.vue";
 
 definePage({
@@ -113,9 +116,10 @@ definePage({
     access: async () => {
       // This is currently a restriction of the unplug-vue-router package
       // This will be resolved as stated in https://github.com/posva/unplugin-vue-router/issues/231
-      const permissions = (await import("@/model/generated/graphql")).Permission;
-      return [permissions.ValidateData]
-    }
+      const permissions = (await import("@/model/generated/graphql"))
+        .Permission;
+      return [permissions.ValidateData];
+    },
   },
 });
 

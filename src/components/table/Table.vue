@@ -10,7 +10,7 @@
     </tbody>
   </v-table>
   <v-list v-else density="compact">
-      <slot name="mobile" :items="items" />
+    <slot name="mobile" :items="items" />
   </v-list>
 </template>
 

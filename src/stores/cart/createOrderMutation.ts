@@ -1,10 +1,10 @@
-import { toastError } from "@/utils/ResultWrapper";
+import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import type { CreateOrderMutationVariables } from "@/model/generated/graphql";
-import { moneyValueToString } from "@/utils/DataParsingService";
-import { useToasts } from "../toasts";
-import { $t } from "@/i18n";
 import { useMutation } from "@/utils/Apollo";
+import { moneyValueToString } from "@/utils/DataParsingService";
+import { toastError } from "@/utils/ResultWrapper";
+import { useToasts } from "../toasts";
 export const createOrder = async (
   documentIds: CreateOrderMutationVariables["documentIds"],
   tag: string,
@@ -31,7 +31,7 @@ export const createOrder = async (
   );
 
   const $toast = useToasts();
-  
+
   const result = await createOrderMutation.mutate({
     documentIds,
     tag,

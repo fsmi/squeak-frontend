@@ -8,7 +8,7 @@ export type AuthGuardPageMeta = {
 
 export const accessGranted = (
   required: Permission[],
-  granted: Permission[]
+  granted: Permission[],
 ) => {
-  return required.reduce((acc, perm) => acc && granted.includes(perm), true)
+  return required.reduce((acc, perm) => acc && granted.includes(perm), true);
 };

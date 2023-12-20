@@ -1,21 +1,21 @@
+import { $t } from "@/i18n";
 import {
   DocumentType,
   type Document,
+  type GeneralError,
   type Lecture,
   type Scalars,
-  type GeneralError,
 } from "@/model/generated/graphql";
 import type { DeepPick } from "@/utils/DeepPick";
-import { defineStore } from "pinia";
-import { useLocalStorage } from "@vueuse/core";
-import { fetchPrices } from "./getPriceQuery";
 import type { ApolloError } from "@apollo/client";
+import { useLocalStorage } from "@vueuse/core";
+import { defineStore } from "pinia";
+import { useToasts } from "../toasts";
+import { createOrder } from "./createOrderMutation";
+import { fetchPrices } from "./getPriceQuery";
 import { groupDocuments } from "./groupDocuments";
 import { printCartWithTag } from "./printCartMutation";
-import { createOrder } from "./createOrderMutation";
 import { CART_DEFAULT } from "./validateCart";
-import { useToasts } from "../toasts";
-import { $t } from "@/i18n";
 
 type LectureId = Scalars["LectureId"]["output"];
 // One Deposit maps LectureIds to LectureNames.
@@ -47,23 +47,23 @@ export interface DocumentGroup {
 }
 
 function def(): CartInterior {
-    return JSON.parse(JSON.stringify(CART_DEFAULT));
-  }
+  return JSON.parse(JSON.stringify(CART_DEFAULT));
+}
 
 export const useCart = defineStore({
-  id: 'cart',
+  id: "cart",
   state: () => {
-    console.log("def", def())
+    console.log("def", def());
     return {
-      cart: useLocalStorage('cart', def()),
-    }
+      cart: useLocalStorage("cart", def()),
+    };
   },
   actions: {
     /**
      * Clear the entire cart.
      */
     clear() {
-      this.cart = def()
+      this.cart = def();
     },
 
     /**
@@ -109,7 +109,6 @@ export const useCart = defineStore({
         this.cart.documents[document.id] = document;
       });
       // this.#refetchPrices();
-
     },
 
     /**
@@ -127,7 +126,7 @@ export const useCart = defineStore({
      */
     addDeposit(deposit: Deposit) {
       if (Object.keys(deposit).length === 0) {
-        return
+        return;
       }
       this.cart.deposits.push(deposit);
       // this.#refetchPrices();
@@ -137,8 +136,10 @@ export const useCart = defineStore({
      * Removes a deposit from the cart
      * @param deposit the deposit or its lectureIds to be removed
      */
-    removeDeposit(deposit: Scalars['LectureId'][] | Deposit) {
-      const lectureIds = Array.isArray(deposit) ? deposit : Object.keys(deposit);
+    removeDeposit(deposit: Scalars["LectureId"][] | Deposit) {
+      const lectureIds = Array.isArray(deposit)
+        ? deposit
+        : Object.keys(deposit);
       const toRemove = this.cart.deposits.find(
         (ids) =>
           JSON.stringify(Object.keys(ids)) === JSON.stringify(lectureIds),
@@ -154,20 +155,21 @@ export const useCart = defineStore({
      * @param newDeposit the deposit to be added
      * @param oldDeposit the deposit or its lectureIds to be removed
      */
-    replaceDeposit(newDeposit: Deposit, oldDeposit?: Scalars["LectureId"][] | Deposit) {
+    replaceDeposit(
+      newDeposit: Deposit,
+      oldDeposit?: Scalars["LectureId"][] | Deposit,
+    ) {
       if (oldDeposit) {
-        this.removeDeposit(oldDeposit)
+        this.removeDeposit(oldDeposit);
       }
-      this.addDeposit(newDeposit)
+      this.addDeposit(newDeposit);
     },
 
     async printCart(tag: string) {
       const price = await this.prices;
       const $toast = useToasts();
       if (price === undefined) {
-        $toast.error(
-          $t("cart.printingErrorNoPricesToastMessage"),
-        );
+        $toast.error($t("cart.printingErrorNoPricesToastMessage"));
         return false;
       }
       return await printCartWithTag(
@@ -176,56 +178,58 @@ export const useCart = defineStore({
         this.cart.donation,
         Object.keys(this.cart.documents),
         price.total,
-      )
+      );
     },
 
     async saveCart(tag: string) {
       const $toast = useToasts();
       if (tag === "") {
-        $toast.error(
-          $t("cart.noEmptyTagToastMessage"),
-        );
+        $toast.error($t("cart.noEmptyTagToastMessage"));
         return false;
       }
       return createOrder(Object.keys(this.cart.documents), tag);
-    }
+    },
   },
   getters: {
-    prices: ({cart: {deposits, documents, donation}}) => {
+    prices: ({ cart: { deposits, documents, donation } }) => {
       const result = fetchPrices({
         numDeposits: deposits.length,
         documentIds: Object.keys(documents),
-        donation
+        donation,
       });
       if (result === undefined) {
         return undefined;
       }
-      return result.then(({state, result}) => {
-        if (state === 'Success') {
-          return result
-        }
-        // never happens as promise is only resolved on state === 'Success'
-        throw result
-      }).catch(({result}: {result: string | GeneralError | ApolloError}) => {
-        console.log(result);
-        return undefined
-      })
+      return result
+        .then(({ state, result }) => {
+          if (state === "Success") {
+            return result;
+          }
+          // never happens as promise is only resolved on state === 'Success'
+          throw result;
+        })
+        .catch(
+          ({ result }: { result: string | GeneralError | ApolloError }) => {
+            console.log(result);
+            return undefined;
+          },
+        );
     },
 
     /**
      * All documents and deposits inside the cart are grouped.
      */
-    groupedDocuments: ({cart: {documents, deposits}}) => {
+    groupedDocuments: ({ cart: { documents, deposits } }) => {
       return groupDocuments(
         [...Object.values(documents)],
         JSON.parse(JSON.stringify(deposits)),
-      )
+      );
     },
 
     /**
      * All documents and deposits inside the cart grouped by the exam type.
      */
-    groupedDocumentsByExamType: ({cart: {documents, deposits}}) => {
+    groupedDocumentsByExamType: ({ cart: { documents, deposits } }) => {
       const groups = groupDocuments(
         [...Object.values(documents)],
         JSON.parse(JSON.stringify(deposits)),
@@ -239,6 +243,6 @@ export const useCart = defineStore({
         },
         {},
       );
-    }
-  }
-})
+    },
+  },
+});

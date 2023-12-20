@@ -1,5 +1,5 @@
-import { mdiMessage, mdiMessagePlus, mdiPencil, mdiPencilPlus } from "@mdi/js";
 import { DocumentType } from "@/model/generated/graphql";
+import { mdiMessage, mdiMessagePlus, mdiPencil, mdiPencilPlus } from "@mdi/js";
 
 export type PerDocument<T> = {
   [key in DocumentType]: T;

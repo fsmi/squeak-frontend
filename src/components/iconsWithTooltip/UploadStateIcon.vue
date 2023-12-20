@@ -9,6 +9,9 @@
 
 <script setup lang="ts">
 import { UploadState } from "@/model/generated/graphql";
-import { UploadStateToIcon, UploadStateToLocalizationId } from "@/utils/UploadState";
+import {
+  UploadStateToIcon,
+  UploadStateToLocalizationId,
+} from "@/utils/UploadState";
 defineProps<{ uploadState: UploadState }>();
 </script>

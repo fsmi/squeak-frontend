@@ -1,5 +1,5 @@
 <template>
-  <v-app class="w-full" style="width: 100vw !important;">
+  <v-app class="w-full" style="width: 100vw !important">
     <Toast />
     <Dialog />
     <Navbar />
@@ -10,15 +10,15 @@
   </v-app>
 </template>
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
-import Navbar from '@/components/Navbar.vue';
-import Dialog from '@/components/Dialog.vue';
-import Toast from '@/components/Toast.vue';
-import Footer from '@/components/Footer.vue';
+import { RouterView } from "vue-router";
+import Navbar from "@/components/Navbar.vue";
+import Dialog from "@/components/Dialog.vue";
+import Toast from "@/components/Toast.vue";
+import Footer from "@/components/Footer.vue";
 import { useTitle } from "@vueuse/core";
 
 // TODO: Translate
-useTitle('FSMI Klausurenverkauf')
+useTitle("FSMI Klausurenverkauf");
 </script>
 
 <style>

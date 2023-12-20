@@ -1,10 +1,10 @@
-import { toastError } from "@/utils/ResultWrapper";
+import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import type { PrintDocumentsMutationVariables } from "@/model/generated/graphql";
-import { useAccounting, useToasts, useTransactions } from "..";
 import { useMutation } from "@/utils/Apollo";
-import { $t } from "@/i18n";
 import { moneyValueToString } from "@/utils/DataParsingService";
+import { toastError } from "@/utils/ResultWrapper";
+import { useAccounting, useToasts, useTransactions } from "..";
 
 export const printCartWithTag = async (
   tag: string,
@@ -69,7 +69,8 @@ export const printCartWithTag = async (
   );
 
   const $toast = useToasts();
-  const {accountingPosition: accountingPositionId, printer: printerId} = useAccounting();
+  const { accountingPosition: accountingPositionId, printer: printerId } =
+    useAccounting();
 
   if (accountingPositionId === undefined || printerId === undefined) {
     $toast.error($t("accounting.noAccountingPositionSelectedMessage"));
@@ -94,7 +95,7 @@ export const printCartWithTag = async (
     return false;
   }
 
-  const $transactions = useTransactions()
+  const $transactions = useTransactions();
 
   $transactions.add(...data.printDocuments.transactions);
   $toast.success(

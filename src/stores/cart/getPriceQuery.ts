@@ -1,5 +1,9 @@
 import { graphql } from "@/model/generated";
-import type { GeneralError, GetPriceQueryVariables, Prices } from "@/model/generated/graphql";
+import type {
+  GeneralError,
+  GetPriceQueryVariables,
+  Prices,
+} from "@/model/generated/graphql";
 import { useQueryV } from "@/utils/Apollo";
 import type { Result } from "@/utils/Result";
 import type { ApolloError } from "@apollo/client";
@@ -40,27 +44,33 @@ const getPriceQuery = useQueryV(
     documentIds: [],
     donation: 0,
   },
-)
+);
 
-export const fetchPrices: (bill: GetPriceQueryVariables) => Promise<Result<Omit<Prices, "__typename">, string | GeneralError | ApolloError>> | undefined = (bill: GetPriceQueryVariables) => {
+export const fetchPrices: (
+  bill: GetPriceQueryVariables,
+) =>
+  | Promise<
+      Result<Omit<Prices, "__typename">, string | GeneralError | ApolloError>
+    >
+  | undefined = (bill: GetPriceQueryVariables) => {
   return getPriceQuery.refetch(bill)?.then((result) => {
     if (result.error) {
       return Promise.reject({
-        state: 'Error',
-        result: result.error
-      })
+        state: "Error",
+        result: result.error,
+      });
     }
-    if (result.data.price.__typename !== 'Prices') {
+    if (result.data.price.__typename !== "Prices") {
       return Promise.reject({
-        state: 'Error',
-        result: `${result.data.price.errorCode}: ${result.data.price.msg}`
-      })
+        state: "Error",
+        result: `${result.data.price.errorCode}: ${result.data.price.msg}`,
+      });
     }
     return Promise.resolve({
-      state: 'Success',
-      result: [result.data.price].map(({__typename, ...rest}) => rest)[0]
-    })
-  })
+      state: "Success",
+      result: [result.data.price].map(({ __typename, ...rest }) => rest)[0],
+    });
+  });
 };
 // export const priceModule = () => {
 

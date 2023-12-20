@@ -7,18 +7,18 @@
           class="pa-5 mx-0 mx-md-2 rounded-lg"
         >
           <v-container class="ma-0 pa-0" fluid>
-              <v-row
-                v-if="
-                  mobile &&
-                  $auth.hasPermission(Permission.PrintDocuments) &&
-                  $transactions.transactions.length > 0
-                "
-                class="ma-0 pa-0"
-              >
-                <v-col class="mb-4 pa-0">
-                  <TransactionOverview />
-                </v-col>
-              </v-row>
+            <v-row
+              v-if="
+                mobile &&
+                $auth.hasPermission(Permission.PrintDocuments) &&
+                $transactions.transactions.length > 0
+              "
+              class="ma-0 pa-0"
+            >
+              <v-col class="mb-4 pa-0">
+                <TransactionOverview />
+              </v-col>
+            </v-row>
             <v-row class="ma-0 pa-0">
               <v-col class="ma-0 pa-0">
                 <slot />
@@ -32,14 +32,11 @@
 
       <v-col class="d-none d-md-inline" sm="12" md="4">
         <v-container class="ma-0 pa-0" fluid>
-            <v-row
-              v-if="$transactions.transactions.length > 0"
-              class="ma-0 pa-0"
-            >
-              <v-col class="mb-4 pa-0">
-                <TransactionOverview />
-              </v-col>
-            </v-row>
+          <v-row v-if="$transactions.transactions.length > 0" class="ma-0 pa-0">
+            <v-col class="mb-4 pa-0">
+              <TransactionOverview />
+            </v-col>
+          </v-row>
           <v-row class="ma-0 pa-0">
             <v-col class="ma-0 pa-0">
               <CartCard />

@@ -1,13 +1,13 @@
-import './assets/main.css'
+import "./assets/main.css";
 
-import { createApp, h, onBeforeMount, provide } from 'vue'
-import App from './App.vue'
-import router from './router'
+import { createApp, h, onBeforeMount, provide } from "vue";
+import App from "./App.vue";
+import router from "./router";
 
 // Vuetify
-import 'vuetify/styles'
-import { createVuetify } from 'vuetify'
+import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
+import "vuetify/styles";
 
 export type vuetifyColors = "error" | "info" | "success" | "warning";
 const vuetify = createVuetify({
@@ -57,33 +57,33 @@ const vuetify = createVuetify({
   display: {
     mobileBreakpoint: "md",
   },
-})
+});
 
 // Pinia
-import { createPinia } from 'pinia'
+import { createPinia } from "pinia";
 
 // Apollo
-import { DefaultApolloClient } from '@vue/apollo-composable'
-import { apolloClient, apolloProvider } from './apollo'
+import { DefaultApolloClient } from "@vue/apollo-composable";
+import { apolloClient, apolloProvider } from "./apollo";
 
 // i18n
 import { $i18n } from "@/i18n";
 
-import { useAuth } from './stores'
+import { useAuth } from "./stores";
 
 const app = createApp({
   setup: () => {
-    provide(DefaultApolloClient, apolloClient)
-    
-    onBeforeMount(async () => await useAuth().fetchCurrentActor())
+    provide(DefaultApolloClient, apolloClient);
+
+    onBeforeMount(async () => await useAuth().fetchCurrentActor());
   },
-  render: () => h(App)
-})
+  render: () => h(App),
+});
 
-app.use(router)
-app.use(vuetify)
-app.use(apolloProvider)
-app.use(createPinia())
-app.use($i18n)
+app.use(router);
+app.use(vuetify);
+app.use(apolloProvider);
+app.use(createPinia());
+app.use($i18n);
 
-app.mount('#app')
+app.mount("#app");
