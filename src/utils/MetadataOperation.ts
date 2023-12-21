@@ -307,46 +307,56 @@ type Parsed<M> = {
 
 function parsePrimitiveMetadata(
   metadata: string,
-): Result<Parsed<MetadataPrimitive>, string> {
+  value?: string,
+): typeof value extends undefined
+  ? Result<Parsed<MetadataPrimitive>, string>
+  : Result<Parsed<WithValue<MetadataPrimitive, true>>, string> {
+  function toResult<M extends MetadataPrimitive>(
+    take: number,
+    type: M["type"],
+    value?: string,
+  ): undefined extends typeof value ? Parsed<M> : Parsed<WithValue<M>> {
+    if (value === undefined) {
+      return {
+        parse: metadata.substring(take),
+        type: {
+          type,
+        },
+      } as Parsed<M>;
+    } else {
+      return {
+        parse: metadata.substring(take),
+        type: {
+          type,
+          value: JSON.parse(value)[type.toLowerCase()],
+        },
+      } as Parsed<WithValue<M>>;
+    }
+  }
   if (metadata[0] === "S") {
     return {
       state: "Success",
-      result: {
-        parse: metadata.substring(6),
-        type: { type: "String" },
-      },
+      result: toResult(6, "String", value),
     };
   } else if (metadata[0] === "B") {
     return {
       state: "Success",
-      result: {
-        parse: metadata.substring(7),
-        type: { type: "Boolean" },
-      },
+      result: toResult(7, "Boolean", value),
     };
   } else if (metadata[0] === "F") {
     return {
       state: "Success",
-      result: {
-        parse: metadata.substring(5),
-        type: { type: "Float" },
-      },
+      result: toResult(5, "Float", value),
     };
   } else if (metadata[0] === "I") {
     return {
       state: "Success",
-      result: {
-        parse: metadata.substring(3),
-        type: { type: "Int" },
-      },
+      result: toResult(3, "Int", value),
     };
   } else if (metadata[0] === "D") {
     return {
       state: "Success",
-      result: {
-        parse: metadata.substring(4),
-        type: { type: "Date" },
-      },
+      result: toResult(4, "Date", value),
     };
   } else {
     return {
@@ -358,11 +368,12 @@ function parsePrimitiveMetadata(
 
 function parseMetadataTuple(
   metadata: string,
+  value?: string,
 ): Result<Parsed<MetadataTuple>, string> {
   let data = metadata.substring(1);
   const tuple: InnerMetadata[] = [];
   while (data[0] !== ")") {
-    const result = parseMetadata(data);
+    const result = parseMetadata(data, value);
     if (result.state === "Error") {
       return {
         result: metadata,
@@ -392,11 +403,12 @@ function parseMetadataTuple(
 
 function parseMetadataList(
   metadata: string,
+  value?: string,
 ): Result<Parsed<MetadataList>, string> {
   let data = metadata.substring(1);
   const list = [];
   while (data[0] !== "]") {
-    const result = parseMetadata(data);
+    const result = parseMetadata(data, value);
     if (result.state === "Error") {
       return {
         result: metadata,
@@ -426,7 +438,11 @@ function parseMetadataList(
 
 function parseMetadata(
   metadata: string,
-): Result<Parsed<InnerMetadata>, string> {
+  value?: string,
+): Result<
+  Parsed<InnerMetadata<typeof value extends undefined ? false : true>>,
+  string
+> {
   let parse;
   if (metadata[0] === "(") {
     parse = parseMetadataTuple;
@@ -435,11 +451,29 @@ function parseMetadata(
   } else {
     parse = parsePrimitiveMetadata;
   }
-  return parse(metadata);
+  return parse(metadata, value) as Result<
+    Parsed<InnerMetadata<typeof value extends undefined ? false : true>>,
+    string
+  >;
 }
 
 export function parse(metadata: string): Result<InnerMetadata, string> {
   const result = parseMetadata(metadata.replaceAll(/\s/g, ""));
+  if (result.state === "Error") {
+    return result;
+  }
+  const { type } = result.result;
+  return {
+    state: result.state,
+    result: type,
+  };
+}
+
+export function parseWithValue(
+  metadata: string,
+  value: string,
+): Result<InnerMetadata<true>, string> {
+  const result = parseMetadata(metadata.replaceAll(/\s/g, ""), value);
   if (result.state === "Error") {
     return result;
   }

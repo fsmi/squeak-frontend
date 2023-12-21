@@ -147,6 +147,13 @@ const { result, refetch } = useQuery(
           downloadable
           file
           public
+          publicComment
+          metadata {
+            key
+            value {
+              json
+            }
+          }
         }
       }
     }
