@@ -76,7 +76,7 @@ const metadataQuickFilterStage: QuickFilterStage<
         .map((mdata) =>
           toQFResult(
             mdata.key,
-            { type: "translate", label: `metadata.label.${mdata.key}` },
+            { type: "translate", label: `metadata.${mdata.key}.label` },
             () => (mdata.key === filterValue ? "complete" : "incomplete"),
             () => mdata,
           ),
@@ -130,7 +130,10 @@ const supplyFilterValueQuickFilterStage: QuickFilterStage<
       return [
         toQFResult(
           operation.needsData ? filterValue : "",
-          { type: "literal", label: filterValue },
+          {
+            type: "literal",
+            label: operation.needsData ? filterValue : operation.display,
+          },
           () => "fulfilled",
           () => {
             return {

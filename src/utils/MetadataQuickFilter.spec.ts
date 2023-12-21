@@ -1,4 +1,17 @@
+import { DocumentType } from "@/model/generated/graphql";
+import type { PerDocument } from "./DocumentType";
+import {
+  ExtendedFilterOperation,
+  GreaterEqualFilterOperation,
+  HasFilterOperation,
+  NormalFilterOperation,
+  type FilterValue,
+  type Metadata,
+  type MetadataPrimitiveInfo,
+  type WithValue,
+} from "./MetadataOperation";
 import { metadataQuickFilter } from "./MetadataQuickFilter";
+import type { QFSuggestion, QuickFilterData } from "./QuickFilter";
 
 const metadata: Partial<PerDocument<Metadata[]>> = {
   ORAL_EXAM: [
@@ -132,15 +145,217 @@ const metadata: Partial<PerDocument<Metadata[]>> = {
   ],
 };
 
-const world: QuickFilterData<{metadata: Partial<PerDocument<Metadata[]>>}> = {
-  prefix: ':',
-  separator: ':',
+const world: QuickFilterData<{ metadata: Partial<PerDocument<Metadata[]>> }> = {
+  prefix: ":",
+  separator: ":",
   data: {
-    metadata
-  }
+    metadata,
+  },
 };
+
+const onlyPrefix: QFSuggestion<FilterValue<MetadataPrimitiveInfo>>[] = [
+  {
+    display: {
+      desc: {
+        label: DocumentType.WrittenExam,
+        type: "literal",
+      },
+      filter: ":w:",
+    },
+    state: "incomplete",
+  },
+  {
+    display: {
+      desc: {
+        label: DocumentType.WrittenMock,
+        type: "literal",
+      },
+      filter: ":m:",
+    },
+    state: "incomplete",
+  },
+  {
+    display: {
+      desc: {
+        label: DocumentType.OralReexam,
+        type: "literal",
+      },
+      filter: ":r:",
+    },
+    state: "incomplete",
+  },
+  {
+    display: {
+      desc: {
+        label: DocumentType.OralExam,
+        type: "literal",
+      },
+      filter: ":o:",
+    },
+    state: "incomplete",
+  },
+];
+const DocumentNotMatching: QFSuggestion<FilterValue<MetadataPrimitiveInfo>>[] =
+  [];
+const DocumentMatching: QFSuggestion<FilterValue<MetadataPrimitiveInfo>>[] =
+  metadata.ORAL_EXAM!.map((meta) => ({
+    display: {
+      desc: {
+        label: `metadata.${meta.key}.label`,
+        type: "translate",
+      },
+      filter: `:o:${meta.key}:`,
+    },
+    state: "incomplete",
+  }));
+const MetadataSubsetMatching: QFSuggestion<
+  FilterValue<MetadataPrimitiveInfo>
+>[] = metadata
+  .ORAL_EXAM!.filter(({ key }) => key.startsWith("hi"))
+  .map((meta) => ({
+    display: {
+      desc: {
+        label: `metadata.${meta.key}.label`,
+        type: "translate",
+      },
+      filter: `:o:${meta.key}:`,
+    },
+    state: "incomplete",
+  }));
+const MetadataMatchingSupportsComparison: QFSuggestion<
+  FilterValue<MetadataPrimitiveInfo>
+>[] = ExtendedFilterOperation.map((op) => ({
+  display: {
+    desc: {
+      label: op.display,
+      type: "literal",
+    },
+    filter: `:o:degree:${op.display}` + (op.needsData ? ":" : ""),
+  },
+  state: op.needsData ? "incomplete" : "fulfilled",
+}));
+const MetadataMatchingNotSupportingComparison: QFSuggestion<
+  FilterValue<MetadataPrimitiveInfo>
+>[] = NormalFilterOperation.map((op) => ({
+  display: {
+    desc: {
+      label: op.display,
+      type: "literal",
+    },
+    filter:
+      `:o:recommendation_examiner:${op.display}` + (op.needsData ? ":" : ""),
+  },
+  state: op.needsData ? "incomplete" : "fulfilled",
+}));
+
+const MatchesOperationNeedingData: (
+  value: string,
+) => QFSuggestion<FilterValue<MetadataPrimitiveInfo>>[] = (value) => [
+  {
+    display: {
+      desc: {
+        label: value,
+        type: "literal",
+      },
+      filter:
+        `:o:degree:${GreaterEqualFilterOperation.display}:${value}`.replaceAll(
+          /:*$/g,
+          "",
+        ),
+    },
+    state: "fulfilled",
+    data: {
+      metadata: {
+        key: "degree",
+        supportsComparison: true,
+        type: "String",
+        value,
+      },
+      operation: GreaterEqualFilterOperation,
+    },
+  },
+];
+
+const MatchesOperationNotNeedingData: QFSuggestion<
+  FilterValue<MetadataPrimitiveInfo>
+>[] = [
+  {
+    display: {
+      desc: {
+        label: "has",
+        type: "literal",
+      },
+      filter: `:o:recommendation_examiner:${HasFilterOperation.display}`,
+    },
+    state: "fulfilled",
+    data: {
+      metadata: {
+        key: "recommendation_examiner",
+        supportsComparison: false,
+        type: "Boolean",
+      } as WithValue<MetadataPrimitiveInfo>,
+      operation: HasFilterOperation,
+    },
+  },
+];
+
 describe("MetadataQuickFilter", () => {
-  it("Only prefix", () => {
-    expect({}).toBe(metadataQuickFilter(":", world))
-  })
+  it.each([
+    { title: "Only prefix", filter: ":", expected: onlyPrefix },
+    {
+      title: "No matching DocumentType",
+      filter: ":x",
+      expected: DocumentNotMatching,
+    },
+    {
+      title: "Matching DocumentType but no metadata",
+      filter: ":w",
+      expected: [],
+    },
+    {
+      title: "Matching DocumentType",
+      filter: ":o",
+      expected: DocumentMatching,
+    },
+    {
+      title: "Matching Metadata subset",
+      filter: ":o:hi",
+      expected: MetadataSubsetMatching,
+    },
+    { title: "No Matching Metadata", filter: ":o:degree2", expected: [] },
+    {
+      title: "Matching Metadata supporting comparison",
+      filter: ":o:degree",
+      expected: MetadataMatchingSupportsComparison,
+    },
+    {
+      title: "Matching Operation needing Data",
+      filter: ":o:degree:gt:abcdefgh",
+      expected: MatchesOperationNeedingData("abcdefgh"),
+    },
+    {
+      title: "Matching Operation needing Data but empty",
+      filter: ":o:degree:gt:",
+      expected: MatchesOperationNeedingData(""),
+    },
+    {
+      title: "Matching Metadata not supporting comparison",
+      filter: ":o:recommendation_examiner",
+      expected: MetadataMatchingNotSupportingComparison,
+    },
+    {
+      title: "Matching Operation not needing Data",
+      filter: ":o:recommendation_examiner:has",
+      expected: MatchesOperationNotNeedingData,
+    },
+    {
+      title: "Matching Operation not needing Data but with value supplied",
+      filter: ":o:recommendation_examiner:has:a",
+      expected: MatchesOperationNotNeedingData,
+    },
+  ])("$title", ({ filter, expected }) => {
+    const suggestions = metadataQuickFilter(filter, world);
+    expect(suggestions).toStrictEqual(expect.arrayContaining(expected));
+    expect(expected).toStrictEqual(expect.arrayContaining(suggestions));
+  });
 });
