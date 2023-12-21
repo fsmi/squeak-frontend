@@ -1,95 +1,71 @@
 <template>
   <lecture-comment-box :documents="documents" />
-  <v-table>
-    <thead>
-      <tr>
-        <th>
-          <input v-model="allSelected" type="checkbox" />
-        </th>
-        <th>
-          {{ $t("documentSelection.documentTable.enumerationColumnLabel") }}
-        </th>
-        <th />
-        <th>{{ $t("documentSelection.documentTable.lecturesColumnLabel") }}</th>
-        <th>
-          {{ $t("documentSelection.documentTable.examinersColumnLabel") }}
-        </th>
-        <th>{{ $t("documentSelection.documentTable.semesterColumnLabel") }}</th>
-        <th>
-          {{ $t("documentSelection.documentTable.pageCountColumnLabel") }}
-        </th>
-        <th />
-        <th />
-      </tr>
-    </thead>
-    <tbody>
-      <tr
-        v-for="(item, index) in documents"
-        :key="item.id"
-        :class="{
-          'public-doc': !item.public,
-          'selected-doc': $cart.hasDocument(item.id),
-        }"
-      >
-        <td>
-          <input
-            v-model="selectedDocumentsIds"
-            :value="item.id"
-            type="checkbox"
-          />
-        </td>
-        <td>{{ index + 1 }}</td>
-        <td>
-          <DocumentTypeIcon :document-type="item.type" />
-          <RatingIcon
-            v-if="item.rating !== Rating.Neutral"
-            :rating="item.rating"
-          />
-        </td>
-        <td>{{ getCombinedNameString(item.lectures) }}</td>
-        <td>{{ getCombinedNameString(item.examiners) }}</td>
-        <td>{{ item.semester }}</td>
-        <td class="text-right">{{ item.numPages }}</td>
-        <td>
-          <div style="display: flex; gap: 0.25em">
-            <v-btn
-              v-if="!$cart.hasDocument(item.id)"
-              :icon="mdiCart"
-              variant="text"
-              rounded="pill"
-              @click="() => addToCart(item.id)"
-            />
-            <v-btn
-              v-else
-              :icon="mdiCartRemove"
-              variant="text"
-              rounded="pill"
-              @click="() => removeFromCart(item.id)"
-            />
-          </div>
-        </td>
-        <td>
-          <div style="display: flex">
-            <v-btn
-              v-if="item.file && item.downloadable"
-              :icon="mdiDownload"
-              :href="item.file"
-              variant="text"
-              rounded="pill"
-              target="_blank"
-            />
-            <v-btn
-              v-else-if="item.file && !item.downloadable"
-              :icon="mdiEye"
-              variant="flat"
-              rounded="pill"
-              @click="useViewDocument(item.file)"
-            />
-          </div>
-        </td>
-      </tr>
-    </tbody>
-  </v-table>
+  <v-data-table
+    :headers="headers"
+    :items="documents"
+    item-selectable
+    select-strategy="page"
+    v-model="selectedDocumentsIds"
+    item-value="id"
+    show-select
+    :row-props="({item}) => {
+      if ($cart.cart.documents[item.id]) {
+        return {
+          class: 'selected-doc'
+        }
+      }
+    }"
+  >
+    <template #item.index="{ index }">
+      {{ index + 1 }}
+    </template>
+    <template #item.rating="{ value }">
+      <DocumentTypeIcon :document-type="value.type" />
+      <RatingIcon
+        v-if="value.rating !== Rating.Neutral"
+        :rating="value.rating"
+      />
+    </template>
+    <template #item.examiners="{value}">
+      {{ getCombinedNameString(value) }}
+    </template>
+    <template #item.lectures="{value}">
+      {{ getCombinedNameString(value) }}
+    </template>
+    <template #item.cart="{ value }">
+      <v-btn
+        v-if="!$cart.hasDocument(value)"
+        :icon="mdiCart"
+        variant="text"
+        rounded="pill"
+        @click="() => addToCart(value)"
+      />
+      <v-btn
+        v-else
+        :icon="mdiCartRemove"
+        variant="text"
+        rounded="pill"
+        @click="() => removeFromCart(value)"
+      />
+    </template>
+    <template #item.document="{ value }">
+      <v-btn
+        v-if="value.file && value.downloadable"
+        :icon="mdiDownload"
+        :href="value.file"
+        variant="text"
+        rounded="pill"
+        target="_blank"
+      />
+      <v-btn
+        v-else-if="value.file && !value.downloadable"
+        :icon="mdiEye"
+        variant="flat"
+        rounded="pill"
+        @click="useViewDocument(value.file)"
+      />
+    </template>
+  </v-data-table>
 </template>
 
 <script setup lang="ts">
@@ -100,11 +76,12 @@ import LectureCommentBox from "@/components/documentTable/LectureCommentBox.vue"
 import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue";
 import RatingIcon from "@/components/iconsWithTooltip/RatingIcon.vue";
 import { graphql } from "@/model/generated";
-import { Rating, type DocumentFilter } from "@/model/generated/graphql";
+import { Rating, type DocumentFilter, type Document } from "@/model/generated/graphql";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { useI18n } from "vue-i18n";
-import { useCart } from "@/stores/cart";
+import { useCart, type Documents } from "@/stores/cart";
 import { useViewDocument } from "@/utils/ViewDocument";
+import type { VDataTable } from "vuetify/lib/components/index.mjs";
 
 const { t: $t } = useI18n();
 const $cart = useCart();
@@ -210,9 +187,37 @@ watch(
   },
 );
 const documents = computed(() => result.value?.documents.results || []);
+
+const headers: InstanceType<typeof VDataTable>['headers'] = [{
+  title: $t("documentSelection.documentTable.enumerationColumnLabel"),
+  key: 'index'
+}, {
+  title: '',
+  key: 'rating',
+  value: ({ type, rating }) => ({ type, rating })
+}, {
+  title: $t("documentSelection.documentTable.lecturesColumnLabel"),
+  key: 'lectures'
+}, {
+  title: $t("documentSelection.documentTable.examinersColumnLabel"),
+  key: 'examiners'
+}, {
+  title: $t("documentSelection.documentTable.semesterColumnLabel"),
+  key: 'semester'
+}, {
+  title: $t("documentSelection.documentTable.pageCountColumnLabel"),
+  key: 'numPages',
+  align: 'end'
+}, {
+  key: 'cart',
+  value: ({ id }) => id
+}, {
+  key: 'document',
+  value: ({ file, downloadable }) => ({ file, downloadable })
+}];
 </script>
 
-<style scoped>
+<style>
 .public-doc {
   background-color: #fcf8e3;
 }
