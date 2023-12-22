@@ -8,7 +8,6 @@ import { fetchCurrentActor, login } from "@/services/AuthService";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { useToasts } from "./toasts";
-import { useRouter } from "vue-router/auto";
 import { router } from "@/main";
 
 export const useAuth = defineStore({
