@@ -49,7 +49,7 @@
               :prepend-icon="mdiCart"
               @click="
                 showCart = false;
-                router.push(localePath('/'));
+                useRouter().push(localePath('/'));
               "
             >
               {{ $t("cart.backToSelection") }}
@@ -62,7 +62,6 @@
 </template>
 
 <script setup lang="ts">
-import router from "@/router";
 import { useCart } from "@/stores/cart";
 import {
   mdiBee,
@@ -75,6 +74,7 @@ import type { ComputedRef } from "vue";
 import { computed } from "vue";
 import { ref } from "vue";
 import { useLocalePath } from "vue-i18n-routing";
+import { useRouter } from "vue-router/auto";
 
 const $cart = useCart();
 const localePath = useLocalePath();

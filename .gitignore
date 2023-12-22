@@ -11,3 +11,4 @@ schema
 .vscode
 .DS_Store
 tsconfig.tsbuildinfo
+.vite-ssg-temp

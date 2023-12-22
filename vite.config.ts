@@ -26,4 +26,7 @@ export default defineConfig({
   test: {
     globals: true,
   },
+  ssr: {
+    noExternal: ["vuetify", "vue-i18n", "@vue/apollo-option"]
+  },
 });

@@ -1,8 +1,7 @@
 import "./assets/main.css";
 
-import { createApp, h, onBeforeMount, provide } from "vue";
+import { h, onBeforeMount, provide } from "vue";
 import App from "./App.vue";
-import router from "./router";
 
 // Vuetify
 import { createVuetify } from "vuetify";
@@ -70,19 +69,48 @@ import { apolloClient, apolloProvider } from "./apollo";
 import { $i18n } from "@/i18n";
 
 import { useAuth } from "@/stores/auth";
-const app = createApp({
-  setup: () => {
-    provide(DefaultApolloClient, apolloClient);
+import { accessGranted, type AuthGuardPageMeta } from "@/utils/AuthGuard";
+import { routes } from "vue-router/auto/routes";
 
-    onBeforeMount(async () => await useAuth().fetchCurrentActor());
+import { ViteSSG } from "vite-ssg";
+import type { Router } from "vue-router/auto";
+export let router: Router;
+export const createApp = ViteSSG(
+  {
+    setup: () => {
+      provide(DefaultApolloClient, apolloClient);
+      onBeforeMount(async () => await useAuth().fetchCurrentActor());
+    },
+    render: () => h(App),
   },
-  render: () => h(App),
-});
+  {
+    routes
+  },
+  ({ app, router: _router }) => {
+    app.use(vuetify);
+    app.use(apolloProvider);
+    app.use(createPinia());
+    app.use($i18n);
 
-app.use(router);
-app.use(vuetify);
-app.use(apolloProvider);
-app.use(createPinia());
-app.use($i18n);
+    // AuthGuard-Middleware
+    _router.beforeEach(async (to) => {
+      const meta = to.meta as AuthGuardPageMeta;
+      const { permissions } = await useAuth().user();
+      if (!!meta.access) {
+        const access = await meta
+          .access()
+          .then((required) => accessGranted(required, permissions));
+        if (!access) {
+          return {
+            path: "/login",
+            query: { next: to.path },
+          };
+        }
+      }
+    });
+    router = _router
+  }
+)
 
-app.mount("#app");
+
+// app.mount("#app");

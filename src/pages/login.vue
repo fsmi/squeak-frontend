@@ -61,11 +61,11 @@
 
 <script setup lang="ts">
 import { mdiAccount, mdiLock, mdiLogin } from "@mdi/js";
-import { useRoute } from "vue-router";
 import { ref } from "vue";
 import { useAuth } from "@/stores/auth";
-import router from "@/router";
+import { useRouter, useRoute } from "vue-router/auto";
 
+const router = useRouter();
 const formData = ref({ username: "", password: "", valid: false });
 const $auth = useAuth();
 const formRules = [(v: string) => !!v || "Der Benutzername wird benötigt"];
