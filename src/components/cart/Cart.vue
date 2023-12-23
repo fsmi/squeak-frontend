@@ -302,9 +302,7 @@ const $cart = useCart();
 const { hasPermission: $hasPermission } = useAuth();
 const addDepositValue = ref<DepositItemList>([]);
 
-const groupedDocuments = computed(() => {
-  return $cart.groupedDocumentsByExamType;
-});
+const groupedDocuments = computed(() => $cart.groupedDocumentsByExamType);
 
 type DepositItemList = { title: string; value: string }[];
 const tagString = ref<string>("");

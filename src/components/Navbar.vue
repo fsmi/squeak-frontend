@@ -13,26 +13,26 @@
       {{ $t("navbar.title") }}
     </v-app-bar-title>
     <div class="mr-2 d-none d-lg-inline">
-      <v-btn :to="'/'" :prepend-icon="mdiFileDocumentOutline">
+      <v-btn to="/" :prepend-icon="mdiFileDocumentOutline">
         {{ $t("navbar.examSelectionLink") }}
       </v-btn>
-      <v-btn :to="'/orders'" :prepend-icon="mdiBookmarkOutline">
+      <v-btn to="/orders" :prepend-icon="mdiBookmarkOutline">
         {{ $t("navbar.preorderLink") }}
       </v-btn>
-      <v-btn :to="'/deposits'" :prepend-icon="mdiFileUploadOutline">
+      <v-btn to="/deposits" :prepend-icon="mdiFileUploadOutline">
         {{ $t("navbar.protocolReturnLink") }}
       </v-btn>
       <v-btn>
         {{ $t("navbar.administration") }}
         <v-menu activator="parent">
           <v-list>
-            <v-list-item :to="'/settings/examiner'">
+            <v-list-item to="/settings/examiner">
               {{ $t("settings.examinerPageLink") }}
             </v-list-item>
-            <v-list-item :to="'/settings/lectures'">
+            <v-list-item to="/settings/lectures">
               {{ $t("settings.lecturePageLink") }}
             </v-list-item>
-            <v-list-item :to="'/settings/protocols'">
+            <v-list-item to="/settings/protocols">
               {{ $t("settings.protocolAdministrationLink") }}
             </v-list-item>
           </v-list>
@@ -40,7 +40,7 @@
       </v-btn>
       <v-btn
         v-if="!$auth.actor"
-        :to="'/login'"
+        to="/login"
         variant="tonal"
         :prepend-icon="mdiLogin"
         rounded
@@ -92,7 +92,7 @@
       </v-list-item>
       <v-list-item
         :append-icon="mdiFileUploadOutline"
-        :to="'/deposits'"
+        to="/deposits"
         @click="
           navigateTo('/deposits');
           closeDrawer();

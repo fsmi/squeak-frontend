@@ -1,47 +1,47 @@
 <template>
   <v-dialog
-    v-model="data.open"
+    v-model="dialogProps.open"
     width="auto"
     @update:model-value="
       (event) => {
-        if (!event && !!data.abortCallback) {
-          data.abortCallback();
+        if (!event && !!dialogProps.abortCallback) {
+          dialogProps.abortCallback();
         }
       }
     "
   >
-    <v-card v-if="data.open">
-      <v-card-title v-if="data.title">
-        {{ data.title }}
+    <v-card v-if="dialogProps.open">
+      <v-card-title v-if="dialogProps.title">
+        {{ dialogProps.title }}
       </v-card-title>
-      <v-card-subtitle v-if="data.subtitle">
-        {{ data.subtitle }}
+      <v-card-subtitle v-if="dialogProps.subtitle">
+        {{ dialogProps.subtitle }}
       </v-card-subtitle>
-      <v-card-text>{{ data.message }}</v-card-text>
+      <v-card-text>{{ dialogProps.message }}</v-card-text>
       <v-card-actions>
         <v-btn
           variant="elevated"
           color="primary"
           @click="
-            data.callbackFn();
-            data = { open: false };
+            dialogProps.callbackFn();
+            dialogProps = { open: false };
           "
         >
-          {{ data.confirmLabel }}
+          {{ dialogProps.confirmLabel }}
         </v-btn>
         <v-btn
-          v-if="data.abortLabel"
+          v-if="dialogProps.abortLabel"
           color="primary"
           @click="
             () => {
-              if (!!data.abortCallback) {
-                data.abortCallback();
+              if (!!dialogProps.abortCallback) {
+                dialogProps.abortCallback();
               }
-              data = { open: false };
+              dialogProps = { open: false };
             }
           "
         >
-          {{ data.abortLabel }}
+          {{ dialogProps.abortLabel }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -51,6 +51,6 @@
 <script setup lang="ts">
 import { useDialog } from "@/stores/dialog";
 import { ref } from "vue";
-const data = ref(useDialog().dialog);
-useDialog().$subscribe(() => (data.value = useDialog().dialog));
+const dialogProps = ref(useDialog().dialog);
+useDialog().$subscribe(() => (dialogProps.value = useDialog().dialog));
 </script>
