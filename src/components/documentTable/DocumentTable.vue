@@ -1,95 +1,123 @@
 <template>
   <lecture-comment-box :documents="documents" />
-  <v-table>
-    <thead>
-      <tr>
-        <th>
-          <input v-model="allSelected" type="checkbox" />
-        </th>
-        <th>
-          {{ $t("documentSelection.documentTable.enumerationColumnLabel") }}
-        </th>
-        <th />
-        <th>{{ $t("documentSelection.documentTable.lecturesColumnLabel") }}</th>
-        <th>
-          {{ $t("documentSelection.documentTable.examinersColumnLabel") }}
-        </th>
-        <th>{{ $t("documentSelection.documentTable.semesterColumnLabel") }}</th>
-        <th>
-          {{ $t("documentSelection.documentTable.pageCountColumnLabel") }}
-        </th>
-        <th />
-        <th />
-      </tr>
-    </thead>
-    <tbody>
-      <tr
-        v-for="(item, index) in documents"
-        :key="item.id"
+  <v-data-table
+    id="document-table"
+    v-model="selectedDocumentsIds"
+    show-select
+    show-expand
+    :items="documents"
+    :headers="[
+      {
+        title: $t('documentSelection.documentTable.enumerationColumnLabel'),
+        key: 'index',
+        sortable: false,
+        value: (doc) => doc.id,
+      },
+      {
+        title: '',
+        key: 'icons',
+        sortable: false,
+        value: (doc) => {
+          return { rating: doc.rating, type: doc.type };
+        },
+      },
+      {
+        title: $t('documentSelection.documentTable.lecturesColumnLabel'),
+        key: 'lectures',
+        sortable: false,
+        value: (doc) => getCombinedNameString(doc.lectures),
+      },
+      {
+        title: $t('documentSelection.documentTable.examinersColumnLabel'),
+        key: 'examiners',
+        sortable: false,
+        value: (doc) => getCombinedNameString(doc.examiners),
+      },
+      {
+        title: $t('documentSelection.documentTable.semesterColumnLabel'),
+        key: 'semester',
+        sortable: false,
+      },
+      {
+        title: $t('documentSelection.documentTable.pageCountColumnLabel'),
+        key: 'numPages',
+        sortable: false,
+      },
+      {
+        title: '',
+        key: 'cartButton',
+        sortable: false,
+        value: 'id',
+      },
+      {
+        title: '',
+        key: 'downloadButton',
+        sortable: false,
+        value: (doc) => {
+          return {
+            file: doc.file,
+            downloadable: doc.downloadable,
+            isPublic: doc.public,
+            id: doc.id,
+          };
+        },
+      },
+    ]"
+  >
+    <template #item.index="{ index }">
+      {{ index + 1 }}
+    </template>
+    <template #item.icons="{ value }">
+      <DocumentTypeIcon :document-type="value.type" />
+      <RatingIcon
+        v-if="value.rating !== Rating.Neutral"
+        :rating="value.rating"
+      />
+    </template>
+    <template #item.cartButton="{ value }">
+      <div style="display: flex; gap: 0.25em">
+        <v-btn
+          v-if="!$cart.hasDocument(value)"
+          :icon="mdiCart"
+          variant="text"
+          rounded="pill"
+          @click="() => addToCart(value)"
+        />
+        <v-btn
+          v-else
+          :icon="mdiCartRemove"
+          variant="text"
+          rounded="pill"
+          @click="() => removeFromCart(value)"
+        />
+      </div>
+    </template>
+    <template #item.downloadButton="{ value }">
+      <div
+        style="display: flex"
         :class="{
-          'public-doc': !item.public,
-          'selected-doc': $cart.hasDocument(item.id),
+          'public-doc': !value.isPublic,
+          'selected-doc': $cart.hasDocument(value.id),
         }"
       >
-        <td>
-          <input
-            v-model="selectedDocumentsIds"
-            :value="item.id"
-            type="checkbox"
-          />
-        </td>
-        <td>{{ index + 1 }}</td>
-        <td>
-          <DocumentTypeIcon :document-type="item.type" />
-          <RatingIcon
-            v-if="item.rating !== Rating.Neutral"
-            :rating="item.rating"
-          />
-        </td>
-        <td>{{ getCombinedNameString(item.lectures) }}</td>
-        <td>{{ getCombinedNameString(item.examiners) }}</td>
-        <td>{{ item.semester }}</td>
-        <td class="text-right">{{ item.numPages }}</td>
-        <td>
-          <div style="display: flex; gap: 0.25em">
-            <v-btn
-              v-if="!$cart.hasDocument(item.id)"
-              :icon="mdiCart"
-              variant="text"
-              rounded="pill"
-              @click="() => addToCart(item.id)"
-            />
-            <v-btn
-              v-else
-              :icon="mdiCartRemove"
-              variant="text"
-              rounded="pill"
-              @click="() => removeFromCart(item.id)"
-            />
-          </div>
-        </td>
-        <td>
-          <div style="display: flex">
-            <v-btn
-              v-if="item.file && item.downloadable"
-              :icon="mdiDownload"
-              :href="item.file"
-              variant="text"
-              rounded="pill"
-              target="_blank"
-            />
-            <v-btn
-              v-else-if="item.file && !item.downloadable"
-              :icon="mdiEye"
-              variant="flat"
-              rounded="pill"
-              @click="useViewDocument(item.file)"
-            />
-          </div>
-        </td>
-      </tr>
-    </tbody>
-  </v-table>
+        <v-btn
+          v-if="value.file && value.downloadable"
+          :icon="mdiDownload"
+          :href="value.file"
+          variant="text"
+          rounded="pill"
+          target="_blank"
+        />
+        <v-btn
+          v-else-if="value.file && !value.downloadable"
+          :icon="mdiEye"
+          variant="text"
+          rounded="pill"
+          @click="useViewDocument(value.file)"
+        />
+      </div>
+    </template>
+  </v-data-table>
 </template>
 
 <script setup lang="ts">
@@ -110,20 +138,6 @@ const { t: $t } = useI18n();
 const $cart = useCart();
 
 const selectedDocumentsIds = ref<string[]>([]);
-
-const allSelected = computed({
-  get: () =>
-    documents.value.filter((document) => !isSelected(document.id)).length == 0,
-  set(newAllSelected) {
-    if (newAllSelected) {
-      selectedDocumentsIds.value = documents.value.map(
-        (document) => document.id,
-      );
-    } else {
-      selectedDocumentsIds.value = [];
-    }
-  },
-});
 
 function isSelected(documentId: string): boolean {
   return selectedDocumentsIds.value.includes(documentId);
@@ -212,17 +226,13 @@ watch(
 const documents = computed(() => result.value?.documents.results || []);
 </script>
 
-<style scoped>
-.public-doc {
+<style>
+#document-table .v-data-table__tr:has(.public-doc) {
   background-color: #fcf8e3;
 }
 
-.public-doc:hover {
-  background-color: #faf2cc !important;
-}
-
 /* TODO: Resolve to same color as list-item variant tonal */
-.selected-doc {
+#document-table .v-data-table__tr:has(.selected-doc) {
   background-color: #e4e4e4 !important;
 }
 </style>
