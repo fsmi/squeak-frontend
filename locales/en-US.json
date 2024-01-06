@@ -73,7 +73,9 @@
       "enumerationColumnLabel": "#",
       "examinersColumnLabel": "Examiner(s)",
       "excellent": "Excellent",
+      "itemCountLabel": "Amount of documents",
       "lecturesColumnLabel": "Lecture(s)",
+      "loadingLabel": "Loading... Please wait",
       "needsImprovement": "Needs improvement",
       "pageCountColumnLabel": "Pages",
       "semesterColumnLabel": "Semester"

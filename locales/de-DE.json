@@ -73,7 +73,9 @@
       "enumerationColumnLabel": "#",
       "examinersColumnLabel": "Prüfer",
       "excellent": "Sehr gut",
+      "itemCountLabel": "Anzahl der Dokumente",
       "lecturesColumnLabel": "Vorlesung(en)",
+      "loadingLabel": "Laden... Bitte warten",
       "needsImprovement": "Weniger gut",
       "pageCountColumnLabel": "Seiten",
       "semesterColumnLabel": "Semester"

@@ -2,9 +2,18 @@
   <lecture-comment-box :documents="documents" />
   <v-data-table
     id="document-table"
+    :loading="loading"
+    :loading-text="$t('documentSelection.documentTable.loadingLabel')"
     v-model="selectedDocumentsIds"
+    v-model:items-per-page="itemsPerPage"
+    :items-per-page-options="[
+      { value: 10, title: '10' },
+      { value: 25, title: '25' },
+      { value: 50, title: '50' },
+      { value: 100, title: '100' },
+    ]"
+    :items-per-page-text="$t('documentSelection.documentTable.itemCountLabel')"
     show-select
-    show-expand
     :items="documents"
     :headers="[
       {
@@ -138,6 +147,7 @@ const { t: $t } = useI18n();
 const $cart = useCart();
 
 const selectedDocumentsIds = ref<string[]>([]);
+const itemsPerPage = ref<number>(10);
 
 function isSelected(documentId: string): boolean {
   return selectedDocumentsIds.value.includes(documentId);
@@ -188,10 +198,10 @@ const props = defineProps({
   },
 });
 
-const { result, refetch } = useQuery(
+const { result, loading, refetch } = useQuery(
   graphql(`
-    query documentData($filters: [DocumentFilter!]!) {
-      documents(cursor: null, filters: $filters) {
+    query fetchDocumentData($filters: [DocumentFilter!]!, $count: Int!) {
+      documents(count: $count, cursor: null, filters: $filters) {
         results {
           id
           type
@@ -214,13 +224,14 @@ const { result, refetch } = useQuery(
     }
   `),
   {
+    count: itemsPerPage.value,
     filters: props.filterData,
   },
 );
 watch(
-  () => props.filterData,
+  () => [props.filterData, itemsPerPage.value],
   () => {
-    refetch({ filters: props.filterData });
+    refetch({ count: itemsPerPage.value, filters: props.filterData });
   },
 );
 const documents = computed(() => result.value?.documents.results || []);
@@ -234,5 +245,11 @@ const documents = computed(() => result.value?.documents.results || []);
 /* TODO: Resolve to same color as list-item variant tonal */
 #document-table .v-data-table__tr:has(.selected-doc) {
   background-color: #e4e4e4 !important;
+}
+
+/* disable advanced pagination features*/
+#document-table .v-data-table-footer__pagination,
+#document-table .v-data-table-footer__info {
+  display: none;
 }
 </style>
