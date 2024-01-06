@@ -59,6 +59,12 @@
     "tagColumnLabel": "Tag"
   },
   "documentSelection": {
+    "documentDetail": {
+      "dateLabel": "Date of examination",
+      "internalCommentLabel": "Internal comment",
+      "publicCommentLabel": "Comment",
+      "publishedLabel": "Published on"
+    },
     "documentFilterSettings": {
       "documentFilterComboboxPlaceholder": "Search lectures and examiners",
       "downloadableDocumentsLabel": "Downloadable only",

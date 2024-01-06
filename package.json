@@ -8,7 +8,7 @@
     "build-only": "vite build",
     "typecheck": "vue-tsc --build --force",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore",
-    "format": "prettier --write src/",
+    "format": "prettier --write .",
     "gql": "graphql-codegen --config codegen.ts",
     "gql:prod": "cross-env VITE_BACKEND_URL='https://api.squeak.fsmi.uni-karlsruhe.de' yarn gql",
     "gql:watch": "graphql-codegen --config codegen.ts --watch",

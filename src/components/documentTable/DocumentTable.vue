@@ -2,10 +2,10 @@
   <lecture-comment-box :documents="documents" />
   <v-data-table
     id="document-table"
-    :loading="loading"
-    :loading-text="$t('documentSelection.documentTable.loadingLabel')"
     v-model="selectedDocumentsIds"
     v-model:items-per-page="itemsPerPage"
+    :loading="loading"
+    :loading-text="$t('documentSelection.documentTable.loadingLabel')"
     :items-per-page-options="[
       { value: 10, title: '10' },
       { value: 25, title: '25' },
@@ -14,6 +14,7 @@
     ]"
     :items-per-page-text="$t('documentSelection.documentTable.itemCountLabel')"
     show-select
+    show-expand
     :items="documents"
     :headers="[
       {
@@ -73,9 +74,11 @@
       },
     ]"
   >
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.index="{ index }">
       {{ index + 1 }}
     </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.icons="{ value }">
       <DocumentTypeIcon :document-type="value.type" />
       <RatingIcon
@@ -83,6 +86,7 @@
         :rating="value.rating"
       />
     </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.cartButton="{ value }">
       <div style="display: flex; gap: 0.25em">
         <v-btn
@@ -101,6 +105,7 @@
         />
       </div>
     </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.downloadButton="{ value }">
       <div
         style="display: flex"
@@ -126,6 +131,13 @@
         />
       </div>
     </template>
+    <template #expanded-row="{ columns, item }">
+      <tr>
+        <td :colspan="columns.length">
+          <DocumentDetail :document-id="item.id" />
+        </td>
+      </tr>
+    </template>
   </v-data-table>
 </template>
 
@@ -142,6 +154,7 @@ import { getCombinedNameString } from "@/utils/DataParsingService";
 import { useI18n } from "vue-i18n";
 import { useCart } from "@/stores/cart";
 import { useViewDocument } from "@/utils/ViewDocument";
+import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
 
 const { t: $t } = useI18n();
 const $cart = useCart();

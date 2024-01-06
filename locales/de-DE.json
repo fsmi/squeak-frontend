@@ -59,6 +59,12 @@
     "tagColumnLabel": "Bezeichner"
   },
   "documentSelection": {
+    "documentDetail": {
+      "dateLabel": "Prüfungsdatum",
+      "internalCommentLabel": "Interne Anmerkung",
+      "publicCommentLabel": "Anmerkung",
+      "publishedLabel": "Veröffentlicht am"
+    },
     "documentFilterSettings": {
       "documentFilterComboboxPlaceholder": "Prüfungen oder Prüfer suchen",
       "downloadableDocumentsLabel": "Nur Herunterladbare",
