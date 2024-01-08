@@ -26,17 +26,29 @@
         {{ getCombinedNameString(order.lectures) }}
       </v-list-item-subtitle>
       <template #append>
-        <v-btn
-          :disabled="$cart.hasDocument(...order.documents.map((doc) => doc.id))"
-          :icon="mdiCartPlus"
-          variant="text"
-          @click="() => addOrderToCart(order.id)"
-        />
-        <v-btn
-          :icon="mdiCart"
-          variant="text"
-          @click="() => addOrderToCartOrReplace(order.id)"
-        />
+        <v-badge
+          color="primary"
+          :offset-x="5"
+          :offset-y="5"
+          location="bottom right"
+          :content="
+            '+' +
+            order.documents.reduce(
+              (amount, doc) =>
+                $cart.hasDocument(doc.id) ? amount : amount + 1,
+              0,
+            )
+          "
+        >
+          <v-btn
+            :disabled="
+              $cart.hasDocument(...order.documents.map((doc) => doc.id))
+            "
+            :icon="mdiCart"
+            variant="text"
+            @click="() => addOrderToCart(order.id)"
+          />
+        </v-badge>
         <v-btn
           v-if="$auth.hasPermission(Permission.DeleteOrders)"
           :icon="mdiDelete"
@@ -49,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiCart, mdiCartPlus, mdiDelete } from "@mdi/js";
+import { mdiCart, mdiDelete } from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
 import { graphql } from "@/model/generated";
@@ -110,14 +122,6 @@ const { result, refetch } = useQuery(
 
 const orders = computed(() => result.value?.orders.results || []);
 watch(orderFilter, () => refetch({ tagString: orderFilter.value }));
-
-const addOrderToCartOrReplace = (orderId: string) => {
-  const order = orders.value.find((order) => order.id == orderId);
-  if (order) {
-    $cart.clear();
-    $cart.addDocument(...order.documents);
-  }
-};
 
 const addOrderToCart = (orderId: string) => {
   const order = orders.value.find((order) => order.id == orderId);
