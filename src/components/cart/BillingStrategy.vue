@@ -50,17 +50,20 @@
           (strategy ?? $preferences.getPreference('cart.billing.strategy')),
       )!!.value
     "
+    v-if="useAuth().hasPermission(Permission.PrintDocuments)"
     :total="total"
     :donation="donation"
   />
 </template>
 <script setup lang="ts">
 import { moneyValueToString } from "@/utils/DataParsingService";
+import { Permission } from "@/model/generated/graphql";
 import BillingStrategyClassic from "./BillingStrategyClassic.vue";
 import BillingStrategyRegister from "./BillingStrategyRegister.vue";
 import BillingStrategyTotal from "./BillingStrategyTotal.vue";
 import { useCart } from "@/stores/cart";
 import { usePreferences } from "@/stores/preferences";
+import { useAuth } from "@/stores/auth";
 
 const $cart = useCart();
 const $preferences = usePreferences();

@@ -199,7 +199,7 @@
       </v-card-title>
 
       <BillingStrategy
-        v-if="prices && $hasPermission(Permission.PrintDocuments)"
+        v-if="prices"
         :donation="donation"
         :total="prices.total"
         :exams="prices?.exams ?? 0"
