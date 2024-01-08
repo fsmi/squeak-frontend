@@ -244,5 +244,12 @@ export const useCart = defineStore({
         {},
       );
     },
+
+    isEmpty: ({ cart: { documents, deposits }}) => {
+      return (
+        deposits.length === 0 &&
+        documents.length === 0
+      );
+    }
   },
 });

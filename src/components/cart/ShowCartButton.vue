@@ -3,7 +3,7 @@
     class="d-md-none position-fixed"
     style="z-index: 99; right: 20px; bottom: 40px"
   >
-    <v-slide-x-transition v-show="!showCart && !cartEmpty">
+    <v-slide-x-transition v-show="!showCart && !useCart().isEmpty">
       <v-badge :content="cartSize" color="indigo">
         <v-btn
           variant="elevated"
@@ -36,25 +36,18 @@
             @click="showCart = false"
           ></v-btn>
         </v-toolbar>
-        <div v-if="cartEmpty">
-          <div class="d-flex justify-center text-h5 mt-12 ma-2">
-            <div><v-icon :icon="mdiBee"></v-icon></div>
-          </div>
-          <div class="d-flex justify-center text-h5 ma-2">
-            {{ $t("cart.empty") }}
-          </div>
-          <div class="d-flex justify-center mt-12 ma-2">
-            <v-btn
-              variant="tonal"
-              :prepend-icon="mdiCart"
-              @click="
-                showCart = false;
-                router.push(localePath('/'));
-              "
-            >
-              {{ $t("cart.backToSelection") }}
-            </v-btn>
-          </div>
+        <cart />
+        <div v-if="useCart().isEmpty" class="d-flex justify-center mt-12 ma-2">
+          <v-btn
+            variant="tonal"
+            :prepend-icon="mdiCart"
+            @click="
+              showCart = false;
+              router.push(localePath('/'));
+            "
+          >
+            {{ $t("cart.backToSelection") }}
+          </v-btn>
         </div>
       </v-card>
     </v-dialog>
@@ -64,13 +57,7 @@
 <script setup lang="ts">
 import router from "@/router";
 import { useCart } from "@/stores/cart";
-import {
-  mdiBee,
-  mdiCart,
-  mdiCartOutline,
-  mdiCartRemove,
-  mdiClose,
-} from "@mdi/js";
+import { mdiCart, mdiCartOutline, mdiCartRemove, mdiClose } from "@mdi/js";
 import type { ComputedRef } from "vue";
 import { computed } from "vue";
 import { ref } from "vue";
@@ -79,10 +66,6 @@ import { useLocalePath } from "vue-i18n-routing";
 const $cart = useCart();
 const localePath = useLocalePath();
 const showCart = ref(false);
-
-const cartEmpty: ComputedRef<boolean> = computed(() => {
-  return cartSize.value === 0;
-});
 
 const cartSize: ComputedRef<number> = computed(() => {
   return Object.keys($cart.cart.documents).length;

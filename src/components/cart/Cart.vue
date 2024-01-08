@@ -1,5 +1,14 @@
 <template>
-  <div>
+  <div v-if="$useCart.isEmpty()">
+    <div class="d-flex justify-center text-h5 mt-12 ma-2">
+      <div><v-icon :icon="mdiBee"></v-icon></div>
+    </div>
+    <div class="d-flex justify-center text-h5 ma-2">
+      {{ $t("cart.empty") }}
+    </div>
+  </div>
+
+  <div v-else>
     <v-card
       v-for="[documentType, groups] in Object.entries(groupedDocuments)"
       :key="documentType"
@@ -270,6 +279,7 @@
 
 <script setup lang="ts">
 import {
+  mdiBee,
   mdiCartRemove,
   mdiChevronDown,
   mdiDelete,
