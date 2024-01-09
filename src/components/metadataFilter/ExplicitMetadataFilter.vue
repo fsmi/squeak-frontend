@@ -50,7 +50,6 @@
           :items="mdata"
           :label="key"
           :labels="items as string[]"
-          :title="true"
           tooltip="question"
           @update:metadata="
             filter.setFilter(DocumentType.OralExam, key, {

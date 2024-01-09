@@ -2,9 +2,7 @@
   <MetadataBooleanVue
     :metadata="metadata"
     :label="metadata.key"
-    :tooltip="tooltip"
-    :validate-on="validateOn"
-    :checkbox="checkbox"
+    $attrs
     @update:metadata="
       () => {
         if (

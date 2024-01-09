@@ -3,9 +3,7 @@
     :metadata="metadata"
     :items="items"
     :label="metadata.key"
-    :tooltip="tooltip"
-    :rules="rules"
-    :validate-on="validateOn"
+    $attrs
     @update:metadata="
       () => {
         if (

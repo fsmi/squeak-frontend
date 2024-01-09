@@ -85,7 +85,7 @@ const props = defineProps<{
   label?: string;
   labels?: string[];
   multiple?: boolean;
-  title?: string | boolean;
+  title?: string;
 }>();
 const data: ComputedRef<MetadataList<true, true>> = computed(() => {
   return {

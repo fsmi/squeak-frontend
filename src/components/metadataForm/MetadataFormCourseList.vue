@@ -2,10 +2,7 @@
   <MetadataListVue
     :items="metadata"
     :label="metadata.key"
-    :tooltip="tooltip"
-    :rules="rules"
-    :validate-on="validateOn"
-    :multiple="multiple"
+    $attrs
     @update:metadata="
       () => {
         if (
@@ -24,45 +21,21 @@
   >
     <template #default="{ item, emit }">
       <v-row v-if="item.type === 'Tuple'">
-        <v-col>
+        <v-col v-for="(field, index) in item.value" :key="labels[index]">
           <MetadataStringVue
-            v-if="item.value[0].type === 'String'"
-            :metadata="item.value[0]"
-            label="course_list._fields.courses"
+            v-if="field.type === 'String'"
+            :metadata="field"
+            :label="`course_list._fields.${labels[index]}`"
             :tooltip="tooltip"
             :rules="rules"
             :validate-on="validateOn"
             @update:metadata="emit"
           />
-        </v-col>
-        <v-col>
-          <MetadataStringVue
-            v-if="item.value[1].type === 'String'"
-            :metadata="item.value[1]"
-            label="course_list._fields.instructors"
-            :tooltip="tooltip"
-            :rules="rules"
-            :validate-on="validateOn"
-            @update:metadata="emit"
-          />
-        </v-col>
-        <v-col>
           <MetadataNumberVue
-            v-if="item.value[2].type === 'Int'"
-            :metadata="item.value[2]"
-            label="course_list._fields.year"
+            v-if="field.type === 'Int'"
+            :metadata="field"
+            :label="`course_list._fields.${labels[index]}`"
             :tooltip="tooltip"
-            :validate-on="validateOn"
-            @update:metadata="emit"
-          />
-        </v-col>
-        <v-col>
-          <MetadataStringVue
-            v-if="item.value[3].type === 'String'"
-            :metadata="item.value[3]"
-            label="course_list._fields.attendance"
-            :tooltip="tooltip"
-            :rules="rules"
             :validate-on="validateOn"
             @update:metadata="emit"
           />
@@ -101,6 +74,7 @@ const props = defineProps<
   } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
 >();
 
+const labels = ["courses, instructors, year, attendance"];
 const def: WithValue<MetadataTuple<true>, true> = {
   type: "Tuple",
   value: [
