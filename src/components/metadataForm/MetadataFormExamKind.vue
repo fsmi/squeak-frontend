@@ -4,13 +4,16 @@
     :items="items"
     :label="metadata.key"
     :tooltip="tooltip"
-    :title="title"
-    :desc="desc"
     :rules="rules"
     :validate-on="validateOn"
     @update:metadata="
       () => {
-        if (!!filtering) {
+        if (
+          !!filtering &&
+          useMetadata().metadatas[filtering.type]?.find(
+            (m) => m.key === metadata.key,
+          ) !== undefined
+        ) {
           filtering.filter.setFilter(filtering.type, metadata.key, {
             operation: filtering.operation,
             metadata: metadata,
@@ -33,6 +36,7 @@ import type {
   WithValue,
 } from "@/utils/MetadataOperation";
 import MetadataStringVue from "../metadata/MetadataString.vue";
+import { useMetadata } from "@/stores/metadata";
 
 const props = defineProps<
   {
@@ -49,7 +53,7 @@ const metadata: WithValue<MetadataString> & MetadataInfo = {
   type: "String",
   key: "exam_kind",
   value: props.value ?? "",
-  supportsComparison: false,
+  supportsComparison: true,
 };
 const items = ["bachelor", "master", "state"].map((k) =>
   $t(`metadata.${metadata.key}.values.${k}`),

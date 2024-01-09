@@ -3,13 +3,16 @@
     :metadata="metadata"
     :label="metadata.key"
     :tooltip="tooltip"
-    :title="title"
-    :desc="desc"
     :validate-on="validateOn"
     :checkbox="checkbox"
     @update:metadata="
       () => {
-        if (!!filtering) {
+        if (
+          !!filtering &&
+          useMetadata().metadatas[filtering.type]?.find(
+            (m) => m.key === metadata.key,
+          ) !== undefined
+        ) {
           filtering.filter.setFilter(filtering.type, metadata.key, {
             operation: filtering.operation,
             metadata: metadata,
@@ -31,6 +34,7 @@ import type {
   WithValue,
 } from "@/utils/MetadataOperation";
 import MetadataBooleanVue from "../metadata/MetadataBoolean.vue";
+import { useMetadata } from "@/stores/metadata";
 
 const props = defineProps<
   {
@@ -48,6 +52,6 @@ const metadata: WithValue<MetadataBool> & MetadataInfo = {
   type: "Boolean",
   key: "recommendation",
   value: props.value ?? false,
-  supportsComparison: false,
+  supportsComparison: true,
 };
 </script>

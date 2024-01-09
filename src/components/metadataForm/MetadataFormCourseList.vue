@@ -3,14 +3,17 @@
     :items="metadata"
     :label="metadata.key"
     :tooltip="tooltip"
-    :title="!!title"
-    :desc="desc"
     :rules="rules"
     :validate-on="validateOn"
     :multiple="multiple"
     @update:metadata="
       () => {
-        if (!!filtering) {
+        if (
+          !!filtering &&
+          useMetadata().metadatas[filtering.type]?.find(
+            (m) => m.key === metadata.key,
+          ) !== undefined
+        ) {
           filtering.filter.setFilter(filtering.type, metadata.key, {
             operation: filtering.operation,
             metadata: metadata,
@@ -47,10 +50,8 @@
           <MetadataNumberVue
             v-if="item.value[2].type === 'Int'"
             :metadata="item.value[2]"
-            :label="metadata.key"
+            label="course_list._fields.year"
             :tooltip="tooltip"
-            :title="title"
-            :desc="desc"
             :validate-on="validateOn"
             @update:metadata="emit"
           />
@@ -59,7 +60,7 @@
           <MetadataStringVue
             v-if="item.value[3].type === 'String'"
             :metadata="item.value[3]"
-            label="course_list._fields.instructors"
+            label="course_list._fields.attendance"
             :tooltip="tooltip"
             :rules="rules"
             :validate-on="validateOn"
@@ -86,6 +87,7 @@ import type { MetadataFilter } from "@/utils/MetadataFilter";
 import MetadataListVue from "../metadata/MetadataList.vue";
 import MetadataStringVue from "../metadata/MetadataString.vue";
 import MetadataNumberVue from "../metadata/MetadataNumber.vue";
+import { useMetadata } from "@/stores/metadata";
 
 const props = defineProps<
   {

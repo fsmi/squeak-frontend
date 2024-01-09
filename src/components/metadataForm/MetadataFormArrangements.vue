@@ -3,13 +3,16 @@
     :metadata="metadata"
     :label="metadata.key"
     :tooltip="tooltip"
-    :title="title"
-    :desc="desc"
     :rules="rules"
     :validate-on="validateOn"
     @update:metadata="
       () => {
-        if (!!filtering) {
+        if (
+          !!filtering &&
+          useMetadata().metadatas[filtering.type]?.find(
+            (m) => m.key === metadata.key,
+          ) !== undefined
+        ) {
           filtering.filter.setFilter(filtering.type, metadata.key, {
             operation: filtering.operation,
             metadata: metadata,
@@ -31,6 +34,7 @@ import type {
 import { DocumentType } from "@/model/generated/graphql";
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
 import MetadataStringVue from "@/components/metadata/MetadataString.vue";
+import { useMetadata } from "@/stores/metadata";
 
 const props = defineProps<
   {
