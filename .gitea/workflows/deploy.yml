@@ -19,9 +19,6 @@ jobs:
     name: "Full build and deployment of squeak-frontend"
     runs-on: ubuntu-latest
 
-    env:
-      NUXT_TELEMETRY_DISABLED: 1
-
     steps:
       - uses: actions/checkout@v3
 
@@ -36,9 +33,7 @@ jobs:
           [[ ${{github.ref}} == "refs/heads/release" ]] && yarn gql:prod
           [[ ${{github.ref}} == "refs/heads/master" ]] && yarn gql
       - name: Build static html
-        run: |
-          [[ ${{github.ref}} == "refs/heads/release" ]] && yarn generate:prod
-          [[ ${{github.ref}} == "refs/heads/master" ]] && yarn generate
+        run: yarn build
 
       - name: Prepare deployment
         run: |

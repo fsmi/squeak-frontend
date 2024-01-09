@@ -10,7 +10,7 @@
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore",
     "format": "prettier --write src/",
     "gql": "graphql-codegen --config codegen.ts",
-    "gql:prod": "cross-env BACKEND_URL='https://api.squeak.fsmi.uni-karlsruhe.de' yarn gql",
+    "gql:prod": "cross-env VITE_BACKEND_URL='https://api.squeak.fsmi.uni-karlsruhe.de' yarn gql",
     "gql:watch": "graphql-codegen --config codegen.ts --watch",
     "verify": "yarn gql && yarn typecheck && yarn lint && yarn prettier -c . && yarn test:run",
     "test": "vitest",
