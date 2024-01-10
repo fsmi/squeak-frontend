@@ -1,5 +1,5 @@
 <template>
-  <div v-if="$useCart.isEmpty()">
+  <div v-if="useCart().isEmpty">
     <div class="d-flex justify-center text-h5 mt-12 ma-2">
       <div><v-icon :icon="mdiBee"></v-icon></div>
     </div>

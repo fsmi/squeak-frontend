@@ -28,6 +28,7 @@ export const useAuth = defineStore({
     actor: ({ data: { actor } }) => actor,
     token: ({ data: { token } }) => token,
     permissions: ({ data: { permissions } }) => permissions,
+    isAuthenticated: ({ data: { token } }) => token !== undefined,
   },
   actions: {
     async login(data: MutationLoginArgs) {

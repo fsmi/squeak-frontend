@@ -20,13 +20,13 @@
         {{ $t("navbar.preorderLink") }}
       </v-btn>
       <v-btn
-        v-if="actor?.user"
+        v-if="$auth.isAuthenticated"
         to="/deposits"
         :prepend-icon="mdiFileUploadOutline"
       >
         {{ $t("navbar.protocolReturnLink") }}
       </v-btn>
-      <v-btn v-if="actor?.user">
+      <v-btn v-if="$auth.isAuthenticated">
         {{ $t("navbar.administration") }}
         <v-menu activator="parent">
           <v-list>
@@ -95,7 +95,7 @@
         {{ $t("navbar.preorderLink") }}
       </v-list-item>
       <v-list-item
-        v-if="actor?.user"
+        v-if="$auth.isAuthenticated"
         :append-icon="mdiFileUploadOutline"
         to="/deposits"
         @click="
@@ -105,7 +105,7 @@
       >
         {{ $t("navbar.protocolReturnLink") }}
       </v-list-item>
-      <v-list-group v-if="actor?.user">
+      <v-list-group v-if="$auth.isAuthenticated">
         <template #activator="{ props }">
           <v-list-item v-bind="props">
             {{ $t("navbar.administration") }}

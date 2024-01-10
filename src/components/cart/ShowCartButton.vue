@@ -36,7 +36,7 @@
             @click="showCart = false"
           ></v-btn>
         </v-toolbar>
-        <cart />
+        <Cart />
         <div v-if="useCart().isEmpty" class="d-flex justify-center mt-12 ma-2">
           <v-btn
             variant="tonal"
@@ -62,6 +62,7 @@ import type { ComputedRef } from "vue";
 import { computed } from "vue";
 import { ref } from "vue";
 import { useLocalePath } from "vue-i18n-routing";
+import Cart from "./Cart.vue";
 
 const $cart = useCart();
 const localePath = useLocalePath();
