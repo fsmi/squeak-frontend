@@ -221,7 +221,9 @@ export const useLectures = defineStore({
         if (resultData.__typename === "Lecture") {
           // Using push is not possible, not-writable array?
           this.data = [...this.data, resultData];
-          useToasts().success('Vorlesung "' + resultData.displayName + '" hinzugefügt');
+          useToasts().success($t("settings.lectures.lectureCreatedToastMessage", {
+            lectureName: resultData.displayName
+          }));
         } else {
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }

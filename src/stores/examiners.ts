@@ -165,7 +165,7 @@ export const useExaminers = defineStore({
           }
 
           useToasts().success(
-            $t("settings.examiner.examinerUpdateToastMessage", {
+            $t("settings.examiners.examinerUpdateToastMessage", {
               examinerName: resultData.displayName,
             }),
           );
@@ -181,7 +181,9 @@ export const useExaminers = defineStore({
     
         if (resultData.__typename === "Examiner") {
           this.data.push(resultData);
-          useToasts().success('Prüfer "' + resultData.displayName + '" hinzugefügt');
+          useToasts().success($t("settings.examiners.examinerCreatedToastMessage", {
+            examinerName: resultData.displayName
+          }));
         } else {
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
@@ -200,7 +202,7 @@ export const useExaminers = defineStore({
             this.data[index].validated = true
           }
           useToasts().success(
-            $t("settings.examiners.examienrValidatedToastMessage", {
+            $t("settings.examiners.examinerValidatedToastMessage", {
               examinerName: resultData.displayName,
             }),
           );

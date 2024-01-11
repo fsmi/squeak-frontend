@@ -345,6 +345,7 @@
         "confirm": "Löschen",
         "message": "Soll der Prüfer '{examinerName}' gelöscht werden"
       },
+      "examinerCreatedToastMessage": "Prüfer {examinerName} erstellt",
       "examinerDeletedToastMessage": "Prüfer {examinerName} gelöscht",
       "examinerTable": {
         "displayNameColumnLabel": "Angezeigter Name",
@@ -371,6 +372,7 @@
         "message": "Soll die Vorlesung '{lectureName}' gelöscht werden"
       },
       "filterLabel": "Vorlesungen filtern",
+      "lectureCreatedToastMessage": "Vorlesung {lectureName} erstellt",
       "lectureDeletedToastMessage": "Vorlesung {lectureName} gelöscht",
       "lectureTable": {
         "aliasesColumnLabel": "Aliase",

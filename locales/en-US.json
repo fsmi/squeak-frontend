@@ -345,6 +345,7 @@
         "confirm": "Delete",
         "message": "Do you want to delete the examiner '{examinerName}'?"
       },
+      "examinerCreatedToastMessage": "Created examiner {examinerName}",
       "examinerDeletedToastMessage": "Deleted examiner {examinerName}",
       "examinerTable": {
         "displayNameColumnLabel": "Displayed name",
@@ -371,6 +372,7 @@
         "message": "Do you want to delete the lecture '{lectureName}'?"
       },
       "filterLabel": "Filter lectures",
+      "lectureCreatedToastMessage": "Created lecture {lectureName}",
       "lectureDeletedToastMessage": "Deleted lecture {lectureName}",
       "lectureTable": {
         "aliasesColumnLabel": "Aliases",
