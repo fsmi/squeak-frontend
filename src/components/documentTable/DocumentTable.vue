@@ -15,6 +15,14 @@
     :items-per-page-text="$t('documentSelection.documentTable.itemCountLabel')"
     show-select
     show-expand
+    :row-props="
+      ({ item }) => ({
+        class: {
+          'public-doc': !item.public,
+          'selected-doc': $cart.hasDocument(item.id),
+        },
+      })
+    "
     :items="documents"
     :headers="[
       {
@@ -27,9 +35,7 @@
         title: '',
         key: 'icons',
         sortable: false,
-        value: (doc) => {
-          return { rating: doc.rating, type: doc.type };
-        },
+        value: (doc) => ({ rating: doc.rating, type: doc.type }),
       },
       {
         title: $t('documentSelection.documentTable.lecturesColumnLabel'),
@@ -63,14 +69,10 @@
         title: '',
         key: 'downloadButton',
         sortable: false,
-        value: (doc) => {
-          return {
-            file: doc.file,
-            downloadable: doc.downloadable,
-            isPublic: doc.public,
-            id: doc.id,
-          };
-        },
+        value: (doc) => ({
+          file: doc.file,
+          downloadable: doc.downloadable,
+        }),
       },
     ]"
   >
@@ -107,13 +109,7 @@
     </template>
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.downloadButton="{ value }">
-      <div
-        style="display: flex"
-        :class="{
-          'public-doc': !value.isPublic,
-          'selected-doc': $cart.hasDocument(value.id),
-        }"
-      >
+      <div style="display: flex">
         <v-btn
           v-if="value.file && value.downloadable"
           :icon="mdiDownload"
@@ -251,12 +247,12 @@ const documents = computed(() => result.value?.documents.results || []);
 </script>
 
 <style>
-#document-table .v-data-table__tr:has(.public-doc) {
+#document-table .public-doc {
   background-color: #fcf8e3;
 }
 
 /* TODO: Resolve to same color as list-item variant tonal */
-#document-table .v-data-table__tr:has(.selected-doc) {
+#document-table .selected-doc {
   background-color: #e4e4e4 !important;
 }
 
