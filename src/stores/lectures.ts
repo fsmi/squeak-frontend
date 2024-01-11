@@ -157,14 +157,10 @@ type CreateLecture = {
   validated: boolean;
 };
 
-type CreateMutable<T> = {
-  -readonly [Property in keyof T]: T[Property]
-}
-
 export const useLectures = defineStore({
   id: 'lectures',
   state: () => {
-    const data = ref<CreateMutable<Omit<Lecture, "availableRewards">[]>>([])
+    const data = ref<Omit<Lecture, "availableRewards">[]>([])
     query.onResult((result) => {
       data.value = [...result.data.lectures]
     })
