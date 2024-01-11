@@ -129,7 +129,6 @@ import {
   mdiCloseCircleOutline,
   mdiDelete,
 } from "@mdi/js";
-import { useMutation } from "@vue/apollo-composable";
 import { useI18n } from "vue-i18n";
 import InlineEdit from "@/components/core/inlineEdit.vue";
 import {
@@ -162,10 +161,7 @@ const { t } = useI18n();
 const $examiners = useExaminers();
 
 const saveExaminer = (updatedData: Partial<ExaminerUpdateInput>) => {
-  $examiners.update(
-    props.examinerData.id,
-      updatedData,
-  );
+  $examiners.update(props.examinerData.id, updatedData);
 };
 
 const validateConfirmExaminer = async () => {

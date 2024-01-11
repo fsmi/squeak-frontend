@@ -162,15 +162,11 @@ import {
   mdiPlaylistPlus,
   mdiPlus,
 } from "@mdi/js";
-import { useMutation, useQuery } from "@vue/apollo-composable";
-import { computed, ref, type Ref } from "vue";
+import { useQuery } from "@vue/apollo-composable";
+import { computed, ref } from "vue";
 import LectureLine from "@/components/lectureOverview/lectureLine.vue";
 import { graphql } from "@/model/generated";
-import {
-  Permission,
-  type Lecture,
-  type Faculty,
-} from "@/model/generated/graphql";
+import { Permission, type Faculty } from "@/model/generated/graphql";
 import { useToasts } from "@/stores/toasts";
 import Table from "../table/Table.vue";
 import { storeToRefs } from "pinia";
@@ -178,7 +174,7 @@ import { useLectures } from "@/stores/lectures";
 
 const $toast = useToasts();
 const lectureFilter = ref<string>("");
-const $lectures = useLectures()
+const $lectures = useLectures();
 const lectures = storeToRefs($lectures).data;
 const faculties = ref<Faculty[]>([]);
 useQuery(
@@ -220,7 +216,7 @@ const addLecture = () => {
     $toast.error("Gib einen Namen an");
     return;
   }
-  $lectures.create(newLectureData.value)
+  $lectures.create(newLectureData.value);
   newLectureData.value = JSON.parse(JSON.stringify(defaultLectureDate));
 };
 
@@ -251,5 +247,4 @@ const filteredLectures = computed(
         .includes(lectureFilter.value.toLowerCase()),
     ) || [],
 );
-
 </script>

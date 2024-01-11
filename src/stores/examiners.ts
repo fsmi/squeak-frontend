@@ -1,3 +1,4 @@
+import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import type { Examiner, ExaminerUpdateInput } from "@/model/generated/graphql";
 import { getTagsFromData } from "@/services/tagService";
@@ -6,7 +7,6 @@ import { useCatchError } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useToasts } from "./toasts";
-import { $t } from "@/i18n";
 
 const query = useQuery(
   graphql(`
@@ -20,7 +20,8 @@ const query = useQuery(
         validated
       }
     }
-  `));
+  `),
+);
 
 const createMutation = useMutation(
   graphql(`
@@ -114,27 +115,27 @@ type CreateExaminer = {
 };
 
 export const useExaminers = defineStore({
-  id: 'examiners',
+  id: "examiners",
   state: () => {
-    const data = ref<Examiner[]>([])
+    const data = ref<Examiner[]>([]);
     query.onResult((result) => {
-      data.value = [...result.data.examiners]
-    })
-    query.start()
+      data.value = [...result.data.examiners];
+    });
+    query.start();
     return {
       data: data,
-    }
+    };
   },
   actions: {
     refetch() {
-      query.refetch()
+      query.refetch();
     },
     async delete(examinerId: string) {
       const result = await deleteMutation.mutate({ examinerId });
 
       useCatchError(result, (data) => {
         const resultData = data.deleteExaminer;
-  
+
         if (resultData.__typename === "Examiner") {
           this.data = this.data.filter((examiner) => examiner.id != examinerId);
           useToasts().success(
@@ -146,20 +147,21 @@ export const useExaminers = defineStore({
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
       });
-      this.data = this.data.filter(
-        (examiner) => examiner.id != examinerId,
-      );
+      this.data = this.data.filter((examiner) => examiner.id != examinerId);
     },
-    async update(examinerId: Examiner['id'], examinerData: Partial<ExaminerUpdateInput>) {
+    async update(
+      examinerId: Examiner["id"],
+      examinerData: Partial<ExaminerUpdateInput>,
+    ) {
       const result = await updateMutation.mutate({ examinerId, examinerData });
 
       useCatchError(result, (data) => {
         const resultData = data.updateExaminer;
-    
+
         if (resultData.__typename === "Examiner") {
-          const index = this.data.findIndex(s => s.id === examinerId);
+          const index = this.data.findIndex((s) => s.id === examinerId);
           if (index === -1) {
-            this.refetch()
+            this.refetch();
           } else {
             this.data[index] = resultData;
           }
@@ -175,31 +177,33 @@ export const useExaminers = defineStore({
       });
     },
     async create(data: CreateExaminer) {
-      const result = await createMutation.mutate(data)
+      const result = await createMutation.mutate(data);
       useCatchError(result, (data) => {
         const resultData = data.createExaminer;
-    
+
         if (resultData.__typename === "Examiner") {
           this.data.push(resultData);
-          useToasts().success($t("settings.examiners.examinerCreatedToastMessage", {
-            examinerName: resultData.displayName
-          }));
+          useToasts().success(
+            $t("settings.examiners.examinerCreatedToastMessage", {
+              examinerName: resultData.displayName,
+            }),
+          );
         } else {
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });
     },
-    async validate(examinerId: Examiner['id']) {
+    async validate(examinerId: Examiner["id"]) {
       const result = await validateMutation.mutate({ examinerId });
       useCatchError(result, (data) => {
         const resultData = data.validateExaminer;
-  
+
         if (resultData.__typename === "Examiner") {
-          const index = this.data.findIndex(s => s.id === examinerId);
+          const index = this.data.findIndex((s) => s.id === examinerId);
           if (index === -1) {
-            this.refetch()
+            this.refetch();
           } else {
-            this.data[index].validated = true
+            this.data[index].validated = true;
           }
           useToasts().success(
             $t("settings.examiners.examinerValidatedToastMessage", {
@@ -210,12 +214,12 @@ export const useExaminers = defineStore({
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });
-    }
+    },
   },
   getters: {
-    tags: ({data: state}) => {
-      return getTagsFromData({ examiners: state, faculties: [], lectures: [] })
+    tags: ({ data: state }) => {
+      return getTagsFromData({ examiners: state, faculties: [], lectures: [] });
     },
-    isAdding: () => createMutation.loading
-  }
-})
+    isAdding: () => createMutation.loading,
+  },
+});

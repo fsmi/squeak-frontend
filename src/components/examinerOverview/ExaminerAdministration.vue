@@ -166,9 +166,8 @@ import {
 import { computed, ref } from "vue";
 import ExaminerLine from "@/components/examinerOverview/examinerLine.vue";
 import { Permission } from "@/model/generated/graphql";
-import { useToasts } from "@/stores/toasts";
 import Table from "../table/Table.vue";
-import { useExaminers} from "@/stores/examiners";
+import { useExaminers } from "@/stores/examiners";
 import { storeToRefs } from "pinia";
 
 const examinerFilter = ref<string>("");

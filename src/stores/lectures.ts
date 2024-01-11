@@ -1,3 +1,4 @@
+import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import type { Lecture, LectureUpdateInput } from "@/model/generated/graphql";
 import { getTagsFromData } from "@/services/tagService";
@@ -6,28 +7,28 @@ import { useCatchError } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useToasts } from "./toasts";
-import { $t } from "@/i18n";
 
 const query = useQuery(
   graphql(`
-  query lectures {
-    lectures(validated: null) {
-      displayName
-      id
-      aliases
-      comment
-      faculty {
+    query lectures {
+      lectures(validated: null) {
+        displayName
+        id
+        aliases
+        comment
+        faculty {
+          displayName
+          id
+        }
+        validated
+      }
+      faculties {
         displayName
         id
       }
-      validated
     }
-    faculties {
-      displayName
-      id
-    }
-  }
-  `));
+  `),
+);
 
 const createMutation = useMutation(
   graphql(`
@@ -69,7 +70,7 @@ const deleteMutation = useMutation(
         }
       }
     }
-  `)
+  `),
 );
 
 const validateMutation = useMutation(
@@ -146,7 +147,7 @@ const aliasesMutation = useMutation(
       }
     }
   `),
-)
+);
 
 type CreateLecture = {
   data: {
@@ -158,32 +159,32 @@ type CreateLecture = {
 };
 
 export const useLectures = defineStore({
-  id: 'lectures',
+  id: "lectures",
   state: () => {
-    const data = ref<Omit<Lecture, "availableRewards">[]>([])
+    const data = ref<Omit<Lecture, "availableRewards">[]>([]);
     query.onResult((result) => {
-      data.value = [...result.data.lectures]
-    })
-    query.start()
+      data.value = [...result.data.lectures];
+    });
+    query.start();
     return {
       data,
-    }
+    };
   },
   actions: {
     refetch() {
-      query.refetch()
+      query.refetch();
     },
     async update(lectureId: string, lectureData: LectureUpdateInput) {
-      const result = await updateMutation.mutate({ lectureId, lectureData })
+      const result = await updateMutation.mutate({ lectureId, lectureData });
       useCatchError(result, (data) => {
         const resultData = data.updateLecture;
-    
+
         if (resultData.__typename === "Lecture") {
-          const index = this.data.findIndex(s => s.id === lectureId);
+          const index = this.data.findIndex((s) => s.id === lectureId);
           if (index === -1) {
-            this.refetch()
+            this.refetch();
           } else {
-            console.log(this.data, resultData, index)
+            console.log(this.data, resultData, index);
             this.data[index] = resultData;
           }
 
@@ -201,7 +202,7 @@ export const useLectures = defineStore({
       const result = await deleteMutation.mutate({ lectureId });
       useCatchError(result, (data) => {
         const resultData = data.deleteLecture;
-  
+
         if (resultData.__typename === "Lecture") {
           this.data = this.data.filter((lecture) => lecture.id != lectureId);
           useToasts().success(
@@ -215,15 +216,17 @@ export const useLectures = defineStore({
       });
     },
     async create(data: CreateLecture) {
-      const result = await createMutation.mutate(data)
+      const result = await createMutation.mutate(data);
       useCatchError(result, (data) => {
         const resultData = data.createLecture;
         if (resultData.__typename === "Lecture") {
           // Using push is not possible, not-writable array?
           this.data = [...this.data, resultData];
-          useToasts().success($t("settings.lectures.lectureCreatedToastMessage", {
-            lectureName: resultData.displayName
-          }));
+          useToasts().success(
+            $t("settings.lectures.lectureCreatedToastMessage", {
+              lectureName: resultData.displayName,
+            }),
+          );
         } else {
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
@@ -234,13 +237,13 @@ export const useLectures = defineStore({
       const result = await validateMutation.mutate({ lectureId });
       useCatchError(result, (data) => {
         const resultData = data.validateLecture;
-  
+
         if (resultData.__typename === "Lecture") {
-          const index = this.data.findIndex(s => s.id === lectureId);
+          const index = this.data.findIndex((s) => s.id === lectureId);
           if (index === -1) {
-            this.refetch()
+            this.refetch();
           } else {
-            this.data[index].validated = true
+            this.data[index].validated = true;
           }
           useToasts().success(
             $t("settings.lectures.lectureValidatedToastMessage", {
@@ -253,14 +256,17 @@ export const useLectures = defineStore({
       });
     },
     async aliases(lectureId: string, lectureAliases: string[]) {
-      const result = await aliasesMutation.mutate({ lectureId, lectureAliases });
+      const result = await aliasesMutation.mutate({
+        lectureId,
+        lectureAliases,
+      });
       useCatchError(result, (data) => {
         const resultData = data.updateLectureAliases;
-    
+
         if (resultData.__typename === "Lecture") {
-          const index = this.data.findIndex(s => s.id === lectureId);
+          const index = this.data.findIndex((s) => s.id === lectureId);
           if (index === -1) {
-            this.refetch()
+            this.refetch();
           } else {
             this.data[index].aliases = lectureAliases;
           }
@@ -273,15 +279,15 @@ export const useLectures = defineStore({
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });
-    }
+    },
   },
   getters: {
-    tags: ({data: state}) => {
-      return getTagsFromData({ examiners: [], faculties: [], lectures: state })
+    tags: ({ data: state }) => {
+      return getTagsFromData({ examiners: [], faculties: [], lectures: state });
     },
     isAdding: () => createMutation.loading,
     isUpdating: () => updateMutation.loading,
     isDeleting: () => deleteMutation.loading,
-    isValidating: () => validateMutation.loading
-  }
-})
+    isValidating: () => validateMutation.loading,
+  },
+});

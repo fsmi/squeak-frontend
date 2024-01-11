@@ -185,17 +185,11 @@ const { hasPermission } = useAuth();
 const { t } = useI18n();
 
 const saveLecture = (updatedData: Partial<LectureUpdateInput>) => {
-  $lectures.update(
-    props.lectureData.id,
-    updatedData,
-  );
+  $lectures.update(props.lectureData.id, updatedData);
 };
 
 const saveAliases = (aliases: string[]) => {
-  $lectures.aliases(
-    props.lectureData.id,
-    aliases,
-  );
+  $lectures.aliases(props.lectureData.id, aliases);
 };
 
 const validateConfirmLecture = () => {
