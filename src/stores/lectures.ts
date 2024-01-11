@@ -1,0 +1,289 @@
+import { graphql } from "@/model/generated";
+import type { Lecture, LectureUpdateInput } from "@/model/generated/graphql";
+import { getTagsFromData } from "@/services/tagService";
+import { useMutation, useQuery } from "@/utils/Apollo";
+import { useCatchError } from "@/utils/ResultWrapper";
+import { defineStore } from "pinia";
+import { ref } from "vue";
+import { useToasts } from "./toasts";
+import { $t } from "@/i18n";
+
+const query = useQuery(
+  graphql(`
+  query lectures {
+    lectures(validated: null) {
+      displayName
+      id
+      aliases
+      comment
+      faculty {
+        displayName
+        id
+      }
+      validated
+    }
+    faculties {
+      displayName
+      id
+    }
+  }
+  `));
+
+const createMutation = useMutation(
+  graphql(`
+    mutation createLecture($data: LectureInput!, $validated: Boolean!) {
+      createLecture(data: $data, validated: $validated) {
+        __typename
+        ... on Lecture {
+          displayName
+          id
+          aliases
+          comment
+          faculty {
+            displayName
+            id
+          }
+          validated
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+    }
+  `),
+);
+
+const deleteMutation = useMutation(
+  graphql(`
+    mutation deleteLecture($lectureId: LectureId!) {
+      deleteLecture(lectureId: $lectureId) {
+        __typename
+        ... on Lecture {
+          id
+          displayName
+        }
+        ... on Error {
+          msg
+          errorCode
+        }
+      }
+    }
+  `)
+);
+
+const validateMutation = useMutation(
+  graphql(`
+    mutation validateLecture($lectureId: LectureId!) {
+      validateLecture(lectureId: $lectureId) {
+        __typename
+        ... on Lecture {
+          displayName
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+    }
+  `),
+);
+
+const updateMutation = useMutation(
+  graphql(`
+    mutation updateLecture(
+      $lectureId: LectureId!
+      $lectureData: LectureUpdateInput!
+    ) {
+      updateLecture(lectureId: $lectureId, data: $lectureData) {
+        __typename
+        ... on Lecture {
+          displayName
+          id
+          aliases
+          comment
+          faculty {
+            displayName
+            id
+          }
+          validated
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+    }
+  `),
+);
+
+const aliasesMutation = useMutation(
+  graphql(`
+    mutation updateAliases(
+      $lectureId: LectureId!
+      $lectureAliases: [String!]!
+    ) {
+      updateLectureAliases(
+        lectureId: $lectureId
+        aliases: $lectureAliases
+        removeExisting: true
+      ) {
+        __typename
+        ... on Lecture {
+          displayName
+          id
+          aliases
+          comment
+          faculty {
+            id
+          }
+          validated
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+    }
+  `),
+)
+
+type CreateLecture = {
+  data: {
+    comment: string;
+    facultyId: string;
+    name: string;
+  };
+  validated: boolean;
+};
+
+type CreateMutable<T> = {
+  -readonly [Property in keyof T]: T[Property]
+}
+
+export const useLectures = defineStore({
+  id: 'lectures',
+  state: () => {
+    const data = ref<CreateMutable<Omit<Lecture, "availableRewards">[]>>([])
+    query.onResult((result) => {
+      data.value = [...result.data.lectures]
+    })
+    query.start()
+    return {
+      data,
+    }
+  },
+  actions: {
+    refetch() {
+      query.refetch()
+    },
+    async update(lectureId: string, lectureData: LectureUpdateInput) {
+      const result = await updateMutation.mutate({ lectureId, lectureData })
+      useCatchError(result, (data) => {
+        const resultData = data.updateLecture;
+    
+        if (resultData.__typename === "Lecture") {
+          const index = this.data.findIndex(s => s.id === lectureId);
+          if (index === -1) {
+            this.refetch()
+          } else {
+            console.log(this.data, resultData, index)
+            this.data[index] = resultData;
+          }
+
+          useToasts().success(
+            $t("settings.lectures.lectureUpdateToastMessage", {
+              lectureName: resultData.displayName,
+            }),
+          );
+        } else {
+          useToasts().error(resultData.errorCode + " - " + resultData.msg);
+        }
+      });
+    },
+    async delete(lectureId: string) {
+      const result = await deleteMutation.mutate({ lectureId });
+      useCatchError(result, (data) => {
+        const resultData = data.deleteLecture;
+  
+        if (resultData.__typename === "Lecture") {
+          this.data = this.data.filter((lecture) => lecture.id != lectureId);
+          useToasts().success(
+            $t("settings.lectures.lectureDeletedToastMessage", {
+              lectureName: resultData.displayName,
+            }),
+          );
+        } else {
+          useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
+        }
+      });
+    },
+    async create(data: CreateLecture) {
+      const result = await createMutation.mutate(data)
+      useCatchError(result, (data) => {
+        const resultData = data.createLecture;
+        if (resultData.__typename === "Lecture") {
+          // Using push is not possible, not-writable array?
+          this.data = [...this.data, resultData];
+          useToasts().success('Vorlesung "' + resultData.displayName + '" hinzugefügt');
+        } else {
+          useToasts().error(resultData.errorCode + " - " + resultData.msg);
+        }
+      });
+      return createMutation.loading;
+    },
+    async validate(lectureId: string) {
+      const result = await validateMutation.mutate({ lectureId });
+      useCatchError(result, (data) => {
+        const resultData = data.validateLecture;
+  
+        if (resultData.__typename === "Lecture") {
+          const index = this.data.findIndex(s => s.id === lectureId);
+          if (index === -1) {
+            this.refetch()
+          } else {
+            this.data[index].validated = true
+          }
+          useToasts().success(
+            $t("settings.lectures.lectureValidatedToastMessage", {
+              lectureName: resultData.displayName,
+            }),
+          );
+        } else {
+          useToasts().error(resultData.errorCode + " - " + resultData.msg);
+        }
+      });
+    },
+    async aliases(lectureId: string, lectureAliases: string[]) {
+      const result = await aliasesMutation.mutate({ lectureId, lectureAliases });
+      useCatchError(result, (data) => {
+        const resultData = data.updateLectureAliases;
+    
+        if (resultData.__typename === "Lecture") {
+          const index = this.data.findIndex(s => s.id === lectureId);
+          if (index === -1) {
+            this.refetch()
+          } else {
+            this.data[index].aliases = lectureAliases;
+          }
+          useToasts().success(
+            $t("settings.lectures.lectureUpdateToastMessage", {
+              lectureName: resultData.displayName,
+            }),
+          );
+        } else {
+          useToasts().error(resultData.errorCode + " - " + resultData.msg);
+        }
+      });
+    }
+  },
+  getters: {
+    tags: ({data: state}) => {
+      return getTagsFromData({ examiners: [], faculties: [], lectures: state })
+    },
+    isAdding: () => createMutation.loading,
+    isUpdating: () => updateMutation.loading,
+    isDeleting: () => deleteMutation.loading,
+    isValidating: () => validateMutation.loading
+  }
+})

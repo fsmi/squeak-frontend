@@ -70,8 +70,8 @@
         :key="lecture.id"
         :lecture-data="lecture"
         :faculties="faculties"
-        @update:lecture-data="updateLecture"
-        @delete:lecture="deleteLecture"
+        @update:lecture-data="$lectures.update"
+        @delete:lecture="$lectures.delete"
       />
     </template>
     <template #mobile="{ items }">
@@ -147,8 +147,8 @@
           mobile
           :lecture-data="lecture"
           :faculties="faculties"
-          @update:lecture-data="updateLecture"
-          @delete:lecture="deleteLecture"
+          @update:lecture-data="$lectures.update"
+          @delete:lecture="$lectures.delete"
         />
       </v-expansion-panels>
     </template>
@@ -163,7 +163,7 @@ import {
   mdiPlus,
 } from "@mdi/js";
 import { useMutation, useQuery } from "@vue/apollo-composable";
-import { computed, ref } from "vue";
+import { computed, ref, type Ref } from "vue";
 import LectureLine from "@/components/lectureOverview/lectureLine.vue";
 import { graphql } from "@/model/generated";
 import {
@@ -172,12 +172,14 @@ import {
   type Faculty,
 } from "@/model/generated/graphql";
 import { useToasts } from "@/stores/toasts";
-import { useCatchError } from "@/utils/ResultWrapper";
 import Table from "../table/Table.vue";
+import { storeToRefs } from "pinia";
+import { useLectures } from "@/stores/lectures";
 
 const $toast = useToasts();
 const lectureFilter = ref<string>("");
-const lectures = ref<Omit<Lecture, "availableRewards">[]>([]);
+const $lectures = useLectures()
+const lectures = storeToRefs($lectures).data;
 const faculties = ref<Faculty[]>([]);
 useQuery(
   graphql(`
@@ -204,10 +206,11 @@ useQuery(
     prefetch: false,
   },
 ).onResult((result) => {
-  lectures.value = [...(result.data?.lectures || [])];
+  // lectures.value = [...(result.data?.lectures || [])];
   faculties.value = [...(result.data?.faculties || [])];
 });
 
+const isAdding = $lectures.isAdding;
 const addLecture = () => {
   if (!newLectureData.value.data.facultyId) {
     $toast.error("Gib eine Fakultät an");
@@ -217,47 +220,10 @@ const addLecture = () => {
     $toast.error("Gib einen Namen an");
     return;
   }
-  mutate(newLectureData.value);
+  $lectures.create(newLectureData.value)
+  newLectureData.value = JSON.parse(JSON.stringify(defaultLectureDate));
 };
 
-const { mutate, onDone } = useMutation(
-  graphql(`
-    mutation createLecture($data: LectureInput!, $validated: Boolean!) {
-      createLecture(data: $data, validated: $validated) {
-        __typename
-        ... on Lecture {
-          displayName
-          id
-          aliases
-          comment
-          faculty {
-            displayName
-            id
-          }
-          validated
-        }
-        ... on Error {
-          errorCode
-          msg
-        }
-      }
-    }
-  `),
-);
-onDone((result) => {
-  useCatchError(result, (data) => {
-    const resultData = data.createLecture;
-
-    if (resultData.__typename === "Lecture") {
-      lectures.value.push(resultData);
-      newLectureData.value = JSON.parse(JSON.stringify(defaultLectureDate));
-      $toast.success('Vorlesung "' + resultData.displayName + '" hinzugefügt');
-    } else {
-      $toast.error(resultData.errorCode + " - " + resultData.msg);
-    }
-  });
-});
-const isAdding = ref<boolean>(false);
 const defaultLectureDate = {
   data: {
     comment: "",
@@ -285,13 +251,5 @@ const filteredLectures = computed(
         .includes(lectureFilter.value.toLowerCase()),
     ) || [],
 );
-const updateLecture = (lecture: Lecture) => {
-  lectures.value[lectures.value.map((le) => le.id).indexOf(lecture.id)] =
-    lecture;
-};
-const deleteLecture = (lectureId: string) => {
-  if (!lectures.value) return;
-  lectures.value = lectures.value.filter((lecture) => lecture.id != lectureId);
-  lectures.value.map((lecture) => lecture.id).indexOf(lectureId);
-};
+
 </script>
