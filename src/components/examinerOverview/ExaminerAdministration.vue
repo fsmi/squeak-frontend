@@ -67,7 +67,7 @@
           <v-btn
             :icon="mdiContentSave"
             variant="text"
-            @click="() => addExaminer(newExaminerData)"
+            @click="() => $examiners.create(newExaminerData)"
           />
         </td>
       </tr>
@@ -75,8 +75,6 @@
         v-for="examiner in filteredExaminers"
         :key="examiner.id"
         :examiner-data="examiner"
-        @update:examiner-data="updateExaminer"
-        @delete:examiner="deleteExaminer"
       />
     </template>
     <template #mobile="{ items }">
@@ -88,7 +86,7 @@
               <v-btn
                 :icon="mdiPlus"
                 variant="text"
-                @click="() => addExaminer(newExaminerData)"
+                @click="() => $examiners.create(newExaminerData)"
               />
               <v-btn
                 class="animate"
@@ -152,8 +150,6 @@
           :key="examiner.id"
           mobile
           :examiner-data="examiner"
-          @update:examiner-data="updateExaminer"
-          @delete:examiner="deleteExaminer"
         />
       </v-expansion-panels>
     </template>
@@ -167,67 +163,18 @@ import {
   mdiPlaylistPlus,
   mdiPlus,
 } from "@mdi/js";
-import { useMutation, useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import ExaminerLine from "@/components/examinerOverview/examinerLine.vue";
-import { graphql } from "@/model/generated";
-import { Permission, type Examiner } from "@/model/generated/graphql";
+import { Permission } from "@/model/generated/graphql";
 import { useToasts } from "@/stores/toasts";
-import { useCatchError } from "@/utils/ResultWrapper";
 import Table from "../table/Table.vue";
+import { useExaminers} from "@/stores/examiners";
+import { storeToRefs } from "pinia";
 
-const $toast = useToasts();
 const examinerFilter = ref<string>("");
-const examiners = ref<Examiner[]>([]);
-useQuery(
-  graphql(`
-    query examiners {
-      examiners(validated: null) {
-        displayName
-        id
-        institute
-        name
-        prename
-        validated
-      }
-    }
-  `),
-).onResult((result) => (examiners.value = [...(result.data?.examiners || [])]));
+const $examiners = useExaminers();
+const examiners = storeToRefs($examiners).data;
 
-const { mutate: addExaminer, onDone } = useMutation(
-  graphql(`
-    mutation createExaminer($data: ExaminerInput!, $validated: Boolean!) {
-      createExaminer(data: $data, validated: $validated) {
-        __typename
-        ... on Examiner {
-          displayName
-          id
-          institute
-          name
-          prename
-          validated
-        }
-        ... on Error {
-          errorCode
-          msg
-        }
-      }
-    }
-  `),
-);
-onDone((result) => {
-  useCatchError(result, (data) => {
-    const resultData = data.createExaminer;
-
-    if (resultData.__typename === "Examiner") {
-      examiners.value.push(resultData);
-      newExaminerData.value = JSON.parse(JSON.stringify(defaultExaminerDate));
-      $toast.success('Prüfer "' + resultData.displayName + '" hinzugefügt');
-    } else {
-      $toast.error(resultData.errorCode + " - " + resultData.msg);
-    }
-  });
-});
 const isAdding = ref<boolean>(false);
 const defaultExaminerDate = {
   data: {
@@ -251,16 +198,4 @@ const filteredExaminers = computed(
       ex.displayName.toLowerCase().includes(examinerFilter.value.toLowerCase()),
     ) || [],
 );
-const updateExaminer = (examiner: Examiner) => {
-  examiners.value[
-    examiners.value.map((examiner) => examiner.id).indexOf(examiner.id)
-  ] = examiner;
-};
-const deleteExaminer = (examinerId: string) => {
-  if (!examiners.value) return;
-  examiners.value = examiners.value.filter(
-    (examiner) => examiner.id != examinerId,
-  );
-  examiners.value.map((examiner) => examiner.id).indexOf(examinerId);
-};
 </script>
