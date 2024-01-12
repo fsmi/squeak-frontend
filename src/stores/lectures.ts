@@ -7,6 +7,7 @@ import { useCatchError } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useToasts } from "./toasts";
+import { useAuth } from "./auth";
 
 const query = useQuery(
   graphql(`
@@ -166,6 +167,7 @@ export const useLectures = defineStore({
       data.value = [...result.data.lectures];
     });
     query.start();
+    useAuth().$subscribe(() => query.refetch())
     return {
       data,
     };
@@ -184,7 +186,6 @@ export const useLectures = defineStore({
           if (index === -1) {
             this.refetch();
           } else {
-            console.log(this.data, resultData, index);
             this.data[index] = resultData;
           }
 

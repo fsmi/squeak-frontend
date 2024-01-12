@@ -169,6 +169,7 @@ import { Permission } from "@/model/generated/graphql";
 import Table from "../table/Table.vue";
 import { useExaminers } from "@/stores/examiners";
 import { storeToRefs } from "pinia";
+import clone from "nanoclone";
 
 const examinerFilter = ref<string>("");
 const $examiners = useExaminers();
@@ -190,7 +191,7 @@ const newExaminerData = ref<{
     prename: string;
   };
   validated: boolean;
-}>(JSON.parse(JSON.stringify(defaultExaminerDate)));
+}>(clone(defaultExaminerDate));
 const filteredExaminers = computed(
   () =>
     examiners.value.filter((ex) =>

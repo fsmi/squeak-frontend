@@ -171,12 +171,15 @@ import { useToasts } from "@/stores/toasts";
 import Table from "../table/Table.vue";
 import { storeToRefs } from "pinia";
 import { useLectures } from "@/stores/lectures";
+import clone from "nanoclone";
+import { useI18n } from "vue-i18n";
 
 const $toast = useToasts();
 const lectureFilter = ref<string>("");
 const $lectures = useLectures();
 const lectures = storeToRefs($lectures).data;
 const faculties = ref<Faculty[]>([]);
+const $t = useI18n().t;
 useQuery(
   graphql(`
     query lectures {
@@ -209,11 +212,11 @@ useQuery(
 const isAdding = $lectures.isAdding;
 const addLecture = () => {
   if (!newLectureData.value.data.facultyId) {
-    $toast.error("Gib eine Fakultät an");
+    $toast.error($t("settings.lectures.noFacultyErrorToast"));
     return;
   }
   if (!newLectureData.value.data.name) {
-    $toast.error("Gib einen Namen an");
+    $toast.error($t("settings.lectures.noNameErrorToast"));
     return;
   }
   $lectures.create(newLectureData.value);
@@ -235,7 +238,7 @@ const newLectureData = ref<{
     name: string;
   };
   validated: boolean;
-}>(JSON.parse(JSON.stringify(defaultLectureDate)));
+}>(clone(defaultLectureDate));
 const filteredLectures = computed(
   () =>
     lectures.value.filter((le) =>

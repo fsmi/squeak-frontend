@@ -7,6 +7,7 @@ import { useCatchError } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useToasts } from "./toasts";
+import { useAuth } from "./auth";
 
 const query = useQuery(
   graphql(`
@@ -122,6 +123,7 @@ export const useExaminers = defineStore({
       data.value = [...result.data.examiners];
     });
     query.start();
+    useAuth().$subscribe(() => query.refetch())
     return {
       data: data,
     };

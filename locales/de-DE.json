@@ -383,6 +383,8 @@
       },
       "lectureUpdateToastMessage": "Vorlesung {lectureName} gespeichert",
       "lectureValidatedToastMessage": "Vorlesung {lectureName} verifiziert",
+      "noFacultyErrorToast": "Gib eine Fakultät an",
+      "noNameErrorToast": "Gib einen Namen an",
       "validateLectureDialog": {
         "abort": "Abbrechen",
         "confirm": "Validieren",

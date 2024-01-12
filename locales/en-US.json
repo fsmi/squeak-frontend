@@ -383,6 +383,8 @@
       },
       "lectureUpdateToastMessage": "Saved lecture {lectureName}",
       "lectureValidatedToastMessage": "Verified lecture {lectureName}",
+      "noFacultyErrorToast": "Please specify a faculty",
+      "noNameErrorToast": "Please specify a name",
       "validateLectureDialog": {
         "abort": "Abort",
         "confirm": "Validate",
