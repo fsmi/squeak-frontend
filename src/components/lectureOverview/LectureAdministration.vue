@@ -172,7 +172,6 @@ import { useLectures } from "@/stores/lectures";
 import { useFaculties } from "@/stores/faculties";
 import clone from "nanoclone";
 import { useI18n } from "vue-i18n";
-import { watchEffect } from "vue";
 
 const $toast = useToasts();
 const lectureFilter = ref<string>("");

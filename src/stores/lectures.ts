@@ -6,8 +6,8 @@ import { useMutation, useQuery } from "@/utils/Apollo";
 import { useCatchError } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { useToasts } from "./toasts";
 import { useAuth } from "./auth";
+import { useToasts } from "./toasts";
 
 const query = useQuery(
   graphql(`
@@ -163,7 +163,7 @@ export const useLectures = defineStore({
       data.value = [...result.data.lectures];
     });
     query.start();
-    useAuth().$subscribe(() => query.refetch())
+    useAuth().$subscribe(() => query.refetch());
     return {
       data,
     };

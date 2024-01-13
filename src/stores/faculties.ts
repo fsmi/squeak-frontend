@@ -13,10 +13,10 @@ const query = useQuery(
       }
     }
   `),
-)
+);
 
 export const useFaculties = defineStore({
-  id: 'faculties',
+  id: "faculties",
   state: () => {
     const data = ref<Faculty[]>([]);
     query.onResult((result) => {
@@ -24,12 +24,12 @@ export const useFaculties = defineStore({
     });
     query.start();
     return {
-      data
-    }
+      data,
+    };
   },
   actions: {
     refetch() {
-      query.refetch()
-    }
-  }
-})
+      query.refetch();
+    },
+  },
+});
