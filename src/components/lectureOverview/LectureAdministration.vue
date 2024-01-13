@@ -162,52 +162,24 @@ import {
   mdiPlaylistPlus,
   mdiPlus,
 } from "@mdi/js";
-import { useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import LectureLine from "@/components/lectureOverview/lectureLine.vue";
-import { graphql } from "@/model/generated";
-import { Permission, type Faculty } from "@/model/generated/graphql";
+import { Permission } from "@/model/generated/graphql";
 import { useToasts } from "@/stores/toasts";
 import Table from "../table/Table.vue";
 import { storeToRefs } from "pinia";
 import { useLectures } from "@/stores/lectures";
+import { useFaculties } from "@/stores/faculties";
 import clone from "nanoclone";
 import { useI18n } from "vue-i18n";
+import { watchEffect } from "vue";
 
 const $toast = useToasts();
 const lectureFilter = ref<string>("");
 const $lectures = useLectures();
 const lectures = storeToRefs($lectures).data;
-const faculties = ref<Faculty[]>([]);
+const faculties = storeToRefs(useFaculties()).data;
 const $t = useI18n().t;
-useQuery(
-  graphql(`
-    query lectures {
-      lectures(validated: null) {
-        displayName
-        id
-        aliases
-        comment
-        faculty {
-          displayName
-          id
-        }
-        validated
-      }
-      faculties {
-        displayName
-        id
-      }
-    }
-  `),
-  {},
-  {
-    prefetch: false,
-  },
-).onResult((result) => {
-  // lectures.value = [...(result.data?.lectures || [])];
-  faculties.value = [...(result.data?.faculties || [])];
-});
 
 const isAdding = $lectures.isAdding;
 const addLecture = () => {

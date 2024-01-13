@@ -23,10 +23,6 @@ const query = useQuery(
         }
         validated
       }
-      faculties {
-        displayName
-        id
-      }
     }
   `),
 );
