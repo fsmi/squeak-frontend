@@ -58,7 +58,6 @@ const deleteMutation = useMutation(
       deleteLecture(lectureId: $lectureId) {
         __typename
         ... on Lecture {
-          id
           displayName
         }
         ... on Error {
