@@ -1,24 +1,14 @@
 <template>
-  <MetadataBooleanVue
-    :metadata="metadata"
-    :label="metadata.key"
-    $attrs
-    @update:metadata="
-      () => {
-        if (
-          !!filtering &&
-          useMetadata().metadatas[filtering.type]?.find(
-            (m) => m.key === metadata.key,
-          ) !== undefined
-        ) {
-          filtering.filter.setFilter(filtering.type, metadata.key, {
-            operation: filtering.operation,
-            metadata: metadata,
-          });
-        }
-      }
-    "
-  />
+  <GenericMetadataForm :metadata="metadata" :filtering="filtering">
+    <template #="{ update }">
+      <MetadataBooleanVue
+        :metadata="metadata"
+        :label="metadata.key"
+        $attrs
+        @update:metadata="update"
+      />
+    </template>
+  </GenericMetadataForm>
 </template>
 
 <script lang="ts" setup>
@@ -32,19 +22,24 @@ import type {
   WithValue,
 } from "@/utils/MetadataOperation";
 import MetadataBooleanVue from "../metadata/MetadataBoolean.vue";
-import { useMetadata } from "@/stores/metadata";
+import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 
-const props = defineProps<
+const props = withDefaults(
+  defineProps<
+    {
+      value?: boolean;
+      checkbox?: boolean;
+      filtering?: {
+        filter: MetadataFilter;
+        operation: FilterOperation;
+        type: DocumentType;
+      };
+    } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
+  >(),
   {
-    value?: boolean;
-    checkbox?: boolean;
-    filtering?: {
-      filter: MetadataFilter;
-      operation: FilterOperation;
-      type: DocumentType;
-    };
-  } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
->();
+    checkbox: true,
+  },
+);
 
 const metadata: WithValue<MetadataBool> & MetadataInfo = {
   type: "Boolean",

@@ -1,25 +1,14 @@
 <template>
-  <MetadataNumberVue
-    :metadata="metadata"
-    :items="grades"
-    :label="metadata.key"
-    $attrs
-    @update:metadata="
-      () => {
-        if (
-          !!filtering &&
-          useMetadata().metadatas[filtering.type]?.find(
-            (m) => m.key === metadata.key,
-          ) !== undefined
-        ) {
-          filtering.filter.setFilter(filtering.type, metadata.key, {
-            operation: filtering.operation,
-            metadata: metadata,
-          });
-        }
-      }
-    "
-  />
+  <GenericMetadataForm :metadata="metadata" :filtering="filtering">
+    <template #="{ update }">
+      <MetadataNumberVue
+        :metadata="metadata"
+        :items="grades"
+        :label="metadata.key"
+        $attrs
+        @update:metadata="update"
+      /> </template
+  ></GenericMetadataForm>
 </template>
 
 <script lang="ts" setup>
@@ -34,7 +23,7 @@ import type {
   WithValue,
 } from "@/utils/MetadataOperation";
 import MetadataNumberVue from "../metadata/MetadataNumber.vue";
-import { useMetadata } from "@/stores/metadata";
+import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 
 const props = defineProps<
   {
