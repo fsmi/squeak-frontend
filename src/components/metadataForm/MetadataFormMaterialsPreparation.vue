@@ -1,6 +1,6 @@
 <template>
   <GenericMetadataForm :metadata="metadata" :filtering="filtering">
-    <template #="{ update }">
+    <template #default="{ update }">
       <MetadataStringVue
         :metadata="metadata"
         :label="metadata.key"
@@ -22,7 +22,6 @@ import type {
   WithValue,
 } from "@/utils/MetadataOperation";
 import MetadataStringVue from "../metadata/MetadataString.vue";
-import { useMetadata } from "@/stores/metadata";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 
 const props = defineProps<

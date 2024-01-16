@@ -1,6 +1,6 @@
 <template>
   <GenericMetadataForm :metadata="metadata" :filtering="filtering">
-    <template #="{ update }">
+    <template #default="{ update }">
       <MetadataStringVue
         :metadata="metadata"
         :items="items"

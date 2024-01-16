@@ -1,6 +1,6 @@
 <template>
   <GenericMetadataForm :metadata="metadata" :filtering="filtering">
-    <template #="{ update }">
+    <template #default="{ update }">
       <MetadataBooleanVue
         :metadata="metadata"
         :label="metadata.key"
@@ -38,6 +38,7 @@ const props = withDefaults(
   >(),
   {
     checkbox: true,
+    filtering: undefined,
   },
 );
 
