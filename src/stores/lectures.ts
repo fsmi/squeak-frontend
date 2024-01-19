@@ -277,10 +277,22 @@ export const useLectures = defineStore({
         }
       });
     },
+    hasValidated(lectures: Lecture['id'][] | { id: Lecture['id']}[]) {
+      const ids = lectures.map((lec) => typeof lec === 'object' ? lec.id : lec);
+      for (const lecture of this.validated) {
+        if (ids.includes(lecture.id)) {
+          return true;
+        }
+      }
+      return false;
+    }
   },
   getters: {
     tags: ({ data: state }) => {
       return getTagsFromData({ examiners: [], faculties: [], lectures: state });
+    },
+    validated: ({ data }) => {
+      return data.filter((lec) => lec.validated)
     },
     isAdding: () => createMutation.loading,
     isUpdating: () => updateMutation.loading,

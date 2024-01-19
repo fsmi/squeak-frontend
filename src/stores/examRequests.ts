@@ -1,5 +1,5 @@
 import { graphql } from "@/model/generated";
-import type { ExamRequest, ExamRequestFilter, RequestState, DocumentInput } from "@/model/generated/graphql";
+import type { ExamRequest, ExamRequestFilter, RequestState, DocumentInput, DocumentUpdateInput } from "@/model/generated/graphql";
 import { useMutation, useQueryV } from "@/utils/Apollo";
 import type { DeepPick } from "@/utils/DeepPick";
 import { useCatchError } from "@/utils/ResultWrapper";
@@ -7,6 +7,7 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useToasts } from "./toasts";
 import { $t } from "@/i18n";
+import { updateDocumentDataMutation, updateDocumentFileMutation } from "@/utils/DocumentData";
 
 export type ExamRequestPart = DeepPick<ExamRequest,
   | 'created'
@@ -25,6 +26,9 @@ export type ExamRequestPart = DeepPick<ExamRequest,
   | 'document.examiners.displayName'
   | 'document.file'
   | 'document.originalFile'
+  | 'document.public'
+  | 'document.publicComment'
+  | 'document.internalComment'
 >
 
 const queryDoc = graphql(`
@@ -56,6 +60,9 @@ query getExamRequests($filters: [ExamRequestFilter!]!, $cursor: Cursor, $count: 
         }
         file
         originalFile
+        public
+        publicComment
+        internalComment
       }
     }
   }
@@ -90,6 +97,9 @@ mutation createExamRequest($state: RequestState!, $data: DocumentInput!) {
         }
         file
         originalFile
+        public
+        publicComment
+        internalComment
       }
     }
     ... on  InvalidIdError {
@@ -144,6 +154,9 @@ mutation updateExamRequestState($requestId: RequestId!, $state: RequestState!) {
         }
         file
         originalFile
+        public
+        publicComment
+        internalComment
       }
     }
     ... on  InvalidIdError {
@@ -224,10 +237,59 @@ export const useExamRequests = (
           }
 
           useToasts().success(
-            $t("exams.requests.requestUpdatedToastMessage")
-          )
-          useToasts().success(
             $t("exams.requests.requestCreatedToastMessage")
+          )
+        } else {
+          useToasts().error(`${resultData.errorCode} - ${resultData.msg}`)
+        }
+      })
+    },
+    async updateDocument(documentId: string, documentData: DocumentUpdateInput) {
+      const result = await updateDocumentDataMutation.mutate({ documentId, documentData });
+      useCatchError(result, (data) => {
+        const resultData = data.updateDocumentData;
+        
+        if (resultData.__typename === 'WrittenExam' || resultData.__typename === 'OralExam') {
+          const index = this.data.findIndex((s) => s.id === resultData.id);
+          if (index === -1) {
+            this.refetch();
+          } else {
+            this.data[index].document = Object.entries(documentData).reduce((acc, [k,v]) => {
+              if (!!k && !!v) {
+                return {
+                  ...acc,
+                  [k]: v
+                }
+              } else {
+                return acc
+              }
+            }, { ...this.data[index].document })
+          }
+
+          useToasts().success(
+            $t("exams.requests.requestUploadedDocument")
+          )
+        } else {
+          useToasts().error(`${resultData.errorCode} - ${resultData.msg}`)
+        }
+      })
+    },
+    async uploadDocument(request: ExamRequestPart, file?: File | null) {
+      const result = await updateDocumentFileMutation.mutate({ documentId: request.document.id, file });
+      useCatchError(result, (data) => {
+        const resultData = data.updateDocumentFile;
+        
+        if (resultData.__typename === 'WrittenExam' || resultData.__typename === 'OralExam') {
+          const index = this.data.findIndex((s) => s.id === resultData.id);
+          if (index === -1) {
+            this.refetch();
+          } else {
+            this.data[index].document.file = resultData.file;
+            this.data[index].document.originalFile = resultData.originalFile;
+          }
+
+          useToasts().success(
+            $t("exams.requests.requestUploadedDocument")
           )
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`)

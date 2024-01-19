@@ -21,3 +21,34 @@ export const updateDocumentDataMutation = useMutation(
     }
   `),
 )
+
+export const updateDocumentFileMutation = useMutation(
+  graphql(`
+    mutation updateDocumentFile($documentId: DocumentId!, $file: Upload) {
+      updateDocumentFile(documentId: $documentId, file: $file) {
+        __typename
+        ... on Document {
+          id
+          originalFile
+          file
+        }
+        ... on InvalidIdError {
+          errorCode
+          msg
+        }
+        ... on FileTooLargeError {
+          errorCode
+          msg
+        }
+        ... on GeneralError {
+          errorCode
+          msg
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+    }
+  `)
+);
