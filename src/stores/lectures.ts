@@ -153,11 +153,12 @@ type CreateLecture = {
   };
   validated: boolean;
 };
+export type LecturePart = Omit<Lecture, "availableRewards">;
 
 export const useLectures = defineStore({
   id: "lectures",
   state: () => {
-    const data = ref<Omit<Lecture, "availableRewards">[]>([]);
+    const data = ref<LecturePart[]>([]);
     query.onResult((result) => {
       data.value = [...result.data.lectures];
     });

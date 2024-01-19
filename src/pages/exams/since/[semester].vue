@@ -1,6 +1,6 @@
 <template>
 <DefaultLayout>
-  <ExamsSince :semester="(($route.params as Record<'semester', Semester>).semester)"/>
+  <ExamsSince :semester="toUpper(($route.params as Record<'semester', Semester>).semester)"/>
 </DefaultLayout>
 </template>
 
@@ -9,6 +9,10 @@ import { definePage } from "vue-router/auto";
 import DefaultLayout from "@/layouts/DefaultLayout.vue";
 import ExamsSince from "@/components/exams/ExamsSince.vue";
 import type { Semester } from "@/utils/Semester";
+
+function toUpper(semester: Semester): Semester {
+  return semester.toLocaleUpperCase() as Semester
+}
 
 definePage({
 meta: {

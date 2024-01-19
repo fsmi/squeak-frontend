@@ -70,7 +70,7 @@
           <template #expanded-row="{ item, columns }">
             <tr>
               <td :colspan="columns.length">
-                <ExamRequestDetail :request="item" :lecture-tags="[]" :examiner-tags="[]" />
+                <ExamRequestDetail :request="item" :lectures="$lectures.data" :examiners="$examiners.data" />
               </td>
             </tr>
           </template>
@@ -100,11 +100,16 @@ import { computedAsync } from "@vueuse/core";
 import { getDocumentData } from "@/utils/ViewDocument";
 import { useExamRequests, type ExamRequestPart } from "@/stores/examRequests";
 import { storeToRefs } from "pinia";
+import { useExaminers } from '@/stores/examiners';
+import { useLectures } from '@/stores/lectures';
 
 const itemsPerPage = ref(10)
 
 const $requests = useExamRequests();
 const examRequests = storeToRefs($requests).data;
+const $examiners = useExaminers();
+const $lectures = useLectures();
+
 const expanded = ref<string[]>([]);
 const lastExpanded = ref<ExamRequestPart>();
 

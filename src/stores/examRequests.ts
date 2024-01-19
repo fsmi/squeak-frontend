@@ -64,7 +64,61 @@ query getExamRequests($filters: [ExamRequestFilter!]!, $cursor: Cursor, $count: 
 
 const createMutation = useMutation(graphql(`
 mutation createExamRequest($state: RequestState!, $data: DocumentInput!) {
-  createExamRequest(state: $state, data: $data) {
+  createExamRequest(state: $state, data: $data, file: null) {
+    __typename
+    ... on ExamRequest {
+      id
+      state
+      created
+      document {
+        id
+        semester
+        downloadable
+        date
+        type
+        faculty {
+          id
+          displayName
+        }
+        lectures {
+          id
+          displayName
+        }
+        examiners {
+          id
+          displayName
+        }
+        file
+        originalFile
+      }
+    }
+    ... on  InvalidIdError {
+      errorCode
+    }
+    ... on FileTooLargeError {
+      errorCode
+      msg
+      maximumFileSize
+    }
+    ... on MetadataError {
+      errorCode
+      msg
+    }
+    ... on GeneralError {
+      errorCode
+      msg
+    }
+    ...on Error {
+      errorCode
+      msg
+    }
+  }
+}
+`));
+
+const updateStateMutation = useMutation(graphql(`
+mutation updateExamRequestState($requestId: RequestId!, $state: RequestState!) {
+  updateExamRequestState(requestId: $requestId, state: $state) {
     __typename
     ... on ExamRequest {
       id
@@ -125,6 +179,11 @@ export const useExamRequests = (
   state: () => {
     const data = ref<ExamRequestPart[]>([]);
     const query = useQueryV(queryDoc, { filters, cursor, count })
+    query.onResult((result) => {
+      if (result.data) {
+        data.value = [...result.data.examRequests.results]
+      }
+    })
     query.start();
     return {
       data,
@@ -143,6 +202,30 @@ export const useExamRequests = (
         
         if (resultData.__typename === 'ExamRequest') {
           this.data = [...this.data, resultData]
+          useToasts().success(
+            $t("exams.requests.requestCreatedToastMessage")
+          )
+        } else {
+          useToasts().error(`${resultData.errorCode} - ${resultData.msg}`)
+        }
+      })
+    },
+    async updateState(requestId: ExamRequest['id'], state: RequestState) {
+      const result = await updateStateMutation.mutate({ requestId, state });
+      useCatchError(result, (data) => {
+        const resultData = data.updateExamRequestState;
+        
+        if (resultData.__typename === 'ExamRequest') {
+          const index = this.data.findIndex((s) => s.id === resultData.id);
+          if (index === -1) {
+            this.refetch();
+          } else {
+            this.data[index].state = state;
+          }
+
+          useToasts().success(
+            $t("exams.requests.requestUpdatedToastMessage")
+          )
           useToasts().success(
             $t("exams.requests.requestCreatedToastMessage")
           )

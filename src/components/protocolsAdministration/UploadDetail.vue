@@ -144,6 +144,7 @@ import {
 import { DocumentTypeToLocalizationId } from "@/utils/DocumentType";
 import { useToasts } from "@/stores/toasts";
 import { RatingToLocalizationId } from "@/utils/Rating";
+import { updateDocumentDataMutation } from "@/utils/DocumentData";
 
 const props = defineProps({
   uploadId: { type: String, required: true },
@@ -194,28 +195,8 @@ const uploadData = computed(
   () => result.value?.uploadsById[0] ?? ({} as DocumentUpload),
 );
 const emits = defineEmits(["update:stateChange"]);
-const { mutate: updateDocumentDataMutation } = useMutation(
-  graphql(`
-    mutation updateDocumentData(
-      $documentId: DocumentId!
-      $documentData: DocumentUpdateInput!
-    ) {
-      updateDocumentData(documentId: $documentId, data: $documentData) {
-        __typename
-        ... on Document {
-          id
-          type
-        }
-        ... on Error {
-          errorCode
-          msg
-        }
-      }
-    }
-  `),
-);
 const updateDocumentData = async (update: DocumentUpdateInput) => {
-  const result = await updateDocumentDataMutation({
+  const result = await updateDocumentDataMutation.mutate({
     documentId: uploadData.value.document.id,
     documentData: update,
   });

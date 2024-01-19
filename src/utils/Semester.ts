@@ -1,3 +1,5 @@
+import { firstSemester } from "@/config/constants";
+
 type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export type Semester = `WS20${Digit}${Digit}`;
 export const semesterComparator = (a: string, b: string) => {
@@ -9,3 +11,28 @@ export const semesterComparator = (a: string, b: string) => {
     return a[0] < b[0] ? -1 : 1;
   }
 };
+
+export const currentSemester: () => Semester = () => {
+  const date = new Date();
+  const month = date.getMonth();
+  const year = date.getFullYear();
+  return (month < 4  ? `WS${year - 1}` : 
+          month < 10 ? `SS${year}` : `WS${year}`) as Semester
+}
+
+export const succSemester: (start: Semester) => Semester = (start) => {
+  const year = Number(start.slice(-4));
+  return (start[0] === 'W' ? `SS${year + 1}` : `WS${year}`) as Semester
+}
+
+export function* generateSemester(start?: Semester, end?: Semester) {
+  const endSemester = end ?? currentSemester();
+  let current = start ?? firstSemester;
+  yield current;
+  while (endSemester !== current) {
+    current = succSemester(current);
+    yield current;
+  }
+}
+
+export const validSemesters = (start?: Semester, end?: Semester) => Array.from(generateSemester(start, end))
