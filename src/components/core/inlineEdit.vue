@@ -11,16 +11,21 @@
     @keyup.enter="save"
     @click="() => (isEditing = true)"
     @click:prepend-inner="() => (isEditing = true)"
-  />
+  >
+  <template v-for="(_, name) in $slots" v-slot:[name]="slotData">
+    <slot :name="name" v-bind="slotData" />
+  </template>
+  </v-text-field>
 </template>
 
 <script setup lang="ts">
 import { mdiPencil, mdiPlus } from "@mdi/js";
+import { computed } from "vue";
 import { ref } from "vue";
 
 const isEditing = ref<boolean>(false);
 const props = defineProps({ modelValue: { type: null, required: true } });
-const newValue = ref(props.modelValue);
+const newValue = computed(() => props.modelValue);
 const emit = defineEmits(["update:modelValue"]);
 const save = () => {
   if (!isEditing.value) return;

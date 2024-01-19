@@ -2,10 +2,16 @@ import { createApp, h, onBeforeMount, provide } from "vue";
 import App from "./App.vue";
 import router from "./router";
 
+// i18n
+import { $i18n } from "@/i18n";
+
 // Vuetify
 import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
+import LuxonAdapter from "@date-io/luxon";
 import "vuetify/styles";
+
+const luxon = new LuxonAdapter()
 
 export type vuetifyColors = "error" | "info" | "success" | "warning";
 const vuetify = createVuetify({
@@ -55,6 +61,9 @@ const vuetify = createVuetify({
   display: {
     mobileBreakpoint: "md",
   },
+  date: {
+    adapter: luxon
+  },
 });
 
 // Pinia
@@ -63,9 +72,6 @@ import { createPinia } from "pinia";
 // Apollo
 import { DefaultApolloClient } from "@vue/apollo-composable";
 import { apolloClient, apolloProvider } from "./apollo";
-
-// i18n
-import { $i18n } from "@/i18n";
 
 import { useAuth } from "@/stores/auth";
 const app = createApp({

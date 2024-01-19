@@ -11,7 +11,11 @@ export default defineConfig({
     VueRouter({
       routesFolder: "src/pages",
     }),
-    vue(),
+    vue({
+      script: {
+        defineModel: true
+      }
+    }),
     vuetify({ autoImport: true, styles: "sass" }),
   ],
   resolve: {
