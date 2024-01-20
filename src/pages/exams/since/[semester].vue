@@ -20,7 +20,7 @@ const examRequests = computed(() => $examRequests.data
   .sort(({ document: { semester: a }}, { document: { semester: b } }) => semesterComparator(a,b)))
 
 definePage({
-meta: {
+  meta: {
     access: async () => {
     // This is currently a restriction of the unplug-vue-router package
     // This will be resolved as stated in https://github.com/posva/unplugin-vue-router/issues/231
@@ -28,7 +28,7 @@ meta: {
         .Permission;
     return [permissions.CreateUploads];
     },
-},
+  },
 });
 
 </script>

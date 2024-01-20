@@ -31,7 +31,7 @@ export type ExamRequestPart = DeepPick<ExamRequest,
   | 'document.internalComment'
 >
 
-const queryDoc = graphql(`
+const query = useQueryV(graphql(`
 query getExamRequests($filters: [ExamRequestFilter!]!, $cursor: Cursor, $count: Int) {
   examRequests(filters: $filters, cursor: $cursor, count: $count) {
     cursor
@@ -67,7 +67,8 @@ query getExamRequests($filters: [ExamRequestFilter!]!, $cursor: Cursor, $count: 
     }
   }
 }
-`);
+`), { filters: [] as ExamRequestFilter[], cursor: undefined as unknown, count: 10 })
+
 
 const createMutation = useMutation(graphql(`
 mutation createExamRequest($state: RequestState!, $data: DocumentInput!) {
@@ -183,28 +184,24 @@ mutation updateExamRequestState($requestId: RequestId!, $state: RequestState!) {
 }
 `))
 
-export const useExamRequests = (
-  filters: ExamRequestFilter[] = [],
-  cursor: unknown = null,
-  count: number = 10
-) => defineStore({
+export const useExamRequests = defineStore({
   id: 'examRequests',
   state: () => {
     const data = ref<ExamRequestPart[]>([]);
-    const query = useQueryV(queryDoc, { filters, cursor, count })
+    const cursor = ref<unknown>(null);
+    const total = ref<number>(0);
     query.onResult((result) => {
       if (result.data) {
-        data.value = [...result.data.examRequests.results]
+        data.value = [...result.data.examRequests.results];
+        cursor.value = result.data.examRequests.cursor;
+        total.value = result.data.examRequests.totalAvailable;
       }
     })
     query.start();
     return {
+      query,
       data,
-      refetch: (
-        filters: ExamRequestFilter[] = [],
-        cursor: unknown = null,
-        count: number = 10
-      ) => query.refetch({ filters, cursor, count})
+      cursor,
     }
   },
   actions: {
@@ -295,6 +292,19 @@ export const useExamRequests = (
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`)
         }
       })
+    },
+    refetch(options?: {
+      filters?: ExamRequestFilter[],
+      next?: boolean,
+      count?: number
+    }) {
+      if (options) {
+        this.cursor = options.next ? this.cursor : null
+      }
+      this.query.refetch({ filters: options?.filters ?? [], cursor: this.cursor , count: options?.count ?? 10 })
     }
+  },
+  getters: {
+    isQuerying: () => query.loading
   }
-})()
+})

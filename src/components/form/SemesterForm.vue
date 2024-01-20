@@ -8,6 +8,7 @@
     :model-value="model"
     :items="validSemesters(from, to)"
     @update:model-value="emit('update', $event); model = $event"
+    v-bind="$attrs"
   >
     <template #item="{ item, props }">
       <v-list-item v-bind="props" :title="`${item.raw.substring(0, 2)} ${item.raw.substring(2)}`" />

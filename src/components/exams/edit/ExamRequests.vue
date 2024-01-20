@@ -1,10 +1,12 @@
 <template>
   <v-container class="ma-0 v-row align-center justify-center" fluid>
     <v-row>
-      <v-col sm="12" md="8">
+      <v-col>
         <v-data-table
           show-expand
           v-model:expanded="expanded"
+          :loading="$requests.isQuerying.value"
+          v-bind:items-per-page="itemsPerPage"
           @update:expanded="(event: string[]) => {
             if (event.length > 1) {
               expanded = event.filter(s => s !== lastExpanded!!.id)
@@ -12,6 +14,7 @@
               expanded = event
             }
             lastExpanded = examRequests.find((req) => expanded[0] === req.id)
+            $file.preview(lastExpanded?.document.file)
           }"
           :items="examRequests"
           :headers="[
@@ -42,6 +45,47 @@
             }
           ]"
         >
+          <!-- eslint-disable-next-line vue/valid-v-slot -->
+          <template #header.data-table-expand="{}">
+            <v-menu :close-on-content-click="false">
+              <template #activator="{props}">
+                <v-btn v-bind="props" :icon="mdiFilter" variant="flat" />
+              </template>
+              <v-card min-width="300">
+                <v-list>
+                  <v-list-item>
+                    <SemesterForm label="von" :semester="semesterAfter" @update="semesterAfter = $event; refetch()" clearable/>
+                  </v-list-item>
+                  <v-list-item>
+                    <SemesterForm label="bis" :semester="semesterBefore" @update="semesterBefore = $event; refetch()" clearable/>
+                  </v-list-item>
+                  <v-list-item>
+                    <v-select 
+                      v-model="states" 
+                      :items="Object.values(RequestState)" 
+                      multiple @update:model-value="refetch()"
+                      :placeholder="$t('examAdministration._headings.state')"
+                      clearable 
+                      closable-chips>
+                      <template #item="{ props, item }">
+                        <v-list-item v-bind="props" :title="$t(`examAdministration._state.${item.raw}`)" />
+                      </template>
+                      <template #chip="{ item }">
+                        <v-chip :text="$t(`examAdministration._state.${item.raw}`)"/>
+                      </template>
+                    </v-select>
+                  </v-list-item>
+                  <v-list-item>
+                    <LectureSelection :lectures="$lectures.data" :ids="ref(lectureIds)" @update:ids="lectureIds = $event!!; refetch()" />
+                  </v-list-item>
+                  <v-list-item>
+                    <ExaminerSelection :examiners="$examiners.data" :ids="ref(examinerIds)" @update:ids="examinerIds = $event!!; refetch()" />
+                  </v-list-item>
+                </v-list>
+              </v-card>
+            </v-menu>
+          </template>
+
           <!-- eslint-disable-next-line vue/valid-v-slot -->
           <template #item.index="{ index }">
             {{ index + 1 }}
@@ -74,20 +118,7 @@
               </td>
             </tr>
           </template>
-
         </v-data-table>
-      </v-col>
-      <v-col class="d-flex" sm="12" md="4">
-        <v-card class="w-100">
-          <v-card-title class="text-center">
-            Preview
-          </v-card-title>
-          <v-card-text class="w-100 d-flex">
-            <suspense v-if="pdfData">
-              <object type="application/pdf" :data="pdfData" class="pdf" width="100%" />
-            </suspense>
-          </v-card-text>
-        </v-card>
       </v-col>
     </v-row>
   </v-container>
@@ -96,42 +127,64 @@
 import { ref } from 'vue';
 import { getCombinedNameString } from '@/utils/DataParsingService';
 import ExamRequestDetail from "./ExamRequestDetail.vue";
-import { computedAsync } from "@vueuse/core";
-import { getDocumentData } from "@/utils/ViewDocument";
 import { useExamRequests, type ExamRequestPart } from "@/stores/examRequests";
 import { storeToRefs } from "pinia";
 import { useExaminers } from '@/stores/examiners';
 import { useLectures } from '@/stores/lectures';
+import SemesterForm from '@/components/form/SemesterForm.vue';
+import { RequestState, type ExamRequestFilter, type Examiner, type Lecture } from '@/model/generated/graphql';
+import ExaminerSelection from '@/components/form/ExaminerSelection.vue';
+import LectureSelection from '@/components/form/LectureSelection.vue';
+import type { Semester } from '@/utils/Semester';
+import { useFilePreview } from '@/stores/filePreview';
+import { mdiFilter } from '@mdi/js';
 
-const itemsPerPage = ref(10)
+const itemsPerPage = ref(10);
 
 const $requests = useExamRequests();
 const examRequests = storeToRefs($requests).data;
 const $examiners = useExaminers();
 const $lectures = useLectures();
+const $file = useFilePreview();
 
 const expanded = ref<string[]>([]);
 const lastExpanded = ref<ExamRequestPart>();
 
-const pdfData = computedAsync(() => {
-  const file = lastExpanded.value?.document.file;
-  console.log("update", file)
-  if (file !== undefined && file !== null) {
-    return getDocumentData(file)
-  } else {
-    return undefined
-  }
-})
+const examinerIds = ref<Examiner['id'][]>([]);
+const lectureIds = ref<Lecture['id'][]>([]);
+const semesterBefore = ref<Semester>();
+const semesterAfter= ref<Semester>();
+const states = ref<RequestState[]>([]);
 
-// TODO: 
-function create() {
-  // $requests.create()
+const refetch = () => {
+  const filters: ExamRequestFilter[] = [];
+  if (states.value.length > 0) {
+    filters.push({ state: states.value})
+  }
+  if (semesterAfter.value) {
+    filters.push({ document: { semesterAfter: semesterAfter.value }})
+  }
+  if (semesterBefore.value) {
+    filters.push({ document: { semesterBefore: semesterBefore.value }})
+  }
+  if (examinerIds.value.length > 0) {
+    filters.push({ document: { examinerIds: examinerIds.value }})
+  }
+  if (lectureIds.value.length > 0) {
+    filters.push({ document: { lectureIds: lectureIds.value }})
+  }
+  $requests.refetch({
+    count: itemsPerPage.value,
+    filters
+  })
 }
+
 </script>
 <style lang="scss">
-.pdf {
-  margin: auto;
-  width: clamp(400px, 50%, 800px);
-  aspect-ratio: 1 / 1.4143;
+
+/* disable advanced pagination features*/
+#document-table .v-data-table-footer__pagination,
+#document-table .v-data-table-footer__info {
+  display: none;
 }
 </style>
