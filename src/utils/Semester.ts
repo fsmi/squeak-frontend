@@ -15,23 +15,24 @@ export const semesterComparator = (a: string, b: string) => {
 export const formatSemester: (semester: string) => Semester = (semester) => {
   const groups = /((?:W|S)S)\s?(\d{4})/.exec(semester);
   if (!groups || groups.length != 3) {
-    throw Error(`Invalid semester ${semester}`)
+    throw Error(`Invalid semester ${semester}`);
   }
-  return `${groups[1]} ${groups[2]}` as Semester
-} 
+  return `${groups[1]} ${groups[2]}` as Semester;
+};
 
 export const currentSemester: () => Semester = () => {
   const date = new Date();
   const month = date.getMonth();
   const year = date.getFullYear();
-  return (month < 4  ? `WS ${year - 1}` : 
-          month < 10 ? `SS ${year}` : `WS ${year}`) as Semester
-}
+  return (
+    month < 4 ? `WS ${year - 1}` : month < 10 ? `SS ${year}` : `WS ${year}`
+  ) as Semester;
+};
 
 export const succSemester: (start: Semester) => Semester = (start) => {
   const year = Number(start.slice(-4));
-  return (start[0] === 'W' ? `SS ${year + 1}` : `WS ${year}`) as Semester
-}
+  return (start[0] === "W" ? `SS ${year + 1}` : `WS ${year}`) as Semester;
+};
 
 export function* generateSemester(start?: Semester, end?: Semester) {
   const endSemester = end ?? currentSemester();
@@ -43,4 +44,5 @@ export function* generateSemester(start?: Semester, end?: Semester) {
   }
 }
 
-export const validSemesters = (start?: Semester, end?: Semester) => Array.from(generateSemester(start, end))
+export const validSemesters = (start?: Semester, end?: Semester) =>
+  Array.from(generateSemester(start, end));

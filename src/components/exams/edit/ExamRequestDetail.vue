@@ -8,59 +8,86 @@
           :date="DateTime.fromISO(request.created)"
           type="datetime"
           variant="outlined"
-          disabled />
+          disabled
+        />
       </v-col>
       <v-col md="4" sm="6" cols="12">
-        <DateForm 
-          :date="DateTime.fromISO(request.document.date)" 
-          pickable @update:iso="updateDocumentData({ date: $event })"
+        <DateForm
+          :date="DateTime.fromISO(request.document.date)"
+          pickable
           :label="$t(`examAdministration.examDate.label`)"
           :tooltip="$t(`examAdministration.examDate.tooltip`)"
+          @update:iso="updateDocumentData({ date: $event })"
         />
       </v-col>
       <v-col md="4" sm="12" cols="12">
-        <SemesterForm :semester="(request.document.semester as Semester)" variant="outlined" @update="updateDocumentData({ semester: $event })" />
+        <SemesterForm
+          :semester="request.document.semester as Semester"
+          variant="outlined"
+          @update="updateDocumentData({ semester: $event })"
+        />
       </v-col>
       <v-col md="6" cols="12">
-        <ExaminerSelection 
-          :ids="ref(request.document.examiners.map((ex) => ex.id))" 
-          :examiners="examiners" 
-          variant="outlined" 
+        <ExaminerSelection
+          :ids="ref(request.document.examiners.map((ex) => ex.id))"
+          :examiners="examiners"
+          variant="outlined"
           @update:model-value="updateDocumentData({ examinerIds: $event })"
         />
       </v-col>
       <v-col md="6" cols="12">
-        <LectureSelection 
-          :ids="ref(request.document.lectures.map((lec) => lec.id))" s
-          :lectures="lectures" 
-          variant="outlined" 
+        <LectureSelection
+          :ids="ref(request.document.lectures.map((lec) => lec.id))"
+          :lectures="lectures"
+          variant="outlined"
           @update:model-value="updateDocumentData({ lectureIds: $event })"
         />
       </v-col>
       <v-col cols="4">
         <CheckboxForm
+          v-model="docDownloadable"
           :label="$t(`examAdministration.downloadable.label`)"
           :tooltip="$t(`examAdministration.downloadable.tooltip`)"
-          v-model="docDownloadable"
           @update="updateDocumentData({ downloadable: $event })"
         />
       </v-col>
       <v-col cols="8">
-        <DocumentTypeSelect :type="DocumentType.WrittenExam" @update="updateDocumentData({ type: $event })" />
+        <DocumentTypeSelect
+          :type="DocumentType.WrittenExam"
+          @update="updateDocumentData({ type: $event })"
+        />
       </v-col>
       <v-col cols="4">
         <CheckboxForm
-          :label="$t(`examAdministration.public.label`)"
-          :tooltip="$t(docPublicDisabled ? `examAdministration.public.disabled` : `examAdministration.public.tooltip`)"
           v-model="docPublic"
+          :label="$t(`examAdministration.public.label`)"
+          :tooltip="
+            $t(
+              docPublicDisabled
+                ? `examAdministration.public.disabled`
+                : `examAdministration.public.tooltip`,
+            )
+          "
+          :disabled="
+            !request.document.file ||
+            !$examiners.hasValidated(request.document.examiners) ||
+            !$lectures.hasValidated(request.document.lectures)
+          "
           @update="updateDocumentData({ public: $event })"
-          :disabled="!request.document.file || !$examiners.hasValidated(request.document.examiners) || !$lectures.hasValidated(request.document.lectures)"
         />
       </v-col>
       <v-col cols="8">
         <FileUpload
           :tooltip="$t(`examAdministration.fileUpload.tooltip`)"
-          :download="!!request.document.file ? () => downloadDocument(request.document.file!!, `squeak_exam_${request.document.id}`) : undefined"
+          :download="
+            !!request.document.file
+              ? () =>
+                  downloadDocument(
+                    request.document.file!!,
+                    `squeak_exam_${request.document.id}`,
+                  )
+              : undefined
+          "
           @upload="$examRequests.uploadDocument(request, $event)"
         />
       </v-col>
@@ -69,7 +96,7 @@
           :label="$t(`examAdministration.internalComment.label`)"
           :tooltip="$t(`examAdministration.internalComment.tooltip`)"
           :comment="request.document.internalComment"
-          @update="updateDocumentData({ internalComment: { value: $event} })"
+          @update="updateDocumentData({ internalComment: { value: $event } })"
         />
       </v-col>
       <v-col cols="12">
@@ -77,18 +104,26 @@
           :label="$t(`examAdministration.publicComment.label`)"
           :tooltip="$t(`examAdministration.publicComment.tooltip`)"
           :comment="request.document.publicComment"
-          @update="updateDocumentData({ publicComment: { value: $event} })"
+          @update="updateDocumentData({ publicComment: { value: $event } })"
         />
       </v-col>
     </v-row>
   </v-container>
   <v-container>
     <v-btn-group style="min-width: max-content">
-      <v-btn 
+      <v-btn
         style="min-width: max-content"
         color="primary"
-        :text="$t(`examAdministration._state.${primaryOptionRequestState(request.state)}`)"
-        @click="() => updateRequestState(primaryOptionRequestState(request.state))"
+        :text="
+          $t(
+            `examAdministration._state.${primaryOptionRequestState(
+              request.state,
+            )}`,
+          )
+        "
+        @click="
+          () => updateRequestState(primaryOptionRequestState(request.state))
+        "
       />
       <v-btn color="primary" variant="tonal" style="min-width: max-content">
         <v-icon :icon="mdiChevronDown"></v-icon>
@@ -96,18 +131,17 @@
         <v-menu activator="parent">
           <v-list>
             <template
-              v-for="state in Object.values(RequestState).filter(s => s !== RequestState.New)"
+              v-for="state in Object.values(RequestState).filter(
+                (s) => s !== RequestState.New,
+              )"
+              :key="state"
             >
-            <v-list-item
-              v-if="validOtherOptionRequestState(request.state, state)"
-              @click="() => updateRequestState(state)"
-            >
-              {{
-                $t(
-                  `examAdministration._state.${state}`,
-                )
-              }}
-            </v-list-item>
+              <v-list-item
+                v-if="validOtherOptionRequestState(request.state, state)"
+                @click="() => updateRequestState(state)"
+              >
+                {{ $t(`examAdministration._state.${state}`) }}
+              </v-list-item>
             </template>
           </v-list>
         </v-menu>
@@ -118,8 +152,13 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { type ExamRequestPart, useExamRequests } from "@/stores/examRequests";
-import { mdiChevronDown, mdiDownload, mdiPaperclip } from "@mdi/js";
-import { RequestState, type Examiner, type DocumentUpdateInput, DocumentType } from "@/model/generated/graphql";
+import { mdiChevronDown } from "@mdi/js";
+import {
+  RequestState,
+  type Examiner,
+  type DocumentUpdateInput,
+  DocumentType,
+} from "@/model/generated/graphql";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
 import { type LecturePart } from "@/stores/lectures";
 import LectureSelection from "@/components/form/LectureSelection.vue";
@@ -129,8 +168,8 @@ import { DateTime } from "luxon";
 import SemesterForm from "@/components/form/SemesterForm.vue";
 import type { Semester } from "@/utils/Semester";
 import { downloadDocument } from "@/utils/ViewDocument";
-import { useLectures } from "@/stores/lectures"; 
-import { useExaminers } from "@/stores/examiners"; 
+import { useLectures } from "@/stores/lectures";
+import { useExaminers } from "@/stores/examiners";
 import CommentForm from "@/components/form/CommentForm.vue";
 import FileUpload from "@/components/form/FileUpload.vue";
 import CheckboxForm from "@/components/form/CheckboxForm.vue";
@@ -138,14 +177,17 @@ import { computed } from "vue";
 
 const props = defineProps<{
   request: ExamRequestPart;
-  lectures: LecturePart[],
-  examiners: Examiner[],
+  lectures: LecturePart[];
+  examiners: Examiner[];
 }>();
 
 const docPublic = ref(props.request.document.public);
 const docDownloadable = ref(props.request.document.downloadable);
-const docPublicDisabled = computed(() => 
-  !props.request.document.file || !$examiners.hasValidated(props.request.document.examiners) || !$lectures.hasValidated(props.request.document.lectures)
+const docPublicDisabled = computed(
+  () =>
+    !props.request.document.file ||
+    !$examiners.hasValidated(props.request.document.examiners) ||
+    !$lectures.hasValidated(props.request.document.lectures),
 );
 
 const $examRequests = useExamRequests();
@@ -154,30 +196,41 @@ const $lectures = useLectures();
 
 const primaryOptionRequestState = (current: RequestState) => {
   switch (current) {
-    case RequestState.New: return RequestState.Requested;
-    case RequestState.Requested: return RequestState.Todo;
-    case RequestState.Todo: return RequestState.Done;
-    case RequestState.Rejected: return RequestState.Todo;
-    case RequestState.Done: return RequestState.Todo;
+    case RequestState.New:
+      return RequestState.Requested;
+    case RequestState.Requested:
+      return RequestState.Todo;
+    case RequestState.Todo:
+      return RequestState.Done;
+    case RequestState.Rejected:
+      return RequestState.Todo;
+    case RequestState.Done:
+      return RequestState.Todo;
   }
-}
+};
 
-const validOtherOptionRequestState = (current: RequestState, next: RequestState) => {
+const validOtherOptionRequestState = (
+  current: RequestState,
+  next: RequestState,
+) => {
   switch (current) {
-    case RequestState.New: return true;
-    case RequestState.Requested: return [RequestState.Rejected, RequestState.Done].includes(next);
-    case RequestState.Todo: return [RequestState.Requested, RequestState.Rejected].includes(next);
-    case RequestState.Rejected: return [RequestState.Requested].includes(next);
-    case RequestState.Done: return [RequestState.Requested].includes(next);
+    case RequestState.New:
+      return true;
+    case RequestState.Requested:
+      return [RequestState.Rejected, RequestState.Done].includes(next);
+    case RequestState.Todo:
+      return [RequestState.Requested, RequestState.Rejected].includes(next);
+    case RequestState.Rejected:
+      return [RequestState.Requested].includes(next);
+    case RequestState.Done:
+      return [RequestState.Requested].includes(next);
   }
-}
+};
 
-const updateDocumentData = (documentData: DocumentUpdateInput) => $examRequests.updateDocument(
-  props.request.document.id,
-  documentData
-);
+const updateDocumentData = (documentData: DocumentUpdateInput) =>
+  $examRequests.updateDocument(props.request.document.id, documentData);
 
 const updateRequestState = (state: RequestState) => {
-  $examRequests.updateState(props.request.id, state)
-}
+  $examRequests.updateState(props.request.id, state);
+};
 </script>

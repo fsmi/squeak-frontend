@@ -112,8 +112,8 @@
   "examAdministration": {
     "_headings": {
       "#": "#",
-      "lectures": "Vorlesungen",
       "examiners": "Prüfende",
+      "lectures": "Vorlesungen",
       "semester": "Semester",
       "state": "Status"
     },
@@ -124,12 +124,16 @@
       "REQUESTED": "Angefragt",
       "TODO": "In Bearbeitung"
     },
+    "createExamRequestButton": "Erstelle Anfrage",
+    "createExamRequestTitle": "Erstelle neue Klausuranfrage",
     "created": {
       "label": "Erstellt am",
       "tooltip": "Wann wurde diese Klausuranfrage erstellt?"
     },
-    "createExamRequestTitle": "Erstelle neue Klausuranfrage",
-    "createExamRequestButton": "Erstelle Anfrage",
+    "downloadable": {
+      "label": "Downloadbar",
+      "tooltip": "Wenn das Feld gesetzt ist, ist die hinterlegte Klausur für alle herunterladbar."
+    },
     "examDate": {
       "label": "Tag der Klausur",
       "tooltip": "Wann wurde die Klausur geschrieben?"
@@ -138,34 +142,30 @@
       "label": "Klausur hochladen",
       "tooltip": "Lade hier eine Datei hoch, um die hinterlegte Klausur zu verändern."
     },
-    "downloadable": {
-      "label": "Downloadbar",
-      "tooltip": "Wenn das Feld gesetzt ist, ist die hinterlegte Klausur für alle herunterladbar."
-    },
     "internalComment": {
       "label": "Interner Kommentar",
       "tooltip": "Kommentare in diesem Feld werden nur angemeldeten Benutzern angezeigt."
     },
+    "public": {
+      "disabled": "Um eine Klausur zu veröffentlichen, muss eine Datei hochgeladen sein und einer validierten Vorlesung und einer validierten Prüfendenen Person zugeordnet sein.",
+      "label": "Veröffentlicht",
+      "tooltip": "Wenn das Feld gesetzt ist, ist die Klausur öffentlich und kann gekauft oder gedownloaded werden."
+    },
     "publicComment": {
       "label": "Öffentlicher Kommentar",
       "tooltip": "Kommentare in diesem Feld werden allen Benutzern angezeigt."
-    },
-    "public": {
-      "label": "Veröffentlicht",
-      "tooltip": "Wenn das Feld gesetzt ist, ist die Klausur öffentlich und kann gekauft oder gedownloaded werden.",
-      "disabled": "Um eine Klausur zu veröffentlichen, muss eine Datei hochgeladen sein und einer validierten Vorlesung und einer validierten Prüfendenen Person zugeordnet sein."
     }
+  },
+  "footer": {
+    "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
+    "imprintLink": "Impressum",
+    "privacyLink": "Datenschutz"
   },
   "form": {
     "documentType": "Prüfungsart",
     "examiners": "Prüfende",
     "lectures": "Vorlesungen",
     "semester": "Semester"
-  },
-  "footer": {
-    "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
-    "imprintLink": "Impressum",
-    "privacyLink": "Datenschutz"
   },
   "login": {
     "loginPageHeading": "Bitte gib deine FSMI Anmeldedaten ein.",

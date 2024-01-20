@@ -1,88 +1,91 @@
 <template>
-        <v-data-table
-          v-model:expanded="expanded"
-          :items="examRequests"
-          :headers="[
-            {
-              title: $t('examAdministration._headings.#'),
-              key: 'index',
-              sortable: false,
-            },
-            {
-              title: $t('examAdministration._headings.lectures'),
-              key: 'lecture',
-              sortable: false,
-            },
-            {
-              title: $t('examAdministration._headings.examiners'),
-              key: 'examiner',
-              sortable: false,
-            },
-            {
-              title: $t('examAdministration._headings.semester'),
-              key: 'semester',
-              sortable: false,
-            },
-            {
-              title: $t('examAdministration._headings.state'),
-              key: 'state',
-              sortable: false,
-            }, 
-            {
-              key: 'actions',
-              sortable: false,
-            }
-          ]"
-        >
-          <!-- eslint-disable-next-line vue/valid-v-slot -->
-          <template #item.index="{ index }">
-            {{ index + 1 }}
-          </template>
+  <v-data-table
+    v-model:expanded="expanded"
+    :items="examRequests"
+    :headers="[
+      {
+        title: $t('examAdministration._headings.#'),
+        key: 'index',
+        sortable: false,
+      },
+      {
+        title: $t('examAdministration._headings.lectures'),
+        key: 'lecture',
+        sortable: false,
+      },
+      {
+        title: $t('examAdministration._headings.examiners'),
+        key: 'examiner',
+        sortable: false,
+      },
+      {
+        title: $t('examAdministration._headings.semester'),
+        key: 'semester',
+        sortable: false,
+      },
+      {
+        title: $t('examAdministration._headings.state'),
+        key: 'state',
+        sortable: false,
+      },
+      {
+        key: 'actions',
+        sortable: false,
+      },
+    ]"
+  >
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.index="{ index }">
+      {{ index + 1 }}
+    </template>
 
-          <!-- eslint-disable-next-line vue/valid-v-slot -->
-          <template #item.lecture="{ item }">
-            {{ getCombinedNameString(item.document.lectures) }}
-          </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.lecture="{ item }">
+      {{ getCombinedNameString(item.document.lectures) }}
+    </template>
 
-          <!-- eslint-disable-next-line vue/valid-v-slot -->
-          <template #item.examiner="{ item }">
-            {{ getCombinedNameString(item.document.examiners) }}
-          </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.examiner="{ item }">
+      {{ getCombinedNameString(item.document.examiners) }}
+    </template>
 
-          <!-- eslint-disable-next-line vue/valid-v-slot -->
-          <template #item.semester="{ item }">
-            {{ item.document.semester }}
-          </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.semester="{ item }">
+      {{ item.document.semester }}
+    </template>
 
-          <!-- eslint-disable-next-line vue/valid-v-slot -->
-          <template #item.state="{ item }">
-            {{ $t(`examAdministration._state.${item.state}`) }}
-          </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.state="{ item }">
+      {{ $t(`examAdministration._state.${item.state}`) }}
+    </template>
 
-          <!-- eslint-disable-next-line vue/valid-v-slot -->
-          <template #item.actions="{ item }">
-            <CreateExamRequestDialog
-              :examiners="examiners"
-              :lectures="lectures"
-              :examiner-ids="item.document.examiners.map((examiner) => examiner.id)"
-              :lecture-ids="item.document.lectures.map((lecture) => lecture.id)"
-              :type="item.document.type"
-            >
-              <template #activator="{ props }">
-                <v-btn v-bind="props" :icon="mdiPlus" variant="flat" />
-              </template>
-            </CreateExamRequestDialog>
-          </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.actions="{ item }">
+      <CreateExamRequestDialog
+        :examiners="examiners"
+        :lectures="lectures"
+        :examiner-ids="item.document.examiners.map((examiner) => examiner.id)"
+        :lecture-ids="item.document.lectures.map((lecture) => lecture.id)"
+        :type="item.document.type"
+      >
+        <template #activator="{ props }">
+          <v-btn v-bind="props" :icon="mdiPlus" variant="flat" />
+        </template>
+      </CreateExamRequestDialog>
+    </template>
 
-          <template #expanded-row="{ item, columns }">
-            <tr>
-              <td :colspan="columns.length">
-                <ExamRequestDetail :request="item" :lecture-tags="[]" :examiner-tags="[]" />
-              </td>
-            </tr>
-          </template>
-
-        </v-data-table>
+    <template #expanded-row="{ item, columns }">
+      <tr>
+        <td :colspan="columns.length">
+          <ExamRequestDetail
+            :request="item"
+            :lecture-tags="[]"
+            :examiner-tags="[]"
+          />
+        </td>
+      </tr>
+    </template>
+  </v-data-table>
 </template>
 <script setup lang="ts">
 import type { ExamRequestPart } from "@/stores/examRequests";
@@ -96,8 +99,8 @@ import { mdiPlus } from "@mdi/js";
 
 const expanded = ref<string[]>([]);
 
-const props = defineProps<{
-  examRequests: ExamRequestPart[]
+defineProps<{
+  examRequests: ExamRequestPart[];
 }>();
 
 const examiners = storeToRefs(useExaminers()).data;

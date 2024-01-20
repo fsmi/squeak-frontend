@@ -55,13 +55,13 @@ export const downloadDocument = async (document: string, name: string) => {
   }
 
   const blob = await response.blob();
-  
-  const a = window.document.createElement('a');
-  a.style.setProperty('display', 'none');
+
+  const a = window.document.createElement("a");
+  a.style.setProperty("display", "none");
   window.document.body.appendChild(a);
   a.href = URL.createObjectURL(blob);
   a.download = name;
   a.click();
   window.URL.revokeObjectURL(URL.createObjectURL(blob));
   a.remove();
-}
+};

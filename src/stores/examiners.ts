@@ -217,15 +217,15 @@ export const useExaminers = defineStore({
         }
       });
     },
-    hasValidated(examiners: Examiner['id'][] | { id: Examiner['id']}[]) {
-      const ids = examiners.map((ex) => typeof ex === 'object' ? ex.id : ex);
+    hasValidated(examiners: Examiner["id"][] | { id: Examiner["id"] }[]) {
+      const ids = examiners.map((ex) => (typeof ex === "object" ? ex.id : ex));
       for (const examiner of this.validated) {
         if (ids.includes(examiner.id)) {
           return true;
         }
       }
       return false;
-    }
+    },
   },
   getters: {
     tags: ({ data: state }) => {
@@ -233,7 +233,7 @@ export const useExaminers = defineStore({
     },
     isAdding: () => createMutation.loading,
     validated: ({ data }) => {
-      return data.filter((ex) => ex.validated)
-    }
+      return data.filter((ex) => ex.validated);
+    },
   },
 });

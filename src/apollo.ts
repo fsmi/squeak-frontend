@@ -1,8 +1,5 @@
 import { useAuth } from "@/stores/auth";
-import {
-  ApolloClient,
-  InMemoryCache,
-} from "@apollo/client/core";
+import { ApolloClient, InMemoryCache } from "@apollo/client/core";
 import { setContext } from "@apollo/client/link/context";
 import { createApolloProvider } from "@vue/apollo-option";
 import createUploadLink from "apollo-upload-client/createUploadLink.mjs";

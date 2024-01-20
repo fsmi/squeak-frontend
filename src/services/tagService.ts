@@ -79,7 +79,7 @@ export const getTagsFromData = (data: TagData): TagSearchOption[] => {
   ];
 };
 
-export const getIconForTag = <T extends {type: SearchOptionType}>(tag: T) => {
+export const getIconForTag = <T extends { type: SearchOptionType }>(tag: T) => {
   const iconFromTag: { [tagType in SearchOptionType]: string } = {
     [SearchOptionType.Lecture]: mdiFileDocument,
     [SearchOptionType.Examiner]: mdiAccount,
@@ -90,7 +90,9 @@ export const getIconForTag = <T extends {type: SearchOptionType}>(tag: T) => {
   return iconFromTag[tag.type];
 };
 
-export const getColorForTag = <T extends {type: SearchOptionType}>(tag: T) => {
+export const getColorForTag = <T extends { type: SearchOptionType }>(
+  tag: T,
+) => {
   const colorFromTag: { [tagType in SearchOptionType]: string } = {
     [SearchOptionType.Lecture]: "primary",
     [SearchOptionType.Examiner]: "secondary",

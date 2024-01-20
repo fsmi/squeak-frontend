@@ -13,8 +13,8 @@ export default defineConfig({
     }),
     vue({
       script: {
-        defineModel: true
-      }
+        defineModel: true,
+      },
     }),
     vuetify({ autoImport: true, styles: "sass" }),
   ],

@@ -20,7 +20,7 @@ export const updateDocumentDataMutation = useMutation(
       }
     }
   `),
-)
+);
 
 export const updateDocumentFileMutation = useMutation(
   graphql(`
@@ -50,5 +50,5 @@ export const updateDocumentFileMutation = useMutation(
         }
       }
     }
-  `)
+  `),
 );

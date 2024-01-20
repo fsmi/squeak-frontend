@@ -12,9 +12,10 @@
     @click="() => (isEditing = true)"
     @click:prepend-inner="() => (isEditing = true)"
   >
-  <template v-for="(_, name) in $slots" v-slot:[name]="slotData">
-    <slot :name="name" v-bind="slotData" />
-  </template>
+    <!-- @vue-skip `#[name]` is an implictly typed any. This is intended as we cannot infer anything on this type -->
+    <template v-for="(_, name) in $slots" #[name]="slotData">
+      <slot :name="name" v-bind="slotData" />
+    </template>
   </v-text-field>
 </template>
 

@@ -6,12 +6,12 @@ import router from "./router";
 import { $i18n } from "@/i18n";
 
 // Vuetify
+import LuxonAdapter from "@date-io/luxon";
 import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
-import LuxonAdapter from "@date-io/luxon";
 import "vuetify/styles";
 
-const luxon = new LuxonAdapter()
+const luxon = new LuxonAdapter();
 
 export type vuetifyColors = "error" | "info" | "success" | "warning";
 const vuetify = createVuetify({
@@ -62,7 +62,7 @@ const vuetify = createVuetify({
     mobileBreakpoint: "md",
   },
   date: {
-    adapter: luxon
+    adapter: luxon,
   },
 });
 

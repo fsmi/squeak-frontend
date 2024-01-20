@@ -4,26 +4,26 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 
 export const useFilePreview = defineStore({
-  id: 'filePreview',
+  id: "filePreview",
   state: () => ({
-    file: ref(undefined as string | undefined | null)
+    file: ref(undefined as string | undefined | null),
   }),
   actions: {
     preview(file: string | undefined | null) {
-      console.log("previewing", file)
-      this.file = file
-    } 
+      console.log("previewing", file);
+      this.file = file;
+    },
   },
 
   getters: {
     data: ({ file }) => {
       return computedAsync(() => {
         if (file !== undefined && file !== null) {
-          return getDocumentData(file)
+          return getDocumentData(file);
         } else {
-          return undefined
+          return undefined;
         }
       });
-    }
-  }
-})
+    },
+  },
+});

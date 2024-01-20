@@ -112,8 +112,8 @@
   "examAdministration": {
     "_headings": {
       "#": "#",
-      "lectures": "Lectures",
       "examiners": "Examiners",
+      "lectures": "Lectures",
       "semester": "Semester",
       "state": "State"
     },
@@ -124,12 +124,16 @@
       "REQUESTED": "Requested",
       "TODO": "In progress"
     },
+    "createExamRequestButton": "Create request",
+    "createExamRequestTitle": "Create new exam request",
     "created": {
       "label": "Created on",
       "tooltip": "When was this exam request created?"
     },
-    "createExamRequestTitle": "Create new exam request",
-    "createExamRequestButton": "Create request",
+    "downloadable": {
+      "label": "Downloadable",
+      "tooltip": "If this field is set, the attached exam is downloadable for everyone."
+    },
     "examDate": {
       "label": "Exam Date",
       "tooltip": "When was the exam taken?"
@@ -138,34 +142,30 @@
       "label": "Upload Exam",
       "tooltip": "Upload a file here to modify the attached exam."
     },
-    "downloadable": {
-      "label": "Downloadable",
-      "tooltip": "If this field is set, the attached exam is downloadable for everyone."
-    },
     "internalComment": {
       "label": "Internal Comment",
       "tooltip": "Comments in this field are visible only to registered users."
     },
+    "public": {
+      "disabled": "To publish an exam, a file must be uploaded and associated with a validated lecture and a validated examiner.",
+      "label": "Published",
+      "tooltip": "If this field is set, the exam is public and can be purchased or downloaded."
+    },
     "publicComment": {
       "label": "Public Comment",
       "tooltip": "Comments in this field are visible to all users."
-    },
-    "public": {
-      "label": "Published",
-      "tooltip": "If this field is set, the exam is public and can be purchased or downloaded.",
-      "disabled": "To publish an exam, a file must be uploaded and associated with a validated lecture and a validated examiner."
     }
+  },
+  "footer": {
+    "copyrightText": "Fachschaft Mathematik/Informatik at KIT",
+    "imprintLink": "Imprint",
+    "privacyLink": "Privacy"
   },
   "form": {
     "documentType": "Exam Type",
     "examiners": "Examiners",
     "lectures": "Lectures",
     "semester": "Semester"
-  },  
-  "footer": {
-    "copyrightText": "Fachschaft Mathematik/Informatik at KIT",
-    "imprintLink": "Imprint",
-    "privacyLink": "Privacy"
   },
   "login": {
     "loginPageHeading": "Please enter your FSMI credentials.",

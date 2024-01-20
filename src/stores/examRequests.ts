@@ -1,191 +1,218 @@
+import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import type { ExamRequest, ExamRequestFilter, RequestState, DocumentInput, DocumentUpdateInput } from "@/model/generated/graphql";
+import type {
+  DocumentInput,
+  DocumentUpdateInput,
+  ExamRequest,
+  ExamRequestFilter,
+  RequestState,
+} from "@/model/generated/graphql";
 import { useMutation, useQueryV } from "@/utils/Apollo";
 import type { DeepPick } from "@/utils/DeepPick";
+import {
+  updateDocumentDataMutation,
+  updateDocumentFileMutation,
+} from "@/utils/DocumentData";
 import { useCatchError } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useToasts } from "./toasts";
-import { $t } from "@/i18n";
-import { updateDocumentDataMutation, updateDocumentFileMutation } from "@/utils/DocumentData";
 
-export type ExamRequestPart = DeepPick<ExamRequest,
-  | 'created'
-  | 'state'
-  | 'id'
-  | 'document.id'
-  | 'document.semester'
-  | 'document.downloadable'
-  | 'document.date'
-  | 'document.type'
-  | 'document.faculty.id'
-  | 'document.faculty.displayName'
-  | 'document.lectures.id'
-  | 'document.lectures.displayName'
-  | 'document.examiners.id'
-  | 'document.examiners.displayName'
-  | 'document.file'
-  | 'document.originalFile'
-  | 'document.public'
-  | 'document.publicComment'
-  | 'document.internalComment'
->
+export type ExamRequestPart = DeepPick<
+  ExamRequest,
+  | "created"
+  | "state"
+  | "id"
+  | "document.id"
+  | "document.semester"
+  | "document.downloadable"
+  | "document.date"
+  | "document.type"
+  | "document.faculty.id"
+  | "document.faculty.displayName"
+  | "document.lectures.id"
+  | "document.lectures.displayName"
+  | "document.examiners.id"
+  | "document.examiners.displayName"
+  | "document.file"
+  | "document.originalFile"
+  | "document.public"
+  | "document.publicComment"
+  | "document.internalComment"
+>;
 
-const query = useQueryV(graphql(`
-query getExamRequests($filters: [ExamRequestFilter!]!, $cursor: Cursor, $count: Int) {
-  examRequests(filters: $filters, cursor: $cursor, count: $count) {
-    cursor
-    totalAvailable
-    results {
-      id
-      state
-      created
-      document {
-        id
-        semester
-        downloadable
-        date
-        type
-        faculty {
+const query = useQueryV(
+  graphql(`
+    query getExamRequests(
+      $filters: [ExamRequestFilter!]!
+      $cursor: Cursor
+      $count: Int
+    ) {
+      examRequests(filters: $filters, cursor: $cursor, count: $count) {
+        cursor
+        totalAvailable
+        results {
           id
-          displayName
+          state
+          created
+          document {
+            id
+            semester
+            downloadable
+            date
+            type
+            faculty {
+              id
+              displayName
+            }
+            lectures {
+              id
+              displayName
+            }
+            examiners {
+              id
+              displayName
+            }
+            file
+            originalFile
+            public
+            publicComment
+            internalComment
+          }
         }
-        lectures {
-          id
-          displayName
-        }
-        examiners {
-          id
-          displayName
-        }
-        file
-        originalFile
-        public
-        publicComment
-        internalComment
       }
     }
-  }
-}
-`), { filters: [] as ExamRequestFilter[], cursor: undefined as unknown, count: 10 })
+  `),
+  {
+    filters: [] as ExamRequestFilter[],
+    cursor: undefined as unknown,
+    count: 10,
+  },
+);
 
-
-const createMutation = useMutation(graphql(`
-mutation createExamRequest($state: RequestState!, $data: DocumentInput!) {
-  createExamRequest(state: $state, data: $data, file: null) {
-    __typename
-    ... on ExamRequest {
-      id
-      state
-      created
-      document {
-        id
-        semester
-        downloadable
-        date
-        type
-        faculty {
+const createMutation = useMutation(
+  graphql(`
+    mutation createExamRequest($state: RequestState!, $data: DocumentInput!) {
+      createExamRequest(state: $state, data: $data, file: null) {
+        __typename
+        ... on ExamRequest {
           id
-          displayName
+          state
+          created
+          document {
+            id
+            semester
+            downloadable
+            date
+            type
+            faculty {
+              id
+              displayName
+            }
+            lectures {
+              id
+              displayName
+            }
+            examiners {
+              id
+              displayName
+            }
+            file
+            originalFile
+            public
+            publicComment
+            internalComment
+          }
         }
-        lectures {
-          id
-          displayName
+        ... on InvalidIdError {
+          errorCode
         }
-        examiners {
-          id
-          displayName
+        ... on FileTooLargeError {
+          errorCode
+          msg
+          maximumFileSize
         }
-        file
-        originalFile
-        public
-        publicComment
-        internalComment
+        ... on MetadataError {
+          errorCode
+          msg
+        }
+        ... on GeneralError {
+          errorCode
+          msg
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
       }
     }
-    ... on  InvalidIdError {
-      errorCode
-    }
-    ... on FileTooLargeError {
-      errorCode
-      msg
-      maximumFileSize
-    }
-    ... on MetadataError {
-      errorCode
-      msg
-    }
-    ... on GeneralError {
-      errorCode
-      msg
-    }
-    ...on Error {
-      errorCode
-      msg
-    }
-  }
-}
-`));
+  `),
+);
 
-const updateStateMutation = useMutation(graphql(`
-mutation updateExamRequestState($requestId: RequestId!, $state: RequestState!) {
-  updateExamRequestState(requestId: $requestId, state: $state) {
-    __typename
-    ... on ExamRequest {
-      id
-      state
-      created
-      document {
-        id
-        semester
-        downloadable
-        date
-        type
-        faculty {
+const updateStateMutation = useMutation(
+  graphql(`
+    mutation updateExamRequestState(
+      $requestId: RequestId!
+      $state: RequestState!
+    ) {
+      updateExamRequestState(requestId: $requestId, state: $state) {
+        __typename
+        ... on ExamRequest {
           id
-          displayName
+          state
+          created
+          document {
+            id
+            semester
+            downloadable
+            date
+            type
+            faculty {
+              id
+              displayName
+            }
+            lectures {
+              id
+              displayName
+            }
+            examiners {
+              id
+              displayName
+            }
+            file
+            originalFile
+            public
+            publicComment
+            internalComment
+          }
         }
-        lectures {
-          id
-          displayName
+        ... on InvalidIdError {
+          errorCode
         }
-        examiners {
-          id
-          displayName
+        ... on FileTooLargeError {
+          errorCode
+          msg
+          maximumFileSize
         }
-        file
-        originalFile
-        public
-        publicComment
-        internalComment
+        ... on MetadataError {
+          errorCode
+          msg
+        }
+        ... on GeneralError {
+          errorCode
+          msg
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
       }
     }
-    ... on  InvalidIdError {
-      errorCode
-    }
-    ... on FileTooLargeError {
-      errorCode
-      msg
-      maximumFileSize
-    }
-    ... on MetadataError {
-      errorCode
-      msg
-    }
-    ... on GeneralError {
-      errorCode
-      msg
-    }
-    ...on Error {
-      errorCode
-      msg
-    }
-  }
-}
-`))
+  `),
+);
 
 export const useExamRequests = defineStore({
-  id: 'examRequests',
+  id: "examRequests",
   state: () => {
     const data = ref<ExamRequestPart[]>([]);
     const cursor = ref<unknown>(null);
@@ -196,36 +223,34 @@ export const useExamRequests = defineStore({
         cursor.value = result.data.examRequests.cursor;
         total.value = result.data.examRequests.totalAvailable;
       }
-    })
+    });
     query.start();
     return {
       query,
       data,
       cursor,
-    }
+    };
   },
   actions: {
     async create(state: RequestState, data: DocumentInput) {
       const result = await createMutation.mutate({ state, data });
       useCatchError(result, (data) => {
         const resultData = data.createExamRequest;
-        
-        if (resultData.__typename === 'ExamRequest') {
-          this.data = [...this.data, resultData]
-          useToasts().success(
-            $t("exams.requests.requestCreatedToastMessage")
-          )
+
+        if (resultData.__typename === "ExamRequest") {
+          this.data = [...this.data, resultData];
+          useToasts().success($t("exams.requests.requestCreatedToastMessage"));
         } else {
-          useToasts().error(`${resultData.errorCode} - ${resultData.msg}`)
+          useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
-      })
+      });
     },
-    async updateState(requestId: ExamRequest['id'], state: RequestState) {
+    async updateState(requestId: ExamRequest["id"], state: RequestState) {
       const result = await updateStateMutation.mutate({ requestId, state });
       useCatchError(result, (data) => {
         const resultData = data.updateExamRequestState;
-        
-        if (resultData.__typename === 'ExamRequest') {
+
+        if (resultData.__typename === "ExamRequest") {
           const index = this.data.findIndex((s) => s.id === resultData.id);
           if (index === -1) {
             this.refetch();
@@ -233,50 +258,64 @@ export const useExamRequests = defineStore({
             this.data[index].state = state;
           }
 
-          useToasts().success(
-            $t("exams.requests.requestCreatedToastMessage")
-          )
+          useToasts().success($t("exams.requests.requestCreatedToastMessage"));
         } else {
-          useToasts().error(`${resultData.errorCode} - ${resultData.msg}`)
+          useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
-      })
+      });
     },
-    async updateDocument(documentId: string, documentData: DocumentUpdateInput) {
-      const result = await updateDocumentDataMutation.mutate({ documentId, documentData });
+    async updateDocument(
+      documentId: string,
+      documentData: DocumentUpdateInput,
+    ) {
+      const result = await updateDocumentDataMutation.mutate({
+        documentId,
+        documentData,
+      });
       useCatchError(result, (data) => {
         const resultData = data.updateDocumentData;
-        
-        if (resultData.__typename === 'WrittenExam' || resultData.__typename === 'OralExam') {
+
+        if (
+          resultData.__typename === "WrittenExam" ||
+          resultData.__typename === "OralExam"
+        ) {
           const index = this.data.findIndex((s) => s.id === resultData.id);
           if (index === -1) {
             this.refetch();
           } else {
-            this.data[index].document = Object.entries(documentData).reduce((acc, [k,v]) => {
-              if (!!k && !!v) {
-                return {
-                  ...acc,
-                  [k]: v
+            this.data[index].document = Object.entries(documentData).reduce(
+              (acc, [k, v]) => {
+                if (!!k && !!v) {
+                  return {
+                    ...acc,
+                    [k]: v,
+                  };
+                } else {
+                  return acc;
                 }
-              } else {
-                return acc
-              }
-            }, { ...this.data[index].document })
+              },
+              { ...this.data[index].document },
+            );
           }
 
-          useToasts().success(
-            $t("exams.requests.requestUploadedDocument")
-          )
+          useToasts().success($t("exams.requests.requestUploadedDocument"));
         } else {
-          useToasts().error(`${resultData.errorCode} - ${resultData.msg}`)
+          useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
-      })
+      });
     },
     async uploadDocument(request: ExamRequestPart, file?: File | null) {
-      const result = await updateDocumentFileMutation.mutate({ documentId: request.document.id, file });
+      const result = await updateDocumentFileMutation.mutate({
+        documentId: request.document.id,
+        file,
+      });
       useCatchError(result, (data) => {
         const resultData = data.updateDocumentFile;
-        
-        if (resultData.__typename === 'WrittenExam' || resultData.__typename === 'OralExam') {
+
+        if (
+          resultData.__typename === "WrittenExam" ||
+          resultData.__typename === "OralExam"
+        ) {
           const index = this.data.findIndex((s) => s.id === resultData.id);
           if (index === -1) {
             this.refetch();
@@ -285,26 +324,28 @@ export const useExamRequests = defineStore({
             this.data[index].document.originalFile = resultData.originalFile;
           }
 
-          useToasts().success(
-            $t("exams.requests.requestUploadedDocument")
-          )
+          useToasts().success($t("exams.requests.requestUploadedDocument"));
         } else {
-          useToasts().error(`${resultData.errorCode} - ${resultData.msg}`)
+          useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
-      })
+      });
     },
     refetch(options?: {
-      filters?: ExamRequestFilter[],
-      next?: boolean,
-      count?: number
+      filters?: ExamRequestFilter[];
+      next?: boolean;
+      count?: number;
     }) {
       if (options) {
-        this.cursor = options.next ? this.cursor : null
+        this.cursor = options.next ? this.cursor : null;
       }
-      this.query.refetch({ filters: options?.filters ?? [], cursor: this.cursor , count: options?.count ?? 10 })
-    }
+      this.query.refetch({
+        filters: options?.filters ?? [],
+        cursor: this.cursor,
+        count: options?.count ?? 10,
+      });
+    },
   },
   getters: {
-    isQuerying: () => query.loading
-  }
-})
+    isQuerying: () => query.loading,
+  },
+});
