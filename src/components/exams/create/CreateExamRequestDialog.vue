@@ -62,9 +62,9 @@ import type { LecturePart } from '@/stores/lectures';
 import { currentSemester, type Semester } from "@/utils/Semester"; 
 import { useExamRequests } from '@/stores/examRequests';
 import { DateTime } from 'luxon';
-import DateForm from '../form/DateForm.vue';
-import SemesterForm from '../form/SemesterForm.vue';
-import DocumentTypeSelect from '../form/DocumentTypeSelect.vue';
+import DateForm from '@/components/form/DateForm.vue';
+import SemesterForm from '@/components/form/SemesterForm.vue';
+import DocumentTypeSelect from '@/components/form/DocumentTypeSelect.vue';
 
 const props = defineProps<Partial<DocumentInput> & {
   examiners: Examiner[];

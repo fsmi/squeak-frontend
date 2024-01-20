@@ -1,18 +1,23 @@
 <template>
 <DefaultLayout>
-  <ExamsSince :semester="toUpper(($route.params as Record<'semester', Semester>).semester)"/>
+  <ExamRequestOverview :exam-requests="examRequests"/>
 </DefaultLayout>
 </template>
 
 <script setup lang="ts">
 import { definePage } from "vue-router/auto";
 import DefaultLayout from "@/layouts/DefaultLayout.vue";
-import ExamsSince from "@/components/exams/ExamsSince.vue";
-import type { Semester } from "@/utils/Semester";
+import { semesterComparator, type Semester, formatSemester } from "@/utils/Semester";
+import { useRoute } from "vue-router";
+import ExamRequestOverview from "@/components/exams/create/ExamRequestOverview.vue"
+import { useExamRequests } from "@/stores/examRequests";
+import { computed } from "vue";
 
-function toUpper(semester: Semester): Semester {
-  return semester.toLocaleUpperCase() as Semester
-}
+const semester = formatSemester((useRoute().params as Record<'semester', Semester>).semester.toLocaleUpperCase())
+const $examRequests = useExamRequests();
+const examRequests = computed(() => $examRequests.data
+  .filter(({ document }) => semesterComparator(document.semester, semester) > 0)
+  .sort(({ document: { semester: a }}, { document: { semester: b } }) => semesterComparator(a,b)))
 
 definePage({
 meta: {

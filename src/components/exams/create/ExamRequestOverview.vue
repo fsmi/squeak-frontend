@@ -85,11 +85,9 @@
         </v-data-table>
 </template>
 <script setup lang="ts">
-import { useExamRequests } from "@/stores/examRequests";
+import type { ExamRequestPart } from "@/stores/examRequests";
 import { getCombinedNameString } from "@/utils/DataParsingService";
-import {semesterComparator, type Semester} from "@/utils/Semester";
 import { ref } from "vue";
-import { computed } from "vue";
 import CreateExamRequestDialog from "./CreateExamRequestDialog.vue";
 import { useExaminers } from "@/stores/examiners";
 import { storeToRefs } from "pinia";
@@ -99,14 +97,14 @@ import { mdiPlus } from "@mdi/js";
 const expanded = ref<string[]>([]);
 
 const props = defineProps<{
-  semester: Semester
+  examRequests: ExamRequestPart[]
 }>();
 
 const examiners = storeToRefs(useExaminers()).data;
 const lectures = storeToRefs(useLectures()).data;
 
-const $examRequests = useExamRequests();
-const examRequests = computed(() => $examRequests.data
-  .filter(({ document }) => semesterComparator(document.semester, props.semester) > 0)
-  .sort(({ document: { semester: a }}, { document: { semester: b } }) => semesterComparator(a,b)))
+// const $examRequests = useExamRequests();
+// const examRequests = computed(() => $examRequests.data
+//   .filter(({ document }) => semesterComparator(document.semester, props.semester) > 0)
+//   .sort(({ document: { semester: a }}, { document: { semester: b } }) => semesterComparator(a,b)))
 </script>
