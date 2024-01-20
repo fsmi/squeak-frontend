@@ -4,10 +4,7 @@
       <slot name="activator" :props="props" />
     </template>
     <template #default="{ isActive }">
-      <v-card>
-        <v-card-title>
-          Create Exam Request
-        </v-card-title>
+      <v-card :title="$t('examAdministration.createExamRequestTitle')">
         <v-card-text>
           <v-form>
             <v-container>
@@ -16,10 +13,10 @@
                   <DateForm label="date" type="date" :date="model.date.value" @update="model.date.value = $event" pickable variant="outlined" />
                 </v-col>
                 <v-col sm="6" md="4" cols="12">
-                  <SemesterForm :semester="model.semester.value" variant="outlined" />
+                  <SemesterForm :semester="model.semester.value" variant="outlined" @update="model.semester.value = $event" />
                 </v-col>
                 <v-col sm="12" md="4" cols="12">
-                  <v-select label="type" :model-value="model.type" :items="Object.entries(DocumentType)" variant="outlined" />
+                  <DocumentTypeSelect :type="model.type.value" variant="outlibed" @update="model.type.value = $event" />
                 </v-col>
                 <v-col cols="12">
                   <LectureSelection :ids="model.lectureIds" :lectures="lectures" variant="outlined" />
@@ -32,7 +29,7 @@
           </v-form>
         </v-card-text>
         <v-card-actions>
-          <v-btn text="Create Request" @click="() => {
+          <v-btn :text="$t('examAdministration.createExamRequestButton')" @click="() => {
             useExamRequests().create(RequestState.New, {
               date: model.date.value.toISODate()!!,
               downloadable: false,
@@ -67,6 +64,7 @@ import { useExamRequests } from '@/stores/examRequests';
 import { DateTime } from 'luxon';
 import DateForm from '../form/DateForm.vue';
 import SemesterForm from '../form/SemesterForm.vue';
+import DocumentTypeSelect from '../form/DocumentTypeSelect.vue';
 
 const props = defineProps<Partial<DocumentInput> & {
   examiners: Examiner[];

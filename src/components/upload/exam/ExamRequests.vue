@@ -16,27 +16,27 @@
           :items="examRequests"
           :headers="[
             {
-              title: '#',
+              title: $t('examAdministration._headings.#'),
               key: 'index',
               sortable: false,
             },
             {
-              title: 'lecture',
+              title: $t('examAdministration._headings.lectures'),
               key: 'lecture',
               sortable: false,
             },
             {
-              title: 'examiner',
+              title: $t('examAdministration._headings.examiners'),
               key: 'examiner',
               sortable: false,
             },
             {
-              title: 'semester',
+              title: $t('examAdministration._headings.semester'),
               key: 'semester',
               sortable: false,
             },
             {
-              title: 'state',
+              title: $t('examAdministration._headings.state'),
               key: 'state',
               sortable: false,
             }
@@ -64,7 +64,7 @@
 
           <!-- eslint-disable-next-line vue/valid-v-slot -->
           <template #item.state="{ item }">
-            {{ item.state }}
+            {{ $t(`examAdministration._state.${item.state}`) }}
           </template>
 
           <template #expanded-row="{ item, columns }">

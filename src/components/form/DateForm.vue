@@ -1,5 +1,7 @@
 <template>
-  <v-menu :close-on-content-click="false">
+  <div>
+    <v-tooltip v-if="!!tooltip" activator="parent" :text="tooltip" location="end" />
+    <v-menu :close-on-content-click="false">
     <template #activator="{props}">
       <inline-edit
         :label="label ?? $t(`examAdministration.examDate`)"
@@ -18,6 +20,7 @@
       <v-date-picker show-adjacent-months v-model="model" @update:model-value="update($event); isActive.value = false" />
     </template>
   </v-menu>
+  </div>
 </template>
 <script setup lang="ts">
 import { ref } from 'vue';
@@ -31,6 +34,7 @@ const props = withDefaults(defineProps<{
   date: DateTime,
   type?: 'date' | 'time' | 'datetime',
   label?: string,
+  tooltip?: string,
   pickable?: boolean
 }>(), {
   type: 'date',

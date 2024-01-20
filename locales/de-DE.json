@@ -109,6 +109,59 @@
     "notFound": "Seite nicht gefunden",
     "serverError": "Ein Fehler ist aufgetreten"
   },
+  "examAdministration": {
+    "_headings": {
+      "#": "#",
+      "lectures": "Vorlesungen",
+      "examiners": "Prüfende",
+      "semester": "Semester",
+      "state": "Status"
+    },
+    "_state": {
+      "DONE": "Abgeschlossen",
+      "NEW": "Neu",
+      "REJECTED": "Verweigert",
+      "REQUESTED": "Angefragt",
+      "TODO": "In Bearbeitung"
+    },
+    "created": {
+      "label": "Erstellt am",
+      "tooltip": "Wann wurde diese Klausuranfrage erstellt?"
+    },
+    "createExamRequestTitle": "Erstelle neue Klausuranfrage",
+    "createExamRequestButton": "Erstelle Anfrage",
+    "examDate": {
+      "label": "Tag der Klausur",
+      "tooltip": "Wann wurde die Klausur geschrieben?"
+    },
+    "fileUpload": {
+      "label": "Klausur hochladen",
+      "tooltip": "Lade hier eine Datei hoch, um die hinterlegte Klausur zu verändern."
+    },
+    "downloadable": {
+      "label": "Downloadbar",
+      "tooltip": "Wenn das Feld gesetzt ist, ist die hinterlegte Klausur für alle herunterladbar."
+    },
+    "internalComment": {
+      "label": "Interner Kommentar",
+      "tooltip": "Kommentare in diesem Feld werden nur angemeldeten Benutzern angezeigt."
+    },
+    "publicComment": {
+      "label": "Öffentlicher Kommentar",
+      "tooltip": "Kommentare in diesem Feld werden allen Benutzern angezeigt."
+    },
+    "public": {
+      "label": "Veröffentlicht",
+      "tooltip": "Wenn das Feld gesetzt ist, ist die Klausur öffentlich und kann gekauft oder gedownloaded werden.",
+      "disabled": "Um eine Klausur zu veröffentlichen, muss eine Datei hochgeladen sein und einer validierten Vorlesung und einer validierten Prüfendenen Person zugeordnet sein."
+    }
+  },
+  "form": {
+    "documentType": "Prüfungsart",
+    "examiners": "Prüfende",
+    "lectures": "Vorlesungen",
+    "semester": "Semester"
+  },
   "footer": {
     "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
     "imprintLink": "Impressum",

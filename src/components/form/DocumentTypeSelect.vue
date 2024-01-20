@@ -1,6 +1,8 @@
 <template>
+  <div>
+    <v-tooltip v-if="!!tooltip" activator="parent" :text="tooltip" location="end" />
   <v-select
-    :label="$t(`form.documentType`)"
+    :label="label ?? $t(`form.documentType`)"
     variant="outlined"
     :density="undefined"
     :model-value="model"
@@ -15,6 +17,7 @@
       </v-list-item>
     </template>
   </v-select>
+  </div>
 </template>
 <script setup lang="ts">
 import { DocumentType } from '@/model/generated/graphql';
@@ -26,7 +29,7 @@ const items = Object.values(DocumentType).map((d) => ({
   value: d
 }));
 
-const props = defineProps<{ type: DocumentType}>();
+const props = defineProps<{ type: DocumentType, tooltip?: string, label?: string}>();
 const model = ref(props.type)
 
 const emit = defineEmits<{

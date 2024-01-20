@@ -1,7 +1,9 @@
 <template>
+  <div>
+    <v-tooltip v-if="!!tooltip" activator="parent" :text="tooltip" location="end" />
   <v-autocomplete
     v-model="ids.value"
-    :label="$t('examAdministration.examiners')"
+    :label="label ?? $t('form.examiners')"
     :items="examiners"
     item-title="name"
     item-value="id"
@@ -18,7 +20,6 @@
     :prepend-inner-icon="ids.value ? mdiPencil : mdiPlus"
     @update:model-value="emit('update:ids', $event)"
   >
-    <!-- @update:model-value="a.display.update" -->
     <template #chip="{ props: chipProps, item }">
       <v-chip
         v-bind="chipProps"
@@ -30,6 +31,7 @@
       </v-chip>
     </template>
   </v-autocomplete>
+  </div>
 </template>
 <script setup lang="ts">
 import { getColorForTag, getIconForTag, SearchOptionType } from '@/services/tagService';
@@ -39,6 +41,8 @@ import type { Examiner } from '@/model/generated/graphql';
 defineProps<{
   ids: Ref<string[] | undefined>;
   examiners: Examiner[];
+  tooltip?: string;
+  label?: string;
 }>();
 const emit = defineEmits<{
   (e: 'update:ids', ids: string[] | undefined): void

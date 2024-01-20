@@ -109,6 +109,59 @@
     "notFound": "Page not found",
     "serverError": "An error occurred"
   },
+  "examAdministration": {
+    "_headings": {
+      "#": "#",
+      "lectures": "Lectures",
+      "examiners": "Examiners",
+      "semester": "Semester",
+      "state": "State"
+    },
+    "_state": {
+      "DONE": "Done",
+      "NEW": "New",
+      "REJECTED": "Rejected",
+      "REQUESTED": "Requested",
+      "TODO": "In progress"
+    },
+    "created": {
+      "label": "Created on",
+      "tooltip": "When was this exam request created?"
+    },
+    "createExamRequestTitle": "Create new exam request",
+    "createExamRequestButton": "Create request",
+    "examDate": {
+      "label": "Exam Date",
+      "tooltip": "When was the exam taken?"
+    },
+    "fileUpload": {
+      "label": "Upload Exam",
+      "tooltip": "Upload a file here to modify the attached exam."
+    },
+    "downloadable": {
+      "label": "Downloadable",
+      "tooltip": "If this field is set, the attached exam is downloadable for everyone."
+    },
+    "internalComment": {
+      "label": "Internal Comment",
+      "tooltip": "Comments in this field are visible only to registered users."
+    },
+    "publicComment": {
+      "label": "Public Comment",
+      "tooltip": "Comments in this field are visible to all users."
+    },
+    "public": {
+      "label": "Published",
+      "tooltip": "If this field is set, the exam is public and can be purchased or downloaded.",
+      "disabled": "To publish an exam, a file must be uploaded and associated with a validated lecture and a validated examiner."
+    }
+  },
+  "form": {
+    "documentType": "Exam Type",
+    "examiners": "Examiners",
+    "lectures": "Lectures",
+    "semester": "Semester"
+  },  
   "footer": {
     "copyrightText": "Fachschaft Mathematik/Informatik at KIT",
     "imprintLink": "Imprint",

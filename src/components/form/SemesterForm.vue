@@ -1,6 +1,8 @@
 <template>
+  <div>
+    <v-tooltip v-if="!!tooltip" activator="parent" :text="tooltip" location="end" />
   <v-select
-    :label="$t(`form.semester`)"
+    :label="label ?? $t(`form.semester`)"
     variant="outlined"
     :density="undefined"
     :model-value="model"
@@ -11,13 +13,14 @@
       <v-list-item v-bind="props" :title="`${item.raw.substring(0, 2)} ${item.raw.substring(2)}`" />
     </template>
   </v-select>
+  </div>
 </template>
 <script setup lang="ts">
 import { validSemesters, type Semester } from '@/utils/Semester';
 import { ref } from 'vue';
 
 
-const props = defineProps<{ semester?: Semester, from?: Semester, to?: Semester }>();
+const props = defineProps<{ semester?: Semester, from?: Semester, to?: Semester; label?: string, tooltip?: string }>();
 const model = ref(props.semester)
 
 const emit = defineEmits<{
