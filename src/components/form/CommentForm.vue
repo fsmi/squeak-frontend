@@ -1,5 +1,5 @@
 <template>
-  <v-text-field
+  <v-textarea
     :label="label"
     :model-value="model"
     :density="undefined"

@@ -31,10 +31,25 @@
           @update:model-value="updateDocumentData({ lectureIds: $event })"
         />
       </v-col>
-      <v-col md="4" cols="12">
+      <v-col cols="4">
+        <v-checkbox
+          :label="$t(`exmaAdministration.downloadable`)"
+          v-model="docDownloadable"
+          @update:model-value="updateDocumentData({ downloadable: $event })"
+        />
+      </v-col>
+      <v-col cols="8">
         <DocumentTypeSelect :type="DocumentType.WrittenExam" @update="updateDocumentData({ type: $event })" />
       </v-col>
-      <v-col md="8" cols="12">
+      <v-col cols="4">
+        <v-checkbox
+          :label="$t(`exmaAdministration.public`)"
+          v-model="docPublic"
+          @update:model-value="updateDocumentData({ public: $event })"
+          :disabled="!request.document.file || !$examiners.hasValidated(request.document.examiners) || !$lectures.hasValidated(request.document.lectures)"
+        />
+      </v-col>
+      <v-col cols="8">
         <v-file-input
           :label="$t(`examAdministration.fileUpload`)"
           variant="outlined"
@@ -51,21 +66,6 @@
             </v-btn>
           </template>
         </v-file-input>
-      </v-col>
-      <v-col cols="12">
-        <v-checkbox
-          :label="$t(`exmaAdministration.public`)"
-          v-model="docPublic"
-          @update:model-value="updateDocumentData({ public: $event })"
-          :disabled="!request.document.file || !$examiners.hasValidated(request.document.examiners) || !$lectures.hasValidated(request.document.lectures)"
-        />
-      </v-col>
-      <v-col cols="12">
-        <v-checkbox
-          :label="$t(`exmaAdministration.downloadable`)"
-          v-model="docDownloadable"
-          @update:model-value="updateDocumentData({ downloadable: $event })"
-        />
       </v-col>
       <v-col cols="12">
         <CommentForm
