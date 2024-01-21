@@ -240,14 +240,16 @@ export const useExamRequests = defineStore({
 
         if (resultData.__typename === "ExamRequest") {
           this.data = [...this.data, resultData];
-          useToasts().success($t("examAdministration.requestCreatedToastMessage"));
+          useToasts().success(
+            $t("examAdministration.requestCreatedToastMessage"),
+          );
           res.value = Promise.resolve(resultData);
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
-          res.value = Promise.reject()
+          res.value = Promise.reject();
         }
       });
-      return res.value
+      return res.value;
     },
     async updateState(requestId: ExamRequest["id"], state: RequestState) {
       const result = await updateStateMutation.mutate({ requestId, state });
@@ -262,7 +264,9 @@ export const useExamRequests = defineStore({
             this.data[index].state = state;
           }
 
-          useToasts().success($t("examAdministration.requestUpdatedToastMessage"));
+          useToasts().success(
+            $t("examAdministration.requestUpdatedToastMessage"),
+          );
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
@@ -283,7 +287,9 @@ export const useExamRequests = defineStore({
           resultData.__typename === "WrittenExam" ||
           resultData.__typename === "OralExam"
         ) {
-          const index = this.data.findIndex((s) => s.document.id === resultData.id);
+          const index = this.data.findIndex(
+            (s) => s.document.id === resultData.id,
+          );
           if (index === -1) {
             this.refetch();
           } else {
@@ -301,11 +307,13 @@ export const useExamRequests = defineStore({
                   }
                 },
                 { ...this.data[index].document },
-              )
-            }
+              ),
+            };
           }
 
-          useToasts().success($t("examAdministration.requestUpdatedToastMessage"));
+          useToasts().success(
+            $t("examAdministration.requestUpdatedToastMessage"),
+          );
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
@@ -331,7 +339,9 @@ export const useExamRequests = defineStore({
             this.data[index].document.originalFile = resultData.originalFile;
           }
 
-          useToasts().success($t("examAdministration.requestUploadedDocumentToastMessage"));
+          useToasts().success(
+            $t("examAdministration.requestUploadedDocumentToastMessage"),
+          );
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
