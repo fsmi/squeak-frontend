@@ -47,6 +47,70 @@
                     variant="outlined"
                   />
                 </v-col>
+                <v-col cols="12">
+                  <RequestStateForm
+                    v-model="model.state.value"
+                    :multiple="false"
+                    variant="outlined"
+                  />
+                </v-col>
+                <template
+                  v-if="
+                    [
+                      RequestState.Requested,
+                      RequestState.Todo,
+                      RequestState.Done,
+                    ].includes(model.state.value)
+                  "
+                >
+                  <v-col cols="6">
+                    <CheckboxForm
+                      v-model="model.downloadable.value"
+                      :label="$t(`examAdministration.downloadable.label`)"
+                      :tooltip="$t(`examAdministration.downloadable.tooltip`)"
+                      @update="model.downloadable.value = $event"
+                    />
+                  </v-col>
+                  <v-col cols="6">
+                    <CheckboxForm
+                      :checked="docPublicDisabled && model.public.value"
+                      :label="$t(`examAdministration.public.label`)"
+                      :tooltip="
+                        $t(
+                          docPublicDisabled
+                            ? `examAdministration.public.disabled`
+                            : `examAdministration.public.tooltip`,
+                        )
+                      "
+                      :disabled="docPublicDisabled"
+                      @update="model.public.value = $event"
+                    />
+                  </v-col>
+                  <v-col cols="12">
+                    <FileUpload
+                      :tooltip="$t(`examAdministration.fileUpload.tooltip`)"
+                      @upload="model.file.value = $event"
+                    />
+                  </v-col>
+                  <v-col cols="12">
+                    <CommentForm
+                      :label="$t(`examAdministration.internalComment.label`)"
+                      :tooltip="
+                        $t(`examAdministration.internalComment.tooltip`)
+                      "
+                      :comment="model.internalComment.value"
+                      @update="model.internalComment.value = $event"
+                    />
+                  </v-col>
+                  <v-col cols="12">
+                    <CommentForm
+                      :label="$t(`examAdministration.publicComment.label`)"
+                      :tooltip="$t(`examAdministration.publicComment.tooltip`)"
+                      :comment="model.publicComment.value"
+                      @update="model.publicComment.value = $event"
+                    />
+                  </v-col>
+                </template>
               </v-row>
             </v-container>
           </v-form>
@@ -55,26 +119,32 @@
           <v-btn
             :text="$t('examAdministration.createExamRequestButton')"
             @click="
-              () => {
-                useExamRequests().create(RequestState.New, {
-                  date: model.date.value.toISODate()!!,
-                  downloadable: false,
-                  publicComment: null,
-                  internalComment: null,
-                  examinerIds: model.examinerIds.value,
-                  lectureIds: model.lectureIds.value,
-                  public: false,
-                  rating: Rating.Neutral,
-                  semester: model.semester.value,
-                  type: model.type.value,
-                  writtenExamData:
-                    model.type.value !== DocumentType.WrittenExam
-                      ? undefined
-                      : {
-                          solutionType:
-                            model.writtenExamData.solutionType.value,
-                        },
-                });
+              async () => {
+                $requests
+                  .create(model.state.value, {
+                    date: model.date.value.toISODate()!!,
+                    downloadable: model.downloadable.value,
+                    publicComment: model.publicComment.value,
+                    internalComment: model.internalComment.value,
+                    examinerIds: model.examinerIds.value,
+                    lectureIds: model.lectureIds.value,
+                    public: model.public.value,
+                    rating: Rating.Neutral,
+                    semester: model.semester.value,
+                    type: model.type.value,
+                    writtenExamData:
+                      model.type.value !== DocumentType.WrittenExam
+                        ? undefined
+                        : {
+                            solutionType:
+                              model.writtenExamData.solutionType.value,
+                          },
+                  })
+                  .then((request) => {
+                    if (!!request && !!model.file.value) {
+                      $requests.uploadDocument(request, model.file.value);
+                    }
+                  });
                 isActive.value = false;
               }
             "
@@ -96,13 +166,19 @@ import {
 import LectureSelection from "@/components/form/LectureSelection.vue";
 import { ref } from "vue";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
-import type { LecturePart } from "@/stores/lectures";
+import { useLectures, type LecturePart } from "@/stores/lectures";
 import { currentSemester, type Semester } from "@/utils/Semester";
 import { useExamRequests } from "@/stores/examRequests";
 import { DateTime } from "luxon";
 import DateForm from "@/components/form/DateForm.vue";
 import SemesterForm from "@/components/form/SemesterForm.vue";
 import DocumentTypeSelect from "@/components/form/DocumentTypeSelect.vue";
+import RequestStateForm from "@/components/form/request/RequestStateForm.vue";
+import CheckboxForm from "@/components/form/CheckboxForm.vue";
+import { computed } from "vue";
+import { useExaminers } from "@/stores/examiners";
+import FileUpload from "@/components/form/FileUpload.vue";
+import CommentForm from "@/components/form/CommentForm.vue";
 
 const props = defineProps<
   Partial<DocumentInput> & {
@@ -115,6 +191,7 @@ const model = {
     props.date ? DateTime.fromISO(props.date) : DateTime.now(),
   ),
   downloadable: ref(props.downloadable ?? false),
+  file: ref<File>(),
   examinerIds: ref(props.examinerIds ?? []),
   internalComment: ref(props.internalComment),
   lectureIds: ref(props.lectureIds ?? []),
@@ -126,5 +203,16 @@ const model = {
   writtenExamData: {
     solutionType: ref(props.writtenExamData?.solutionType ?? SolutionType.None),
   },
+  state: ref(RequestState.New),
 };
+
+const $examiners = useExaminers();
+const $lectures = useLectures();
+const $requests = useExamRequests();
+const docPublicDisabled = computed(
+  () =>
+    !model.file.value ||
+    !$examiners.hasValidated(model.examinerIds.value) ||
+    !$lectures.hasValidated(model.lectureIds.value),
+);
 </script>

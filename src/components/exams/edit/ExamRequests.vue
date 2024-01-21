@@ -78,27 +78,7 @@
                     />
                   </v-list-item>
                   <v-list-item>
-                    <v-select
-                      v-model="states"
-                      :items="Object.values(RequestState)"
-                      multiple
-                      :placeholder="$t('examAdministration._headings.state')"
-                      clearable
-                      closable-chips
-                      @update:model-value="refetch()"
-                    >
-                      <template #item="{ props, item }">
-                        <v-list-item
-                          v-bind="props"
-                          :title="$t(`examAdministration._state.${item.raw}`)"
-                        />
-                      </template>
-                      <template #chip="{ item }">
-                        <v-chip
-                          :text="$t(`examAdministration._state.${item.raw}`)"
-                        />
-                      </template>
-                    </v-select>
+                    <RequestStateForm v-model="states" @update="refetch()" />
                   </v-list-item>
                   <v-list-item>
                     <LectureSelection
@@ -186,6 +166,7 @@ import LectureSelection from "@/components/form/LectureSelection.vue";
 import type { Semester } from "@/utils/Semester";
 import { useFilePreview } from "@/stores/filePreview";
 import { mdiFilter } from "@mdi/js";
+import RequestStateForm from "@/components/form/request/RequestStateForm.vue";
 
 const itemsPerPage = ref(10);
 

@@ -154,7 +154,10 @@
     "publicComment": {
       "label": "Public Comment",
       "tooltip": "Comments in this field are visible to all users."
-    }
+    },
+    "requestCreatedToastMessage": "Exam request successfully created.",
+    "requestUpdatedToastMessage": "Exam successfully updated.",
+    "requestUploadedDocumentToastMessage": "Exam successfully uploaded."
   },
   "footer": {
     "copyrightText": "Fachschaft Mathematik/Informatik at KIT",

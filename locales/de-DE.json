@@ -154,7 +154,10 @@
     "publicComment": {
       "label": "Öffentlicher Kommentar",
       "tooltip": "Kommentare in diesem Feld werden allen Benutzern angezeigt."
-    }
+    },
+    "requestCreatedToastMessage": "Klausuranfrage erfolgreich erstellt",
+    "requestUpdatedToastMessage": "Klausur erfolgreich geändert.",
+    "requestUploadedDocumentToastMessage": "Dokument erfolgreich hochgeladen."
   },
   "footer": {
     "copyrightText": "Fachschaft Mathematik/Informatik am KIT",

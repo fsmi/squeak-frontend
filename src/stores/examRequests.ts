@@ -234,16 +234,20 @@ export const useExamRequests = defineStore({
   actions: {
     async create(state: RequestState, data: DocumentInput) {
       const result = await createMutation.mutate({ state, data });
+      const res = ref<Promise<ExamRequestPart>>();
       useCatchError(result, (data) => {
         const resultData = data.createExamRequest;
 
         if (resultData.__typename === "ExamRequest") {
           this.data = [...this.data, resultData];
-          useToasts().success($t("exams.requests.requestCreatedToastMessage"));
+          useToasts().success($t("examAdministration.requestCreatedToastMessage"));
+          res.value = Promise.resolve(resultData);
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
+          res.value = Promise.reject()
         }
       });
+      return res.value
     },
     async updateState(requestId: ExamRequest["id"], state: RequestState) {
       const result = await updateStateMutation.mutate({ requestId, state });
@@ -258,7 +262,7 @@ export const useExamRequests = defineStore({
             this.data[index].state = state;
           }
 
-          useToasts().success($t("exams.requests.requestCreatedToastMessage"));
+          useToasts().success($t("examAdministration.requestUpdatedToastMessage"));
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
@@ -279,26 +283,29 @@ export const useExamRequests = defineStore({
           resultData.__typename === "WrittenExam" ||
           resultData.__typename === "OralExam"
         ) {
-          const index = this.data.findIndex((s) => s.id === resultData.id);
+          const index = this.data.findIndex((s) => s.document.id === resultData.id);
           if (index === -1) {
             this.refetch();
           } else {
-            this.data[index].document = Object.entries(documentData).reduce(
-              (acc, [k, v]) => {
-                if (!!k && !!v) {
-                  return {
-                    ...acc,
-                    [k]: v,
-                  };
-                } else {
-                  return acc;
-                }
-              },
-              { ...this.data[index].document },
-            );
+            this.data[index] = {
+              ...this.data[index],
+              document: Object.entries(documentData).reduce(
+                (acc, [k, v]) => {
+                  if (!!k && !!v) {
+                    return {
+                      ...acc,
+                      [k]: v,
+                    };
+                  } else {
+                    return acc;
+                  }
+                },
+                { ...this.data[index].document },
+              )
+            }
           }
 
-          useToasts().success($t("exams.requests.requestUploadedDocument"));
+          useToasts().success($t("examAdministration.requestUpdatedToastMessage"));
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
@@ -324,7 +331,7 @@ export const useExamRequests = defineStore({
             this.data[index].document.originalFile = resultData.originalFile;
           }
 
-          useToasts().success($t("exams.requests.requestUploadedDocument"));
+          useToasts().success($t("examAdministration.requestUploadedDocumentToastMessage"));
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
@@ -335,9 +342,7 @@ export const useExamRequests = defineStore({
       next?: boolean;
       count?: number;
     }) {
-      if (options) {
-        this.cursor = options.next ? this.cursor : null;
-      }
+      this.cursor = options?.next ? this.cursor : null;
       this.query.refetch({
         filters: options?.filters ?? [],
         cursor: this.cursor,
