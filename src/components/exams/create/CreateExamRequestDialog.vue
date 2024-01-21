@@ -35,14 +35,14 @@
                 </v-col>
                 <v-col cols="12">
                   <LectureSelection
-                    :ids="model.lectureIds"
+                    v-model="model.lectureIds.value"
                     :lectures="lectures"
                     variant="outlined"
                   />
                 </v-col>
                 <v-col cols="12">
                   <ExaminerSelection
-                    :ids="model.examinerIds"
+                    v-model="model.examinerIds.value"
                     :examiners="examiners"
                     variant="outlined"
                   />
@@ -211,6 +211,7 @@ const $lectures = useLectures();
 const $requests = useExamRequests();
 const docPublicDisabled = computed(
   () =>
+    model.state.value === RequestState.Done ||
     !model.file.value ||
     !$examiners.hasValidated(model.examinerIds.value) ||
     !$lectures.hasValidated(model.lectureIds.value),

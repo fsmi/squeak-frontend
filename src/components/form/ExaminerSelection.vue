@@ -7,7 +7,7 @@
       location="end"
     />
     <v-autocomplete
-      :model-value="ids.value"
+      v-model="model"
       :label="label ?? $t('form.examiners')"
       :items="examiners"
       item-title="name"
@@ -17,8 +17,8 @@
       chips
       closable-chips
       variant="plain"
-      :prepend-inner-icon="ids.value ? mdiPencil : mdiPlus"
-      @update:model-value="emit('update:ids', $event)"
+      :prepend-inner-icon="model ? mdiPencil : mdiPlus"
+      @update:model-value="emit('update', $event)"
     >
       <template #chip="{ props: chipProps, item }">
         <v-chip
@@ -39,16 +39,15 @@ import {
   getIconForTag,
   SearchOptionType,
 } from "@/services/tagService";
-import type { Ref } from "vue";
 import { mdiPencil, mdiPlus } from "@mdi/js";
 import type { Examiner } from "@/model/generated/graphql";
+const model = defineModel<Examiner["id"][] | undefined>({ required: true });
 defineProps<{
-  ids: Ref<string[] | undefined>;
   examiners: Examiner[];
   tooltip?: string;
   label?: string;
 }>();
 const emit = defineEmits<{
-  (e: "update:ids", ids: string[] | undefined): void;
+  (e: "update", ids: string[] | undefined): void;
 }>();
 </script>

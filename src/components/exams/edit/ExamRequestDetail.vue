@@ -5,7 +5,7 @@
         <DateForm
           :label="$t(`examAdministration.created.label`)"
           :tooltip="$t(`examAdministration.created.tooltip`)"
-          :date="DateTime.fromISO(request.created)"
+          :date="DateTime.fromISO(model.created)"
           type="datetime"
           variant="outlined"
           disabled
@@ -13,7 +13,7 @@
       </v-col>
       <v-col md="4" sm="6" cols="12">
         <DateForm
-          :date="DateTime.fromISO(request.document.date)"
+          :date="DateTime.fromISO(model.document.date)"
           pickable
           :label="$t(`examAdministration.examDate.label`)"
           :tooltip="$t(`examAdministration.examDate.tooltip`)"
@@ -22,14 +22,14 @@
       </v-col>
       <v-col md="4" sm="12" cols="12">
         <SemesterForm
-          :semester="request.document.semester as Semester"
+          :semester="model.document.semester as Semester"
           variant="outlined"
           @update="updateDocumentData({ semester: $event })"
         />
       </v-col>
       <v-col md="6" cols="12">
         <ExaminerSelection
-          :ids="ref(request.document.examiners.map((ex) => ex.id))"
+          v-model="examinerIds"
           :examiners="examiners"
           variant="outlined"
           @update:model-value="updateDocumentData({ examinerIds: $event })"
@@ -37,7 +37,7 @@
       </v-col>
       <v-col md="6" cols="12">
         <LectureSelection
-          :ids="ref(request.document.lectures.map((lec) => lec.id))"
+          v-model="lectureIds"
           :lectures="lectures"
           variant="outlined"
           @update:model-value="updateDocumentData({ lectureIds: $event })"
@@ -68,11 +68,7 @@
                 : `examAdministration.public.tooltip`,
             )
           "
-          :disabled="
-            !request.document.file ||
-            !$examiners.hasValidated(request.document.examiners) ||
-            !$lectures.hasValidated(request.document.lectures)
-          "
+          :disabled="docPublicDisabled"
           @update="updateDocumentData({ public: $event })"
         />
       </v-col>
@@ -80,22 +76,22 @@
         <FileUpload
           :tooltip="$t(`examAdministration.fileUpload.tooltip`)"
           :download="
-            !!request.document.file
+            !!model.document.file
               ? () =>
                   downloadDocument(
-                    request.document.file!!,
-                    `squeak_exam_${request.document.id}`,
+                    model.document.file!!,
+                    `squeak_exam_${model.document.id}`,
                   )
               : undefined
           "
-          @upload="$examRequests.uploadDocument(request, $event)"
+          @upload="$examRequests.uploadDocument(model, $event)"
         />
       </v-col>
       <v-col cols="12">
         <CommentForm
           :label="$t(`examAdministration.internalComment.label`)"
           :tooltip="$t(`examAdministration.internalComment.tooltip`)"
-          :comment="request.document.internalComment"
+          :comment="model.document.internalComment"
           @update="updateDocumentData({ internalComment: { value: $event } })"
         />
       </v-col>
@@ -103,7 +99,7 @@
         <CommentForm
           :label="$t(`examAdministration.publicComment.label`)"
           :tooltip="$t(`examAdministration.publicComment.tooltip`)"
-          :comment="request.document.publicComment"
+          :comment="model.document.publicComment"
           @update="updateDocumentData({ publicComment: { value: $event } })"
         />
       </v-col>
@@ -117,12 +113,20 @@
         :text="
           $t(
             `examAdministration._state.${primaryOptionRequestState(
-              request.state,
+              model.state,
             )}`,
           )
         "
         @click="
-          () => updateRequestState(primaryOptionRequestState(request.state))
+          () => {
+            const state = primaryOptionRequestState(model.state);
+            updateRequestState(state);
+            if (state !== RequestState.Done && model.document.public) {
+              updateDocumentData({ public: false });
+              docPublic = false;
+              model.state = state;
+            }
+          }
         "
       />
       <v-btn color="primary" variant="tonal" style="min-width: max-content">
@@ -137,8 +141,17 @@
               :key="state"
             >
               <v-list-item
-                v-if="validOtherOptionRequestState(request.state, state)"
-                @click="() => updateRequestState(state)"
+                v-if="validOtherOptionRequestState(model.state, state)"
+                @click="
+                  () => {
+                    updateRequestState(state);
+                    if (state !== RequestState.Done && docPublic) {
+                      updateDocumentData({ public: false });
+                      docPublic = false;
+                      model.state = state;
+                    }
+                  }
+                "
               >
                 {{ $t(`examAdministration._state.${state}`) }}
               </v-list-item>
@@ -181,18 +194,24 @@ const props = defineProps<{
   examiners: Examiner[];
 }>();
 
-const docPublic = ref(props.request.document.public);
-const docDownloadable = ref(props.request.document.downloadable);
+const model = ref(props.request);
+
+const docPublic = ref(model.value.document.public);
+const docDownloadable = ref(model.value.document.downloadable);
 const docPublicDisabled = computed(
   () =>
-    !props.request.document.file ||
-    !$examiners.hasValidated(props.request.document.examiners) ||
-    !$lectures.hasValidated(props.request.document.lectures),
+    model.value.state !== RequestState.Done ||
+    !model.value.document.file ||
+    !$examiners.hasValidated(model.value.document.examiners) ||
+    !$lectures.hasValidated(model.value.document.lectures),
 );
 
 const $examRequests = useExamRequests();
 const $examiners = useExaminers();
 const $lectures = useLectures();
+
+const examinerIds = ref(model.value.document.examiners.map((ex) => ex.id));
+const lectureIds = ref(model.value.document.lectures.map((lec) => lec.id));
 
 const primaryOptionRequestState = (current: RequestState) => {
   switch (current) {
@@ -228,9 +247,9 @@ const validOtherOptionRequestState = (
 };
 
 const updateDocumentData = (documentData: DocumentUpdateInput) =>
-  $examRequests.updateDocument(props.request.document.id, documentData);
+  $examRequests.updateDocument(model.value.document.id, documentData);
 
 const updateRequestState = (state: RequestState) => {
-  $examRequests.updateState(props.request.id, state);
+  $examRequests.updateState(model.value.id, state);
 };
 </script>

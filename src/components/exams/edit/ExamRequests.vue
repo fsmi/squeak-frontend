@@ -82,8 +82,8 @@
                   </v-list-item>
                   <v-list-item>
                     <LectureSelection
+                      v-model="lectureIds"
                       :lectures="$lectures.data"
-                      :ids="ref(lectureIds)"
                       @update:ids="
                         lectureIds = $event!!;
                         refetch();
@@ -92,8 +92,8 @@
                   </v-list-item>
                   <v-list-item>
                     <ExaminerSelection
+                      v-model="examinerIds"
                       :examiners="$examiners.data"
-                      :ids="ref(examinerIds)"
                       @update:ids="
                         examinerIds = $event!!;
                         refetch();
