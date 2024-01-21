@@ -49,60 +49,70 @@
         >
           <!-- eslint-disable-next-line vue/valid-v-slot -->
           <template #header.data-table-expand="{}">
-            <v-menu :close-on-content-click="false">
-              <template #activator="{ props }">
-                <v-btn v-bind="props" :icon="mdiFilter" variant="flat" />
-              </template>
-              <v-card min-width="300">
-                <v-list>
-                  <v-list-item>
-                    <SemesterForm
-                      label="von"
-                      :semester="semesterAfter"
-                      clearable
-                      @update="
-                        semesterAfter = $event;
-                        refetch();
-                      "
-                    />
-                  </v-list-item>
-                  <v-list-item>
-                    <SemesterForm
-                      label="bis"
-                      :semester="semesterBefore"
-                      clearable
-                      @update="
-                        semesterBefore = $event;
-                        refetch();
-                      "
-                    />
-                  </v-list-item>
-                  <v-list-item>
-                    <RequestStateForm v-model="states" @update="refetch()" />
-                  </v-list-item>
-                  <v-list-item>
-                    <LectureSelection
-                      v-model="lectureIds"
-                      :lectures="$lectures.data"
-                      @update:ids="
-                        lectureIds = $event!!;
-                        refetch();
-                      "
-                    />
-                  </v-list-item>
-                  <v-list-item>
-                    <ExaminerSelection
-                      v-model="examinerIds"
-                      :examiners="$examiners.data"
-                      @update:ids="
-                        examinerIds = $event!!;
-                        refetch();
-                      "
-                    />
-                  </v-list-item>
-                </v-list>
-              </v-card>
-            </v-menu>
+            <div class="d-flex">
+              <v-menu :close-on-content-click="false">
+                <template #activator="{ props }">
+                  <v-btn v-bind="props" :icon="mdiFilter" variant="flat" />
+                </template>
+                <v-card min-width="300">
+                  <v-list>
+                    <v-list-item>
+                      <SemesterForm
+                        label="von"
+                        :semester="semesterAfter"
+                        clearable
+                        @update="
+                          semesterAfter = $event;
+                          refetch();
+                        "
+                      />
+                    </v-list-item>
+                    <v-list-item>
+                      <SemesterForm
+                        label="bis"
+                        :semester="semesterBefore"
+                        clearable
+                        @update="
+                          semesterBefore = $event;
+                          refetch();
+                        "
+                      />
+                    </v-list-item>
+                    <v-list-item>
+                      <RequestStateForm v-model="states" @update="refetch()" />
+                    </v-list-item>
+                    <v-list-item>
+                      <LectureSelection
+                        v-model="lectureIds"
+                        :lectures="$lectures.data"
+                        @update:ids="
+                          lectureIds = $event!!;
+                          refetch();
+                        "
+                      />
+                    </v-list-item>
+                    <v-list-item>
+                      <ExaminerSelection
+                        v-model="examinerIds"
+                        :examiners="$examiners.data"
+                        @update:ids="
+                          examinerIds = $event!!;
+                          refetch();
+                        "
+                      />
+                    </v-list-item>
+                  </v-list>
+                </v-card>
+              </v-menu>
+              <CreateExamRequestDialog
+                :examiners="$examiners.data"
+                :lectures="$lectures.data"
+              >
+                <template #activator="{ props }">
+                  <v-btn v-bind="props" :icon="mdiPlus" />
+                </template>
+              </CreateExamRequestDialog>
+            </div>
           </template>
 
           <!-- eslint-disable-next-line vue/valid-v-slot -->
@@ -165,8 +175,9 @@ import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
 import LectureSelection from "@/components/form/LectureSelection.vue";
 import type { Semester } from "@/utils/Semester";
 import { useFilePreview } from "@/stores/filePreview";
-import { mdiFilter } from "@mdi/js";
+import { mdiFilter, mdiPlus } from "@mdi/js";
 import RequestStateForm from "@/components/form/request/RequestStateForm.vue";
+import CreateExamRequestDialog from "../create/CreateExamRequestDialog.vue";
 
 const itemsPerPage = ref(10);
 
