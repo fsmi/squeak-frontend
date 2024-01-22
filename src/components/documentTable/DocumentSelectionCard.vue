@@ -1,5 +1,5 @@
 <template>
-  <DocumentFilterSettings @filter-options="filterData = $event" />
+  <DocumentFilterSettings class="mb-2" @filter-options="filterData = $event" />
   <DocumentListMobile v-if="mobile" :filter-data="filterData" />
   <DocumentTable v-else :filter-data="filterData" />
 </template>
