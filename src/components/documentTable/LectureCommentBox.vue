@@ -1,7 +1,7 @@
 <!-- The lecture comment box displays all lecture comments for given documents. -->
 
 <template>
-  <v-alert type="info">
+  <v-alert type="info" color="secondary" variant="tonal">
     <v-alert-title>{{
       $t("documentSelection.documentTable.commentBoxTitle")
     }}</v-alert-title>
