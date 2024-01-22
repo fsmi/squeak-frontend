@@ -96,8 +96,8 @@
         </v-chip>
       </template>
     </v-autocomplete>
-    <v-expansion-panels>
-      <v-expansion-panel>
+    <v-expansion-panels v-model="panelExpanded">
+      <v-expansion-panel elevation="0" value="main">
         <v-expansion-panel-title>
           <template #actions="{ expanded }">
             <v-icon
@@ -186,48 +186,26 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiChevronDown,
-  mdiDownload,
-  mdiEyeOff,
-  mdiFilter,
-  mdiSeal,
-} from "@mdi/js";
+import { mdiChevronDown, mdiDownload, mdiEyeOff, mdiFilter, mdiSeal } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
-import { computed, ref, type Ref } from "vue";
+import type { ComputedRef } from "vue";
+import { computed, ref, type Ref, watch } from "vue";
 import { graphql } from "@/model/generated";
+import { type DocumentFilter, DocumentType, Permission, Rating } from "@/model/generated/graphql";
 import {
-  DocumentType,
-  Permission,
-  Rating,
-  type DocumentFilter,
-} from "@/model/generated/graphql";
-import {
-  SearchOptionType,
   getColorForTag,
   getIconForTag,
   getTagsFromData,
-  type TagSearchOption,
+  SearchOptionType,
+  type TagSearchOption
 } from "@/services/tagService";
-import {
-  DocumentTypeToIcon,
-  DocumentTypeToLocalizationId,
-  type PerDocument,
-} from "@/utils/DocumentType";
+import { DocumentTypeToIcon, DocumentTypeToLocalizationId, type PerDocument } from "@/utils/DocumentType";
 import { getDocumentMetadata } from "@/utils/Metadata";
-import {
-  MetadataFilter,
-  type DocumentMetadataFilter,
-} from "@/utils/MetadataFilter";
-import {
-  isValidFilterValue,
-  type FilterValue,
-  type Metadata,
-} from "@/utils/MetadataOperation";
+import { type DocumentMetadataFilter, MetadataFilter } from "@/utils/MetadataFilter";
+import { type FilterValue, isValidFilterValue, type Metadata } from "@/utils/MetadataOperation";
 import { metadataQuickFilter } from "@/utils/MetadataQuickFilter";
 import type { QFSuggestion } from "@/utils/QuickFilter";
 import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
-import type { ComputedRef } from "vue";
 import { useAuth } from "@/stores/auth";
 
 const $auth = useAuth();
@@ -410,6 +388,14 @@ const handleMetadataQuickFilter = (
     }
   }
 };
+
+const panelExpanded = ref([]);
+
+watch([panelExpanded, selectedDocTypes], () => {
+  if (selectedDocTypes.value.length < 1) {
+    panelExpanded.value = [];
+  }
+});
 </script>
 
 <script lang="ts">
