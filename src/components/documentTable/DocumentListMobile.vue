@@ -1,8 +1,6 @@
 <template>
   <v-list density="compact">
-    <v-list-item>
-      <lecture-comment-box :documents="documents" />
-    </v-list-item>
+    <lecture-comment-box :documents="documents" class="mb-2" />
     <v-list-item
       v-for="item in documents"
       :key="item.id"
