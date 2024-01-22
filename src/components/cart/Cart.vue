@@ -243,33 +243,40 @@
               :label="$t('cart.tagInputLabel')"
               variant="outlined"
               density="compact"
+              hide-details
               class="mr-2"
-            />
-            <v-btn-group v-if="$hasPermission(Permission.PrintDocuments)">
-              <v-btn
-                :prepend-icon="mdiPrinter"
-                color="primary"
-                @click="$cart.printCart(tagString)"
-              >
-                {{ $t("cart.printButton") }}
-              </v-btn>
-              <v-btn
-                :icon="mdiFloppy"
-                variant="tonal"
-                color="primary"
-                @click="$cart.saveCart(tagString)"
-              >
-              </v-btn>
-            </v-btn-group>
-            <v-btn
-              v-else
-              :prepend-icon="mdiFloppy"
-              variant="tonal"
-              color="primary"
-              @click="$cart.saveCart(tagString)"
             >
-              {{ $t("cart.saveButton") }}
-            </v-btn>
+              <template #append>
+                <v-btn-group v-if="$hasPermission(Permission.PrintDocuments)">
+                  <v-btn
+                    class="text-none"
+                    :prepend-icon="mdiPrinter"
+                    color="primary"
+                    @click="$cart.printCart(tagString)"
+                  >
+                    {{ $t("cart.printButton") }}
+                  </v-btn>
+                  <v-btn
+                    class="text-none"
+                    :icon="mdiFloppy"
+                    variant="tonal"
+                    color="primary"
+                    @click="$cart.saveCart(tagString)"
+                  >
+                  </v-btn>
+                </v-btn-group>
+                <v-btn
+                  v-else
+                  class="text-none"
+                  :prepend-icon="mdiFloppy"
+                  variant="tonal"
+                  color="primary"
+                  @click="$cart.saveCart(tagString)"
+                >
+                  {{ $t("cart.saveButton") }}
+                </v-btn>
+              </template>
+            </v-text-field>
           </v-row>
         </v-container>
       </v-item-group>
