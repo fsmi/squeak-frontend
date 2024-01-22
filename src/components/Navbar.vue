@@ -13,20 +13,20 @@
       {{ $t("navbar.title") }}
     </v-app-bar-title>
     <div class="mr-2 d-none d-lg-inline">
-      <v-btn to="/" :prepend-icon="mdiFileDocumentOutline">
+      <v-btn to="/" class="text-none" :prepend-icon="mdiFileDocumentOutline">
         {{ $t("navbar.examSelectionLink") }}
       </v-btn>
-      <v-btn to="/orders" :prepend-icon="mdiBookmarkOutline">
+      <v-btn to="/orders" class="text-none" :prepend-icon="mdiBookmarkOutline">
         {{ $t("navbar.preorderLink") }}
       </v-btn>
       <v-btn
-        v-if="$auth.isAuthenticated"
+        v-if="$auth.isAuthenticated" class="text-none"
         to="/deposits"
         :prepend-icon="mdiFileUploadOutline"
       >
         {{ $t("navbar.protocolReturnLink") }}
       </v-btn>
-      <v-btn v-if="$auth.isAuthenticated">
+      <v-btn v-if="$auth.isAuthenticated" class="text-none">
         {{ $t("navbar.administration") }}
         <v-menu activator="parent">
           <v-list>
@@ -44,6 +44,7 @@
       </v-btn>
       <v-btn
         v-if="!$auth.actor"
+        class="mx-2 text-none"
         to="/login"
         variant="tonal"
         :prepend-icon="mdiLogin"
@@ -53,6 +54,7 @@
       </v-btn>
       <v-btn
         v-else
+        class="mx-2 text-none"
         variant="tonal"
         :prepend-icon="mdiLogout"
         rounded
@@ -140,7 +142,7 @@
         v-if="!$auth.actor"
         variant="tonal"
         color="primary"
-        class="px-5"
+        class="px-5 text-none"
         :append-icon="mdiLogin"
         @click="
           navigateTo('/login');
@@ -154,7 +156,7 @@
         variant="tonal"
         :append-icon="mdiLogout"
         color="primary"
-        class="px-5"
+        class="px-5 text-none"
         @click="$auth.logout"
       >
         {{ $auth.actor.displayName }} - {{ $t("navbar.logoutBtn") }}
