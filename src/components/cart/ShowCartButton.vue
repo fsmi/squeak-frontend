@@ -7,6 +7,7 @@
       <v-badge :content="cartSize" color="indigo">
         <v-btn
           variant="elevated"
+          class="text-none"
           :prepend-icon="mdiCartOutline"
           rounded
           color="primary"
@@ -40,6 +41,7 @@
         <div v-if="useCart().isEmpty" class="d-flex justify-center mt-12 ma-2">
           <v-btn
             variant="tonal"
+            class="text-none"
             :prepend-icon="mdiCart"
             @click="
               showCart = false;
