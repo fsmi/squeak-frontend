@@ -417,6 +417,7 @@
         "message": "Do you want to validate the examiner '{examinerName}'?"
       }
     },
+    "examsPageLink": "Exams",
     "lecturePageLink": "Lectures",
     "lectures": {
       "createLectureLabel": "Add new lecture",
@@ -445,7 +446,7 @@
         "message": "Do you want to validate the lecture '{lectureName}'?"
       }
     },
-    "protocolAdministrationLink": "Protocols",
+    "protocolPageLink": "Protocols",
     "protocols": {
       "protocolTable": {
         "dateColumnLabel": "Date",

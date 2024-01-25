@@ -417,6 +417,7 @@
         "message": "Soll der Prüfer '{examinerName}' validiert werden"
       }
     },
+    "examsPageLink": "Klausuren",
     "lecturePageLink": "Vorlesungen",
     "lectures": {
       "createLectureLabel": "Neue Vorlesung hinzufügen",
@@ -445,7 +446,7 @@
         "message": "Soll die Vorlesung '{lectureName}' validiert werden'"
       }
     },
-    "protocolAdministrationLink": "Protokolle",
+    "protocolPageLink": "Protokolle",
     "protocols": {
       "protocolTable": {
         "dateColumnLabel": "Datum",

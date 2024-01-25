@@ -42,46 +42,46 @@ export type ExamRequestPart = DeepPick<
 >;
 
 const queryRequests = graphql(`
-    query getExamRequests(
-      $filters: [ExamRequestFilter!]!
-      $cursor: Cursor
-      $count: Int
-    ) {
-      examRequests(filters: $filters, cursor: $cursor, count: $count) {
-        cursor
-        totalAvailable
-        results {
+  query getExamRequests(
+    $filters: [ExamRequestFilter!]!
+    $cursor: Cursor
+    $count: Int
+  ) {
+    examRequests(filters: $filters, cursor: $cursor, count: $count) {
+      cursor
+      totalAvailable
+      results {
+        id
+        state
+        created
+        document {
           id
-          state
-          created
-          document {
+          semester
+          downloadable
+          date
+          type
+          faculty {
             id
-            semester
-            downloadable
-            date
-            type
-            faculty {
-              id
-              displayName
-            }
-            lectures {
-              id
-              displayName
-            }
-            examiners {
-              id
-              displayName
-            }
-            file
-            originalFile
-            public
-            publicComment
-            internalComment
+            displayName
           }
+          lectures {
+            id
+            displayName
+          }
+          examiners {
+            id
+            displayName
+          }
+          file
+          originalFile
+          public
+          publicComment
+          internalComment
         }
       }
     }
-  `);
+  }
+`);
 
 const createMutation = useMutation(
   graphql(`
@@ -213,7 +213,10 @@ export const useExamRequests = defineStore({
     const data = ref<ExamRequestPart[]>([]);
     const cursor = ref<unknown>(null);
     const total = ref<number>(0);
-    const query = useQueryV(queryRequests, { filters: initialFilter.value, count: initialAmount.value });
+    const query = useQueryV(queryRequests, {
+      filters: initialFilter.value,
+      count: initialAmount.value,
+    });
     query.onResult((result) => {
       if (result.data) {
         data.value = [...result.data.examRequests.results];

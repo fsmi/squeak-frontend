@@ -37,7 +37,10 @@
               {{ $t("settings.lecturePageLink") }}
             </v-list-item>
             <v-list-item to="/settings/protocols">
-              {{ $t("settings.protocolAdministrationLink") }}
+              {{ $t("settings.protocolPageLink") }}
+            </v-list-item>
+            <v-list-item to="/settings/exams">
+              {{ $t("settings.examsPageLink") }}
             </v-list-item>
           </v-list>
         </v-menu>
@@ -133,7 +136,15 @@
             closeDrawer();
           "
         >
-          {{ $t("settings.protocolAdministrationLink") }}
+          {{ $t("settings.protocolPageLink") }}
+        </v-list-item>
+        <v-list-item
+          @click="
+            navigateTo('/settings/protocols');
+            closeDrawer();
+          "
+        >
+          {{ $t("settings.examsPageLink") }}
         </v-list-item>
       </v-list-group>
       <v-btn

@@ -278,8 +278,12 @@ export const useLectures = defineStore({
       });
     },
     allValidated(lectures: Lecture["id"][] | { id: Lecture["id"] }[]) {
-      const ids = lectures.map((lec) => typeof lec === "object" ? lec.id : lec);
-      return !ids.find((id) => !this.validated.find((examiner) => examiner.id === id))
+      const ids = lectures.map((lec) =>
+        typeof lec === "object" ? lec.id : lec,
+      );
+      return !ids.find(
+        (id) => !this.validated.find((examiner) => examiner.id === id),
+      );
     },
   },
   getters: {

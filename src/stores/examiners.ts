@@ -219,7 +219,9 @@ export const useExaminers = defineStore({
     },
     allValidated(examiners: Examiner["id"][] | { id: Examiner["id"] }[]) {
       const ids = examiners.map((ex) => (typeof ex === "object" ? ex.id : ex));
-      return !ids.find((id) => !this.validated.find((examiner) => examiner.id === id))
+      return !ids.find(
+        (id) => !this.validated.find((examiner) => examiner.id === id),
+      );
     },
   },
   getters: {

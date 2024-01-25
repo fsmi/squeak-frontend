@@ -42,12 +42,11 @@ declare module 'vue-router/auto/routes' {
     '/': RouteRecordInfo<'/', '/', Record<never, never>, Record<never, never>>,
     '/[...error]': RouteRecordInfo<'/[...error]', '/:error(.*)', { error: ParamValue<true> }, { error: ParamValue<false> }>,
     '/deposits': RouteRecordInfo<'/deposits', '/deposits', Record<never, never>, Record<never, never>>,
-    '/exams/': RouteRecordInfo<'/exams/', '/exams', Record<never, never>, Record<never, never>>,
     '/login': RouteRecordInfo<'/login', '/login', Record<never, never>, Record<never, never>>,
     '/orders': RouteRecordInfo<'/orders', '/orders', Record<never, never>, Record<never, never>>,
     '/preferences': RouteRecordInfo<'/preferences', '/preferences', Record<never, never>, Record<never, never>>,
-    '/settings/': RouteRecordInfo<'/settings/', '/settings', Record<never, never>, Record<never, never>>,
     '/settings/examiner': RouteRecordInfo<'/settings/examiner', '/settings/examiner', Record<never, never>, Record<never, never>>,
+    '/settings/exams': RouteRecordInfo<'/settings/exams', '/settings/exams', Record<never, never>, Record<never, never>>,
     '/settings/lectures': RouteRecordInfo<'/settings/lectures', '/settings/lectures', Record<never, never>, Record<never, never>>,
     '/settings/protocols': RouteRecordInfo<'/settings/protocols', '/settings/protocols', Record<never, never>, Record<never, never>>,
   }
