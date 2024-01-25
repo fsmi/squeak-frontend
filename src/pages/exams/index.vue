@@ -6,7 +6,7 @@
 
 <script setup lang="ts">
 import { definePage } from "vue-router/auto";
-import ExamRequests from "@/components/exams/edit/ExamRequests.vue";
+import ExamRequests from "@/components/exams/ExamRequests.vue";
 import FilePreviewLayout from "@/layouts/FilePreviewLayout.vue";
 
 definePage({

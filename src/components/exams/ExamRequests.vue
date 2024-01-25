@@ -182,7 +182,7 @@ import type { Semester } from "@/utils/Semester";
 import { useFilePreview } from "@/stores/filePreview";
 import { mdiChevronDown, mdiFilter, mdiPlus } from "@mdi/js";
 import RequestStateForm from "@/components/form/request/RequestStateForm.vue";
-import CreateExamRequestDialog from "../create/CreateExamRequestDialog.vue";
+import CreateExamRequestDialog from "@/components/exams/CreateExamRequestDialog.vue";
 import { RequestStateToLocalizationId } from "@/utils/RequestState";
 import { useRoute } from "vue-router";
 import { watch } from "vue";

@@ -43,8 +43,6 @@ declare module 'vue-router/auto/routes' {
     '/[...error]': RouteRecordInfo<'/[...error]', '/:error(.*)', { error: ParamValue<true> }, { error: ParamValue<false> }>,
     '/deposits': RouteRecordInfo<'/deposits', '/deposits', Record<never, never>, Record<never, never>>,
     '/exams/': RouteRecordInfo<'/exams/', '/exams', Record<never, never>, Record<never, never>>,
-    '/exams/[semester]': RouteRecordInfo<'/exams/[semester]', '/exams/:semester', { semester: ParamValue<true> }, { semester: ParamValue<false> }>,
-    '/exams/since/[semester]': RouteRecordInfo<'/exams/since/[semester]', '/exams/since/:semester', { semester: ParamValue<true> }, { semester: ParamValue<false> }>,
     '/login': RouteRecordInfo<'/login', '/login', Record<never, never>, Record<never, never>>,
     '/orders': RouteRecordInfo<'/orders', '/orders', Record<never, never>, Record<never, never>>,
     '/preferences': RouteRecordInfo<'/preferences', '/preferences', Record<never, never>, Record<never, never>>,
