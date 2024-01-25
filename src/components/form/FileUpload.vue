@@ -11,6 +11,7 @@
       variant="outlined"
       prepend-icon=""
       :prepend-inner-icon="mdiPaperclip"
+      :tooltip="$t('examAdministration.fileUpload.tooltip')"
       v-bind="$attrs"
       @update:model-value="emit('upload', $event[0])"
     >

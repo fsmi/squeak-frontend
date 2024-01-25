@@ -8,13 +8,11 @@
           :date="DateTime.fromISO(model.created)"
           type="datetime"
           variant="outlined"
-          disabled
         />
       </v-col>
       <v-col md="4" sm="6" cols="12">
         <DateForm
           :date="DateTime.fromISO(model.document.date)"
-          pickable
           :label="$t(`examAdministration.examDate.label`)"
           :tooltip="$t(`examAdministration.examDate.tooltip`)"
           @update:iso="updateDocumentData({ date: $event })"
@@ -118,9 +116,9 @@
         color="primary"
         :text="
           $t(
-            `examAdministration._state.${primaryOptionRequestState(
-              model.state,
-            )}`,
+            RequestStateToLocalizationId[
+              primaryOptionRequestState(model.state)
+            ],
           )
         "
         @click="
@@ -196,12 +194,19 @@ import CheckboxForm from "@/components/form/CheckboxForm.vue";
 import { computed } from "vue";
 import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
 import { RequestStateToLocalizationId } from "@/utils/RequestState";
+import { getCombinedIds } from "@/utils/DataParsingService";
 
-const props = defineProps<{
-  request: ExamRequestPart;
-  lectures: LecturePart[];
-  examiners: Examiner[];
-}>();
+const props = withDefaults(
+  defineProps<{
+    request: ExamRequestPart;
+    lectures: LecturePart[];
+    examiners: Examiner[];
+  }>(),
+  {
+    examiners: () => [],
+    lectures: () => [],
+  },
+);
 
 const model = ref(props.request);
 
@@ -219,8 +224,8 @@ const $examRequests = useExamRequests();
 const $examiners = useExaminers();
 const $lectures = useLectures();
 
-const examinerIds = ref(model.value.document.examiners.map((ex) => ex.id));
-const lectureIds = ref(model.value.document.lectures.map((lec) => lec.id));
+const examinerIds = ref(getCombinedIds(model.value.document.examiners));
+const lectureIds = ref(getCombinedIds(model.value.document.lectures));
 
 const primaryOptionRequestState = (current: RequestState) => {
   switch (current) {

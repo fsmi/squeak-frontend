@@ -14,7 +14,7 @@
                     :label="date"
                     type="date"
                     :date="model.date.value"
-                    pickable
+                    disabled
                     variant="outlined"
                     @update="model.date.value = $event"
                   />
@@ -94,10 +94,7 @@
                     />
                   </v-col>
                   <v-col sm="6" cols="12">
-                    <FileUpload
-                      :tooltip="$t(`examAdministration.fileUpload.tooltip`)"
-                      @upload="model.file.value = $event"
-                    />
+                    <FileUpload @upload="model.file.value = $event" />
                   </v-col>
                   <v-col cols="12">
                     <CommentForm

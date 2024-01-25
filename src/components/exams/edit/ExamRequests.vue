@@ -3,6 +3,7 @@
     <v-row>
       <v-col>
         <v-data-table
+          id="request-table"
           v-model:expanded="expanded"
           show-expand
           :loading="$requests.isQuerying.value"
@@ -90,20 +91,14 @@
                       <LectureSelection
                         v-model="lectureIds"
                         :lectures="$lectures.data"
-                        @update:ids="
-                          lectureIds = $event!!;
-                          refetch();
-                        "
+                        @update="refetch()"
                       />
                     </v-list-item>
                     <v-list-item>
                       <ExaminerSelection
                         v-model="examinerIds"
                         :examiners="$examiners.data"
-                        @update:ids="
-                          examinerIds = $event!!;
-                          refetch();
-                        "
+                        @update="refetch()"
                       />
                     </v-list-item>
                   </v-list>
@@ -123,11 +118,6 @@
           <!-- eslint-disable-next-line vue/valid-v-slot -->
           <template #item.index="{ index }">
             {{ index + 1 }}
-          </template>
-
-          <!-- eslint-disable-next-line vue/valid-v-slot -->
-          <template #item.state="{ item }">
-            {{ $t(RequestStateToLocalizationId[item.state]) }}
           </template>
 
           <template #expanded-row="{ item, columns }">
@@ -212,8 +202,8 @@ const refetch = () => {
 </script>
 <style lang="scss">
 /* disable advanced pagination features*/
-#document-table .v-data-table-footer__pagination,
-#document-table .v-data-table-footer__info {
+#request-table .v-data-table-footer__pagination,
+#request-table .v-data-table-footer__info {
   display: none;
 }
 </style>

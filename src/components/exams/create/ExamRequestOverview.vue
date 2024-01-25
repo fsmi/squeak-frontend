@@ -1,6 +1,5 @@
 <template>
   <v-data-table
-    v-model:expanded="expanded"
     :items="examRequests"
     :headers="[
       {
@@ -64,8 +63,8 @@
       <CreateExamRequestDialog
         :examiners="examiners"
         :lectures="lectures"
-        :examiner-ids="item.document.examiners.map((examiner) => examiner.id)"
-        :lecture-ids="item.document.lectures.map((lecture) => lecture.id)"
+        :examiner-ids="getCombinedIds(item.document.examiners)"
+        :lecture-ids="getCombinedIds(item.document.lectures)"
         :type="item.document.type"
       >
         <template #activator="{ props }">
@@ -77,11 +76,7 @@
     <template #expanded-row="{ item, columns }">
       <tr>
         <td :colspan="columns.length">
-          <ExamRequestDetail
-            :request="item"
-            :lecture-tags="[]"
-            :examiner-tags="[]"
-          />
+          <ExamRequestDetail :request="item" />
         </td>
       </tr>
     </template>
@@ -89,15 +84,16 @@
 </template>
 <script setup lang="ts">
 import type { ExamRequestPart } from "@/stores/examRequests";
-import { getCombinedNameString } from "@/utils/DataParsingService";
-import { ref } from "vue";
+import {
+  getCombinedIds,
+  getCombinedNameString,
+} from "@/utils/DataParsingService";
 import CreateExamRequestDialog from "./CreateExamRequestDialog.vue";
 import { useExaminers } from "@/stores/examiners";
 import { storeToRefs } from "pinia";
 import { useLectures } from "@/stores/lectures";
 import { mdiPlus } from "@mdi/js";
-
-const expanded = ref<string[]>([]);
+import ExamRequestDetail from "../edit/ExamRequestDetail.vue";
 
 defineProps<{
   examRequests: ExamRequestPart[];
