@@ -28,14 +28,12 @@
                 <v-col cols="12">
                   <LectureSelection
                     v-model="model.lectureIds"
-                    :lectures="lectures"
                     variant="outlined"
                   />
                 </v-col>
                 <v-col cols="12">
                   <ExaminerSelection
                     v-model="model.examinerIds"
-                    :examiners="examiners"
                     variant="outlined"
                   />
                 </v-col>
@@ -147,7 +145,6 @@
 import {
   Rating,
   type DocumentInput,
-  type Examiner,
   DocumentType,
   SolutionType,
   RequestState,
@@ -155,7 +152,7 @@ import {
 import LectureSelection from "@/components/form/LectureSelection.vue";
 import { ref } from "vue";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
-import { useLectures, type LecturePart } from "@/stores/lectures";
+import { useLectures } from "@/stores/lectures";
 import { currentSemester, type Semester } from "@/utils/Semester";
 import { useExamRequests } from "@/stores/examRequests";
 import { DateTime } from "luxon";
@@ -170,12 +167,7 @@ import FileUpload from "@/components/form/FileUpload.vue";
 import CommentForm from "@/components/form/CommentForm.vue";
 import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
 
-const props = defineProps<
-  Partial<DocumentInput> & {
-    examiners: Examiner[];
-    lectures: LecturePart[];
-  }
->();
+const props = defineProps<Partial<DocumentInput>>();
 const model = ref({
   date: props.date ? DateTime.fromISO(props.date) : DateTime.now(),
   downloadable: props.downloadable ?? false,

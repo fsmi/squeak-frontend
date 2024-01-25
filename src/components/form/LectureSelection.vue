@@ -9,7 +9,7 @@
     <v-autocomplete
       v-model="model"
       :label="label ?? $t('form.lectures')"
-      :items="lectures"
+      :items="useLectures().data"
       item-title="displayName"
       item-value="id"
       :filter-keys="[
@@ -45,11 +45,10 @@ import {
   SearchOptionType,
 } from "@/services/tagService";
 import { mdiPencil, mdiPlus } from "@mdi/js";
-import { type LecturePart } from "@/stores/lectures";
+import { useLectures, type LecturePart } from "@/stores/lectures";
 
 const model = defineModel<LecturePart["id"][] | undefined>({ required: true });
 defineProps<{
-  lectures: LecturePart[];
   tooltip?: string;
   label?: string;
 }>();

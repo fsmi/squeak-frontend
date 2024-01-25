@@ -56,10 +56,7 @@
           <!-- eslint-disable-next-line vue/valid-v-slot -->
           <template #header.data-table-expand="{}">
             <div class="d-flex">
-              <CreateExamRequestDialog
-                :examiners="$examiners.data"
-                :lectures="$lectures.data"
-              >
+              <CreateExamRequestDialog>
                 <template #activator="{ props }">
                   <v-btn v-bind="props" variant="flat" :icon="mdiPlus" />
                 </template>
@@ -111,8 +108,6 @@
           <!-- eslint-disable-next-line vue/valid-v-slot -->
           <template #item.data-table-expand="colProps">
             <CreateExamRequestDialog
-              :examiners="$examiners.data"
-              :lectures="$lectures.data"
               :examiner-ids="getCombinedIds(colProps.item.document.examiners)"
               :lecture-ids="getCombinedIds(colProps.item.document.lectures)"
               :type="colProps.item.document.type"
@@ -138,11 +133,7 @@
           <template #expanded-row="{ item, columns }">
             <tr>
               <td :colspan="columns.length">
-                <ExamRequestDetail
-                  :request="item"
-                  :lectures="$lectures.data"
-                  :examiners="$examiners.data"
-                />
+                <ExamRequestDetail :request="item" />
               </td>
             </tr>
           </template>

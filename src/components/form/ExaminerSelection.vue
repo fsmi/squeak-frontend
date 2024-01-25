@@ -9,7 +9,7 @@
     <v-autocomplete
       v-model="model"
       :label="label ?? $t('form.examiners')"
-      :items="examiners"
+      :items="useExaminers().data"
       item-title="name"
       item-value="id"
       :filter-keys="['raw.name', 'raw.aliases', 'value.name', 'value.aliases']"
@@ -41,9 +41,9 @@ import {
 } from "@/services/tagService";
 import { mdiPencil, mdiPlus } from "@mdi/js";
 import type { Examiner } from "@/model/generated/graphql";
+import { useExaminers } from "@/stores/examiners";
 const model = defineModel<Examiner["id"][] | undefined>({ required: true });
 defineProps<{
-  examiners: Examiner[];
   tooltip?: string;
   label?: string;
 }>();

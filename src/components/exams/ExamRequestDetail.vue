@@ -29,7 +29,6 @@
       <v-col md="6" cols="12">
         <ExaminerSelection
           v-model="examinerIds"
-          :examiners="examiners"
           variant="outlined"
           @update:model-value="updateDocumentData({ examinerIds: $event })"
         />
@@ -37,7 +36,6 @@
       <v-col md="6" cols="12">
         <LectureSelection
           v-model="lectureIds"
-          :lectures="lectures"
           variant="outlined"
           @update:model-value="updateDocumentData({ lectureIds: $event })"
         />
@@ -173,13 +171,11 @@ import { type ExamRequestPart, useExamRequests } from "@/stores/examRequests";
 import { mdiChevronDown } from "@mdi/js";
 import {
   RequestState,
-  type Examiner,
   type DocumentUpdateInput,
   DocumentType,
   Rating,
 } from "@/model/generated/graphql";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
-import { type LecturePart } from "@/stores/lectures";
 import LectureSelection from "@/components/form/LectureSelection.vue";
 import DocumentTypeSelect from "@/components/form/DocumentTypeSelect.vue";
 import DateForm from "@/components/form/DateForm.vue";
@@ -197,17 +193,9 @@ import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
 import { RequestStateToLocalizationId } from "@/utils/RequestState";
 import { getCombinedIds } from "@/utils/DataParsingService";
 
-const props = withDefaults(
-  defineProps<{
-    request: ExamRequestPart;
-    lectures: LecturePart[];
-    examiners: Examiner[];
-  }>(),
-  {
-    examiners: () => [],
-    lectures: () => [],
-  },
-);
+const props = defineProps<{
+  request: ExamRequestPart;
+}>();
 
 const model = ref(props.request);
 
