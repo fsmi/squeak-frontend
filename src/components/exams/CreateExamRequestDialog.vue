@@ -11,64 +11,56 @@
               <v-row>
                 <v-col sm="6" md="4" cols="12">
                   <DateForm
-                    v-model="model.date.value"
+                    v-model="model.date"
                     :label="date"
                     type="date"
-                    :date="model.date.value"
+                    :date="model.date"
                     disabled
                     variant="outlined"
                   />
                 </v-col>
                 <v-col sm="6" md="4" cols="12">
-                  <SemesterForm
-                    v-model="model.semester.value"
-                    variant="outlined"
-                  />
+                  <SemesterForm v-model="model.semester" variant="outlined" />
                 </v-col>
                 <v-col sm="12" md="4" cols="12">
-                  <DocumentTypeSelect
-                    v-model="model.type.value"
-                    variant="outlibed"
-                  />
+                  <DocumentTypeSelect v-model="model.type" variant="outlibed" />
                 </v-col>
                 <v-col cols="12">
                   <LectureSelection
-                    v-model="model.lectureIds.value"
+                    v-model="model.lectureIds"
                     :lectures="lectures"
                     variant="outlined"
                   />
                 </v-col>
                 <v-col cols="12">
                   <ExaminerSelection
-                    v-model="model.examinerIds.value"
+                    v-model="model.examinerIds"
                     :examiners="examiners"
                     variant="outlined"
                   />
                 </v-col>
                 <v-col cols="12">
                   <RequestStateForm
-                    v-model="model.state.value"
+                    v-model="model.state"
                     :multiple="false"
                     variant="outlined"
                   />
                 </v-col>
                 <template
                   v-if="
-                    [RequestState.Todo, RequestState.Done].includes(
-                      model.state.value,
-                    )
+                    [RequestState.Todo, RequestState.Done].includes(model.state)
                   "
                 >
                   <v-col cols="6">
                     <CheckboxForm
-                      v-model="model.downloadable.value"
+                      v-model="model.downloadable"
                       :label="$t(`examAdministration.downloadable.label`)"
                       :tooltip="$t(`examAdministration.downloadable.tooltip`)"
                     />
                   </v-col>
                   <v-col cols="6">
                     <CheckboxForm
-                      :checked="docPublicDisabled && model.public.value"
+                      :checked="docPublicDisabled && model.public"
                       :label="$t(`examAdministration.public.label`)"
                       :tooltip="
                         $t(
@@ -84,11 +76,11 @@
                     <DocumentRatingSelect
                       :rating="Rating.Neutral"
                       variant="outlined"
-                      @update="model.rating.value = $event"
+                      @update="model.rating = $event"
                     />
                   </v-col>
                   <v-col sm="6" cols="12">
-                    <FileUpload @upload="model.file.value = $event" />
+                    <FileUpload @upload="model.file = $event" />
                   </v-col>
                   <v-col cols="12">
                     <CommentForm
@@ -96,16 +88,16 @@
                       :tooltip="
                         $t(`examAdministration.internalComment.tooltip`)
                       "
-                      :comment="model.internalComment.value"
-                      @update="model.internalComment.value = $event"
+                      :comment="model.internalComment"
+                      @update="model.internalComment = $event"
                     />
                   </v-col>
                   <v-col cols="12">
                     <CommentForm
                       :label="$t(`examAdministration.publicComment.label`)"
                       :tooltip="$t(`examAdministration.publicComment.tooltip`)"
-                      :comment="model.publicComment.value"
-                      @update="model.publicComment.value = $event"
+                      :comment="model.publicComment"
+                      @update="model.publicComment = $event"
                     />
                   </v-col>
                 </template>
@@ -119,28 +111,27 @@
             @click="
               async () => {
                 $requests
-                  .create(model.state.value, {
-                    date: model.date.value.toISODate()!,
-                    downloadable: model.downloadable.value,
-                    publicComment: model.publicComment.value ?? null,
-                    internalComment: model.internalComment.value ?? null,
-                    examinerIds: model.examinerIds.value,
-                    lectureIds: model.lectureIds.value,
-                    public: model.public.value,
-                    rating: model.rating.value,
-                    semester: model.semester.value,
-                    type: model.type.value,
+                  .create(model.state, {
+                    date: model.date.toISODate()!,
+                    downloadable: model.downloadable,
+                    publicComment: model.publicComment ?? null,
+                    internalComment: model.internalComment ?? null,
+                    examinerIds: model.examinerIds,
+                    lectureIds: model.lectureIds,
+                    public: model.public,
+                    rating: model.rating,
+                    semester: model.semester,
+                    type: model.type,
                     writtenExamData:
-                      model.type.value !== DocumentType.WrittenExam
+                      model.type !== DocumentType.WrittenExam
                         ? undefined
                         : {
-                            solutionType:
-                              model.writtenExamData.solutionType.value,
+                            solutionType: model.writtenExamData.solutionType,
                           },
                   })
                   .then((request) => {
-                    if (!!request && !!model.file.value) {
-                      $requests.uploadDocument(request, model.file.value);
+                    if (!!request && !!model.file) {
+                      $requests.uploadDocument(request, model.file);
                     }
                   });
                 isActive.value = false;
@@ -185,34 +176,32 @@ const props = defineProps<
     lectures: LecturePart[];
   }
 >();
-const model = {
-  date: ref<DateTime>(
-    props.date ? DateTime.fromISO(props.date) : DateTime.now(),
-  ),
-  downloadable: ref(props.downloadable ?? false),
-  file: ref<File>(),
-  examinerIds: ref(props.examinerIds ?? []),
-  internalComment: ref(props.internalComment),
-  lectureIds: ref(props.lectureIds ?? []),
-  public: ref(props.public ?? false),
-  publicComment: ref(props.publicComment),
-  rating: ref(props.rating ?? Rating.Neutral),
-  semester: ref<Semester>((props.semester as Semester) ?? currentSemester()),
-  type: ref(props.type ?? DocumentType.WrittenExam),
+const model = ref({
+  date: props.date ? DateTime.fromISO(props.date) : DateTime.now(),
+  downloadable: props.downloadable ?? false,
+  file: undefined as File | undefined,
+  examinerIds: props.examinerIds ?? [],
+  internalComment: props.internalComment,
+  lectureIds: props.lectureIds ?? [],
+  public: props.public ?? false,
+  publicComment: props.publicComment,
+  rating: props.rating ?? Rating.Neutral,
+  semester: (props.semester as Semester) ?? currentSemester(),
+  type: props.type ?? DocumentType.WrittenExam,
   writtenExamData: {
-    solutionType: ref(props.writtenExamData?.solutionType ?? SolutionType.None),
+    solutionType: props.writtenExamData?.solutionType ?? SolutionType.None,
   },
-  state: ref(RequestState.New),
-};
+  state: RequestState.New,
+});
 
 const $examiners = useExaminers();
 const $lectures = useLectures();
 const $requests = useExamRequests();
 const docPublicDisabled = computed(
   () =>
-    model.state.value === RequestState.Done ||
-    !model.file.value ||
-    !$examiners.allValidated(model.examinerIds.value) ||
-    !$lectures.allValidated(model.lectureIds.value),
+    model.value.state === RequestState.Done ||
+    !model.value.file ||
+    !$examiners.allValidated(model.value.examinerIds) ||
+    !$lectures.allValidated(model.value.lectureIds),
 );
 </script>
