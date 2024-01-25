@@ -12,19 +12,20 @@
     <template #item="{ props: _props, item }">
       <v-list-item
         v-bind="_props"
-        :title="$t(`examAdministration._state.${item.raw}`)"
+        :title="$t(RequestStateToLocalizationId[item.raw])"
       />
     </template>
     <template v-if="multiple" #chip="{ item }">
-      <v-chip :text="$t(`examAdministration._state.${item.raw}`)" />
+      <v-chip :text="$t(RequestStateToLocalizationId[item.raw])" />
     </template>
     <template v-else #selection="{ item }">
-      {{ $t(`examAdministration._state.${item.raw}`) }}
+      {{ $t(RequestStateToLocalizationId[item.raw]) }}
     </template>
   </v-select>
 </template>
 <script setup lang="ts">
 import { RequestState } from "@/model/generated/graphql";
+import { RequestStateToLocalizationId } from "@/utils/RequestState";
 defineProps<{ multiple?: boolean }>();
 const model = defineModel<RequestState[] | RequestState>({ required: true });
 const emit = defineEmits<{

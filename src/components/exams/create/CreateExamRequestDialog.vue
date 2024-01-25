@@ -129,7 +129,7 @@
               async () => {
                 $requests
                   .create(model.state.value, {
-                    date: model.date.value.toISODate()!!,
+                    date: model.date.value.toISODate()!,
                     downloadable: model.downloadable.value,
                     publicComment: model.publicComment.value,
                     internalComment: model.internalComment.value,

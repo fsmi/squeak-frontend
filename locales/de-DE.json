@@ -117,13 +117,6 @@
       "semester": "Semester",
       "state": "Status"
     },
-    "_state": {
-      "DONE": "Abgeschlossen",
-      "NEW": "Neu",
-      "REJECTED": "Verweigert",
-      "REQUESTED": "Angefragt",
-      "TODO": "In Bearbeitung"
-    },
     "createExamRequestButton": "Erstelle Anfrage",
     "createExamRequestTitle": "Erstelle neue Klausuranfrage",
     "created": {
@@ -462,6 +455,13 @@
         "tagColumnLabel": "Bezeichner"
       }
     }
+  },
+  "state": {
+    "done": "Abgeschlossen",
+    "new": "Neu",
+    "rejected": "Verweigert",
+    "requested": "Angefragt",
+    "todo": "In Bearbeitung"
   },
   "transactions": {
     "chip": {

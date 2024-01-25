@@ -105,9 +105,4 @@ defineProps<{
 
 const examiners = storeToRefs(useExaminers()).data;
 const lectures = storeToRefs(useLectures()).data;
-
-// const $examRequests = useExamRequests();
-// const examRequests = computed(() => $examRequests.data
-//   .filter(({ document }) => semesterComparator(document.semester, props.semester) > 0)
-//   .sort(({ document: { semester: a }}, { document: { semester: b } }) => semesterComparator(a,b)))
 </script>

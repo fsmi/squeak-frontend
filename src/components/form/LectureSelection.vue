@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-tooltip
-      v-if="!!tooltip"
+      v-if="tooltip"
       activator="parent"
       :text="tooltip"
       location="end"

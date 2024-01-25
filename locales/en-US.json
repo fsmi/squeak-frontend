@@ -117,13 +117,6 @@
       "semester": "Semester",
       "state": "State"
     },
-    "_state": {
-      "DONE": "Done",
-      "NEW": "New",
-      "REJECTED": "Rejected",
-      "REQUESTED": "Requested",
-      "TODO": "In progress"
-    },
     "createExamRequestButton": "Create request",
     "createExamRequestTitle": "Create new exam request",
     "created": {
@@ -462,6 +455,13 @@
         "tagColumnLabel": "Tag"
       }
     }
+  },
+  "state": {
+    "done": "Done",
+    "new": "New",
+    "rejected": "Rejected",
+    "requested": "Requested",
+    "todo": "In progress"
   },
   "transactions": {
     "chip": {

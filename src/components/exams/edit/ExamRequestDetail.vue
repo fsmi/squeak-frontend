@@ -159,7 +159,7 @@
                   }
                 "
               >
-                {{ $t(`examAdministration._state.${state}`) }}
+                {{ $t(RequestStateToLocalizationId[state]) }}
               </v-list-item>
             </template>
           </v-list>
@@ -195,6 +195,7 @@ import FileUpload from "@/components/form/FileUpload.vue";
 import CheckboxForm from "@/components/form/CheckboxForm.vue";
 import { computed } from "vue";
 import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
+import { RequestStateToLocalizationId } from "@/utils/RequestState";
 
 const props = defineProps<{
   request: ExamRequestPart;

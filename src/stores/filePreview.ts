@@ -10,7 +10,6 @@ export const useFilePreview = defineStore({
   }),
   actions: {
     preview(file: string | undefined | null) {
-      console.log("previewing", file);
       this.file = file;
     },
   },

@@ -10,12 +10,9 @@
       :label="label ?? $t(`form.documentType`)"
       variant="outlined"
       :density="undefined"
-      :model-value="model"
+      :model-value="type"
       :items="items"
-      @update:model-value="
-        emit('update', $event);
-        model = $event;
-      "
+      @update:model-value="emit('update', $event)"
     >
       <template #selection="{ item }">
         {{ $t(item.title) }}
@@ -29,19 +26,17 @@
 <script setup lang="ts">
 import { DocumentType } from "@/model/generated/graphql";
 import { DocumentTypeToLocalizationId } from "@/utils/DocumentType";
-import { ref } from "vue";
 
 const items = Object.values(DocumentType).map((d) => ({
   title: DocumentTypeToLocalizationId[d],
   value: d,
 }));
 
-const props = defineProps<{
+defineProps<{
   type: DocumentType;
   tooltip?: string;
   label?: string;
 }>();
-const model = ref(props.type);
 
 const emit = defineEmits<{
   (e: "update", v: DocumentType): void;

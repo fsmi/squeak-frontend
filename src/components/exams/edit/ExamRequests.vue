@@ -18,21 +18,26 @@
               title: $t('examAdministration._headings.lectures'),
               key: 'lecture',
               sortable: false,
+              value: (item) => getCombinedNameString(item.document.lectures),
             },
             {
               title: $t('examAdministration._headings.examiners'),
               key: 'examiner',
               sortable: false,
+              value: (item) => getCombinedNameString(item.document.examiners),
             },
             {
               title: $t('examAdministration._headings.semester'),
               key: 'semester',
               sortable: false,
+              value: 'document.semester',
             },
             {
               title: $t('examAdministration._headings.state'),
               key: 'state',
               sortable: false,
+              value: (item) =>
+                $t(RequestStateToLocalizationId[item.state as RequestState]),
             },
           ]"
           @update:expanded="
@@ -121,23 +126,8 @@
           </template>
 
           <!-- eslint-disable-next-line vue/valid-v-slot -->
-          <template #item.lecture="{ item }">
-            {{ getCombinedNameString(item.document.lectures) }}
-          </template>
-
-          <!-- eslint-disable-next-line vue/valid-v-slot -->
-          <template #item.examiner="{ item }">
-            {{ getCombinedNameString(item.document.examiners) }}
-          </template>
-
-          <!-- eslint-disable-next-line vue/valid-v-slot -->
-          <template #item.semester="{ item }">
-            {{ item.document.semester }}
-          </template>
-
-          <!-- eslint-disable-next-line vue/valid-v-slot -->
           <template #item.state="{ item }">
-            {{ $t(`examAdministration._state.${item.state}`) }}
+            {{ $t(RequestStateToLocalizationId[item.state]) }}
           </template>
 
           <template #expanded-row="{ item, columns }">
@@ -178,6 +168,7 @@ import { useFilePreview } from "@/stores/filePreview";
 import { mdiFilter, mdiPlus } from "@mdi/js";
 import RequestStateForm from "@/components/form/request/RequestStateForm.vue";
 import CreateExamRequestDialog from "../create/CreateExamRequestDialog.vue";
+import { RequestStateToLocalizationId } from "@/utils/RequestState";
 
 const itemsPerPage = ref(10);
 
