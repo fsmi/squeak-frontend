@@ -277,16 +277,9 @@ export const useLectures = defineStore({
         }
       });
     },
-    hasValidated(lectures: Lecture["id"][] | { id: Lecture["id"] }[]) {
-      const ids = lectures.map((lec) =>
-        typeof lec === "object" ? lec.id : lec,
-      );
-      for (const lecture of this.validated) {
-        if (ids.includes(lecture.id)) {
-          return true;
-        }
-      }
-      return false;
+    allValidated(lectures: Lecture["id"][] | { id: Lecture["id"] }[]) {
+      const ids = lectures.map((lec) => typeof lec === "object" ? lec.id : lec);
+      return !ids.find((id) => !this.validated.find((examiner) => examiner.id === id))
     },
   },
   getters: {

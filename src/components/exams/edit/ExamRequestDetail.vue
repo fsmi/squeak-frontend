@@ -216,8 +216,8 @@ const docPublicDisabled = computed(
   () =>
     model.value.state !== RequestState.Done ||
     !model.value.document.file ||
-    !$examiners.hasValidated(model.value.document.examiners) ||
-    !$lectures.hasValidated(model.value.document.lectures),
+    !$examiners.allValidated(model.value.document.examiners) ||
+    !$lectures.allValidated(model.value.document.lectures),
 );
 
 const $examRequests = useExamRequests();

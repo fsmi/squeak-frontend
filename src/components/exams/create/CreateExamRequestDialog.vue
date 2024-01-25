@@ -56,11 +56,9 @@
                 </v-col>
                 <template
                   v-if="
-                    [
-                      RequestState.Requested,
-                      RequestState.Todo,
-                      RequestState.Done,
-                    ].includes(model.state.value)
+                    [RequestState.Todo, RequestState.Done].includes(
+                      model.state.value,
+                    )
                   "
                 >
                   <v-col cols="6">
@@ -218,7 +216,7 @@ const docPublicDisabled = computed(
   () =>
     model.state.value === RequestState.Done ||
     !model.file.value ||
-    !$examiners.hasValidated(model.examinerIds.value) ||
-    !$lectures.hasValidated(model.lectureIds.value),
+    !$examiners.allValidated(model.examinerIds.value) ||
+    !$lectures.allValidated(model.lectureIds.value),
 );
 </script>

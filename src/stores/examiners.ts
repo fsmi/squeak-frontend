@@ -217,14 +217,9 @@ export const useExaminers = defineStore({
         }
       });
     },
-    hasValidated(examiners: Examiner["id"][] | { id: Examiner["id"] }[]) {
+    allValidated(examiners: Examiner["id"][] | { id: Examiner["id"] }[]) {
       const ids = examiners.map((ex) => (typeof ex === "object" ? ex.id : ex));
-      for (const examiner of this.validated) {
-        if (ids.includes(examiner.id)) {
-          return true;
-        }
-      }
-      return false;
+      return !ids.find((id) => !this.validated.find((examiner) => examiner.id === id))
     },
   },
   getters: {
