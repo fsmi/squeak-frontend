@@ -41,8 +41,7 @@ export type ExamRequestPart = DeepPick<
   | "document.internalComment"
 >;
 
-const query = useQueryV(
-  graphql(`
+const queryRequests = graphql(`
     query getExamRequests(
       $filters: [ExamRequestFilter!]!
       $cursor: Cursor
@@ -82,13 +81,7 @@ const query = useQueryV(
         }
       }
     }
-  `),
-  {
-    filters: [] as ExamRequestFilter[],
-    cursor: undefined as unknown,
-    count: 10,
-  },
-);
+  `);
 
 const createMutation = useMutation(
   graphql(`
@@ -211,12 +204,16 @@ const updateStateMutation = useMutation(
   `),
 );
 
+export const initialFilter = ref<ExamRequestFilter[]>([]);
+export const initialAmount = ref(10);
+
 export const useExamRequests = defineStore({
   id: "examRequests",
   state: () => {
     const data = ref<ExamRequestPart[]>([]);
     const cursor = ref<unknown>(null);
     const total = ref<number>(0);
+    const query = useQueryV(queryRequests, { filters: initialFilter.value, count: initialAmount.value });
     query.onResult((result) => {
       if (result.data) {
         data.value = [...result.data.examRequests.results];
@@ -361,6 +358,6 @@ export const useExamRequests = defineStore({
     },
   },
   getters: {
-    isQuerying: () => query.loading,
+    isQuerying: ({ query }) => query.loading,
   },
 });

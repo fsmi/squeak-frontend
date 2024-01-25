@@ -5,9 +5,9 @@
         <v-data-table
           id="request-table"
           v-model:expanded="expanded"
+          v-model:items-per-page="itemsPerPage"
           show-expand
-          :loading="$requests.isQuerying.value"
-          :items-per-page="itemsPerPage"
+          :loading="$requests.isQuerying"
           :items="examRequests"
           :headers="[
             {
@@ -56,6 +56,14 @@
           <!-- eslint-disable-next-line vue/valid-v-slot -->
           <template #header.data-table-expand="{}">
             <div class="d-flex">
+              <CreateExamRequestDialog
+                :examiners="$examiners.data"
+                :lectures="$lectures.data"
+              >
+                <template #activator="{ props }">
+                  <v-btn v-bind="props" variant="flat" :icon="mdiPlus" />
+                </template>
+              </CreateExamRequestDialog>
               <v-menu :close-on-content-click="false">
                 <template #activator="{ props }">
                   <v-btn v-bind="props" :icon="mdiFilter" variant="flat" />
@@ -104,15 +112,28 @@
                   </v-list>
                 </v-card>
               </v-menu>
-              <CreateExamRequestDialog
-                :examiners="$examiners.data"
-                :lectures="$lectures.data"
-              >
-                <template #activator="{ props }">
-                  <v-btn v-bind="props" :icon="mdiPlus" />
-                </template>
-              </CreateExamRequestDialog>
             </div>
+          </template>
+          <!-- eslint-disable-next-line vue/valid-v-slot -->
+          <template #item.data-table-expand="colProps">
+            <CreateExamRequestDialog
+              :examiners="$examiners.data"
+              :lectures="$lectures.data"
+              :examiner-ids="getCombinedIds(colProps.item.document.examiners)"
+              :lecture-ids="getCombinedIds(colProps.item.document.lectures)"
+              :type="colProps.item.document.type"
+            >
+              <template #activator="{ props }">
+                <v-btn v-bind="props" :icon="mdiPlus" variant="flat" />
+              </template>
+            </CreateExamRequestDialog>
+            <v-btn
+              class="animate"
+              variant="flat"
+              :icon="mdiChevronDown"
+              :class="{ rotate: colProps.isExpanded(colProps.internalItem) }"
+              @click="colProps.toggleExpand(colProps.internalItem)"
+            />
           </template>
 
           <!-- eslint-disable-next-line vue/valid-v-slot -->
@@ -138,9 +159,13 @@
 </template>
 <script setup lang="ts">
 import { ref } from "vue";
-import { getCombinedNameString } from "@/utils/DataParsingService";
+import {
+  getCombinedIds,
+  getCombinedNameString,
+} from "@/utils/DataParsingService";
 import ExamRequestDetail from "./ExamRequestDetail.vue";
 import { useExamRequests, type ExamRequestPart } from "@/stores/examRequests";
+import { initialFilter, initialAmount } from "@/stores/examRequests";
 import { storeToRefs } from "pinia";
 import { useExaminers } from "@/stores/examiners";
 import { useLectures } from "@/stores/lectures";
@@ -155,15 +180,16 @@ import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
 import LectureSelection from "@/components/form/LectureSelection.vue";
 import type { Semester } from "@/utils/Semester";
 import { useFilePreview } from "@/stores/filePreview";
-import { mdiFilter, mdiPlus } from "@mdi/js";
+import { mdiChevronDown, mdiFilter, mdiPlus } from "@mdi/js";
 import RequestStateForm from "@/components/form/request/RequestStateForm.vue";
 import CreateExamRequestDialog from "../create/CreateExamRequestDialog.vue";
 import { RequestStateToLocalizationId } from "@/utils/RequestState";
+import { useRoute } from "vue-router";
+import { watch } from "vue";
 
 const itemsPerPage = ref(10);
+watch(itemsPerPage, () => refetch());
 
-const $requests = useExamRequests();
-const examRequests = storeToRefs($requests).data;
 const $examiners = useExaminers();
 const $lectures = useLectures();
 const $file = useFilePreview();
@@ -171,13 +197,14 @@ const $file = useFilePreview();
 const expanded = ref<string[]>([]);
 const lastExpanded = ref<ExamRequestPart>();
 
+const $route = useRoute();
 const examinerIds = ref<Examiner["id"][]>([]);
 const lectureIds = ref<Lecture["id"][]>([]);
-const semesterBefore = ref<Semester>();
-const semesterAfter = ref<Semester>();
+const semesterBefore = ref<Semester>($route.query["to"] as Semester);
+const semesterAfter = ref<Semester>($route.query["from"] as Semester);
 const states = ref<RequestState[]>([]);
 
-const refetch = () => {
+const collectFilters = () => {
   const filters: ExamRequestFilter[] = [];
   if (states.value.length > 0) {
     filters.push({ state: states.value });
@@ -194,9 +221,18 @@ const refetch = () => {
   if (lectureIds.value.length > 0) {
     filters.push({ document: { lectureIds: lectureIds.value } });
   }
+  return filters;
+};
+
+initialFilter.value = collectFilters();
+initialAmount.value = itemsPerPage.value;
+const $requests = useExamRequests();
+const examRequests = storeToRefs($requests).data;
+
+const refetch = () => {
   $requests.refetch({
     count: itemsPerPage.value,
-    filters,
+    filters: collectFilters(),
   });
 };
 </script>
