@@ -7,10 +7,10 @@
       location="end"
     />
     <v-select
+      v-model="model"
       :label="label ?? $t(`form.semester`)"
       variant="outlined"
       :density="undefined"
-      :model-value="model"
       :items="validSemesters(from, to)"
       v-bind="$attrs"
       @update:model-value="
@@ -29,16 +29,15 @@
 </template>
 <script setup lang="ts">
 import { validSemesters, type Semester } from "@/utils/Semester";
-import { ref } from "vue";
 
-const props = defineProps<{
-  semester?: Semester;
+const model = defineModel<Semester>({ required: true });
+
+defineProps<{
   from?: Semester;
   to?: Semester;
   label?: string;
   tooltip?: string;
 }>();
-const model = ref(props.semester);
 
 const emit = defineEmits<{
   (e: "update", v: Semester): void;

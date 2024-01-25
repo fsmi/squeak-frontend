@@ -46,3 +46,7 @@ export function* generateSemester(start?: Semester, end?: Semester) {
 
 export const validSemesters = (start?: Semester, end?: Semester) =>
   Array.from(generateSemester(start, end));
+
+export function isSemester(value: string): value is Semester {
+  return /(?:W|S)S \d{4}/.exec(value)?.[0] !== undefined;
+}

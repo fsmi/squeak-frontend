@@ -10,7 +10,7 @@
       <template #activator="{ props: _props }">
         <inline-edit
           v-model="modelValue"
-          :label="label ?? $t(`examAdministration.examDate`)"
+          :label="label ?? $t(`examAdministration.examDate.label`)"
           variant="outlined"
           :density="undefined"
           :disbaled="disabled"
@@ -36,7 +36,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from "vue";
 import inlineEdit from "@/components/core/inlineEdit.vue";
 import { mdiCalendar } from "@mdi/js";
 import { DateTime } from "luxon";
@@ -45,20 +44,22 @@ import { computed } from "vue";
 
 const props = withDefaults(
   defineProps<{
-    date: DateTime;
+    date?: DateTime;
     type?: "date" | "time" | "datetime";
     label?: string;
     tooltip?: string;
     disabled?: boolean;
   }>(),
   {
+    date: () => DateTime.now(),
     type: "date",
     pickable: false,
     label: undefined,
     tooltip: undefined,
   },
 );
-const model = ref(props.date);
+const model = defineModel<DateTime>();
+
 const emit = defineEmits<{
   (e: "update", v: DateTime): void;
   (e: "update:iso", v: string): void;
@@ -66,15 +67,15 @@ const emit = defineEmits<{
 
 const modelValue = computed(() => {
   if (props.type === "date") {
-    return model.value
+    return (model.value ?? props.date)
       .setLocale($locale.value)
       .toLocaleString(DateTime.DATE_SHORT);
   } else if (props.type === "time") {
-    return model.value
+    return (model.value ?? props.date)
       .setLocale($locale.value)
       .toLocaleString(DateTime.TIME_SIMPLE);
   } else {
-    return model.value
+    return (model.value ?? props.date)
       .setLocale($locale.value)
       .toLocaleString(DateTime.DATE_SHORT);
   }

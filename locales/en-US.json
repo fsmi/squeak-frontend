@@ -110,6 +110,10 @@
     "serverError": "An error occurred"
   },
   "examAdministration": {
+    "_filter": {
+      "semesterAfter": "from",
+      "semesterBefore": "until"
+    },
     "_headings": {
       "#": "#",
       "examiners": "Examiners",
@@ -122,6 +126,10 @@
     "created": {
       "label": "Created on",
       "tooltip": "When was this exam request created?"
+    },
+    "documentRating": {
+      "label": "Exam rating",
+      "tooltip": "Is this exam a suitable represantive to learn with?"
     },
     "downloadable": {
       "label": "Downloadable",

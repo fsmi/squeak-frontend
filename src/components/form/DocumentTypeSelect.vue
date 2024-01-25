@@ -7,12 +7,15 @@
       location="end"
     />
     <v-select
+      v-model="model"
       :label="label ?? $t(`form.documentType`)"
       variant="outlined"
       :density="undefined"
-      :model-value="type"
       :items="items"
-      @update:model-value="emit('update', $event)"
+      @update:model-value="
+        model = $event;
+        emit('update', $event);
+      "
     >
       <template #selection="{ item }">
         {{ $t(item.title) }}
@@ -27,16 +30,17 @@
 import { DocumentType } from "@/model/generated/graphql";
 import { DocumentTypeToLocalizationId } from "@/utils/DocumentType";
 
-const items = Object.values(DocumentType).map((d) => ({
+const props = defineProps<{
+  tooltip?: string;
+  label?: string;
+  items?: DocumentType[];
+}>();
+const model = defineModel<DocumentType>({ required: true });
+
+const items = (props.items ?? Object.values(DocumentType)).map((d) => ({
   title: DocumentTypeToLocalizationId[d],
   value: d,
 }));
-
-defineProps<{
-  type: DocumentType;
-  tooltip?: string;
-  label?: string;
-}>();
 
 const emit = defineEmits<{
   (e: "update", v: DocumentType): void;

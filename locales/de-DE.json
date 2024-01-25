@@ -110,6 +110,10 @@
     "serverError": "Ein Fehler ist aufgetreten"
   },
   "examAdministration": {
+    "_filter": {
+      "semesterAfter": "von",
+      "semesterBefore": "bis"
+    },
     "_headings": {
       "#": "#",
       "examiners": "Prüfende",
@@ -122,6 +126,10 @@
     "created": {
       "label": "Erstellt am",
       "tooltip": "Wann wurde diese Klausuranfrage erstellt?"
+    },
+    "documentRating": {
+      "label": "Klausurbewertung",
+      "tooltip": "Wie gut und repräsentativ ist die Klausur zum Lernen?"
     },
     "downloadable": {
       "label": "Downloadbar",

@@ -3,9 +3,9 @@
     <v-row>
       <v-col md="4" sm="6" cols="12">
         <DateForm
+          :date="DateTime.fromISO(model.created)"
           :label="$t(`examAdministration.created.label`)"
           :tooltip="$t(`examAdministration.created.tooltip`)"
-          :date="DateTime.fromISO(model.created)"
           type="datetime"
           variant="outlined"
         />
@@ -20,7 +20,8 @@
       </v-col>
       <v-col md="4" sm="12" cols="12">
         <SemesterForm
-          :semester="model.document.semester as Semester"
+          v-if="isSemester(model.document.semester)"
+          v-model="model.document.semester"
           variant="outlined"
           @update="updateDocumentData({ semester: $event })"
         />
@@ -51,7 +52,7 @@
       </v-col>
       <v-col cols="8">
         <DocumentTypeSelect
-          :type="DocumentType.WrittenExam"
+          v-model="DocumentType.WrittenExam"
           @update="updateDocumentData({ type: $event })"
         />
       </v-col>
@@ -184,7 +185,7 @@ import DocumentTypeSelect from "@/components/form/DocumentTypeSelect.vue";
 import DateForm from "@/components/form/DateForm.vue";
 import { DateTime } from "luxon";
 import SemesterForm from "@/components/form/SemesterForm.vue";
-import type { Semester } from "@/utils/Semester";
+import { isSemester } from "@/utils/Semester";
 import { downloadDocument } from "@/utils/ViewDocument";
 import { useLectures } from "@/stores/lectures";
 import { useExaminers } from "@/stores/examiners";

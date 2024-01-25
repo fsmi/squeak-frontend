@@ -7,7 +7,7 @@
       location="end"
     />
     <v-select
-      :label="label ?? $t(`form.documentRating`)"
+      :label="label ?? $t(`examAdministration.documentRating.label`)"
       variant="outlined"
       :density="undefined"
       :model-value="model"

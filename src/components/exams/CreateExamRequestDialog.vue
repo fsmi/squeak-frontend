@@ -11,26 +11,24 @@
               <v-row>
                 <v-col sm="6" md="4" cols="12">
                   <DateForm
+                    v-model="model.date.value"
                     :label="date"
                     type="date"
                     :date="model.date.value"
                     disabled
                     variant="outlined"
-                    @update="model.date.value = $event"
                   />
                 </v-col>
                 <v-col sm="6" md="4" cols="12">
                   <SemesterForm
-                    :semester="model.semester.value"
+                    v-model="model.semester.value"
                     variant="outlined"
-                    @update="model.semester.value = $event"
                   />
                 </v-col>
                 <v-col sm="12" md="4" cols="12">
                   <DocumentTypeSelect
-                    :type="model.type.value"
+                    v-model="model.type.value"
                     variant="outlibed"
-                    @update="model.type.value = $event"
                   />
                 </v-col>
                 <v-col cols="12">
@@ -66,7 +64,6 @@
                       v-model="model.downloadable.value"
                       :label="$t(`examAdministration.downloadable.label`)"
                       :tooltip="$t(`examAdministration.downloadable.tooltip`)"
-                      @update="model.downloadable.value = $event"
                     />
                   </v-col>
                   <v-col cols="6">
@@ -81,7 +78,6 @@
                         )
                       "
                       :disabled="docPublicDisabled"
-                      @update="model.public.value = $event"
                     />
                   </v-col>
                   <v-col sm="6" cols="12">
@@ -126,8 +122,8 @@
                   .create(model.state.value, {
                     date: model.date.value.toISODate()!,
                     downloadable: model.downloadable.value,
-                    publicComment: model.publicComment.value,
-                    internalComment: model.internalComment.value,
+                    publicComment: model.publicComment.value ?? null,
+                    internalComment: model.internalComment.value ?? null,
                     examinerIds: model.examinerIds.value,
                     lectureIds: model.lectureIds.value,
                     public: model.public.value,

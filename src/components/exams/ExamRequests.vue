@@ -72,41 +72,35 @@
                   <v-list>
                     <v-list-item>
                       <SemesterForm
-                        label="von"
-                        :semester="semesterAfter"
+                        v-model="semesterAfter"
+                        :label="$t('examAdministration._filter.semesterAfter')"
                         clearable
-                        @update="
-                          semesterAfter = $event;
-                          refetch();
-                        "
+                        @update="refetch"
                       />
                     </v-list-item>
                     <v-list-item>
                       <SemesterForm
-                        label="bis"
-                        :semester="semesterBefore"
+                        v-model="semesterBefore"
+                        :label="$t('examAdministration._filter.semesterBefore')"
                         clearable
-                        @update="
-                          semesterBefore = $event;
-                          refetch();
-                        "
+                        @update="refetch"
                       />
                     </v-list-item>
                     <v-list-item>
-                      <RequestStateForm v-model="states" @update="refetch()" />
+                      <RequestStateForm v-model="states" @update="refetch" />
                     </v-list-item>
                     <v-list-item>
                       <LectureSelection
                         v-model="lectureIds"
                         :lectures="$lectures.data"
-                        @update="refetch()"
+                        @update="refetch"
                       />
                     </v-list-item>
                     <v-list-item>
                       <ExaminerSelection
                         v-model="examinerIds"
                         :examiners="$examiners.data"
-                        @update="refetch()"
+                        @update="refetch"
                       />
                     </v-list-item>
                   </v-list>
