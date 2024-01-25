@@ -21,7 +21,7 @@ const authLink = setContext((_, { headers }) => {
 
 export const apolloClient = new ApolloClient({
   cache,
-  // @ts-ignore
+  // @ts-ignore httpLink does not implement the same ApolloLink interface (versions need to be adjusted to be compatible)
   link: authLink.concat(httpLink),
   credentials: "include",
 });

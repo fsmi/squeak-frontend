@@ -88,6 +88,12 @@
         />
       </v-col>
       <v-col cols="12">
+        <DocumentRatingSelect
+          :rating="Rating.Neutral"
+          @update="updateDocumentData({ rating: $event })"
+        />
+      </v-col>
+      <v-col cols="12">
         <CommentForm
           :label="$t(`examAdministration.internalComment.label`)"
           :tooltip="$t(`examAdministration.internalComment.tooltip`)"
@@ -171,6 +177,7 @@ import {
   type Examiner,
   type DocumentUpdateInput,
   DocumentType,
+  Rating,
 } from "@/model/generated/graphql";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
 import { type LecturePart } from "@/stores/lectures";
@@ -187,6 +194,7 @@ import CommentForm from "@/components/form/CommentForm.vue";
 import FileUpload from "@/components/form/FileUpload.vue";
 import CheckboxForm from "@/components/form/CheckboxForm.vue";
 import { computed } from "vue";
+import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
 
 const props = defineProps<{
   request: ExamRequestPart;

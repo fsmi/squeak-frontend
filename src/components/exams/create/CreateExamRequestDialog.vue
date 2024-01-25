@@ -11,7 +11,7 @@
               <v-row>
                 <v-col sm="6" md="4" cols="12">
                   <DateForm
-                    label="date"
+                    :label="date"
                     type="date"
                     :date="model.date.value"
                     pickable
@@ -86,7 +86,14 @@
                       @update="model.public.value = $event"
                     />
                   </v-col>
-                  <v-col cols="12">
+                  <v-col sm="6" cols="12">
+                    <DocumentRatingSelect
+                      :rating="Rating.Neutral"
+                      variant="outlined"
+                      @update="model.rating.value = $event"
+                    />
+                  </v-col>
+                  <v-col sm="6" cols="12">
                     <FileUpload
                       :tooltip="$t(`examAdministration.fileUpload.tooltip`)"
                       @upload="model.file.value = $event"
@@ -129,7 +136,7 @@
                     examinerIds: model.examinerIds.value,
                     lectureIds: model.lectureIds.value,
                     public: model.public.value,
-                    rating: Rating.Neutral,
+                    rating: model.rating.value,
                     semester: model.semester.value,
                     type: model.type.value,
                     writtenExamData:
@@ -179,6 +186,7 @@ import { computed } from "vue";
 import { useExaminers } from "@/stores/examiners";
 import FileUpload from "@/components/form/FileUpload.vue";
 import CommentForm from "@/components/form/CommentForm.vue";
+import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
 
 const props = defineProps<
   Partial<DocumentInput> & {
