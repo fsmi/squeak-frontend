@@ -18,14 +18,23 @@
         'value.displayName',
         'value.aliases',
       ]"
-      multiple
-      chips
+      :multiple="!single"
+      :chips="!single"
       closable-chips
       variant="plain"
       :prepend-inner-icon="model ? mdiPencil : mdiPlus"
-      @update:model-value="emit('update', $event)"
+      v-bind="$attrs"
+      @update:model-value="
+        {
+          if (Array.isArray($event)) {
+            emit('update', $event);
+          } else {
+            emit('update:single', $event);
+          }
+        }
+      "
     >
-      <template #chip="{ props: chipProps, item }">
+      <template v-if="!single" #chip="{ props: chipProps, item }">
         <v-chip
           v-bind="chipProps"
           :color="getColorForTag({ type: SearchOptionType.Lecture })"
@@ -47,12 +56,17 @@ import {
 import { mdiPencil, mdiPlus } from "@mdi/js";
 import { useLectures, type LecturePart } from "@/stores/lectures";
 
-const model = defineModel<LecturePart["id"][] | undefined>({ required: true });
+const model = defineModel<LecturePart["id"][] | LecturePart["id"] | undefined>({
+  required: true,
+});
 defineProps<{
   tooltip?: string;
   label?: string;
+  single?: boolean;
+  chips?: boolean;
 }>();
 const emit = defineEmits<{
   (e: "update", ids: string[] | undefined): void;
+  (e: "update:single", id: string | undefined): void;
 }>();
 </script>
