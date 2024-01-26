@@ -26,15 +26,12 @@ import { mdiPencil, mdiPlus } from "@mdi/js";
 import type { Faculty } from "@/model/generated/graphql";
 import { useFaculties } from "@/stores/faculties";
 
-const model = defineModel<Faculty["id"] | undefined>({
-  required: true,
-});
+const model = defineModel<Faculty["id"]>();
 defineProps<{
   tooltip?: string;
   label?: string;
   single?: boolean;
   chips?: boolean;
-  createUnvalidated?: boolean;
 }>();
 const emit = defineEmits<{
   (e: "update", ids: string | undefined): void;

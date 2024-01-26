@@ -62,7 +62,8 @@
                 :model-value="unvalidated.facultyId"
                 :rules="[(value: string) => !!value]"
                 variant="outlined"
-                @update:model-value="unvalidated.name = $event"
+                density="compact"
+                @update:model-value="unvalidated.facultyId = $event"
               />
             </v-col>
           </v-form>

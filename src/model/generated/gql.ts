@@ -41,7 +41,7 @@ const documents = {
     "\n    mutation updateExaminer(\n      $examinerId: ExaminerId!\n      $examinerData: ExaminerUpdateInput!\n    ) {\n      updateExaminer(examinerId: $examinerId, data: $examinerData) {\n        __typename\n        ... on Examiner {\n          id\n          displayName\n          name\n          prename\n          institute\n          validated\n        }\n        ... on Error {\n          errorCode\n          msg\n        }\n      }\n    }\n  ": types.UpdateExaminerDocument,
     "\n    mutation validateExaminer($examinerId: ExaminerId!) {\n      validateExaminer(examinerId: $examinerId) {\n        __typename\n        ... on Examiner {\n          displayName\n        }\n        ... on Error {\n          errorCode\n          msg\n        }\n      }\n    }\n  ": types.ValidateExaminerDocument,
     "\n    mutation deleteExaminer($examinerId: ExaminerId!) {\n      deleteExaminer(examinerId: $examinerId) {\n        __typename\n        ... on Examiner {\n          id\n          displayName\n        }\n        ... on Error {\n          msg\n          errorCode\n        }\n      }\n    }\n  ": types.DeleteExaminerDocument,
-    "\n    query faculties {\n      faculties {\n        displayName\n        id\n      }\n    }\n  ": types.FacultiesDocument,
+    "\n      query faculties {\n        faculties {\n          displayName\n          id\n        }\n      }\n    ": types.FacultiesDocument,
     "\n    query lectures {\n      lectures(validated: null) {\n        displayName\n        id\n        aliases\n        comment\n        faculty {\n          displayName\n          id\n        }\n        validated\n      }\n    }\n  ": types.LecturesDocument,
     "\n    mutation createLecture($data: LectureInput!, $validated: Boolean!) {\n      createLecture(data: $data, validated: $validated) {\n        __typename\n        ... on Lecture {\n          displayName\n          id\n          aliases\n          comment\n          faculty {\n            displayName\n            id\n          }\n          validated\n        }\n        ... on Error {\n          errorCode\n          msg\n        }\n      }\n    }\n  ": types.CreateLectureDocument,
     "\n    mutation deleteLecture($lectureId: LectureId!) {\n      deleteLecture(lectureId: $lectureId) {\n        __typename\n        ... on Lecture {\n          displayName\n        }\n        ... on Error {\n          msg\n          errorCode\n        }\n      }\n    }\n  ": types.DeleteLectureDocument,
@@ -183,7 +183,7 @@ export function graphql(source: "\n    mutation deleteExaminer($examinerId: Exam
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query faculties {\n      faculties {\n        displayName\n        id\n      }\n    }\n  "): (typeof documents)["\n    query faculties {\n      faculties {\n        displayName\n        id\n      }\n    }\n  "];
+export function graphql(source: "\n      query faculties {\n        faculties {\n          displayName\n          id\n        }\n      }\n    "): (typeof documents)["\n      query faculties {\n        faculties {\n          displayName\n          id\n        }\n      }\n    "];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
