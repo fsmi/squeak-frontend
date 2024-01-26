@@ -49,17 +49,16 @@
           <v-form v-model="valid" @submit.prevent>
             <v-col>
               <InlineEdit
+                v-model="unvalidated.name"
                 :label="$t('form.createUnvalidatedLecture.name')"
-                :model-value="unvalidated.name"
                 :rules="[(value: string) => !!value]"
                 variant="outlined"
-                @update:model-value="unvalidated.name = $event"
               />
             </v-col>
             <v-col>
               <FacultySelection
+                v-model="unvalidated.facultyId"
                 :label="$t('form.createUnvalidatedLecture.faculty')"
-                :model-value="unvalidated.facultyId"
                 :rules="[(value: string) => !!value]"
                 variant="outlined"
                 density="compact"

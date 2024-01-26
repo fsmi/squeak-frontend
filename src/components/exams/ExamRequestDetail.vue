@@ -37,6 +37,7 @@
         <LectureSelection
           v-model="lectureIds"
           variant="outlined"
+          create-unvalidated
           @update:model-value="updateDocumentData({ lectureIds: $event })"
         />
       </v-col>
