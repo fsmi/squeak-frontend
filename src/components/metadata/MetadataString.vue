@@ -1,56 +1,67 @@
 <template>
+  <slot
+    name="title"
+    :label="$t(`metadata.${props.label}.label`)"
+    :question="$t(`metadata.${props.label}.question`)"
+  />
   <div>
-    <inline-edit
-      v-if="!items"
-      :label="texts?.label"
-      variant="outlined"
-      :model-value="data.value"
-      :rules="rules"
-      :validate-on="validateOn"
-      @update:model-value="
-        data.value = $event;
-        emit('update:metadata', data);
+    <slot
+      :model="model"
+      :texts="texts"
+      :update="
+        (value: string | undefined) => {
+          model.value = value;
+          emit('update:metadata', model);
+        }
       "
-    />
-    <v-combobox
-      v-else
-      :label="texts?.label"
-      :model-value="data.value"
-      hide-details
-      variant="outlined"
-      density="compact"
-      :items="items"
-      :rules="rules"
-      :validate-on="validateOn"
-      @update:model-value="
-        data.value = $event;
-        emit('update:metadata', data);
-      "
-    />
+      :props="props"
+    >
+      <inline-edit
+        v-if="!items"
+        :model-value="model.value"
+        :label="texts?.label"
+        variant="outlined"
+        :rules="rules"
+        :validate-on="validateOn"
+        @update:model-value="
+          model.value = $event;
+          emit('update:metadata', model);
+        "
+      />
+      <v-combobox
+        v-else
+        v-model="model.value"
+        :label="texts?.label"
+        hide-details
+        variant="outlined"
+        density="compact"
+        :items="items"
+        :rules="rules"
+        :validate-on="validateOn"
+        @update:model-value="
+          model.value = $event;
+          emit('update:metadata', model);
+        "
+      />
+    </slot>
     <v-tooltip
-      v-if="tooltip"
       activator="parent"
       :text="tooltip === 'description' ? texts?.desc : texts?.question"
-    >
-    </v-tooltip>
+      :disabled="!tooltip"
+    />
   </div>
 </template>
 
 <script setup lang="ts" generic="T extends string">
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
 import type { MetadataString, WithValue } from "@/utils/MetadataOperation";
-import { ref } from "vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import InlineEdit from "@/components/core/inlineEdit.vue";
+import InlineEdit from "../core/inlineEdit.vue";
 
 const $i18n = useI18n();
-const props = defineProps<
-  {
-    metadata: WithValue<MetadataString, true>;
-  } & Omit<CommonMetadataDiplay<T>, "labels">
->();
-
+const model = defineModel<WithValue<MetadataString, true>>({ required: true });
+const props = defineProps<Omit<CommonMetadataDiplay<T>, "labels">>();
 const texts = computed(() => {
   return props.label
     ? {
@@ -61,8 +72,7 @@ const texts = computed(() => {
     : undefined;
 });
 
-const data = ref(props.metadata);
 const emit = defineEmits<{
-  (event: "update:metadata", data: typeof props.metadata): void;
+  (event: "update:metadata", data: typeof model.value): void;
 }>();
 </script>

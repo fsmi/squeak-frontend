@@ -43,7 +43,7 @@
           v-if="
             !!filterOperation.metadata && filterOperation.operation.needsData
           "
-          :metadata="filterOperation.metadata"
+          v-model="filterOperation.metadata"
           @update:metadata="
             (data) => {
               if (!!filterOperation.metadata && !!data.value) {

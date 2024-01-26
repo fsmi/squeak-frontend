@@ -1,0 +1,53 @@
+<template>
+  <GenericMetadataForm :metadata="model" :sizes="sizes" :filtering="filtering">
+    <template #default="{ update }">
+      <MetadataAny
+        v-model="model"
+        :label="model.key"
+        :tooltip="tooltip"
+        :rules="rules"
+        :validate-on="validateOn"
+        @update:metadata="
+          update();
+          emit('update:input', metadataToInput(model));
+        "
+      >
+        <template #title="_props">
+          <slot name="title" v-bind="_props" />
+        </template>
+      </MetadataAny>
+    </template>
+  </GenericMetadataForm>
+</template>
+
+<script lang="ts" setup>
+import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
+import type { MetadataFilter } from "@/utils/MetadataFilter";
+import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
+import {
+  withDefaultValue,
+  type FilterOperation,
+  type Metadata,
+  metadataToInput,
+} from "@/utils/MetadataOperation";
+import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
+import MetadataAny from "../metadata/MetadataAny.vue";
+import { ref } from "vue";
+
+const props = defineProps<
+  {
+    metadata: Metadata;
+    value?: string;
+    filtering?: {
+      filter: MetadataFilter;
+      operation: FilterOperation;
+      type: DocumentType;
+    };
+  } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
+>();
+const emit = defineEmits<{
+  (e: "update:input", v: MetadataInput): void;
+}>();
+
+const model = ref(withDefaultValue(props.metadata) as Metadata<true>);
+</script>

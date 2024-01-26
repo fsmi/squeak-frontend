@@ -1,35 +1,40 @@
 <template>
+  <slot
+    name="title"
+    :label="$t(`metadata.${props.label}.label`)"
+    :question="$t(`metadata.${props.label}.question`)"
+  />
   <div>
     <v-switch
       v-if="!checkbox"
+      v-model="model.value"
       :label="texts?.label"
       variant="outlined"
-      :model-value="data.value"
       :rules="rules"
       :validate-on="validateOn"
       @update:model-value="
-        data.value = !!$event;
-        emit('update:metadata', data);
+        model.value = !!$event;
+        emit('update:metadata', model);
       "
     />
     <v-checkbox
       v-else
+      v-model="model.value"
       :label="texts?.label"
-      :model-value="data.value"
       hide-details
       variant="outlined"
       density="compact"
       :rules="rules"
       :validate-on="validateOn"
       @update:model-value="
-        data.value = !!$event;
-        emit('update:metadata', data);
+        model.value = !!$event;
+        emit('update:metadata', model);
       "
     />
     <v-tooltip
-      v-if="tooltip"
       activator="parent"
       :text="tooltip === 'description' ? texts?.desc : texts?.question"
+      :tooltip="!!tooltip"
     />
   </div>
 </template>
@@ -37,16 +42,15 @@
 <script setup lang="ts">
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
 import type { MetadataBool, WithValue } from "@/utils/MetadataOperation";
-import { ref } from "vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 const $i18n = useI18n();
+const model = defineModel<WithValue<MetadataBool, true>>({ required: true });
 const props = defineProps<
   {
-    metadata: WithValue<MetadataBool, true>;
     checkbox?: boolean;
-  } & Omit<CommonMetadataDiplay, "labels">
+  } & Omit<CommonMetadataDiplay<boolean>, "labels">
 >();
 
 const texts = computed(() => {
@@ -59,9 +63,7 @@ const texts = computed(() => {
     : undefined;
 });
 
-const data = ref(props.metadata);
-
 const emit = defineEmits<{
-  (event: "update:metadata", data: typeof props.metadata): void;
+  (event: "update:metadata", data: typeof model.value): void;
 }>();
 </script>

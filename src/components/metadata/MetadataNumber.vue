@@ -1,22 +1,27 @@
 <template>
+  <slot
+    name="title"
+    :label="$t(`metadata.${props.label}.label`)"
+    :question="$t(`metadata.${props.label}.question`)"
+  />
   <div>
     <inline-edit
       v-if="!items"
+      v-model="model.value"
       :label="texts?.label"
       variant="outlined"
-      :model-value="data.value"
       type="number"
       :rules="rules"
       :validate-on="validateOn"
       @update:model-value="
-        data.value = Number($event);
-        emit('update:metadata', data);
+        model.value = Number($event);
+        emit('update:metadata', model);
       "
     />
     <v-combobox
       v-else
+      v-model="model.value"
       :label="texts?.label"
-      :model-value="data.value"
       hide-details
       variant="outlined"
       density="compact"
@@ -24,14 +29,14 @@
       :rules="rules"
       :validate-on="validateOn"
       @update:model-value="
-        data.value = Number($event);
-        emit('update:metadata', data);
+        model.value = Number($event);
+        emit('update:metadata', model);
       "
     />
     <v-tooltip
-      v-if="tooltip"
       activator="parent"
       :text="tooltip === 'description' ? texts?.desc : texts?.question"
+      :disabled="!!tooltip"
     />
   </div>
 </template>
@@ -40,16 +45,12 @@
 import InlineEdit from "@/components/core/inlineEdit.vue";
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
 import type { MetadataNumber, WithValue } from "@/utils/MetadataOperation";
-import { ref } from "vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 const $i18n = useI18n();
-const props = defineProps<
-  {
-    metadata: WithValue<MetadataNumber, true>;
-  } & Omit<CommonMetadataDiplay<number>, "labels">
->();
+const model = defineModel<WithValue<MetadataNumber, true>>({ required: true });
+const props = defineProps<Omit<CommonMetadataDiplay<number>, "labels">>();
 
 const texts = computed(() => {
   return props.label
@@ -61,9 +62,7 @@ const texts = computed(() => {
     : undefined;
 });
 
-const data = ref(props.metadata);
-
 const emit = defineEmits<{
-  (event: "update:metadata", data: typeof props.metadata): void;
+  (event: "update:metadata", data: typeof model.value): void;
 }>();
 </script>

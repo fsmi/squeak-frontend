@@ -1,45 +1,67 @@
 <template>
-  <GenericMetadataForm :metadata="metadata" :filtering="filtering">
+  <GenericMetadataForm
+    :metadata="metadata"
+    :sizes="sizes"
+    :filtering="filtering"
+  >
     <template #default="{ update }">
       <MetadataNumberVue
-        :metadata="metadata"
+        v-model="metadata"
         :label="metadata.key"
-        $attrs
-        @update:metadata="update"
-      />
+        :tooltip="tooltip"
+        :rules="rules"
+        :validate-on="validateOn"
+        @update:metadata="
+          update();
+          emit('update:input', metadataToInput(metadata));
+        "
+      >
+        <template #title="_props">
+          <slot name="title" v-bind="_props" />
+        </template>
+      </MetadataNumberVue>
     </template>
   </GenericMetadataForm>
 </template>
 
 <script lang="ts" setup>
-import { DocumentType } from "@/model/generated/graphql";
+import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
 import type { MetadataFilter } from "@/utils/MetadataFilter";
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
-import type {
-  FilterOperation,
-  MetadataInfo,
-  MetadataNumber,
-  WithValue,
+import {
+  metadataToInput,
+  type FilterOperation,
+  type MetadataInfo,
+  type MetadataNumber,
+  type WithValue,
 } from "@/utils/MetadataOperation";
 import MetadataNumberVue from "../metadata/MetadataNumber.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
+import { ref } from "vue";
 
 const props = defineProps<
   {
+    metadata?: WithValue<MetadataNumber> & MetadataInfo;
     value?: number;
     filtering?: {
       filter: MetadataFilter;
       operation: FilterOperation;
       type: DocumentType;
     };
-    rules: ((value: number) => boolean)[];
+    rules?: ((value: number) => boolean)[];
   } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items" | "rules">
 >();
+const emit = defineEmits<{
+  (e: "update:input", v: MetadataInput): void;
+}>();
 
-const metadata: WithValue<MetadataNumber> & MetadataInfo = {
-  type: "Int",
-  key: "duration_minutes",
-  value: props.value ?? 0,
-  supportsComparison: true,
-};
+const metadata = ref<WithValue<MetadataNumber> & MetadataInfo>(
+  props.metadata ?? {
+    type: "Int",
+    key: "duration_minutes",
+    value: props.value ?? 0,
+    supportsComparison: true,
+    optional: false,
+  },
+);
 </script>

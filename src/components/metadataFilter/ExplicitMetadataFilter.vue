@@ -12,9 +12,10 @@
         :sm="mdata.type === 'List' ? 12 : 6"
         :md="mdata.type === 'List' ? 12 : 3"
       >
+        <!-- @vue-skip Types do match -->
         <MetadataString
-          v-if="mdata.type === 'String'"
-          :metadata="mdata"
+          v-if="metadataByName[key].value.type === 'String'"
+          v-model="metadataByName[key].value"
           :items="items as string[]"
           :label="key"
           tooltip="question"
@@ -26,8 +27,8 @@
           "
         />
         <MetadataNumber
-          v-else-if="mdata.type === 'Float'"
-          :metadata="mdata"
+          v-else-if="metadataByName[key].value.type === 'Float'"
+          v-model="metadataByName[key].value"
           :items="grades"
           :label="key"
           tooltip="question"
@@ -39,15 +40,15 @@
           "
         />
         <MetadataBoolean
-          v-else-if="mdata.type === 'Boolean'"
-          :metadata="mdata"
+          v-else-if="metadataByName[key].value.type === 'Boolean'"
+          v-model="metadataByName[key].value"
           checkbox
           :label="key"
           tooltip="question"
         />
         <MetadataList
-          v-else-if="mdata.type === 'List'"
-          :items="mdata"
+          v-else-if="metadataByName[key].value.type === 'List'"
+          v-model="metadataByName[key].value"
           :label="key"
           :labels="items as string[]"
           tooltip="question"

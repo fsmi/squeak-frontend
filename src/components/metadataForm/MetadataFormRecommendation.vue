@@ -1,51 +1,66 @@
 <template>
-  <GenericMetadataForm :metadata="metadata" :filtering="filtering">
+  <GenericMetadataForm
+    :metadata="metadata"
+    :sizes="sizes"
+    :filtering="filtering"
+  >
     <template #default="{ update }">
-      <MetadataBooleanVue
-        :metadata="metadata"
+      <MetadataStringVue
+        v-model="metadata"
         :label="metadata.key"
-        $attrs
-        @update:metadata="update"
-      />
+        :tooltip="tooltip"
+        :rules="rules"
+        :validate-on="validateOn"
+        @update:metadata="
+          update();
+          emit('update:input', metadataToInput(metadata));
+        "
+      >
+        <template #title="_props">
+          <slot name="title" v-bind="_props" />
+        </template>
+      </MetadataStringVue>
     </template>
   </GenericMetadataForm>
 </template>
 
 <script lang="ts" setup>
-import { DocumentType } from "@/model/generated/graphql";
+import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
 import type { MetadataFilter } from "@/utils/MetadataFilter";
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
-import type {
-  FilterOperation,
-  MetadataBool,
-  MetadataInfo,
-  WithValue,
+import {
+  metadataToInput,
+  type FilterOperation,
+  type MetadataInfo,
+  type MetadataString,
+  type WithValue,
 } from "@/utils/MetadataOperation";
-import MetadataBooleanVue from "../metadata/MetadataBoolean.vue";
+import MetadataStringVue from "../metadata/MetadataString.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
+import { ref } from "vue";
 
-const props = withDefaults(
-  defineProps<
-    {
-      value?: boolean;
-      checkbox?: boolean;
-      filtering?: {
-        filter: MetadataFilter;
-        operation: FilterOperation;
-        type: DocumentType;
-      };
-    } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
-  >(),
+const props = defineProps<
   {
-    checkbox: true,
-    filtering: undefined,
+    metadata?: WithValue<MetadataString> & MetadataInfo;
+    value?: string;
+    filtering?: {
+      filter: MetadataFilter;
+      operation: FilterOperation;
+      type: DocumentType;
+    };
+  } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
+>();
+const emit = defineEmits<{
+  (e: "update:input", v: MetadataInput): void;
+}>();
+
+const metadata = ref<WithValue<MetadataString> & MetadataInfo>(
+  props.metadata ?? {
+    type: "String",
+    key: "recommendation",
+    value: props.value ?? "",
+    supportsComparison: false,
+    optional: false,
   },
 );
-
-const metadata: WithValue<MetadataBool> & MetadataInfo = {
-  type: "Boolean",
-  key: "recommendation",
-  value: props.value ?? false,
-  supportsComparison: true,
-};
 </script>

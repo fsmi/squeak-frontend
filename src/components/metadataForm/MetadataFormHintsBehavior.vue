@@ -1,31 +1,47 @@
 <template>
-  <GenericMetadataForm :metadata="metadata" :filtering="filtering">
+  <GenericMetadataForm
+    :metadata="metadata"
+    :sizes="sizes"
+    :filtering="filtering"
+  >
     <template #default="{ update }">
       <MetadataStringVue
-        :metadata="metadata"
+        v-model="metadata"
         :label="metadata.key"
-        $attrs
-        @update:metadata="update"
-      />
+        :tooltip="tooltip"
+        :rules="rules"
+        :validate-on="validateOn"
+        @update:metadata="
+          update();
+          emit('update:input', metadataToInput(metadata));
+        "
+      >
+        <template #title="_props">
+          <slot name="title" v-bind="_props" />
+        </template>
+      </MetadataStringVue>
     </template>
   </GenericMetadataForm>
 </template>
 
 <script lang="ts" setup>
-import { DocumentType } from "@/model/generated/graphql";
+import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
 import type { MetadataFilter } from "@/utils/MetadataFilter";
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
-import type {
-  FilterOperation,
-  MetadataInfo,
-  MetadataString,
-  WithValue,
+import {
+  metadataToInput,
+  type FilterOperation,
+  type MetadataInfo,
+  type MetadataString,
+  type WithValue,
 } from "@/utils/MetadataOperation";
 import MetadataStringVue from "../metadata/MetadataString.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
+import { ref } from "vue";
 
 const props = defineProps<
   {
+    metadata: WithValue<MetadataString> & MetadataInfo;
     value?: string;
     filtering?: {
       filter: MetadataFilter;
@@ -34,11 +50,17 @@ const props = defineProps<
     };
   } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
 >();
+const emit = defineEmits<{
+  (e: "update:input", v: MetadataInput): void;
+}>();
 
-const metadata: WithValue<MetadataString> & MetadataInfo = {
-  type: "String",
-  key: "hints_behavior",
-  value: props.value ?? "",
-  supportsComparison: true,
-};
+const metadata = ref<WithValue<MetadataString> & MetadataInfo>(
+  props.metadata ?? {
+    type: "String",
+    key: "hints_behavior",
+    value: props.value ?? "",
+    supportsComparison: true,
+    optional: true,
+  },
+);
 </script>

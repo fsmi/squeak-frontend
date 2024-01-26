@@ -1,71 +1,68 @@
 <template>
-  <v-card
-    class="ma-0 pa-0"
-    elevation="0"
-    :title="$t(`metadata.${props.label}.label`)"
-  >
-    <v-card-item
-      v-for="(item, index) in data.value"
-      :key="index"
-      class="ma-0 pa-0"
-    >
-      <v-row>
-        <v-col>
-          <slot
-            :props="props"
-            :item="item"
-            :emit="
-              ($event: typeof item) => {
-                data.value[index] = $event as InnerMetadata<true>;
+  <slot
+    name="title"
+    :label="$t(`metadata.${props.label}.label`)"
+    :question="$t(`metadata.${props.label}.question`)"
+  />
+  <v-container class="ma-0 pa-0" fluid>
+    <v-row v-for="(item, index) in model.value" :key="index">
+      <v-col>
+        <slot
+          :props="props"
+          :item="item"
+          :emit="
+            ($event: typeof item) => {
+              model.value[index] = $event as InnerMetadata<true>;
+              emitUpdate();
+            }
+          "
+          :index="index"
+        >
+          <metadata-any
+            v-model="model.value[index]"
+            :labels="labels"
+            :metadata="item"
+            v-bind="$attrs"
+            @update:metadata="
+              {
+                model.value[index] = $event as InnerMetadata<true>;
                 emitUpdate();
               }
             "
-            :index="index"
-          >
-            <metadata-any
-              :labels="labels"
-              :metadata="item"
-              v-bind="$attrs"
-              @update:metadata="
-                {
-                  data.value[index] = $event as InnerMetadata<true>;
-                  emitUpdate();
-                }
-              "
-            />
-          </slot>
-        </v-col>
-        <v-col v-if="!!multiple" :sm="1">
-          <v-btn
-            :disabled="data.value.length <= 1"
-            :icon="mdiDelete"
-            variant="text"
-            @click="
-              data.value = data.value.filter((_, i) => i !== index);
-              emitUpdate();
-            "
           />
-        </v-col>
-      </v-row>
-    </v-card-item>
-    <v-card-actions v-if="!!multiple">
+        </slot>
+      </v-col>
+      <v-col v-if="!!multiple" :sm="1">
+        <v-btn
+          :disabled="model.value.length <= 1"
+          :icon="mdiDelete"
+          variant="text"
+          @click="
+            model.value = model.value.filter((_, i) => i !== index);
+            emitUpdate();
+          "
+        />
+      </v-col>
+    </v-row>
+    <v-row v-if="!!multiple">
       <v-btn
+        variant="flat"
         block
         @click="
           () => {
-            let cloned = clone(items.value[0]);
+            let cloned = clone(model.value[0]);
             if (cloned.type === 'List' || cloned.type === 'Tuple') {
               cloned.value = cloned.value.map(removeValue);
             }
-            data.value.push(cloned);
+            model.value.push(cloned);
             emitUpdate();
           }
         "
       >
         <v-icon :icon="mdiPlus" />
       </v-btn>
-    </v-card-actions>
-  </v-card>
+    </v-row>
+  </v-container>
 </template>
 
 <script setup lang="ts">
@@ -76,26 +73,18 @@ import {
   type InnerMetadata,
   type MetadataList,
 } from "@/utils/MetadataOperation";
-import type { ComputedRef } from "vue";
-import { computed } from "vue";
 import MetadataAny from "./MetadataAny.vue";
 
+const model = defineModel<MetadataList<true, true>>({ required: true });
 const props = defineProps<{
-  items: MetadataList<true, true>;
   label?: string;
   labels?: string[];
   multiple?: boolean;
   title?: string;
 }>();
-const data: ComputedRef<MetadataList<true, true>> = computed(() => {
-  return {
-    type: props.items.type,
-    value: clone(props.items.value),
-  };
-});
 
 const emitUpdate = () => {
-  emit("update:metadata", data.value);
+  emit("update:metadata", model.value);
 };
 
 const emit = defineEmits<{

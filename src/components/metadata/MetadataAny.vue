@@ -1,15 +1,15 @@
 <template>
   <MetadataList
-    v-if="metadata.type === 'List'"
-    :items="metadata"
+    v-if="model.type === 'List'"
+    v-model="model"
     :label="label ?? key"
     :labels="labels"
     v-bind="$attrs"
     @update:metadata="emit('update:metadata', $event)"
   />
   <MetadataTuple
-    v-else-if="metadata.type === 'Tuple'"
-    :items="metadata"
+    v-else-if="model.type === 'Tuple'"
+    v-model="model"
     :label="label ?? key"
     :labels="labels"
     v-bind="$attrs"
@@ -17,7 +17,7 @@
   />
   <MetadataPrimitive
     v-else
-    :metadata="metadata"
+    v-model="model"
     :label="label ?? key"
     v-bind="$attrs"
     @update:metadata="emit('update:metadata', $event)"
@@ -35,8 +35,10 @@ import MetadataList from "./MetadataList.vue";
 import MetadataTuple from "./MetadataTuple.vue";
 import MetadataPrimitive from "./MetadataPrimitive.vue";
 
-const props = defineProps<{
-  metadata: WithValue<Metadata<true>> | InnerMetadata<true, boolean>;
+const model = defineModel<
+  WithValue<Metadata<true>> | InnerMetadata<true, boolean>
+>({ required: true });
+defineProps<{
   label?: string;
   labels?: string[];
 }>();
@@ -47,5 +49,5 @@ const emit = defineEmits<{
   ): void;
 }>();
 
-const key = computed(() => (props.metadata as Metadata).key);
+const key = computed(() => (model.value as Metadata).key);
 </script>
