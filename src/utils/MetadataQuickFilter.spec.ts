@@ -10,10 +10,15 @@ import {
   type MetadataPrimitiveInfo,
   type WithValue,
 } from "./MetadataOperation";
-import { metadataQuickFilter } from "./MetadataQuickFilter";
+import {
+  metadataQuickFilter,
+  type QuickFilterMetadata,
+} from "./MetadataQuickFilter";
 import type { QFSuggestion, QuickFilterData } from "./QuickFilter";
 
-const metadata: Partial<PerDocument<Metadata[]>> = {
+const metadata: Partial<
+  PerDocument<Pick<Metadata, "key" | "supportsComparison" | "type">[]>
+> = {
   ORAL_EXAM: [
     {
       key: "assessor",
@@ -145,7 +150,9 @@ const metadata: Partial<PerDocument<Metadata[]>> = {
   ],
 };
 
-const world: QuickFilterData<{ metadata: Partial<PerDocument<Metadata[]>> }> = {
+const world: QuickFilterData<{
+  metadata: Partial<PerDocument<QuickFilterMetadata[]>>;
+}> = {
   prefix: ":",
   separator: ":",
   data: {
@@ -250,7 +257,9 @@ const MetadataMatchingNotSupportingComparison: QFSuggestion<
 
 const MatchesOperationNeedingData: (
   value: string,
-) => QFSuggestion<FilterValue<MetadataPrimitiveInfo>>[] = (value) => [
+) => QFSuggestion<FilterValue<Omit<MetadataPrimitiveInfo, "optional">>>[] = (
+  value,
+) => [
   {
     display: {
       desc: {

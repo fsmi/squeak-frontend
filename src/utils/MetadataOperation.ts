@@ -12,6 +12,7 @@ export interface BaseMetadata<T, S extends string> {
 export type MetadataInfo = {
   key: string;
   supportsComparison: boolean;
+  optional: boolean;
 };
 
 export type MetadataString = BaseMetadata<string, "String">;
@@ -75,7 +76,7 @@ export interface FilterOperation {
   display: FilterDisplay;
   needsData: boolean;
   toDocumentFilter: (
-    metadata: WithValue<Metadata>,
+    metadata: WithValue<Metadata<true>>,
   ) => Result<DocumentFilter, void>;
 }
 
@@ -103,8 +104,8 @@ export function removeValue(
 }
 
 export function withDefaultValue(
-  m: InnerMetadata<true, boolean>,
-): InnerMetadata<true, false> {
+  m: InnerMetadata<boolean, boolean>,
+): InnerMetadata<boolean, false> {
   if (m.type === "Boolean") {
     return {
       ...m,
@@ -171,7 +172,14 @@ export function withSuppliedValue(
   throw Error();
 }
 
-function metadataToInput(metadata: WithValue<Metadata>): MetadataInput {
+export function metadataToInput(
+  metadata: WithValue<Metadata<true>> | InnerMetadata<true, false>,
+): MetadataInput {
+  if (metadata.type === "Tuple" || metadata.type === "List") {
+    return {
+      list: metadata.value.map((data) => metadataToInput(data)),
+    };
+  }
   return {
     [metadata.type.toLowerCase()]: metadata.value,
   };

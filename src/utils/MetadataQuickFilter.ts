@@ -29,6 +29,10 @@ export type QuickFilterSuggestion = {
     };
   };
 };
+export type QuickFilterMetadata = Pick<
+  Metadata,
+  "key" | "supportsComparison" | "type"
+>;
 
 const DocumentQuickFilterMapping: PerDocument<string> = {
   [DocumentType.WrittenExam]: "w",
@@ -59,12 +63,12 @@ const documentQuickFilterStage: QuickFilterStage<object, void, DocumentType> = (
 };
 
 const metadataQuickFilterStage: QuickFilterStage<
-  { metadata: Partial<PerDocument<Metadata[]>> },
+  { metadata: Partial<PerDocument<QuickFilterMetadata[]>> },
   DocumentType,
   MetadataPrimitiveInfo
 > = (filter, world) => {
   return startStage<
-    { metadata: Partial<PerDocument<Metadata[]>> },
+    { metadata: Partial<PerDocument<QuickFilterMetadata[]>> },
     DocumentType,
     MetadataPrimitiveInfo
   >(filter, world).generate((filterValue) => {
@@ -118,13 +122,19 @@ const metadataOperationQuickFilterStage: QuickFilterStage<
 
 const supplyFilterValueQuickFilterStage: QuickFilterStage<
   object,
-  { metadata: MetadataPrimitiveInfo; operation: FilterOperation },
-  FilterValue<MetadataPrimitiveInfo>
+  {
+    metadata: Omit<MetadataPrimitiveInfo, "optional">;
+    operation: FilterOperation;
+  },
+  FilterValue<Omit<MetadataPrimitiveInfo, "optional">>
 > = (filter, world) => {
   return startStage<
     object,
-    { metadata: MetadataPrimitiveInfo; operation: FilterOperation },
-    FilterValue<MetadataPrimitiveInfo>
+    {
+      metadata: Omit<MetadataPrimitiveInfo, "optional">;
+      operation: FilterOperation;
+    },
+    FilterValue<Omit<MetadataPrimitiveInfo, "optional">>
   >(filter, world).generate((filterValue) => {
     return ({ metadata, operation }) => {
       return [
@@ -139,8 +149,10 @@ const supplyFilterValueQuickFilterStage: QuickFilterStage<
             return {
               operation,
               metadata: (operation.needsData
-                ? withSuppliedValue(metadata, filterValue)
-                : metadata) as WithValue<MetadataPrimitiveInfo>,
+                ? withSuppliedValue(metadata as MetadataPrimitive, filterValue)
+                : metadata) as WithValue<
+                Omit<MetadataPrimitiveInfo, "optional">
+              >,
             };
           },
         ),

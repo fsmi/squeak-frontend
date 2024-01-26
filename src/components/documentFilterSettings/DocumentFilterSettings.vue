@@ -268,7 +268,7 @@ const emitFilterValues = () => {
     .filter((tag): tag is TagSearchOption => !!tag);
   const metaQuickFilter = selectedTags.value
     .map((tag) => (tag.type === "metadata" ? tag.value : undefined))
-    .filter((tag): tag is FilterValue<Metadata> => !!tag)
+    .filter((tag): tag is FilterValue<Metadata<true>> => !!tag)
     .map((filter) => filter.operation.toDocumentFilter(filter.metadata))
     .filter((filter) => filter.state === "Success")
     .map((filter) => filter.result as DocumentFilter);
@@ -360,7 +360,7 @@ type MetadataTagSearchOption =
   | {
       type: "metadata";
       str: string;
-      value: FilterValue<Metadata>;
+      value: FilterValue<Omit<Metadata, "optional">>;
     };
 const selectedTags: Ref<MetadataTagSearchOption[]> = ref([]);
 
@@ -394,7 +394,7 @@ const metadataToDocumentFilter: (
 };
 
 const handleMetadataQuickFilter = (
-  value: QFSuggestion<FilterValue<Metadata>> | undefined,
+  value: QFSuggestion<FilterValue<Omit<Metadata, "optional">>> | undefined,
 ) => {
   if (value) {
     if (value.state === "fulfilled" && value.data) {
