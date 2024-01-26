@@ -49,6 +49,7 @@ declare module 'vue-router/auto/routes' {
     '/settings/exams': RouteRecordInfo<'/settings/exams', '/settings/exams', Record<never, never>, Record<never, never>>,
     '/settings/lectures': RouteRecordInfo<'/settings/lectures', '/settings/lectures', Record<never, never>, Record<never, never>>,
     '/settings/protocols': RouteRecordInfo<'/settings/protocols', '/settings/protocols', Record<never, never>, Record<never, never>>,
+    '/upload': RouteRecordInfo<'/upload', '/upload', Record<never, never>, Record<never, never>>,
   }
 }
 
