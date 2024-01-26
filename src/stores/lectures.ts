@@ -145,7 +145,7 @@ const aliasesMutation = useMutation(
   `),
 );
 
-type CreateLecture = {
+export type CreateLecture = {
   data: {
     comment: string;
     facultyId: string;

@@ -166,6 +166,17 @@
     "privacyLink": "Datenschutz"
   },
   "form": {
+    "createUnvalidatedExaminer": {
+      "create": "Erstellen",
+      "institute": "Institut",
+      "name": "Nachname",
+      "prename": "Vorname"
+    },
+    "createUnvalidatedLecture": {
+      "create": "Erstellen",
+      "faculty": "Fakultät",
+      "name": "Name"
+    },
     "documentType": "Prüfungsart",
     "examiners": "Prüfende",
     "lectures": "Vorlesungen",

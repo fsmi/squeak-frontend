@@ -166,6 +166,17 @@
     "privacyLink": "Privacy"
   },
   "form": {
+    "createUnvalidatedExaminer": {
+      "create": "Create",
+      "institute": "Institute",
+      "name": "Name",
+      "prename": "Prename"
+    },
+    "createUnvalidatedLecture": {
+      "create": "Create",
+      "faculty": "Faculty",
+      "name": "Name"
+    },
     "documentType": "Exam Type",
     "examiners": "Examiners",
     "lectures": "Lectures",

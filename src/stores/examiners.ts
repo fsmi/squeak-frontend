@@ -106,7 +106,7 @@ const deleteMutation = useMutation(
   `),
 );
 
-type CreateExaminer = {
+export type CreateExaminer = {
   data: {
     institute: string;
     name: string;
