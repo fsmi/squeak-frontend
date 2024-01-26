@@ -3,17 +3,24 @@ import type { PerDocument } from "@/utils/DocumentType";
 import { getDocumentMetadata } from "@/utils/Metadata";
 import type { Metadata } from "@/utils/MetadataOperation";
 import { defineStore } from "pinia";
+import type { Ref } from "vue";
 
 export const useMetadata = defineStore({
   id: "metadata",
   state: () => ({
-    metadatas: {} as Partial<PerDocument<Metadata[]>>,
+    metadatas: {
+      [DocumentType.OralExam]: getDocumentMetadata(DocumentType.OralExam)
+        .metadata,
+      [DocumentType.OralReexam]: getDocumentMetadata(DocumentType.OralReexam)
+        .metadata,
+      [DocumentType.WrittenExam]: getDocumentMetadata(DocumentType.WrittenExam)
+        .metadata,
+      [DocumentType.WrittenMock]: getDocumentMetadata(DocumentType.WrittenMock)
+        .metadata,
+    } as PerDocument<Ref<Metadata[]>>,
   }),
   actions: {
     metadata(document: DocumentType) {
-      if (this.metadatas[document] === undefined) {
-        this.metadatas[document] = getDocumentMetadata(document).metadata.value;
-      }
       return this.metadatas[document];
     },
   },
