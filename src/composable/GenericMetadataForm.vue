@@ -1,5 +1,7 @@
 <template>
-  <slot :update="update" />
+  <v-col v-bind="sizes">
+    <slot :update="update" />
+  </v-col>
 </template>
 <script setup lang="ts">
 import { useMetadata } from "@/stores/metadata";
@@ -13,6 +15,14 @@ import { DocumentType } from "@/model/generated/graphql";
 
 const props = defineProps<{
   metadata: WithValue<Metadata<true>>;
+  sizes?: {
+    xl?: number;
+    lg?: number;
+    md?: number;
+    sm?: number;
+    xs?: number;
+    cols?: number;
+  };
   filtering?: {
     filter: MetadataFilter;
     operation: FilterOperation;

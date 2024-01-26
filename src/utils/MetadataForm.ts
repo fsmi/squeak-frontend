@@ -3,7 +3,7 @@ export type CommonMetadataDiplay<T = unknown> = {
   labels?: string;
   tooltip?: "question" | "description";
   items?: T[];
-  rules?: ((data: T) => boolean)[];
+  rules?: ((data: T) => boolean | string)[];
   validateOn?:
     | "lazy"
     | "blur"
@@ -15,4 +15,11 @@ export type CommonMetadataDiplay<T = unknown> = {
     | "lazy blur"
     | "lazy input"
     | "lazy submit";
+  sizes?: {
+    xl?: number;
+    md?: number;
+    sm?: number;
+    xs?: number;
+    cols?: number;
+  };
 };
