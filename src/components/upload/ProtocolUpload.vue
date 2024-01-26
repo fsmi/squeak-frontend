@@ -16,16 +16,30 @@
           <DateForm :date="date" pickable @update="date = $event" />
         </v-col>
         <v-col>
-          <LectureSelection v-model="lectureIds" :lectures="lectures" />
+          <LectureSelection
+            v-model="lectureIds"
+            :lectures="lectures"
+            create-unvalidated
+            variant="outlined"
+          />
         </v-col>
         <v-col>
-          <ExaminerSelection v-model="examinerIds" :examiners="examiners" />
+          <ExaminerSelection
+            v-model="examinerIds"
+            :examiners="examiners"
+            create-unvalidated
+            variant="outlined"
+          />
         </v-col>
         <v-col>
           <FileUpload @upload="file = $event" />
         </v-col>
         <v-col>
-          <DocumentTypeSelect :type="type" @update="type = $event" />
+          <DocumentTypeSelect
+            v-model="type"
+            :items="[DocumentType.OralExam, DocumentType.OralReexam]"
+            @update="type = $event"
+          />
         </v-col>
       </v-row>
       <v-row>
