@@ -34,7 +34,7 @@
     <v-tooltip
       activator="parent"
       :text="tooltip === 'description' ? texts?.desc : texts?.question"
-      :tooltip="!!tooltip"
+      :disabled="!tooltip"
     />
   </div>
 </template>
