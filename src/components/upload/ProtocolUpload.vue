@@ -7,7 +7,11 @@
     <v-container>
       <v-row>
         <v-col>
-          <v-text-field v-model="tag" label="Tag" />
+          <v-text-field
+            v-model="tag"
+            label="Tag"
+            :rules="[(tag: string | undefined) => !!tag]"
+          />
         </v-col>
         <v-col>
           <SemesterForm v-model="semester" />
@@ -21,6 +25,7 @@
             :lectures="lectures"
             create-unvalidated
             variant="outlined"
+            :rules="[idsValid]"
           />
         </v-col>
         <v-col>
@@ -29,10 +34,14 @@
             :examiners="examiners"
             create-unvalidated
             variant="outlined"
+            :rules="[idsValid]"
           />
         </v-col>
         <v-col>
-          <FileUpload @upload="file = $event" />
+          <FileUpload
+            :rules="[(file: File | undefined) => !!file]"
+            @upload="file = $event"
+          />
         </v-col>
         <v-col>
           <DocumentTypeSelect
@@ -49,7 +58,9 @@
         />
       </v-row>
     </v-container>
-    <v-btn :disabled="!isValid" @click="submit()">Submit</v-btn>
+    <v-btn :disabled="!isValid" :loading="isUploading" @click="submit()">
+      Submit
+    </v-btn>
   </v-form>
 </template>
 <script setup lang="ts">
@@ -126,6 +137,7 @@ const uploadMutation = useMutation(
     }
   `),
 );
+const isUploading = uploadMutation.loading;
 
 const submit = async () => {
   const result = await uploadMutation.mutate({
@@ -151,5 +163,15 @@ const submit = async () => {
       useToasts().error(resultData.errorCode + " - " + resultData.msg);
     }
   });
+};
+
+const idsValid = (ids: string[] | string | undefined) => {
+  if (!ids) {
+    return false;
+  }
+  if (Array.isArray(ids)) {
+    return ids.length > 0;
+  }
+  return true;
 };
 </script>

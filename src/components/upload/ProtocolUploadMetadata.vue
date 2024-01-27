@@ -12,7 +12,14 @@
             tooltip="description"
             :sizes="{ sm: 3, cols: 12 }"
             :multiple="key === 'course_list' ? true : false"
-            :rules="[(data: unknown) => metadata[key].optional || !!data]"
+            :rules="[
+              (data: unknown) => {
+                if (typeof data !== 'boolean') {
+                  return metadata[key].optional || !!data;
+                }
+                return true;
+              },
+            ]"
             @update:input="
               inputs.set(key, $event);
               emit('update', inputs);
