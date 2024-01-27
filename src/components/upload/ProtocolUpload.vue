@@ -1,9 +1,5 @@
 <template>
-  <v-form
-    v-model="isValid"
-    @update:model-value="console.log('valid', $event)"
-    @submit.prevent
-  >
+  <v-form v-model="isValid" @submit.prevent>
     <v-container>
       <v-row>
         <v-col>
@@ -22,7 +18,6 @@
         <v-col>
           <LectureSelection
             v-model="lectureIds"
-            :lectures="lectures"
             create-unvalidated
             variant="outlined"
             :rules="[idsValid]"
@@ -31,7 +26,6 @@
         <v-col>
           <ExaminerSelection
             v-model="examinerIds"
-            :examiners="examiners"
             create-unvalidated
             variant="outlined"
             :rules="[idsValid]"
@@ -74,9 +68,6 @@ import SemesterForm from "@/components/form/SemesterForm.vue";
 import DateForm from "@/components/form/DateForm.vue";
 import LectureSelection from "@/components/form/LectureSelection.vue";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
-import { useExaminers } from "@/stores/examiners";
-import { useLectures } from "@/stores/lectures";
-import { storeToRefs } from "pinia";
 import FileUpload from "@/components/form/FileUpload.vue";
 import ProtocolUploadMetadata from "./ProtocolUploadMetadata.vue";
 import DocumentTypeSelect from "../form/DocumentTypeSelect.vue";
@@ -90,11 +81,6 @@ const lectureIds = ref([]);
 const semester = ref(currentSemester());
 const type = ref<DocumentType>(DocumentType.OralExam);
 const file = ref<File>();
-
-const $examiners = useExaminers();
-const examiners = storeToRefs($examiners).data;
-const $lectures = useLectures();
-const lectures = storeToRefs($lectures).data;
 
 const isValid = ref(false);
 const metadataInputs = ref<Map<string, MetadataInput>>();

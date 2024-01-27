@@ -1,5 +1,5 @@
 <template>
-  <template v-for="[group, items] in order[type]!!" :key="group">
+  <template v-for="[group, items] in order[type]" :key="group">
     <v-container v-if="items.length > 0">
       {{ group }}
       <hr />
@@ -63,13 +63,25 @@ import { computed } from "vue";
 import OtherMetadataForm from "../metadataForm/OtherMetadataForm.vue";
 import { ref } from "vue";
 
+// Load all MetadataForm* components into modules
 const modules: Record<string, () => Promise<Component>> =
   import.meta.glob<Component>("@/components/metadataForm/MetadataForm*.vue");
+
+/**
+ * Map modules to their corresponding key received by the server.
+ * Currently^(tm) the server defines the metadata using keys in lower_snake_case.
+ * This is a mapping to get the associated components by indexing with the server defined key.
+ * To achieve this, the key returned by import.meta.glob (the absolute path) has to be stripped to the key,
+ *   and then the key needs to be turned into lower_snake_case from PascalCase.
+ *
+ * @example '@/components/metadataForm/MetadataFormThisIsTheKeyInPascalCase.vue' is mapped to 'this-is-the-key-in-pascal-case'
+ */
 const components: Record<string, () => Promise<Component>> = Object.fromEntries(
   Object.entries(modules).map(([key, value]) => {
     const _key = (key.match(/.*\/MetadataForm(.*)\.vue/) ?? [])[1];
     if (_key) {
       return [
+        // Perform the casing translation
         _key
           .split(/(?=[A-Z])/)
           .join("_")
@@ -129,6 +141,7 @@ const implementedKeys: Partial<PerDocument<string[]>> = Object.fromEntries(
   ]),
 );
 
+// TODO: Convert this to an integration test or something similar.
 Object.values(DocumentType).forEach((type) => {
   implementedKeys[type]
     ?.filter((value) => !Object.hasOwn(components, value))
@@ -151,6 +164,8 @@ const missing = computed(() =>
     (key) => !implementedKeys[type.value]?.includes(key),
   ),
 );
+
+// TODO: Convert this to an integration test or something similar.
 missing.value.forEach((key) =>
   console.log(
     `backend has reported new metadata with key ${key} on type ${props.type}`,
