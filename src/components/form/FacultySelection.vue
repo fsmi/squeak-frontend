@@ -13,15 +13,11 @@
       item-title="displayName"
       item-value="id"
       :filter-keys="['raw.displayName', 'value.displayName']"
-      placeholder="displayName"
       closable-chips
       variant="plain"
       :prepend-inner-icon="model ? mdiPencil : mdiPlus"
       v-bind="$attrs"
-      @update:model-value="
-        emit('update', $event);
-        model = $event;
-      "
+      @update:model-value="emit('update', $event)"
     />
   </div>
 </template>
