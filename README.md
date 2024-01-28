@@ -1,84 +1,73 @@
-# Nuxt 3 Minimal Starter
+# Squeak Frontend
 
-Look at the [nuxt 3 documentation](https://v3.nuxtjs.org) to learn more.
+The squeak frontend is a [Vue3](https://vuejs.org)-based App (currently a Single Page Application) using [Vuetify](https://vuetifyjs.com) implementing the API defined by the [Squeak Backend](https://git.fsmi.org/squeak/squeak-api).
+Therefore the squeak frontend is using GraphQL to interact with the API.
 
-## Setup
+## Directory Structure
 
-Make sure to install the dependencies:
+The directory structure is somehow inspired by Nuxt (as previously used for squeak).
+
+- `src/pages` contains all pages visitable. The Vue-Router is auto-generated using [unplugin-vue-router](https://github.com/posva/unplugin-vue-router).
+- `src/components` contains all "normal" vue components used to display content and define functionaliy.
+- `src/stores` contains all files regarding App state used in multiple components. Squeak uses [pinia](https:/pina.vuejs.org).
+- `src/config` contains all variables which customize the intended behaviour, e.g. defines first semester.
+- `src/utils` currently contains many functions and types used across the whole app.
+- `src/model/generated` contains all generated graphql types.
+
+## Getting Started
+
+To test squeak yourself follow these steps:
+
+- Make sure to install the dependencies:
 
 ```bash
 yarn install
 ```
 
-## Graphql-Types
-
-Generate the Graphql-Types before building the server
+- Generate the necessary Graphql-Types to get TS working:
 
 ```bash
-npm run gql
+yarn gql
 ```
 
-## Development Server
-
-Start the development server on http://localhost:3000
+- Start the development server on http://localhost:5173
 
 ```bash
-npm run dev
+yarn dev
 ```
 
-Optionally start graphql type watching
-
-```bash
-npm run gql:watch
-```
-
-## Production
+## Building for Production
 
 Build the application for production
 (note that the web application needs to be deployed to its own domain at the
 root path!):
 
-```bash
-npm run build
-```
-
-Locally preview production build:
+- Build the frontend for deployment (Output directory is `dist`):
 
 ```bash
-npm run preview
+yarn build-only
 ```
 
-Auto-format the project using Prettier:
+- Locally preview production build:
 
 ```bash
-npm run format
+yarn preview
 ```
 
-Checkout the [deployment documentation](https://v3.nuxtjs.org/docs/deployment) for more information.
+## Testing
 
-# Integrations TODO
+Make sure to test the project before deploying:
 
-## Apollo
+```bash
+yarn test
+```
 
-[Official support](https://github.com/nuxt-community/apollo-module/issues/413) almost finished. (Open PR)
+## Contributing
 
-Replace [substitute](https://github.com/newbeea/nuxt3-apollo-module) soon
+Before committing to a branch, make sure to verify your code:
 
-## i18n
+```bash
+yarn verify
+```
 
-[Official package](https://github.com/nuxt-community/i18n-module/issues/1410) already in development.
-Wait with localization until official support is there.
-Possible [more official package](https://v3.nuxtjs.org/community/roadmap/#%EF%B8%8F-roadmap) coming. Check nuxt roadmap before implementaion.
-
-## Auth
-
-[Planned integration](https://v3.nuxtjs.org/community/roadmap/#%EF%B8%8F-roadmap) into nuxt, but no progress yet. Nuxt 2 module has also no support yet.
-Mock authentication and add backend connection later on.
-
-## SSG
-
-[Official package](https://github.com/nuxt/framework/discussions/560) will probaby finish development soon. Wait for official support.
-
-## Vuetify
-
-Almost stable [release](https://github.com/vuetifyjs/vuetify/issues/14984). Use already in beta phase.
+This will generate gql types, format your code, check all types, lint possible errors and run all tests.
