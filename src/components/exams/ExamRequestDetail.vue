@@ -30,7 +30,9 @@
         <ExaminerSelection
           v-model="examinerIds"
           variant="outlined"
-          @update:model-value="updateDocumentData({ examinerIds: $event })"
+          @update:model-value="
+            updateDocumentData({ examinerIds: $event as string[] | undefined })
+          "
         />
       </v-col>
       <v-col md="6" cols="12">
@@ -38,7 +40,9 @@
           v-model="lectureIds"
           variant="outlined"
           create-unvalidated
-          @update:model-value="updateDocumentData({ lectureIds: $event })"
+          @update:model-value="
+            updateDocumentData({ lectureIds: $event as string[] | undefined })
+          "
         />
       </v-col>
       <v-col cols="4">

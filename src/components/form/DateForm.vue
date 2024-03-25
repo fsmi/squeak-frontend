@@ -41,6 +41,7 @@ import { mdiCalendar } from "@mdi/js";
 import { DateTime } from "luxon";
 import { $locale } from "@/i18n";
 import { computed } from "vue";
+import { ref } from "vue";
 
 const props = withDefaults(
   defineProps<{
@@ -58,7 +59,7 @@ const props = withDefaults(
     tooltip: undefined,
   },
 );
-const model = defineModel<DateTime>();
+const model = ref(props.date);
 
 const emit = defineEmits<{
   (e: "update", v: DateTime): void;
