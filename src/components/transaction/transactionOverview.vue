@@ -10,7 +10,7 @@
       <v-expansion-panel-text>
         <v-list>
           <v-list-item
-            v-for="transaction in $transactions.transactions"
+            v-for="transaction in $transactions.data"
             :key="transaction.id"
             :prepend-icon="transactionToIcon[transaction.transactionType]"
             :disabled="transaction.undone"

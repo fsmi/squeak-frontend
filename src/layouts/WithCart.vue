@@ -11,7 +11,7 @@
               v-if="
                 mobile &&
                 $auth.hasPermission(Permission.PrintDocuments) &&
-                $transactions.transactions.length > 0
+                $transactions.data.length > 0
               "
               class="ma-0 pa-0"
             >
@@ -32,7 +32,7 @@
 
       <v-col class="d-none d-md-inline" sm="12" md="4">
         <v-container class="ma-0 pa-0" fluid>
-          <v-row v-if="$transactions.transactions.length > 0" class="ma-0 pa-0">
+          <v-row v-if="$transactions.data.length > 0" class="ma-0 pa-0">
             <v-col class="mb-4 pa-0">
               <TransactionOverview />
             </v-col>
