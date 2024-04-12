@@ -1,16 +1,16 @@
 <template>
-  <div v-if="useCart().isEmpty" class="mb-16">
-    <div class="d-flex justify-center text-h5 mt-12 ma-2">
-      <div><v-icon :icon="mdiBee"></v-icon></div>
+  <div>
+    <div v-if="useCart().isEmpty" class="mb-16">
+      <div class="d-flex justify-center text-h5 mt-12 ma-2">
+        <div><v-icon :icon="mdiBee"></v-icon></div>
+      </div>
+      <div class="d-flex justify-center text-h5 ma-2">
+        {{ $t("cart.empty") }}
+      </div>
     </div>
-    <div class="d-flex justify-center text-h5 ma-2">
-      {{ $t("cart.empty") }}
-    </div>
-  </div>
-
-  <div v-else>
     <v-card
       v-for="[documentType, groups] in Object.entries(groupedDocuments)"
+      v-else
       :key="documentType"
       class="ma-2 mr-0 rounded-lg"
       elevation="0"
@@ -151,12 +151,8 @@
         </v-expansion-panel>
       </v-expansion-panels>
     </v-card>
-
     <v-card
-      v-if="
-        $cart.groupedDocuments.length !== 0 &&
-        $hasPermission(Permission.PrintDocuments)
-      "
+      v-if="$hasPermission(Permission.PrintDocuments)"
       class="ma-2 rounded-lg"
       elevation="0"
     >
@@ -165,37 +161,17 @@
       >
         {{ $t("cart.addDepositLabel") }}
       </v-card-title>
-      <v-autocomplete
-        v-model="addDepositValue"
+      <LectureSelection
+        v-model="extraDeposits"
+        variant="filled"
         :label="$t('cart.depositCheckbox')"
-        :items="
-          uniq(
-            $cart.groupedDocuments
-              .flatMap((group) => group.documents)
-              .flatMap((doc) => doc.lectures)
-              .map((lec) => {
-                return { title: lec.displayName, value: lec.id };
-              }),
-          )
-        "
-        chips
-        closable-chips
-        multiple
+        :prepend-inner-icon="undefined"
         return-object
-        @update:focused="
-          (value) => {
-            if (value === false) {
-              $cart.addDeposit(
-                Object.assign(
-                  {},
-                  ...addDepositValue.map((entry) => ({
-                    [entry.value]: entry.title,
-                  })),
-                ),
-              );
-              addDepositValue = [];
-            }
-          }
+        @update="
+          $cart.replaceDeposit(
+            selectionToDeposits($event!),
+            selectionToDeposits(extraDeposits),
+          )
         "
       />
     </v-card>
@@ -282,7 +258,11 @@ import {
 } from "@mdi/js";
 import Accounting from "@/components/accounting/Accounting.vue";
 import { highDonationLimit } from "@/config/constants";
-import { DocumentType, Permission } from "@/model/generated/graphql";
+import {
+  DocumentType,
+  Permission,
+  type Lecture,
+} from "@/model/generated/graphql";
 import {
   useCart,
   type DocumentGroup,
@@ -301,10 +281,10 @@ import type { Ref } from "vue";
 import { ref } from "vue";
 import { computedAsync } from "@vueuse/core";
 import { useAuth } from "@/stores/auth";
+import LectureSelection from "../form/LectureSelection.vue";
 
 const $cart = useCart();
 const { hasPermission: $hasPermission } = useAuth();
-const addDepositValue = ref<DepositItemList>([]);
 
 const groupedDocuments = computed(() => $cart.groupedDocumentsByExamType);
 
@@ -332,4 +312,13 @@ const isWrittenExam = (group: DocumentGroup): boolean => {
 const sumPages = (docs: PartialDocument[]) => {
   return docs.map((d) => d.numPages ?? 0).reduce((acc, val) => acc + val, 0);
 };
+
+const extraDeposits = ref<Pick<Lecture, "id" | "displayName">[]>([]);
+
+const selectionToDeposits = (
+  selection: Pick<Lecture, "id" | "displayName">[],
+) =>
+  selection
+    .map(({ id, displayName }) => ({ [id]: displayName }))
+    .reduce((acc, item) => ({ ...item, ...acc }), {});
 </script>

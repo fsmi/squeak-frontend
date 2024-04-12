@@ -9,7 +9,7 @@
     <v-autocomplete
       v-model="model"
       :label="label ?? $t('form.lectures')"
-      :items="useLectures().data"
+      :items="lectures"
       item-title="displayName"
       item-value="id"
       :filter-keys="[
@@ -24,13 +24,10 @@
       variant="plain"
       :prepend-inner-icon="model ? mdiPencil : mdiPlus"
       v-bind="$attrs"
+      :return-object="returnObject"
       @update:model-value="
         {
-          if (Array.isArray($event)) {
-            emit('update:model-value', $event);
-          } else {
-            emit('update:single', $event);
-          }
+          emit('update', $event as unknown as T);
         }
       "
     >
@@ -82,7 +79,15 @@
     </v-autocomplete>
   </div>
 </template>
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+  generic="
+    T extends
+      | (LecturePart['id'] | { id: LecturePart['id'] })[]
+      | ({ id: LecturePart['id'] } | LecturePart['id'])
+  "
+>
 import {
   getColorForTag,
   getIconForTag,
@@ -97,22 +102,25 @@ import {
 import { ref } from "vue";
 import FacultySelection from "./FacultySelection.vue";
 import InlineEdit from "../core/inlineEdit.vue";
+import { storeToRefs } from "pinia";
 
-const model = defineModel<LecturePart["id"][] | LecturePart["id"] | undefined>({
+const model = defineModel<T | undefined>({
   required: true,
 });
 defineProps<{
   tooltip?: string;
   label?: string;
   single?: boolean;
+  returnObject?: boolean;
   chips?: boolean;
   createUnvalidated?: boolean;
 }>();
 const emit = defineEmits<{
-  (e: "update:model-value", ids: string[] | undefined): void;
-  (e: "update:single", id: string | undefined): void;
+  (e: "update", id: T | undefined): void;
 }>();
 
 const unvalidated = ref<Partial<CreateLecture["data"]>>({});
 const valid = ref(false);
+
+const lectures = storeToRefs(useLectures()).data;
 </script>
