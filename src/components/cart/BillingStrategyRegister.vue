@@ -28,26 +28,7 @@
               </v-btn-toggle>
             </v-col>
             <v-col class="pa-0 ma-0" cols="12" lg="4">
-              <v-text-field
-                v-model="givenText"
-                class="h-full"
-                type="number"
-                step="0.1"
-                hide-spin-buttons
-                density="comfortable"
-                suffix="€"
-                hide-details
-                @update:model-value="given = toMoneyValue(Number($event))[0]"
-                @update:focused="
-                  ($event) => {
-                    if (!$event) {
-                      givenText = moneyValueToHumanReadableString(
-                        given ?? total,
-                      );
-                    }
-                  }
-                "
-              />
+              <MoneyInput v-model="given" :minimum="total" />
             </v-col>
           </v-row>
         </v-container>
@@ -66,27 +47,15 @@
         {{ $t("cart.billingStrategies.register.changeGivenLabel") }}
       </v-col>
       <v-col class="px-0 mx-0" cols="8">
-        <v-text-field
-          v-model="returnedText"
+        <MoneyInput
+          v-model="returned"
           class="h-full w-50 float-right"
-          type="number"
-          step="0.1"
-          hide-spin-buttons
-          density="comfortable"
-          suffix="€"
-          hide-details
-          @update:model-value="
-            returned = toMoneyValue(Number($event))[0];
-            emit('update:donation', given - total - returned);
-          "
-          @update:focused="
-            ($event) => {
-              if (!$event) {
-                returnedText = moneyValueToHumanReadableString(
-                  returned ?? given!! - total,
-                );
-              }
-            }
+          :maximum="given - total"
+          @update="
+            emit(
+              'update:donation',
+              given - total - toMoneyValue(Number($event))[0],
+            )
           "
         />
       </v-col>
@@ -113,6 +82,7 @@ import {
 import type { Ref } from "vue";
 import { watch } from "vue";
 import { ref } from "vue";
+import MoneyInput from "../core/MoneyInput.vue";
 
 const props = defineProps({
   total: {
@@ -133,12 +103,9 @@ emit("update:donation", 0);
 const givenText: Ref<string | undefined> = ref(
   moneyValueToHumanReadableString(props.total),
 );
-const given: Ref<number | undefined> = ref(undefined);
-const returned: Ref<number | undefined> = ref(undefined);
-const returnedText: Ref<string | undefined> = ref(undefined);
-watch(given, (value) => {
-  if (value) {
-    returnedText.value = moneyValueToHumanReadableString(value - props.total);
-  }
+const given: Ref<number> = ref(props.total);
+const returned: Ref<number | undefined> = ref(0);
+watch(given, () => {
+  returned.value = given.value - props.total;
 });
 </script>

@@ -14,8 +14,7 @@
                 divided
                 variant="outlined"
                 @update:model-value="
-                  totalWithDonationText =
-                    moneyValueToHumanReadableString($event);
+                  totalWithDonation = $event;
                   emit('update:donation', $event - total);
                 "
               >
@@ -30,29 +29,12 @@
               </v-btn-toggle>
             </v-col>
             <v-col class="pa-0 ma-0" cols="12" lg="4">
-              <v-text-field
-                class="h-full"
-                :model-value="totalWithDonationText"
-                type="number"
-                step="0.1"
-                hide-spin-buttons
-                density="comfortable"
-                suffix="€"
-                hide-details
-                @update:model-value="
-                  totalWithDonation = toMoneyValue(Number($event))[0];
-                  emit(
-                    'update:donation',
-                    toMoneyValue(Number($event))[0] - total,
-                  );
-                "
-                @update:focused="
-                  ($event) => {
-                    if (!$event) {
-                      totalWithDonationText =
-                        moneyValueToHumanReadableString(totalWithDonation);
-                    }
-                  }
+              <MoneyInput
+                v-model="totalWithDonation"
+                :minimum="total"
+                @update="
+                  emit('update:donation', toMoneyValue($event)[0] - total);
+                  totalWithDonation = $event;
                 "
               />
             </v-col>
@@ -75,12 +57,12 @@
 import { useCart } from "@/stores/cart";
 import {
   moneyValueCeil,
-  moneyValueToHumanReadableString,
   moneyValueToString,
   toMoneyValue,
 } from "@/utils/DataParsingService";
 import type { Ref } from "vue";
 import { ref } from "vue";
+import MoneyInput from "@/components/core/MoneyInput.vue";
 
 const props = defineProps({
   total: {
@@ -98,8 +80,5 @@ const emit = defineEmits<{
 }>();
 emit("update:donation", 0);
 
-const totalWithDonation: Ref<number | undefined> = ref(undefined);
-const totalWithDonationText: Ref<string | undefined> = ref(
-  moneyValueToHumanReadableString(props.total),
-);
+const totalWithDonation: Ref<number> = ref(props.total);
 </script>

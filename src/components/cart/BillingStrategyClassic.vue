@@ -8,26 +8,10 @@
       <tr>
         <td>{{ $t("cart.billingStrategies.classic.donationLabel") }}</td>
         <td>
-          <v-text-field
+          <MoneyInput
+            v-model="_donation"
             class="h-full w-50 float-right"
-            :model-value="donationText"
-            type="number"
-            step="0.1"
-            hide-spin-buttons
-            density="comfortable"
-            suffix="€"
-            hide-details
-            @update:model-value="
-              donationValue = toMoneyValue(Number($event))[0];
-              emit('update:donation', toMoneyValue(Number($event))[0]);
-            "
-            @update:focused="
-              ($event) => {
-                if (!$event) {
-                  donationText = moneyValueToHumanReadableString(donationValue);
-                }
-              }
-            "
+            @update="emit('update:donation', toMoneyValue(Number($event))[0])"
           />
         </td>
       </tr>
@@ -37,12 +21,10 @@
 
 <script setup lang="ts">
 import { useCart } from "@/stores/cart";
-import {
-  moneyValueToHumanReadableString,
-  toMoneyValue,
-} from "@/utils/DataParsingService";
+import { toMoneyValue } from "@/utils/DataParsingService";
 import type { Ref } from "vue";
 import { ref } from "vue";
+import MoneyInput from "../core/MoneyInput.vue";
 
 defineProps({
   total: {
@@ -60,6 +42,5 @@ const emit = defineEmits<{
 }>();
 emit("update:donation", 0);
 
-const donationValue: Ref<number | undefined> = ref(undefined);
-const donationText: Ref<string | undefined> = ref("0.00");
+const _donation: Ref<number> = ref(0);
 </script>
