@@ -23,6 +23,7 @@ export type ExamRequestPart = DeepPick<
   | "created"
   | "state"
   | "id"
+  | "document.__typename"
   | "document.id"
   | "document.semester"
   | "document.downloadable"
@@ -39,6 +40,7 @@ export type ExamRequestPart = DeepPick<
   | "document.public"
   | "document.publicComment"
   | "document.internalComment"
+  | "document.solution"
 >;
 
 const queryRequests = graphql(`
@@ -77,6 +79,9 @@ const queryRequests = graphql(`
           public
           publicComment
           internalComment
+          ... on WrittenExam {
+            solution
+          }
         }
       }
     }

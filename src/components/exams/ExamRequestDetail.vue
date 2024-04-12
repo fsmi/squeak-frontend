@@ -31,7 +31,13 @@
           v-model="examinerIds"
           variant="outlined"
           @update:model-value="
-            updateDocumentData({ examinerIds: $event as string[] | undefined })
+            updateDocumentData({
+              examinerIds: Array.isArray($event)
+                ? $event
+                : $event
+                  ? [$event]
+                  : undefined,
+            })
           "
         />
       </v-col>
@@ -41,7 +47,13 @@
           variant="outlined"
           create-unvalidated
           @update:model-value="
-            updateDocumentData({ lectureIds: $event as string[] | undefined })
+            updateDocumentData({
+              lectureIds: Array.isArray($event)
+                ? $event
+                : $event
+                  ? [$event]
+                  : undefined,
+            })
           "
         />
       </v-col>
@@ -55,7 +67,8 @@
       </v-col>
       <v-col cols="8">
         <DocumentTypeSelect
-          v-model="DocumentType.WrittenExam"
+          v-model="docType"
+          :items="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
           @update="updateDocumentData({ type: $event })"
         />
       </v-col>
@@ -89,10 +102,18 @@
           @upload="$examRequests.uploadDocument(model, $event)"
         />
       </v-col>
-      <v-col cols="12">
+      <v-col cols="6">
         <DocumentRatingSelect
           :rating="Rating.Neutral"
           @update="updateDocumentData({ rating: $event })"
+        />
+      </v-col>
+      <v-col cols="6">
+        <SolutionTypeSelect
+          v-model="docSolution"
+          @update="
+            updateDocumentData({ writtenExamData: { solutionType: $event } })
+          "
         />
       </v-col>
       <v-col cols="12">
@@ -179,10 +200,13 @@ import {
   type DocumentUpdateInput,
   DocumentType,
   Rating,
+  SolutionType,
+  type WrittenExam,
 } from "@/model/generated/graphql";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
 import LectureSelection from "@/components/form/LectureSelection.vue";
 import DocumentTypeSelect from "@/components/form/DocumentTypeSelect.vue";
+import SolutionTypeSelect from "@/components/form/SolutionTypeSelect.vue";
 import DateForm from "@/components/form/DateForm.vue";
 import { DateTime } from "luxon";
 import SemesterForm from "@/components/form/SemesterForm.vue";
@@ -212,6 +236,10 @@ const docPublicDisabled = computed(
     !model.value.document.file ||
     !$examiners.allValidated(model.value.document.examiners) ||
     !$lectures.allValidated(model.value.document.lectures),
+);
+const docType = ref<DocumentType>(model.value.document.type);
+const docSolution = ref<SolutionType>(
+  (model.value.document as WrittenExam).solution ?? SolutionType.None,
 );
 
 const $examRequests = useExamRequests();

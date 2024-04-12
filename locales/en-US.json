@@ -181,7 +181,8 @@
     "documentType": "Exam Type",
     "examiners": "Examiners",
     "lectures": "Lectures",
-    "semester": "Semester"
+    "semester": "Semester",
+    "solution": "Solution Kind"
   },
   "login": {
     "loginPageHeading": "Please enter your FSMI credentials.",

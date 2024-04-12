@@ -1,0 +1,48 @@
+<template>
+  <div>
+    <v-tooltip
+      v-if="!!tooltip"
+      activator="parent"
+      :text="tooltip"
+      location="end"
+    />
+    <v-select
+      v-model="model"
+      :label="label ?? $t(`form.solution`)"
+      variant="outlined"
+      :density="undefined"
+      :items="items"
+      @update:model-value="
+        model = $event;
+        emit('update', $event);
+      "
+    >
+      <template #selection="{ item }">
+        {{ $t(item.title) }}
+      </template>
+      <template #item="{ props: _props, item }">
+        <v-list-item v-bind="_props" :title="$t(item.title)"> </v-list-item>
+      </template>
+    </v-select>
+  </div>
+</template>
+<script setup lang="ts">
+import { SolutionType } from "@/model/generated/graphql";
+import { SolutionTypeToLocalizationId } from "@/utils/SolutionType";
+
+const props = defineProps<{
+  tooltip?: string;
+  label?: string;
+  items?: SolutionType[];
+}>();
+const model = defineModel<SolutionType>({ required: true });
+
+const items = (props.items ?? Object.values(SolutionType)).map((d) => ({
+  title: SolutionTypeToLocalizationId[d],
+  value: d,
+}));
+
+const emit = defineEmits<{
+  (e: "update", v: SolutionType): void;
+}>();
+</script>

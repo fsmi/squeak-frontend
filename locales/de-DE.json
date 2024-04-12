@@ -181,7 +181,8 @@
     "documentType": "Prüfungsart",
     "examiners": "Prüfende",
     "lectures": "Vorlesungen",
-    "semester": "Semester"
+    "semester": "Semester",
+    "solution": "Lösungsart"
   },
   "login": {
     "loginPageHeading": "Bitte gib deine FSMI Anmeldedaten ein.",
