@@ -53,6 +53,7 @@
     v-if="useAuth().hasPermission(Permission.PrintDocuments)"
     :total="total"
     :donation="donation"
+    @update:donation="emit('update:donation', $event)"
   />
 </template>
 <script setup lang="ts">
@@ -79,5 +80,8 @@ defineProps<{
   exams: number;
   deposits: number;
   donation?: number;
+}>();
+const emit = defineEmits<{
+  (e: "update:donation", v: number): void;
 }>();
 </script>

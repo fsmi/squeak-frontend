@@ -32,10 +32,7 @@
               <MoneyInput
                 v-model="totalWithDonation"
                 :minimum="total"
-                @update="
-                  emit('update:donation', toMoneyValue($event)[0] - total);
-                  totalWithDonation = $event;
-                "
+                @update="emit('update:donation', $event - total)"
               />
             </v-col>
           </v-row>
@@ -55,11 +52,7 @@
 
 <script setup lang="ts">
 import { useCart } from "@/stores/cart";
-import {
-  moneyValueCeil,
-  moneyValueToString,
-  toMoneyValue,
-} from "@/utils/DataParsingService";
+import { moneyValueCeil, moneyValueToString } from "@/utils/DataParsingService";
 import type { Ref } from "vue";
 import { ref } from "vue";
 import MoneyInput from "@/components/core/MoneyInput.vue";

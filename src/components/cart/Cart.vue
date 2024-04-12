@@ -225,12 +225,6 @@
           })
         "
       />
-      <v-alert
-        v-else-if="donation && donation < 0"
-        variant="tonal"
-        type="warning"
-        :text="$t('cart.donationNegativeWarning')"
-      />
 
       <v-item-group class="mt-2">
         <v-container>
