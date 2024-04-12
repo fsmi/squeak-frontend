@@ -84,7 +84,8 @@
       "loadingLabel": "Loading... Please wait",
       "needsImprovement": "Needs improvement",
       "pageCountColumnLabel": "Pages",
-      "semesterColumnLabel": "Semester"
+      "semesterColumnLabel": "Semester",
+      "solutionTypeLabel": "Solution"
     }
   },
   "documents": {
@@ -474,6 +475,13 @@
         "stateColumnLabel": "State",
         "tagColumnLabel": "Tag"
       }
+    }
+  },
+  "solutions": {
+    "typeLabels": {
+      "none": "No solution",
+      "official": "Official solution",
+      "unofficial": "Unofficial solution"
     }
   },
   "state": {

@@ -84,7 +84,8 @@
       "loadingLabel": "Laden... Bitte warten",
       "needsImprovement": "Weniger gut",
       "pageCountColumnLabel": "Seiten",
-      "semesterColumnLabel": "Semester"
+      "semesterColumnLabel": "Semester",
+      "solutionTypeLabel": "Lösung"
     }
   },
   "documents": {
@@ -474,6 +475,13 @@
         "stateColumnLabel": "Status",
         "tagColumnLabel": "Bezeichner"
       }
+    }
+  },
+  "solutions": {
+    "typeLabels": {
+      "none": "Keine Lösung",
+      "official": "Offizielle Lösung",
+      "unofficial": "Inoffizielle Lösung"
     }
   },
   "state": {

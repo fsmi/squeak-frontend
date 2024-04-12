@@ -35,7 +35,11 @@
         title: '',
         key: 'icons',
         sortable: false,
-        value: (doc) => ({ rating: doc.rating, type: doc.type }),
+        value: (doc) => ({
+          rating: doc.rating,
+          type: doc.type,
+          solution: doc.solution,
+        }),
       },
       {
         title: $t('documentSelection.documentTable.lecturesColumnLabel'),
@@ -82,11 +86,16 @@
     </template>
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.icons="{ value }">
-      <DocumentTypeIcon :document-type="value.type" />
-      <RatingIcon
-        v-if="value.rating !== Rating.Neutral"
-        :rating="value.rating"
-      />
+      <v-row>
+        <DocumentTypeIcon :document-type="value.type" />
+        <RatingIcon
+          v-if="value.rating !== Rating.Neutral"
+          :rating="value.rating"
+        />
+      </v-row>
+      <v-row v-if="value.solution">
+        <SolutionTypeIcon :solution="value.solution" />
+      </v-row>
     </template>
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.cartButton="{ value }">
@@ -143,6 +152,7 @@ import { useQuery } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
 import LectureCommentBox from "@/components/documentTable/LectureCommentBox.vue";
 import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue";
+import SolutionTypeIcon from "@/components/iconsWithTooltip/SolutionTypeIcon.vue";
 import RatingIcon from "@/components/iconsWithTooltip/RatingIcon.vue";
 import { graphql } from "@/model/generated";
 import { Rating, type DocumentFilter } from "@/model/generated/graphql";
@@ -226,6 +236,9 @@ const { result, loading, refetch } = useQuery(
           downloadable
           file
           public
+          ... on WrittenExam {
+            solution
+          }
         }
       }
     }

@@ -172,6 +172,31 @@
                 @click.stop
               />
             </v-chip-group>
+            <v-chip-group
+              v-if="
+                selectedDocTypes.includes(DocumentType.WrittenExam) ||
+                selectedDocTypes.includes(DocumentType.WrittenMock)
+              "
+              v-model="selectedSolutionFilters"
+              multiple
+              filter
+              selected-class="text-primary"
+              class="d-inline"
+              @update:model-value="emitFilterValues()"
+            >
+              <v-chip
+                v-for="(solution, index) in [
+                  SolutionType.Unofficial,
+                  SolutionType.Official,
+                ]"
+                :key="index"
+                :value="solution"
+                hide-details
+                :prepend-icon="SolutionTypeToIcon[solution]"
+                :text="$t(SolutionTypeToLocalizationId[solution])"
+                @click.stop
+              />
+            </v-chip-group>
           </div>
         </v-expansion-panel-title>
         <v-expansion-panel-text v-if="selectedDocTypes.length > 0">
@@ -201,6 +226,7 @@ import {
   Permission,
   Rating,
   type DocumentFilter,
+  SolutionType,
 } from "@/model/generated/graphql";
 import {
   SearchOptionType,
@@ -229,6 +255,10 @@ import type { QFSuggestion } from "@/utils/QuickFilter";
 import FilterMetadata from "../metadataFilter/FilterMetadata.vue";
 import type { ComputedRef } from "vue";
 import { useAuth } from "@/stores/auth";
+import {
+  SolutionTypeToIcon,
+  SolutionTypeToLocalizationId,
+} from "@/utils/SolutionType";
 
 const $auth = useAuth();
 
@@ -301,6 +331,9 @@ const emitFilterValues = () => {
   if (selectedOtherFilters.value.includes(OtherFilters.OnlyExcellent)) {
     result.push({ rating: [Rating.Excellent] });
   }
+  if (selectedSolutionFilters.value.length !== 0) {
+    result.push({ writtenSolutionType: selectedSolutionFilters.value });
+  }
   if (!!selectedMetadataFilter.value) {
     const metadataFilter = metadataToDocumentFilter(
       selectedMetadataFilter.value,
@@ -353,6 +386,7 @@ const tags: ComputedRef<MetadataTagSearchOption[]> = computed(() =>
     : [],
 );
 const selectedDocTypes: Ref<DocumentType[]> = ref([]);
+const selectedSolutionFilters = ref<SolutionType[]>([]);
 
 type MetadataTagSearchOption =
   | {
