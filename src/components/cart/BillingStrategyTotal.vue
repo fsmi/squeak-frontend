@@ -56,7 +56,7 @@ import { useCart } from "@/stores/cart";
 import { moneyValueCeil, moneyValueToString } from "@/utils/DataParsingService";
 import type { Ref } from "vue";
 import { ref } from "vue";
-import MoneyInput from "@/components/core/MoneyInput.vue";
+import MoneyInput from "@/components/form/MoneyForm.vue";
 
 const props = defineProps({
   total: {

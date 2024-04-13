@@ -1,29 +1,37 @@
 <template>
-  <v-text-field
-    v-bind="$attrs"
-    :model-value="text"
-    class="h-full"
-    type="number"
-    step="0.1"
-    pattern="[0-9]+\.[0-9]{2}"
-    hide-spin-buttons
-    density="comfortable"
-    suffix="€"
-    hide-details="auto"
-    :rules="rules"
-    :min="min"
-    :max="max"
-    @update:model-value="
-      {
-        const value = Number($event);
-        if (value >= Number(min) && value <= Number(max)) {
-          // TODO: Currently those two lines need to be this way.. Otherwise the model is not updated as expected
-          model = toMoneyValue(value)[0];
-          emit('update:model-value', toMoneyValue(value)[0]);
+  <div>
+    <v-tooltip
+      v-if="!!tooltip"
+      activator="parent"
+      :text="tooltip"
+      location="end"
+    />
+    <v-text-field
+      v-bind="$attrs"
+      :model-value="text"
+      class="h-full"
+      type="number"
+      step="0.1"
+      pattern="[0-9]+\.[0-9]{2}"
+      hide-spin-buttons
+      density="comfortable"
+      suffix="€"
+      hide-details="auto"
+      :rules="rules"
+      :min="min"
+      :max="max"
+      @update:model-value="
+        {
+          const value = Number($event);
+          if (value >= Number(min) && value <= Number(max)) {
+            // TODO: Currently those two lines need to be this way.. Otherwise the model is not updated as expected
+            model = toMoneyValue(value)[0];
+            emit('update:model-value', toMoneyValue(value)[0]);
+          }
         }
-      }
-    "
-  />
+      "
+    />
+  </div>
 </template>
 <script setup lang="ts">
 import {
@@ -38,12 +46,16 @@ const props = withDefaults(
     rules?: ((value: string) => boolean | string)[];
     minimum?: number;
     maximum?: number;
+    label?: string;
+    tooltip?: string;
   }>(),
   {
     modelValue: 0,
     rules: () => [] as ((value: string) => boolean | string)[],
     minimum: Number.MIN_VALUE,
     maximum: Number.MAX_VALUE,
+    label: undefined,
+    tooltip: undefined,
   },
 );
 

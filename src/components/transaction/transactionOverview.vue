@@ -50,6 +50,7 @@
             </template>
           </v-list-item>
         </v-list>
+        <AccountingCorrection />
       </v-expansion-panel-text>
     </v-expansion-panel>
   </v-expansion-panels>
@@ -69,6 +70,7 @@ import { TransactionType } from "@/model/generated/graphql";
 import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { useTransactions } from "@/stores/transactions";
+import AccountingCorrection from "@/components/accounting/AccountingCorrection.vue";
 
 const $transactions = useTransactions();
 

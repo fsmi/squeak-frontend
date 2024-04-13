@@ -87,7 +87,7 @@ import {
 } from "@/utils/DataParsingService";
 import type { Ref } from "vue";
 import { ref } from "vue";
-import MoneyInput from "../core/MoneyInput.vue";
+import MoneyInput from "../form/MoneyForm.vue";
 
 const props = defineProps({
   total: {

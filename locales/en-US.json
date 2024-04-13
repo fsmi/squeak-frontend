@@ -1,5 +1,18 @@
 {
   "accounting": {
+    "correction": {
+      "amount": {
+        "label": "Correction Amount",
+        "tooltip": "A positive amount adds money to the selected accounting position, a negative subtracts from it."
+      },
+      "comment": {
+        "label": "Correction Comment",
+        "tooltip": "Describe with great accuracy why this correction takes place."
+      },
+      "submitLabel": "Submit Correction",
+      "titleLabel": "Accounting Correction",
+      "transactionAccountingCorrectionToast": "Successfully corrected accounting {accountingName} by {amount}€"
+    },
     "noAccountingPositionSelectedMessage": "No accounting position is selected.",
     "title": "Accounting position"
   },
@@ -500,7 +513,7 @@
       "undoButtonLabel": "Undo transaction",
       "valueLabel": "Amount"
     },
-    "label": "History",
+    "label": "Transactions & Accounting",
     "transactionUndoneToastMessage": "{transactionType} transaction undone",
     "typeLabels": {
       "AccountingCorrection": "Accounting correction",

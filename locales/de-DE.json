@@ -1,5 +1,18 @@
 {
   "accounting": {
+    "correction": {
+      "amount": {
+        "label": "Korrekturbetrag",
+        "tooltip": "Ein positiver Betrag bedeutet dass Geld der ausgewählten Kasse hinzugefügt wird, ein negativer dass Geld entnommen wird."
+      },
+      "comment": {
+        "label": "Korrekturkommentar",
+        "tooltip": "Beschreibe möglichst genau was passiert ist, um diese Korrektur vorzunehmen."
+      },
+      "submitLabel": "Korrektur vornehmen",
+      "titleLabel": "Abrechnungskorrektur",
+      "transactionAccountingCorrectionToast": "Kasse {accountingName} erfogreich um {amount}€ korrigiert."
+    },
     "noAccountingPositionSelectedMessage": "Es ist kein Abrechnungsposten ausgewählt.",
     "title": "Abrechnungsposten"
   },
@@ -500,7 +513,7 @@
       "undoButtonLabel": "Rückgängig machen",
       "valueLabel": "Betrag"
     },
-    "label": "Historie",
+    "label": "Transaktionen & Abrechnung",
     "transactionUndoneToastMessage": "{transactionType} Transaktion rückgängig gemacht",
     "typeLabels": {
       "AccountingCorrection": "Abrechnungskorrektur",

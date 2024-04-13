@@ -1,6 +1,7 @@
 <template>
   <v-combobox
     v-if="!loading"
+    v-bind="$attrs"
     :label="$t(`accounting.title`)"
     variant="outlined"
     :items="accountings"
