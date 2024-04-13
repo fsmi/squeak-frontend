@@ -17,7 +17,11 @@
             />
           </v-col>
           <v-col>
-            <Accounting hide-details variant="filled" />
+            <Accounting
+              hide-details
+              variant="filled"
+              @update="accounting = $event"
+            />
           </v-col>
         </v-row>
         <v-row>
@@ -37,12 +41,7 @@
         </v-row>
         <v-btn
           color="primary"
-          :disabled="
-            !(
-              $accounting.accountingPosition &&
-              (comment?.trim().length ?? 0 > 0)
-            )
-          "
+          :disabled="!accounting || (comment?.trim().length ?? 0) === 0"
           @click="submit"
           >{{ $t("accounting.correction.submitLabel") }}</v-btn
         >
@@ -57,7 +56,7 @@ import CommentForm from "../form/CommentForm.vue";
 import { ref } from "vue";
 import Accounting from "./Accounting.vue";
 import MoneyForm from "@/components/form/MoneyForm.vue";
-import { useAccounting } from "@/stores";
+import { type AccountingPrinterPosition } from "@/stores/accounting";
 import { useTransactions } from "@/stores/transactions";
 import { useCatchError } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
@@ -66,8 +65,8 @@ import { moneyValueToHumanReadableString } from "@/utils/DataParsingService";
 
 const comment = ref<string>();
 const value = ref<number>(0);
+const accounting = ref<AccountingPrinterPosition>();
 
-const $accounting = useAccounting();
 const $transactions = useTransactions();
 const $toast = useToasts();
 const { t: $t } = useI18n();
@@ -110,13 +109,12 @@ const mutation = useMutation(
 
 const submit = () => {
   const amount = value.value;
-  // TODO: Use accounting position name after refactor of accounting position
-  const accountingName = $accounting.accountingPosition!;
+  const accountingName = accounting.value!.accounting.name;
   mutation
     .mutate({
       amount: value.value,
       // submit is only callable if an accounting position is set
-      accountingPositionId: $accounting.accountingPosition!,
+      accountingPositionId: accounting.value!.accounting.id,
     })
     .then((result) =>
       useCatchError(result, (data) => {

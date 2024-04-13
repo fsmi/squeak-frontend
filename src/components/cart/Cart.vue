@@ -229,7 +229,7 @@
       <v-item-group class="mt-2">
         <v-container>
           <v-row v-if="$hasPermission(Permission.PrintDocuments)">
-            <accounting />
+            <accounting sync />
           </v-row>
           <v-row>
             <v-text-field

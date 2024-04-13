@@ -13,7 +13,6 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Therefore it is highly recommended to use the babel or swc plugin for production.
  */
 const documents = {
-    "\n  query printersAndAccoutingPositions {\n    config {\n      printers {\n        id\n        name\n        accountingPositions {\n          id\n          name\n          billingPoints {\n            id\n            timestamp\n          }\n        }\n      }\n    }\n  }\n": types.PrintersAndAccoutingPositionsDocument,
     "\n    mutation accountingCorrection(\n      $amount: Money!\n      $accountingPositionId: AccountingPositionId!\n    ) {\n      recordAccountingCorrection(\n        amount: $amount\n        accountingPositionId: $accountingPositionId\n      ) {\n        __typename\n        ... on Transaction {\n          id\n          serialId\n          value\n          netValue\n          taxes\n          associatedTag\n          transactionType\n          timestamp\n          username\n          accountingPosition {\n            id\n            name\n          }\n        }\n        ... on Error {\n          errorCode\n          msg\n        }\n      }\n    }\n  ": types.AccountingCorrectionDocument,
     "\n    query getDeposits($filters: [DepositFilter!]!) {\n      deposits(filters: $filters) {\n        results {\n          id\n          tag\n          created\n          value\n          lectures {\n            displayName\n          }\n        }\n      }\n    }\n  ": types.GetDepositsDocument,
     "\n  query tagData {\n    examiners {\n      id\n      displayName\n      validated\n    }\n    lectures {\n      id\n      displayName\n      aliases\n      validated\n    }\n    faculties {\n      id\n      displayName\n    }\n  }\n": types.TagDataDocument,
@@ -32,6 +31,8 @@ const documents = {
     "\n    query getProtocolsBaseData($filters: [UploadFilter!]!) {\n      uploads(filters: $filters) {\n        results {\n          id\n          created\n          state\n          tag\n          depositAvailable\n          document {\n            type\n            file\n            downloadable\n            lectures {\n              displayName\n              validated\n            }\n            examiners {\n              displayName\n              validated\n            }\n          }\n        }\n      }\n    }\n  ": types.GetProtocolsBaseDataDocument,
     "\n    mutation login($username: String!, $password: String!) {\n      login(username: $username, password: $password) {\n        __typename\n        ... on Credentials {\n          token\n          permissions\n          user {\n            displayName\n            username\n          }\n        }\n        ... on GeneralError {\n          errorCode\n          msg\n        }\n      }\n    }\n  ": types.LoginDocument,
     "\n  query getCurrentActor {\n    __typename\n    me {\n      user {\n        displayName\n        username\n      }\n      permissions\n    }\n  }\n": types.GetCurrentActorDocument,
+    "\n    query accountingPositions {\n      accountingPositions {\n        id\n        name\n      }\n    }\n  ": types.AccountingPositionsDocument,
+    "\n    query printersAndAccoutingPositions {\n      config {\n        printers {\n          id\n          name\n          accountingPositions {\n            id\n          }\n        }\n      }\n    }\n  ": types.PrintersAndAccoutingPositionsDocument,
     "\n      mutation createOrder($documentIds: [DocumentId!]!, $tag: String) {\n        __typename\n        createOrder(documentIds: $documentIds, tag: $tag) {\n          __typename\n          ... on Order {\n            tag\n            price {\n              total\n            }\n          }\n          ... on Error {\n            msg\n            errorCode\n          }\n        }\n      }\n    ": types.CreateOrderDocument,
     "\n    query getPrice(\n      $numDeposits: Int!\n      $documentIds: [DocumentId!]!\n      $donation: Money!\n    ) {\n      config {\n        price {\n          perOralExamDeposit\n        }\n      }\n      price(\n        numOralExamDeposits: $numDeposits\n        documentIds: $documentIds\n        donation: $donation\n      ) {\n        __typename\n        ... on Prices {\n          exams\n          deposits\n          donation\n          total\n        }\n        ... on Error {\n          msg\n          errorCode\n        }\n      }\n    }\n  ": types.GetPriceDocument,
     "\n      mutation printDocuments(\n        $accountingPositionId: AccountingPositionId!\n        $deposits: [[LectureId!]!]!\n        $documentIds: [DocumentId!]!\n        $printerId: PrinterId!\n        $tag: String!\n        $donation: Money!\n        $totalPrice: Money!\n      ) {\n        printDocuments(\n          accountingPositionId: $accountingPositionId\n          deposits: $deposits\n          donation: $donation\n          documentIds: $documentIds\n          printerId: $printerId\n          tag: $tag\n          totalPrice: $totalPrice\n        ) {\n          __typename\n          ... on Error {\n            msg\n            errorCode\n          }\n          ... on TransactionList {\n            transactions {\n              accountingPosition {\n                id\n                name\n                billingPoints {\n                  id\n                  timestamp\n                }\n              }\n              associatedTag\n              id\n              lectures {\n                displayName\n              }\n\n              netValue\n              serialId\n              username\n              taxes\n              timestamp\n              transactionType\n              value\n            }\n          }\n        }\n      }\n    ": types.PrintDocumentsDocument,
@@ -71,10 +72,6 @@ const documents = {
  */
 export function graphql(source: string): unknown;
 
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  query printersAndAccoutingPositions {\n    config {\n      printers {\n        id\n        name\n        accountingPositions {\n          id\n          name\n          billingPoints {\n            id\n            timestamp\n          }\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query printersAndAccoutingPositions {\n    config {\n      printers {\n        id\n        name\n        accountingPositions {\n          id\n          name\n          billingPoints {\n            id\n            timestamp\n          }\n        }\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -147,6 +144,14 @@ export function graphql(source: "\n    mutation login($username: String!, $passw
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query getCurrentActor {\n    __typename\n    me {\n      user {\n        displayName\n        username\n      }\n      permissions\n    }\n  }\n"): (typeof documents)["\n  query getCurrentActor {\n    __typename\n    me {\n      user {\n        displayName\n        username\n      }\n      permissions\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query accountingPositions {\n      accountingPositions {\n        id\n        name\n      }\n    }\n  "): (typeof documents)["\n    query accountingPositions {\n      accountingPositions {\n        id\n        name\n      }\n    }\n  "];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query printersAndAccoutingPositions {\n      config {\n        printers {\n          id\n          name\n          accountingPositions {\n            id\n          }\n        }\n      }\n    }\n  "): (typeof documents)["\n    query printersAndAccoutingPositions {\n      config {\n        printers {\n          id\n          name\n          accountingPositions {\n            id\n          }\n        }\n      }\n    }\n  "];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
