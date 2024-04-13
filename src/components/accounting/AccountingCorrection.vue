@@ -8,6 +8,9 @@
       </v-card-title>
       <v-container>
         <v-row>
+          <v-col>{{ $t("accounting.correction.describtion") }}</v-col>
+        </v-row>
+        <v-row>
           <v-col>
             <MoneyForm
               v-model="value"
@@ -39,9 +42,19 @@
             />
           </v-col>
         </v-row>
+        <v-row>
+          <v-col>
+            <v-checkbox
+              v-model="isNecessary"
+              :label="$t('accounting.correction.isNecessaryLabel')"
+            />
+          </v-col>
+        </v-row>
         <v-btn
           color="primary"
-          :disabled="!accounting || (comment?.trim().length ?? 0) === 0"
+          :disabled="
+            !accounting || (comment?.trim().length ?? 0) === 0 || !isNecessary
+          "
           @click="submit"
           >{{ $t("accounting.correction.submitLabel") }}</v-btn
         >
@@ -66,6 +79,7 @@ import { moneyValueToHumanReadableString } from "@/utils/DataParsingService";
 const comment = ref<string>();
 const value = ref<number>(0);
 const accounting = ref<AccountingPrinterPosition>();
+const isNecessary = ref(false);
 
 const $transactions = useTransactions();
 const $toast = useToasts();

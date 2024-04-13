@@ -9,9 +9,7 @@
           <v-container class="ma-0 pa-0" fluid>
             <v-row
               v-if="
-                mobile &&
-                $auth.hasPermission(Permission.PrintDocuments) &&
-                $transactions.data.length > 0
+                mobile && $auth.hasPermission(Permission.RecordTransactions)
               "
               class="ma-0 pa-0"
             >
@@ -32,8 +30,11 @@
 
       <v-col class="d-none d-md-inline" sm="12" md="4">
         <v-container class="ma-0 pa-0" fluid>
-          <v-row v-if="$transactions.data.length >= 0" class="ma-0 pa-0">
-            <v-col class="mb-4 pa-0">
+          <v-row class="ma-0 pa-0">
+            <v-col
+              v-if="$auth.hasPermission(Permission.RecordTransactions)"
+              class="mb-4 pa-0"
+            >
               <TransactionOverview />
             </v-col>
           </v-row>
@@ -56,6 +57,6 @@ import { Permission } from "@/model/generated/graphql";
 import TransactionOverview from "@/components/transaction/transactionOverview.vue";
 import { useStores } from "@/stores";
 
-const { $auth, $transactions } = useStores();
+const { $auth } = useStores();
 const { mobile } = useDisplay();
 </script>

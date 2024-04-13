@@ -9,6 +9,8 @@
         "label": "Korrekturkommentar",
         "tooltip": "Beschreibe möglichst genau was passiert ist, um diese Korrektur vorzunehmen."
       },
+      "describtion": "Bitte beachte: Eine Abrechnungskorrektur dient nur als letzter Ausweg um die Kasse nach einem Fehler zu korrigieren. Nutze bitte falls möglich andere, mehr automatisierte und aussagekräftigere Möglichkeiten um die Kasse richtigzustellen, wie z.B. eine Transaktion rückgängig machen oder Spenden über den Warenkorb einzupflegen, um Finanzen unnötige Arbeit zu sparen.",
+      "isNecessaryLabel": "Diese Abrechnungskorrektur ist notwendig. Es gibt keine andere Möglichkeit diese Korrektur durcnzuführen, wie z.B. das Rückgängigmachen einer anderen Transaktion.",
       "submitLabel": "Korrektur vornehmen",
       "titleLabel": "Abrechnungskorrektur",
       "transactionAccountingCorrectionToast": "Kasse {accountingName} erfogreich um {amount}€ korrigiert."

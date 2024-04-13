@@ -1,46 +1,58 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import type { AccountingPosition, Lecture, Maybe, Transaction, TransactionFilter } from "@/model/generated/graphql";
+import type {
+  AccountingPosition,
+  Lecture,
+  Maybe,
+  Transaction,
+  TransactionFilter,
+} from "@/model/generated/graphql";
 import { useMutation, useQueryV } from "@/utils/Apollo";
 import { useCatchError } from "@/utils/ResultWrapper";
 import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
 import { defineStore } from "pinia";
-import { useToasts } from "./toasts";
 import { ref } from "vue";
+import { useToasts } from "./toasts";
 
-export type StoredTransaction = Omit<Transaction, "lectures" | "accountingPosition"> & {
+export type StoredTransaction = Omit<
+  Transaction,
+  "lectures" | "accountingPosition"
+> & {
   undone: boolean;
   lectures?: Maybe<Pick<Lecture, "displayName">[]>;
   accountingPosition: Pick<AccountingPosition, "id" | "name">;
 };
 
-const queryTransactions =
-  graphql(`
-    query transactionsFiltered($filters:[TransactionFilter!]!, $cursor: Cursor, $count: Int!) {
-      transactions(filters: $filters, cursor:$cursor, count: $count) {
-        results {
-          id
-          serialId
-          value
-          netValue
-          taxes
-          associatedTag
-          transactionType
-          timestamp
-          username
-          lectures {
-            displayName
-          }
-          accountingPosition {
-            id
-            name
-          }
+const queryTransactions = graphql(`
+  query transactionsFiltered(
+    $filters: [TransactionFilter!]!
+    $cursor: Cursor
+    $count: Int!
+  ) {
+    transactions(filters: $filters, cursor: $cursor, count: $count) {
+      results {
+        id
+        serialId
+        value
+        netValue
+        taxes
+        associatedTag
+        transactionType
+        timestamp
+        username
+        lectures {
+          displayName
         }
-        cursor
-        totalAvailable
+        accountingPosition {
+          id
+          name
+        }
       }
+      cursor
+      totalAvailable
     }
-  `);
+  }
+`);
 
 const transactionMutation = useMutation(
   graphql(`
@@ -70,22 +82,22 @@ export const useTransactions = defineStore({
     const cursor = ref<unknown>(null);
     const query = useQueryV(queryTransactions, {
       filters: initialFilter.value,
-      count: initialAmount.value
+      count: initialAmount.value,
     });
     query.onResult((result) => {
       if (result.data && result.data.transactions.__typename) {
         data.value = [...result.data.transactions.results]
           // TODO: remove this if the API adds undone field.
-          .map((data) => ({ undone: false, ...data}));
-        cursor.value = result.data.transactions
+          .map((data) => ({ undone: false, ...data }));
+        cursor.value = result.data.transactions;
       }
-    })
+    });
     query.start();
     return {
       query,
       data,
-      cursor
-    }
+      cursor,
+    };
   },
   actions: {
     add(...transaction: Omit<StoredTransaction, "undone">[]) {

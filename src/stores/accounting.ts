@@ -2,10 +2,10 @@ import { graphql } from "@/model/generated";
 import type { AccountingPosition, Printer } from "@/model/generated/graphql";
 import { useQuery } from "@/utils/Apollo";
 import type { DeepPick } from "@/utils/DeepPick";
+import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useAuth } from "./auth";
-import { useLocalStorage } from "@vueuse/core";
 
 const accountingQuery = useQuery(
   graphql(`
@@ -15,7 +15,7 @@ const accountingQuery = useQuery(
         name
       }
     }
-  `)
+  `),
 );
 
 const printerQuery = useQuery(
@@ -31,7 +31,7 @@ const printerQuery = useQuery(
         }
       }
     }
-  `)
+  `),
 );
 
 export interface AccountingPrinterPosition {
@@ -42,11 +42,22 @@ export interface AccountingPrinterPosition {
 export const useAccounting = defineStore({
   id: "accounting",
   state: () => {
-    const accountingPositions = ref<Pick<AccountingPosition, 'id' | 'name'>[]>([]);
-    accountingQuery.onResult((result) => accountingPositions.value = [...result.data.accountingPositions ?? []]);
-    
-    const printers = ref<DeepPick<Printer, 'id' | 'name' | 'accountingPositions.id'>[]>([]);
-    printerQuery.onResult((result) => printers.value = [...result.data.config.printers ?? []]);
+    const accountingPositions = ref<Pick<AccountingPosition, "id" | "name">[]>(
+      [],
+    );
+    accountingQuery.onResult(
+      (result) =>
+        (accountingPositions.value = [
+          ...(result.data.accountingPositions ?? []),
+        ]),
+    );
+
+    const printers = ref<
+      DeepPick<Printer, "id" | "name" | "accountingPositions.id">[]
+    >([]);
+    printerQuery.onResult(
+      (result) => (printers.value = [...(result.data.config.printers ?? [])]),
+    );
 
     accountingQuery.start();
     printerQuery.start();
@@ -59,18 +70,24 @@ export const useAccounting = defineStore({
     return {
       accounting: accountingPositions,
       printers,
-      selected: useLocalStorage('accounting', undefined as AccountingPrinterPosition | undefined, {
-        // Not specyfing this default serializer will cause the object to be serealized to [object Object]
-        serializer: {
-          read: (v) => v ? JSON.parse(v) : null,
-          write: (v) => JSON.stringify(v),
-        }
-      })
-    }
+      selected: useLocalStorage(
+        "accounting",
+        undefined as AccountingPrinterPosition | undefined,
+        {
+          // Not specyfing this default serializer will cause the object to be serealized to [object Object]
+          serializer: {
+            read: (v) => (v ? JSON.parse(v) : null),
+            write: (v) => JSON.stringify(v),
+          },
+        },
+      ),
+    };
   },
   getters: {
-    accountingByID: ({ accounting }) => Object.fromEntries(accounting.map((pos) => [pos.id, pos])),
-    printerByID: ({ printers }) => Object.fromEntries(printers.map((printer) => [printer.id, printer])),
+    accountingByID: ({ accounting }) =>
+      Object.fromEntries(accounting.map((pos) => [pos.id, pos])),
+    printerByID: ({ printers }) =>
+      Object.fromEntries(printers.map((printer) => [printer.id, printer])),
     accountingPrinterMappings(): AccountingPrinterPosition[] {
       return this.printers.flatMap((printer) =>
         printer.accountingPositions.map(({ id }) => {
@@ -79,7 +96,7 @@ export const useAccounting = defineStore({
             accounting: this.accountingByID[id],
           };
         }),
-    )}
-  }
+      );
+    },
+  },
 });
-

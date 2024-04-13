@@ -218,7 +218,7 @@ const returnDeposit = async (
   uploadId: string | null,
   force = false,
 ) => {
-  const accountingPositionId = $accounting.accountingPosition;
+  const accountingPositionId = $accounting.selected;
   if (accountingPositionId === undefined) {
     $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
     return false;
@@ -290,7 +290,7 @@ const { mutate: mutatePayoutReward } = useMutation(
   `),
 );
 const payoutReward = async (uploadId: string) => {
-  const accountingPositionId = $accounting.accountingPosition;
+  const accountingPositionId = $accounting.selected;
   if (accountingPositionId === undefined) {
     $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
     return false;
