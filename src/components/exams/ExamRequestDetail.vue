@@ -69,7 +69,13 @@
         <DocumentTypeSelect
           v-model="docType"
           :items="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
-          @update="updateDocumentData({ type: $event })"
+          @update="
+            updateDocumentData({
+              type: $event,
+              // Adding the solutionType allows to correctly change the documentType and solutionType
+              writtenExamData: { solutionType: docSolution },
+            })
+          "
         />
       </v-col>
       <v-col cols="4">
@@ -112,7 +118,11 @@
         <SolutionTypeSelect
           v-model="docSolution"
           @update="
-            updateDocumentData({ writtenExamData: { solutionType: $event } })
+            updateDocumentData({
+              writtenExamData: { solutionType: $event },
+              // Adding the docType allows to correctly change the documentType and solutionType
+              type: docType,
+            })
           "
         />
       </v-col>
