@@ -313,6 +313,15 @@ const emitFilterValues = () => {
     result.push(...metaQuickFilter);
   }
   emit("filterOptions", result);
+  /* 
+    If the user did not specify any filter, wether it's via the combobox or a chip,
+    there is still a filter required to query some documents from the backend.
+    This filter filters for public document only, therefore the state if a user filtered manually is determined if either is true:
+      1. There are no (and this means literally zero) filters applied
+      2. There are is more than one filter applied
+      3. There is only one filter and this filter does not have the `public` attribute
+    If either of these is true, then manuelFiltered emits true, otherwise false.
+  */
   emit("manualFiltered", !(result.length == 1 && result[0].public));
 };
 
