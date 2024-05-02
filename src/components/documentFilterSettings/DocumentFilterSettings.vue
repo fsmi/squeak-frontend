@@ -241,6 +241,7 @@ const search = ref("");
 //TODO The typing should be derived from gql when the backend names are updated
 const emit = defineEmits<{
   (e: "filterOptions", filter: DocumentFilter[]): void;
+  (e: "manualFiltered", filtered: boolean): void;
 }>();
 const TagQuery = graphql(`
   query tagData {
@@ -312,6 +313,7 @@ const emitFilterValues = () => {
     result.push(...metaQuickFilter);
   }
   emit("filterOptions", result);
+  emit("manualFiltered", !(result.length == 1 && result[0].public));
 };
 
 const metadataQueries = Object.values(DocumentType).map((documentType) => {

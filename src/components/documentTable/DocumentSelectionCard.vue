@@ -1,7 +1,18 @@
 <template>
-  <DocumentFilterSettings @filter-options="filterData = $event" />
-  <DocumentListMobile v-if="mobile" :filter-data="filterData" />
-  <DocumentTable v-else :filter-data="filterData" />
+  <DocumentFilterSettings
+    @filter-options="filterData = $event"
+    @manual-filtered="manuallyFiltered = $event"
+  />
+  <DocumentListMobile
+    v-if="mobile"
+    :filter-data="filterData"
+    :show-lecture-notes="manuallyFiltered"
+  />
+  <DocumentTable
+    v-else
+    :filter-data="filterData"
+    :show-lecture-notes="manuallyFiltered"
+  />
 </template>
 
 <script lang="ts" setup>
@@ -15,4 +26,5 @@ import { ref } from "vue";
 const { mobile } = useDisplay();
 // default FilterOptions
 const filterData = ref<DocumentFilter[]>([{ public: true }]);
+const manuallyFiltered = ref(false);
 </script>

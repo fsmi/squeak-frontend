@@ -1,5 +1,5 @@
 <template>
-  <lecture-comment-box :documents="documents" />
+  <lecture-comment-box v-if="showLectureNotes" :documents="documents" />
   <v-data-table
     id="document-table"
     v-model="selectedDocumentsIds"
@@ -200,12 +200,10 @@ function removeFromCart(documentId: string): void {
   }
 }
 
-const props = defineProps({
-  filterData: {
-    type: Object as () => DocumentFilter[],
-    required: true,
-  },
-});
+const props = defineProps<{
+  filterData: DocumentFilter[];
+  showLectureNotes?: boolean;
+}>();
 
 const { result, loading, refetch } = useQuery(
   graphql(`

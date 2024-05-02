@@ -1,6 +1,6 @@
 <template>
   <v-list density="compact">
-    <v-list-item>
+    <v-list-item v-if="showLectureNotes">
       <lecture-comment-box :documents="documents" />
     </v-list-item>
     <v-list-item
@@ -119,12 +119,10 @@ import { computed } from "vue";
 import { useViewDocument } from "@/utils/ViewDocument";
 
 const $cart = useCart();
-const props = defineProps({
-  filterData: {
-    type: Object as () => DocumentFilter[],
-    required: true,
-  },
-});
+const props = defineProps<{
+  filterData: DocumentFilter[];
+  showLectureNotes?: boolean;
+}>();
 
 const { result, refetch } = useQuery(
   graphql(`
