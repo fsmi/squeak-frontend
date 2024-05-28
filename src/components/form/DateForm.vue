@@ -62,7 +62,7 @@ const props = withDefaults(
 const model = ref(props.date);
 
 const emit = defineEmits<{
-  (e: "update", v: DateTime): void;
+  (e: "update:model-value", v: DateTime): void;
   (e: "update:iso", v: string): void;
 }>();
 
@@ -84,7 +84,7 @@ const modelValue = computed(() => {
 
 const update = (date: string | DateTime) => {
   model.value = typeof date === "string" ? DateTime.fromISO(date) : date;
-  emit("update", model.value);
+  emit("update:model-value", model.value);
   emit("update:iso", model.value.toISODate()!);
 };
 </script>

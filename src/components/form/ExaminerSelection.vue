@@ -21,7 +21,7 @@
       v-bind="$attrs"
       @update:model-value="
         if (Array.isArray($event)) {
-          emit('update', $event);
+          emit('update:model-value', $event);
         } else {
           emit('update:single', $event);
         }
@@ -106,7 +106,7 @@ defineProps<{
   createUnvalidated?: boolean;
 }>();
 const emit = defineEmits<{
-  (e: "update", ids: string[] | undefined): void;
+  (e: "update:model-value", ids: string[] | undefined): void;
   (e: "update:single", id: string | undefined): void;
 }>();
 

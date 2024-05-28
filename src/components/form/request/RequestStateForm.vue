@@ -7,7 +7,7 @@
     :placeholder="$t('examAdministration._headings.state')"
     :clearable="multiple"
     :closable-chips="multiple"
-    @update:model-value="emit('update', $event)"
+    @update:model-value="emit('update:model-value', $event)"
   >
     <template #item="{ props: _props, item }">
       <v-list-item
@@ -29,6 +29,6 @@ import { RequestStateToLocalizationId } from "@/utils/RequestState";
 defineProps<{ multiple?: boolean }>();
 const model = defineModel<RequestState[] | RequestState>({ required: true });
 const emit = defineEmits<{
-  (e: "update", v: RequestState[] | RequestState): void;
+  (e: "update:model-value", v: RequestState[] | RequestState): void;
 }>();
 </script>

@@ -13,10 +13,7 @@
                 class="h-full w-full"
                 divided
                 variant="outlined"
-                @update:model-value="
-                  totalWithDonation = $event;
-                  emit('update:donation', $event - total);
-                "
+                @update:model-value="emit('update:donation', $event - total)"
               >
                 <v-btn
                   v-for="value in moneyValueCeil(total, [1, 2, 5])"
@@ -32,14 +29,18 @@
               <MoneyInput
                 v-model="totalWithDonation"
                 :minimum="total"
-                @update="emit('update:donation', $event - total)"
+                @update:model-value="emit('update:donation', $event - total)"
               />
             </v-col>
           </v-row>
         </v-container>
       </v-col>
     </v-row>
-    <v-row v-if="totalWithDonation" justify="space-around" class="ma-0 pa-0">
+    <v-row
+      v-if="totalWithDonation && totalWithDonation != total"
+      justify="space-around"
+      class="ma-0 pa-0"
+    >
       <v-col class="px-0 mx-0 align-self-center" cols="4">
         {{ $t("cart.donationLabel") }}
       </v-col>

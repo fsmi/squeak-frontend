@@ -14,7 +14,8 @@
                 variant="outlined"
                 class="h-full"
                 @update:model-value="
-                  givenText = moneyValueToHumanReadableString($event)
+                  givenText = moneyValueToHumanReadableString($event);
+                  returned = given - total;
                 "
               >
                 <v-btn
@@ -28,7 +29,11 @@
               </v-btn-toggle>
             </v-col>
             <v-col class="pa-0 ma-0" cols="12" lg="4">
-              <MoneyInput v-model="given" :minimum="total" />
+              <MoneyInput
+                v-model="given"
+                :minimum="total"
+                @update:model-value="returned = given - total"
+              />
             </v-col>
           </v-row>
         </v-container>
@@ -51,16 +56,18 @@
           v-model="returned"
           class="h-full w-50 float-right"
           :maximum="given - total"
-          @update="
-            emit(
-              'update:donation',
-              given - total - toMoneyValue(Number($event))[0],
-            )
+          :minimum="0"
+          @update:model-value="
+            emit('update:donation', given - total - returned)
           "
         />
       </v-col>
     </v-row>
-    <v-row v-if="given && returned" justify="space-around" class="ma-0 pa-0">
+    <v-row
+      v-if="returned !== undefined && returned != given - total"
+      justify="space-around"
+      class="ma-0 pa-0"
+    >
       <v-col class="px-0 mx-0 align-self-center" cols="4">
         {{ $t("cart.donationLabel") }}
       </v-col>
@@ -77,10 +84,8 @@ import {
   moneyValueCeil,
   moneyValueToHumanReadableString,
   moneyValueToString,
-  toMoneyValue,
 } from "@/utils/DataParsingService";
 import type { Ref } from "vue";
-import { watch } from "vue";
 import { ref } from "vue";
 import MoneyInput from "../core/MoneyInput.vue";
 
@@ -104,8 +109,5 @@ const givenText: Ref<string | undefined> = ref(
   moneyValueToHumanReadableString(props.total),
 );
 const given: Ref<number> = ref(props.total);
-const returned: Ref<number | undefined> = ref(0);
-watch(given, () => {
-  returned.value = given.value - props.total;
-});
+const returned: Ref<number> = ref(0);
 </script>

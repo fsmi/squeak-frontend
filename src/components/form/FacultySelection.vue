@@ -17,7 +17,7 @@
       variant="plain"
       :prepend-inner-icon="model ? mdiPencil : mdiPlus"
       v-bind="$attrs"
-      @update:model-value="emit('update', $event)"
+      @update:model-value="emit('update:model-value', $event)"
     />
   </div>
 </template>
@@ -34,6 +34,6 @@ defineProps<{
   chips?: boolean;
 }>();
 const emit = defineEmits<{
-  (e: "update", ids: string | undefined): void;
+  (e: "update:model-value", ids: string | undefined): void;
 }>();
 </script>

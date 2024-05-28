@@ -14,7 +14,7 @@
       :items="items"
       @update:model-value="
         model = $event;
-        emit('update', $event);
+        emit('update:model-value', $event);
       "
     >
       <template #selection="{ item }">
@@ -43,6 +43,6 @@ const items = (props.items ?? Object.values(DocumentType)).map((d) => ({
 }));
 
 const emit = defineEmits<{
-  (e: "update", v: DocumentType): void;
+  (e: "update:model-value", v: DocumentType): void;
 }>();
 </script>

@@ -13,7 +13,7 @@
       :model-value="model"
       :items="items"
       @update:model-value="
-        emit('update', $event);
+        emit('update:model-value', $event);
         model = $event;
       "
     >
@@ -44,6 +44,6 @@ const items = (props.items ?? Object.values(Rating)).map((d) => ({
 const model = ref(props.rating);
 
 const emit = defineEmits<{
-  (e: "update", v: Rating): void;
+  (e: "update:model-value", v: Rating): void;
 }>();
 </script>

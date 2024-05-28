@@ -22,7 +22,7 @@
             ]"
             @update:input="
               inputs.set(key, $event);
-              emit('update', inputs);
+              emit('update:model-value', inputs);
             "
           >
             <template #title="{ question }">
@@ -149,7 +149,7 @@ Object.values(DocumentType).forEach((type) => {
 });
 const props = defineProps<{ type: DocumentType }>();
 const emit = defineEmits<{
-  (e: "update", v: Map<string, MetadataInput>): void;
+  (e: "update:model-value", v: Map<string, MetadataInput>): void;
 }>();
 const type = computed(() => props.type);
 

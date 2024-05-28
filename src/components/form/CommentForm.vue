@@ -34,11 +34,11 @@ const model = ref(props.comment);
 const isEditing = ref<boolean>(false);
 
 const emit = defineEmits<{
-  (e: "update", v: string): void;
+  (e: "update:model-value", v: string): void;
 }>();
 const save = () => {
   if (!isEditing.value) return;
   isEditing.value = false;
-  emit("update", model.value ?? "");
+  emit("update:model-value", model.value ?? "");
 };
 </script>

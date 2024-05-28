@@ -11,7 +11,8 @@
           <MoneyInput
             v-model="_donation"
             class="h-full w-50 float-right"
-            @update="emit('update:donation', toMoneyValue(Number($event))[0])"
+            :minimum="toMoneyValue(0)[0]"
+            @update:model-value="emit('update:donation', _donation)"
           />
         </td>
       </tr>

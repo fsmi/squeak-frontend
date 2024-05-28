@@ -14,7 +14,7 @@
       :items="validSemesters(from, to)"
       v-bind="$attrs"
       @update:model-value="
-        emit('update', $event);
+        emit('update:model-value', $event);
         model = $event;
       "
     >
@@ -40,6 +40,6 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: "update", v: Semester): void;
+  (e: "update:model-value", v: Semester): void;
 }>();
 </script>

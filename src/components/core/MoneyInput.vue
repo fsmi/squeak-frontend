@@ -11,11 +11,17 @@
     suffix="€"
     hide-details="auto"
     :rules="rules"
-    :min="min()"
-    :max="max()"
+    :min="min"
+    :max="max"
     @update:model-value="
-      emit('update', toMoneyValue(Number($event))[0]);
-      model = toMoneyValue(Number($event))[0];
+      {
+        const value = Number($event);
+        if (value >= Number(min) && value <= Number(max)) {
+          // TODO: Currently those two lines need to be this way.. Otherwise the model is not updated as expected
+          model = toMoneyValue(value)[0];
+          emit('update:model-value', toMoneyValue(value)[0]);
+        }
+      }
     "
   />
 </template>
@@ -28,39 +34,29 @@ import { computed } from "vue";
 
 const props = withDefaults(
   defineProps<{
+    modelValue?: number;
     rules?: ((value: string) => boolean | string)[];
-    negative?: boolean;
     minimum?: number;
     maximum?: number;
   }>(),
   {
+    modelValue: 0,
     rules: () => [] as ((value: string) => boolean | string)[],
-    negative: false,
-    minimum: undefined,
-    maximum: undefined,
+    minimum: Number.MIN_VALUE,
+    maximum: Number.MAX_VALUE,
   },
 );
 
 const emit = defineEmits<{
-  (e: "update", d: number): void;
+  (e: "update:model-value", d: number): void;
 }>();
 
 const model = defineModel<number>({ default: 0 });
+if (props.modelValue && model.value == 0) {
+  model.value = props.modelValue;
+}
 const text = computed(() => moneyValueToHumanReadableString(model.value));
 
-const min = () => {
-  if (props.minimum) {
-    return moneyValueToHumanReadableString(props.minimum);
-  }
-  if (!props.negative) {
-    return "0.00";
-  }
-  return undefined;
-};
-const max = () => {
-  if (props.maximum) {
-    return moneyValueToHumanReadableString(props.maximum);
-  }
-  return undefined;
-};
+const min = computed(() => moneyValueToHumanReadableString(props.minimum));
+const max = computed(() => moneyValueToHumanReadableString(props.maximum));
 </script>

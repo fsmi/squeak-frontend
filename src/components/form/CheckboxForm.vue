@@ -10,7 +10,7 @@
       v-model="model"
       :label="label"
       v-bind="$attrs"
-      @update:model-value="emit('update', $event ?? false)"
+      @update:model-value="emit('update:model-value', $event ?? false)"
     />
   </div>
 </template>
@@ -25,6 +25,6 @@ const props = defineProps<{
 const model = ref(props.checked);
 
 const emit = defineEmits<{
-  (e: "update", v: boolean): void;
+  (e: "update:model-value", v: boolean): void;
 }>();
 </script>
