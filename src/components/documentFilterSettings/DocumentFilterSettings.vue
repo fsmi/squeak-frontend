@@ -185,11 +185,11 @@
               @update:model-value="emitFilterValues()"
             >
               <v-chip
-                v-for="(solution, index) in [
+                v-for="solution in [
                   SolutionType.Unofficial,
                   SolutionType.Official,
                 ]"
-                :key="index"
+                :key="solution"
                 :value="solution"
                 hide-details
                 :prepend-icon="SolutionTypeToIcon[solution]"
