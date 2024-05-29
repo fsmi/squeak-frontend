@@ -52,7 +52,7 @@ const props = withDefaults(
   {
     modelValue: 0,
     rules: () => [] as ((value: string) => boolean | string)[],
-    minimum: Number.MIN_VALUE,
+    minimum: -Number.MAX_VALUE,
     maximum: Number.MAX_VALUE,
     label: undefined,
     tooltip: undefined,
