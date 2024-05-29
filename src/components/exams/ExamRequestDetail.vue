@@ -30,13 +30,9 @@
         <ExaminerSelection
           v-model="examinerIds"
           variant="outlined"
-          @update:model-value="
+          @update:examiners="
             updateDocumentData({
-              examinerIds: Array.isArray($event)
-                ? $event
-                : $event
-                  ? [$event]
-                  : undefined,
+              examinerIds: ($event ?? []).map(({ id }) => id),
             })
           "
         />
@@ -46,13 +42,9 @@
           v-model="lectureIds"
           variant="outlined"
           create-unvalidated
-          @update:model-value="
+          @update:lectures="
             updateDocumentData({
-              lectureIds: Array.isArray($event)
-                ? $event
-                : $event
-                  ? [$event]
-                  : undefined,
+              lectureIds: ($event ?? []).map(({ id }) => id),
             })
           "
         />

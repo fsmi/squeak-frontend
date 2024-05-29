@@ -9,23 +9,21 @@ import { ref } from "vue";
 import { useAuth } from "./auth";
 import { useToasts } from "./toasts";
 
-const query = useQuery(
-  graphql(`
-    query lectures {
-      lectures(validated: null) {
+const gqlQuery = graphql(`
+  query lectures {
+    lectures(validated: null) {
+      displayName
+      id
+      aliases
+      comment
+      faculty {
         displayName
         id
-        aliases
-        comment
-        faculty {
-          displayName
-          id
-        }
-        validated
       }
+      validated
     }
-  `),
-);
+  }
+`);
 
 const createMutation = useMutation(
   graphql(`
@@ -159,18 +157,22 @@ export const useLectures = defineStore({
   id: "lectures",
   state: () => {
     const data = ref<LecturePart[]>([]);
+    const query = useQuery(gqlQuery);
     query.onResult((result) => {
-      data.value = [...result.data.lectures];
+      if (result.data) {
+        data.value = [...result.data.lectures];
+      }
     });
     query.start();
     useAuth().$subscribe(() => query.refetch());
     return {
       data,
+      query,
     };
   },
   actions: {
     refetch() {
-      query.refetch();
+      this.query.refetch();
     },
     async update(lectureId: string, lectureData: LectureUpdateInput) {
       const result = await updateMutation.mutate({ lectureId, lectureData });
@@ -292,6 +294,9 @@ export const useLectures = defineStore({
     },
     validated: ({ data }) => {
       return data.filter((lec) => lec.validated);
+    },
+    byId: ({ data }) => {
+      return Object.fromEntries(data.map((value) => [value.id, value]));
     },
     isAdding: () => createMutation.loading,
     isUpdating: () => updateMutation.loading,

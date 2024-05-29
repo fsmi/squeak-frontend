@@ -9,7 +9,7 @@
     <v-autocomplete
       v-model="model"
       :label="label ?? $t('form.examiners')"
-      :items="useExaminers().data"
+      :items="examiners"
       item-title="name"
       item-value="id"
       :filter-keys="['raw.name', 'raw.aliases', 'value.name', 'value.aliases']"
@@ -21,9 +21,17 @@
       v-bind="$attrs"
       @update:model-value="
         if (Array.isArray($event)) {
-          emit('update:model-value', $event);
+          emit(
+            'update:examiners',
+            $event.map<Examiner>(
+              (id) => examinerById[id],
+            ) as ExaminerSelectionEvent,
+          );
         } else {
-          emit('update:single', $event);
+          emit(
+            'update:examiners',
+            examinerById[$event] as ExaminerSelectionEvent,
+          );
         }
       "
     >
@@ -85,7 +93,15 @@
     </v-autocomplete>
   </div>
 </template>
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+  generic="
+    T extends
+      | ({ id: Examiner['id'] } | Examiner['id'])[]
+      | ({ id: Examiner['id'] } | Examiner['id'])
+  "
+>
 import {
   getColorForTag,
   getIconForTag,
@@ -96,19 +112,37 @@ import type { Examiner } from "@/model/generated/graphql";
 import { useExaminers, type CreateExaminer } from "@/stores/examiners";
 import { ref } from "vue";
 import inlineEdit from "@/components/core/inlineEdit.vue";
-const model = defineModel<Examiner["id"][] | Examiner["id"] | undefined>({
-  required: true,
-});
-defineProps<{
+import { computed } from "vue";
+import { storeToRefs } from "pinia";
+
+type ExaminerSelectionEvent = T extends Array<unknown> ? Examiner[] : Examiner;
+
+const model = defineModel<Examiner["id"][] | Examiner["id"] | undefined>();
+const props = defineProps<{
+  modelValue?: T;
   tooltip?: string;
   label?: string;
-  single?: boolean;
   createUnvalidated?: boolean;
 }>();
 const emit = defineEmits<{
-  (e: "update:model-value", ids: string[] | undefined): void;
-  (e: "update:single", id: string | undefined): void;
+  (e: "update:examiners", selection: ExaminerSelectionEvent | undefined): void;
 }>();
+
+if (props.modelValue && model.value !== undefined) {
+  if (Array.isArray(props.modelValue)) {
+    model.value = props.modelValue.map((id) =>
+      typeof id === "object" ? id.id : id,
+    );
+  } else if (typeof props.modelValue === "object") {
+    model.value = props.modelValue.id;
+  } else {
+    model.value = props.modelValue;
+  }
+}
+
+const { data: examiners, byId: examinerById } = storeToRefs(useExaminers());
+
+const single = computed(() => !Array.isArray(model.value));
 
 const unvalidated = ref<Partial<CreateExaminer["data"]>>({});
 const valid = ref(false);

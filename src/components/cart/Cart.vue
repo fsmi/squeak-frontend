@@ -166,12 +166,9 @@
         variant="filled"
         :label="$t('cart.depositCheckbox')"
         :prepend-inner-icon="undefined"
-        return-object
-        @update="
-          $cart.replaceDeposit(
-            selectionToDeposits($event!),
-            selectionToDeposits(extraDeposits),
-          )
+        @update:lectures="
+          $cart.replaceDeposit(selectionToDeposits($event!), oldExtraDeposits);
+          oldExtraDeposits = extraDeposits;
         "
       />
     </v-card>
@@ -313,7 +310,8 @@ const sumPages = (docs: PartialDocument[]) => {
   return docs.map((d) => d.numPages ?? 0).reduce((acc, val) => acc + val, 0);
 };
 
-const extraDeposits = ref<Pick<Lecture, "id" | "displayName">[]>([]);
+const extraDeposits = ref<Lecture["id"][]>([]);
+const oldExtraDeposits = ref<Lecture["id"][]>([]);
 
 const selectionToDeposits = (
   selection: Pick<Lecture, "id" | "displayName">[],

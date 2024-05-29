@@ -90,14 +90,14 @@
                       <LectureSelection
                         v-model="lectureIds"
                         :lectures="$lectures.data"
-                        @update="refetch"
+                        @update:lectures="refetch"
                       />
                     </v-list-item>
                     <v-list-item>
                       <ExaminerSelection
                         v-model="examinerIds"
                         :examiners="$examiners.data"
-                        @update="refetch"
+                        @update:examiners="refetch"
                       />
                     </v-list-item>
                   </v-list>

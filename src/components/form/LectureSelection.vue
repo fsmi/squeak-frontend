@@ -24,10 +24,21 @@
       variant="plain"
       :prepend-inner-icon="model ? mdiPencil : mdiPlus"
       v-bind="$attrs"
-      :return-object="returnObject"
       @update:model-value="
         {
-          emit('update', $event as T);
+          if (Array.isArray($event)) {
+            emit(
+              'update:lectures',
+              $event.map<LecturePart>(
+                (id) => lectureById[id],
+              ) as LectureSelectionEvent,
+            );
+          } else {
+            emit(
+              'update:lectures',
+              lectureById[$event] as LectureSelectionEvent,
+            );
+          }
         }
       "
     >
@@ -103,24 +114,43 @@ import { ref } from "vue";
 import FacultySelection from "./FacultySelection.vue";
 import InlineEdit from "../core/inlineEdit.vue";
 import { storeToRefs } from "pinia";
+import { computed } from "vue";
 
-const model = defineModel<T | undefined>({
-  required: true,
-});
-defineProps<{
+type LectureSelectionEvent = T extends Array<unknown>
+  ? LecturePart[]
+  : LecturePart;
+
+const model = defineModel<
+  LecturePart["id"][] | LecturePart["id"] | undefined
+>();
+const props = defineProps<{
+  modelValue?: T;
   tooltip?: string;
   label?: string;
-  single?: boolean;
   returnObject?: boolean;
   chips?: boolean;
   createUnvalidated?: boolean;
 }>();
 const emit = defineEmits<{
-  (e: "update", id: T | undefined): void;
+  (e: "update:lectures", selection: LectureSelectionEvent | undefined): void;
 }>();
+
+if (props.modelValue) {
+  if (Array.isArray(props.modelValue)) {
+    model.value = props.modelValue.map((id) =>
+      typeof id === "object" ? id.id : id,
+    );
+  } else if (typeof props.modelValue === "object") {
+    model.value = props.modelValue.id;
+  } else {
+    model.value = props.modelValue;
+  }
+}
+
+const single = computed(() => !Array.isArray(model.value));
 
 const unvalidated = ref<Partial<CreateLecture["data"]>>({});
 const valid = ref(false);
 
-const lectures = storeToRefs(useLectures()).data;
+const { data: lectures, byId: lectureById } = storeToRefs(useLectures());
 </script>

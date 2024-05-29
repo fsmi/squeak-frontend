@@ -135,16 +135,15 @@ export const useCart = defineStore({
      * Removes a deposit from the cart
      * @param deposit the deposit or its lectureIds to be removed
      */
-    removeDeposit(deposit: Scalars["LectureId"][] | Deposit) {
+    removeDeposit(deposit: Lecture["id"][] | Deposit) {
       const lectureIds = Array.isArray(deposit)
         ? deposit
         : Object.keys(deposit);
-      const toRemove = this.cart.deposits.find(
-        (ids) =>
-          JSON.stringify(Object.keys(ids)) === JSON.stringify(lectureIds),
+      const toRemove = this.cart.deposits.findIndex(
+        (ids) => Object.keys(ids).sort() == Object.keys(lectureIds).sort(),
       );
       if (toRemove) {
-        this.cart.deposits.splice(this.cart.deposits.indexOf(toRemove), 1);
+        this.cart.deposits.splice(toRemove, 1);
         // this.#refetchPrices();
       }
     },
@@ -156,7 +155,7 @@ export const useCart = defineStore({
      */
     replaceDeposit(
       newDeposit: Deposit,
-      oldDeposit?: Scalars["LectureId"][] | Deposit,
+      oldDeposit?: Lecture["id"][] | Deposit,
     ) {
       if (oldDeposit) {
         this.removeDeposit(oldDeposit);

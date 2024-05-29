@@ -9,20 +9,18 @@ import { ref } from "vue";
 import { useAuth } from "./auth";
 import { useToasts } from "./toasts";
 
-const query = useQuery(
-  graphql(`
-    query examiners {
-      examiners(validated: null) {
-        displayName
-        id
-        institute
-        name
-        prename
-        validated
-      }
+const gqlQuery = graphql(`
+  query examiners {
+    examiners(validated: null) {
+      displayName
+      id
+      institute
+      name
+      prename
+      validated
     }
-  `),
-);
+  }
+`);
 
 const createMutation = useMutation(
   graphql(`
@@ -119,18 +117,22 @@ export const useExaminers = defineStore({
   id: "examiners",
   state: () => {
     const data = ref<Examiner[]>([]);
+    const query = useQuery(gqlQuery);
     query.onResult((result) => {
-      data.value = [...result.data.examiners];
+      if (result.data) {
+        data.value = [...result.data.examiners];
+      }
     });
     query.start();
     useAuth().$subscribe(() => query.refetch());
     return {
-      data: data,
+      data,
+      query,
     };
   },
   actions: {
     refetch() {
-      query.refetch();
+      this.query.refetch();
     },
     async delete(examinerId: string) {
       const result = await deleteMutation.mutate({ examinerId });
@@ -227,6 +229,9 @@ export const useExaminers = defineStore({
   getters: {
     tags: ({ data: state }) => {
       return getTagsFromData({ examiners: state, faculties: [], lectures: [] });
+    },
+    byId: ({ data }) => {
+      return Object.fromEntries(data.map((value) => [value.id, value]));
     },
     isAdding: () => createMutation.loading,
     validated: ({ data }) => {
