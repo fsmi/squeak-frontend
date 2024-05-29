@@ -14,13 +14,6 @@
         }
         emit('update', $event);
         model = $event;
-        console.log(
-          'acc',
-          $event,
-          model,
-          $accounting.selected,
-          JSON.stringify($accounting.selected),
-        );
       }
     "
   />
