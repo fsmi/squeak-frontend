@@ -27,7 +27,7 @@
       :return-object="returnObject"
       @update:model-value="
         {
-          emit('update', $event as unknown as T);
+          emit('update', $event as T);
         }
       "
     >
@@ -84,7 +84,7 @@
   lang="ts"
   generic="
     T extends
-      | (LecturePart['id'] | { id: LecturePart['id'] })[]
+      | ({ id: LecturePart['id'] } | LecturePart['id'])[]
       | ({ id: LecturePart['id'] } | LecturePart['id'])
   "
 >
