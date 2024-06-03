@@ -87,7 +87,7 @@
 import { mdiChevronDown, mdiDelete, mdiPlus } from "@mdi/js";
 import { DocumentType } from "@/model/generated/graphql";
 import FilterMetadataEntry from "./FilterMetadataEntry.vue";
-import type { FilterValue, Metadata } from "@/utils/MetadataOperation";
+import { type FilterValue, type Metadata } from "@/utils/MetadataOperation";
 import {
   DocumentTypeToLocalizationId,
   type PerDocument,
@@ -99,10 +99,10 @@ import type {
 
 const props = defineProps<{
   filters: MetadataFilter;
-  metadata: { [key in DocumentType]?: Metadata<true>[] };
+  metadata: { [key in DocumentType]?: Metadata[] };
 }>();
 
-const newFilter: Partial<PerDocument<FilterValue<Metadata<true>, true>>> = {};
+const newFilter: Partial<PerDocument<FilterValue<Metadata>>> = {};
 let currentFilters: DocumentMetadataFilter = props.filters.get();
 props.filters.attach((filters) => (currentFilters = filters));
 </script>

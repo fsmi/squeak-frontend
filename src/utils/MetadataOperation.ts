@@ -35,24 +35,29 @@ export type MetadataTuple = BaseMetadata<InnerMetadata[], "Tuple"> & {
 export type InnerMetadata = MetadataPrimitive | MetadataList | MetadataTuple;
 export type Metadata = InnerMetadata & MetadataInfo;
 
+type ValueType<M> = M extends Array<infer T>
+  ? ValueType<T>[]
+  : M extends BaseMetadata<infer T, string>
+    // M is a metadata, but is it a composite (e.g. MetadataList)
+    ? M extends { value: InnerMetadata[] }
+      ? WithValue<InnerMetadata>[]
+      // M is not a composite, but has it info attached?
+      // As intersection limits the usage of infer on BaseMetadata, we have to infer the intersected Metadata first
+      : M extends infer U & MetadataInfo
+        // If U is a metadata, infer the underlying type as usual
+        // But reusing ValueType is even simpler
+        ? U extends BaseMetadata<unknown, string>
+          ? ValueType<U>
+          : U
+        : T
+    : M;
 export type WithValue<
   M extends
     | BaseMetadata<unknown, string>
     | Array<BaseMetadata<unknown, string>>,
 > = M extends Array<infer B extends BaseMetadata<unknown, string>>
   ? WithValue<B>[]
-  : M extends BaseMetadata<infer T, string>
-    ? Omit<M, "value"> & {
-        value: T extends
-          | BaseMetadata<unknown, string>
-          | Array<BaseMetadata<unknown, string>>
-          ? WithValue<T>
-          // This is currently a workaround as inference of type T on the intersection type MetadaList/MetadataTuple does not work, T is unknown in this case. 
-          : unknown extends T
-            ? WithValue<InnerMetadata>[]
-            : T;
-      }
-    : never;
+  : Omit<M, "value"> & { value: ValueType<M> };
 
 export type FilterValue<
   M extends BaseMetadata<unknown, string>,
@@ -81,10 +86,7 @@ export function isValidMetadata(
 ): m is WithValue<Metadata | InnerMetadata> {
   if (m.type === "Tuple" || m.type === "List") {
     return (
-      !!m.value &&
-      m.value.every((v) =>
-        !!v ? isValidMetadata(v) : false,
-      )
+      !!m.value && m.value.every((v) => (!!v ? isValidMetadata(v) : false))
     );
   }
   return !!m.value;
@@ -97,9 +99,7 @@ export function removeValue(m: WithValue<InnerMetadata>): InnerMetadata {
   return m;
 }
 
-export function withDefaultValue(
-  m: InnerMetadata,
-): WithValue<InnerMetadata> {
+export function withDefaultValue(m: InnerMetadata): WithValue<InnerMetadata> {
   if (m.type === "Boolean") {
     return {
       ...m,
@@ -133,7 +133,7 @@ export function withDefaultValue(
 
 export function withSuppliedValue(
   m: InnerMetadata,
-  value: (WithValue<typeof m>)["value"],
+  value: WithValue<typeof m>["value"],
 ): WithValue<InnerMetadata> {
   if (m.type === "Boolean") {
     return {

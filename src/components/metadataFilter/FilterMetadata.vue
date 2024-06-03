@@ -37,7 +37,7 @@ import { examFilters } from "@/utils/MetadataExplicit";
 import type { Ref } from "vue";
 
 const props = defineProps<{
-  metadata: { [key in DocumentType]?: Metadata<true>[] };
+  metadata: { [key in DocumentType]?: Metadata[] };
   filter: MetadataFilter;
 }>();
 
@@ -50,9 +50,9 @@ props.filter.attach((filters) => emit("update:metadata", filters));
 
 <script lang="ts">
 export type DocumentMetadataFilterOperation = {
-  common: FilterValue<Metadata<true>, true>[];
+  common: FilterValue<Metadata>[];
   documents: {
-    [key in DocumentType]: FilterValue<Metadata<true>, true>[];
+    [key in DocumentType]: FilterValue<Metadata>[];
   };
 };
 export type DocumentTypeMetadata = {

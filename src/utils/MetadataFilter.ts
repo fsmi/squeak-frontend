@@ -10,7 +10,7 @@ export const EmptyDocumentMetadataFilter = Object.values(DocumentType).reduce(
 ) as DocumentMetadataFilter;
 
 export type DocumentMetadataFilter = {
-  [key in DocumentType]: { [key: string]: FilterValue<Metadata<true>, true> };
+  [key in DocumentType]: { [key: string]: FilterValue<Metadata> };
 };
 export class MetadataFilter extends Observable<DocumentMetadataFilter> {
   constructor() {
@@ -20,7 +20,7 @@ export class MetadataFilter extends Observable<DocumentMetadataFilter> {
   public setFilter(
     document: DocumentType,
     key: string,
-    filter: FilterValue<Metadata<true>, true>,
+    filter: FilterValue<Metadata>,
   ) {
     this.update((documents) => {
       documents[document][key] = filter;
@@ -30,7 +30,7 @@ export class MetadataFilter extends Observable<DocumentMetadataFilter> {
 
   public addFilter(
     document: DocumentType,
-    filters: { [key: string]: FilterValue<Metadata<true>, true> },
+    filters: { [key: string]: FilterValue<Metadata> },
   ) {
     this.update((documents) => {
       Object.assign(documents[document], filters);

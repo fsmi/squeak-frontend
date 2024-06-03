@@ -12,7 +12,7 @@
           :item="item"
           :emit="
             ($event: typeof item) => {
-              model.value[index] = $event as InnerMetadata<true>;
+              model.value[index] = $event;
               emitUpdate();
             }
           "
@@ -25,7 +25,7 @@
             v-bind="$attrs"
             @update:metadata="
               {
-                model.value[index] = $event as InnerMetadata<true>;
+                model.value[index] = $event as WithValue<InnerMetadata>;
                 emitUpdate();
               }
             "
@@ -52,7 +52,9 @@
           () => {
             let cloned = clone(model.value[0]);
             if (cloned.type === 'List' || cloned.type === 'Tuple') {
-              cloned.value = cloned.value.map(removeValue);
+              cloned.value = cloned.value
+                .map(removeValue)
+                .map(withDefaultValue);
             }
             model.value.push(cloned);
             emitUpdate();
@@ -70,12 +72,14 @@ import { mdiDelete, mdiPlus } from "@mdi/js";
 import clone from "nanoclone";
 import {
   removeValue,
+  withDefaultValue,
   type InnerMetadata,
   type MetadataList,
+  type WithValue,
 } from "@/utils/MetadataOperation";
 import MetadataAny from "./MetadataAny.vue";
 
-const model = defineModel<MetadataList<true, true>>({ required: true });
+const model = defineModel<WithValue<MetadataList>>({ required: true });
 const props = defineProps<{
   label?: string;
   labels?: string[];
@@ -88,6 +92,6 @@ const emitUpdate = () => {
 };
 
 const emit = defineEmits<{
-  (event: "update:metadata", data: MetadataList<true, true>): void;
+  (event: "update:metadata", data: WithValue<MetadataList>): void;
 }>();
 </script>

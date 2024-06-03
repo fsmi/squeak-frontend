@@ -49,7 +49,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 const $i18n = useI18n();
-const model = defineModel<WithValue<MetadataNumber, true>>({ required: true });
+const model = defineModel<WithValue<MetadataNumber>>({ required: true });
 const props = defineProps<Omit<CommonMetadataDiplay<number>, "labels">>();
 
 const texts = computed(() => {

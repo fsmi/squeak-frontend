@@ -124,8 +124,8 @@ import { useExaminers } from "@/stores/examiners";
 
 const props = defineProps<
   {
-    metadata?: WithValue<MList<true, false>> & MetadataInfo;
-    value?: WithValue<InnerMetadata<true, false>>[];
+    metadata?: WithValue<MList> & MetadataInfo;
+    value?: WithValue<InnerMetadata>[];
     filtering?: {
       filter: MetadataFilter;
       operation: FilterOperation;
@@ -139,7 +139,7 @@ const emit = defineEmits<{
 }>();
 
 const labels = ["courses", "instructors", "year", "attendance"];
-const def: WithValue<MetadataTuple<true>, true> = {
+const def: WithValue<MetadataTuple> = {
   type: "Tuple",
   value: [
     {
@@ -161,7 +161,7 @@ const def: WithValue<MetadataTuple<true>, true> = {
   ],
 };
 
-const metadata = ref<WithValue<MList<true, false>> & MetadataInfo>(
+const metadata = ref<WithValue<MList> & MetadataInfo>(
   props.metadata ?? {
     type: "List",
     key: "course_list",

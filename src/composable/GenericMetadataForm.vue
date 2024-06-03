@@ -14,7 +14,7 @@ import type {
 import { DocumentType } from "@/model/generated/graphql";
 
 const props = defineProps<{
-  metadata: WithValue<Metadata<true>>;
+  metadata: WithValue<Metadata>;
   sizes?: {
     xl?: number;
     lg?: number;
@@ -39,7 +39,7 @@ function update() {
   ) {
     props.filtering.filter.setFilter(props.filtering.type, props.metadata.key, {
       operation: props.filtering.operation,
-      metadata: props.metadata,
+      metadata: props.metadata as WithValue<Metadata>,
     });
   }
 }

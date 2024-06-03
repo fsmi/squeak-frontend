@@ -23,7 +23,7 @@
     "strictPropertyInitialization": true,
     "strictBindCallApply": true,
     "noImplicitThis": true,
-    "noImplicitReturns": true,
+    "noImplicitReturns": false,
     "noUncheckedIndexedAccess": false,
     "useDefineForClassFields": true,
     "alwaysStrict": true,

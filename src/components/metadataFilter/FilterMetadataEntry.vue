@@ -78,16 +78,16 @@ const props = defineProps({
     required: true,
   },
   filter: {
-    type: Object as () => FilterValue<Metadata<true>, true>,
+    type: Object as () => FilterValue<Metadata, true>,
     default: undefined,
     required: false,
   },
 });
 
 const emit = defineEmits<{
-  (event: "update:filter", data: FilterValue<Metadata<true>>): void;
+  (event: "update:filter", data: FilterValue<Metadata>): void;
 }>();
-const filterOperation: Ref<FilterValue<Metadata<true>, true>> = ref(
+const filterOperation: Ref<FilterValue<Metadata, true>> = ref(
   props.filter ?? { operation: NoFilterOperation },
 );
 const updateEvent = () => {

@@ -29,6 +29,7 @@ import {
   type FilterOperation,
   type Metadata,
   metadataToInput,
+  type WithValue,
 } from "@/utils/MetadataOperation";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 import MetadataAny from "../metadata/MetadataAny.vue";
@@ -49,5 +50,5 @@ const emit = defineEmits<{
   (e: "update:input", v: MetadataInput): void;
 }>();
 
-const model = ref(withDefaultValue(props.metadata) as Metadata<true>);
+const model = ref(withDefaultValue(props.metadata) as WithValue<Metadata>);
 </script>

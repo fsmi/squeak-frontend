@@ -32,7 +32,7 @@ import MetadataString from "./MetadataString.vue";
 import MetadataNumber from "./MetadataNumber.vue";
 import MetadataBoolean from "./MetadataBoolean.vue";
 
-const model = defineModel<WithValue<MetadataPrimitive, true>>({
+const model = defineModel<WithValue<MetadataPrimitive>>({
   required: true,
 });
 defineProps({
@@ -43,7 +43,7 @@ defineProps({
   },
 });
 
-const emitUpdate = (data: WithValue<MetadataPrimitive, true>) => {
+const emitUpdate = (data: WithValue<MetadataPrimitive>) => {
   if (isValidMetadata(data)) {
     emit("update:metadata", data);
   }

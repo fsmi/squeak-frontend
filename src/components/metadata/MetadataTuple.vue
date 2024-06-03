@@ -6,7 +6,7 @@
         :item="item"
         :emit="
           ($event: typeof item) => {
-            model.value[index] = $event as InnerMetadata<true>;
+            model.value[index] = $event;
             emit('update:metadata', model);
           }
         "
@@ -19,7 +19,7 @@
           v-bind="$attrs"
           @update:metadata="
             {
-              model.value[index] = $event as InnerMetadata<true>;
+              model.value[index] = $event as WithValue<InnerMetadata>;
               emit('update:metadata', model);
             }
           "
@@ -30,10 +30,14 @@
 </template>
 
 <script setup lang="ts">
-import type { InnerMetadata, MetadataTuple } from "@/utils/MetadataOperation";
+import type {
+  InnerMetadata,
+  MetadataTuple,
+  WithValue,
+} from "@/utils/MetadataOperation";
 import MetadataAny from "./MetadataAny.vue";
 
-const model = defineModel<MetadataTuple<true>>({ required: true });
+const model = defineModel<WithValue<MetadataTuple>>({ required: true });
 const props = defineProps<{
   label?: string;
   labels?: string[];

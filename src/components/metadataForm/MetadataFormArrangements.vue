@@ -41,7 +41,7 @@ import { ref } from "vue";
 
 const props = defineProps<
   {
-    metadata?: WithValue<MetadataString> & MetadataInfo;
+    metadata?: WithValue<MetadataString & MetadataInfo>;
     value?: string;
     filtering?: {
       filter: MetadataFilter;
@@ -54,7 +54,7 @@ const emit = defineEmits<{
   (e: "update:input", v: MetadataInput): void;
 }>();
 
-const metadata = ref<WithValue<MetadataString> & MetadataInfo>(
+const metadata = ref<WithValue<MetadataString & MetadataInfo>>(
   props.metadata ?? {
     type: "String",
     key: "arrangements",

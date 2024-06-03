@@ -299,7 +299,7 @@ const emitFilterValues = () => {
     .filter((tag): tag is TagSearchOption => !!tag);
   const metaQuickFilter = selectedTags.value
     .map((tag) => (tag.type === "metadata" ? tag.value : undefined))
-    .filter((tag): tag is FilterValue<Metadata<true>> => !!tag)
+    .filter((tag): tag is FilterValue<Metadata> => !!tag)
     .map((filter) => filter.operation.toDocumentFilter(filter.metadata))
     .filter((filter) => filter.state === "Success")
     .map((filter) => filter.result as DocumentFilter);

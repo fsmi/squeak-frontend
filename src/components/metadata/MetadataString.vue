@@ -10,7 +10,7 @@
       :texts="texts"
       :update="
         (value: string | undefined) => {
-          model.value = value;
+          model.value = value ?? '';
           emit('update:metadata', model);
         }
       "
@@ -60,7 +60,7 @@ import { useI18n } from "vue-i18n";
 import InlineEdit from "../core/inlineEdit.vue";
 
 const $i18n = useI18n();
-const model = defineModel<WithValue<MetadataString, true>>({ required: true });
+const model = defineModel<WithValue<MetadataString>>({ required: true });
 const props = defineProps<Omit<CommonMetadataDiplay<T>, "labels">>();
 const texts = computed(() => {
   return props.label

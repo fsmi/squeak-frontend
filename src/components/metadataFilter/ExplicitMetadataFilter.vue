@@ -78,11 +78,11 @@ import MetadataBoolean from "../metadata/MetadataBoolean.vue";
 import MetadataList from "../metadata/MetadataList.vue";
 
 const props = defineProps<{
-  metadata: Metadata<true>[];
+  metadata: Metadata[];
   filter: MetadataFilter;
   data: ExplicitMetadataDisplay[];
 }>();
-type MetadataByName = { [key: string]: Ref<Metadata<true>> };
+type MetadataByName = { [key: string]: Ref<Metadata> };
 const metadataByName = computed(() =>
   props.metadata.reduce<MetadataByName>((acc, val, index) => {
     return {
