@@ -195,6 +195,8 @@ const { mutate: mutateReturnDeposit } = useMutation(
           }
           associatedTag
           id
+          isUndone
+          isStorno
           lectures {
             displayName
           }
@@ -271,6 +273,8 @@ const { mutate: mutatePayoutReward } = useMutation(
           }
           associatedTag
           id
+          isUndone
+          isStorno
           lectures {
             displayName
           }

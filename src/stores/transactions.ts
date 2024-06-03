@@ -18,7 +18,6 @@ export type StoredTransaction = Omit<
   Transaction,
   "lectures" | "accountingPosition"
 > & {
-  undone: boolean;
   lectures?: Maybe<Pick<Lecture, "displayName">[]>;
   accountingPosition: Pick<AccountingPosition, "id" | "name">;
 };
@@ -40,6 +39,8 @@ const queryTransactions = graphql(`
         transactionType
         timestamp
         username
+        isUndone
+        isStorno
         lectures {
           displayName
         }
@@ -86,9 +87,7 @@ export const useTransactions = defineStore({
     });
     query.onResult((result) => {
       if (result.data && result.data.transactions.__typename) {
-        data.value = [...result.data.transactions.results]
-          // TODO: remove this if the API adds undone field.
-          .map((data) => ({ undone: false, ...data }));
+        data.value = [...result.data.transactions.results];
         cursor.value = result.data.transactions;
       }
     });
@@ -125,7 +124,7 @@ export const useTransactions = defineStore({
               (trans) => trans.id === transactionId,
             );
             if (transaction !== undefined) {
-              transaction.undone = true;
+              transaction.isUndone = true;
             }
             $toast.success(
               $t("transactions.transactionUndoneToastMessage", {

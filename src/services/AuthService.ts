@@ -23,6 +23,10 @@ const loginMutation = useMutation(
           user {
             displayName
             username
+            userSpecificData {
+              key
+              value
+            }
           }
         }
         ... on GeneralError {
@@ -41,6 +45,10 @@ const currentActorQuery = graphql(`
       user {
         displayName
         username
+        userSpecificData {
+          key
+          value
+        }
       }
       permissions
     }
@@ -58,7 +66,13 @@ export const fetchCurrentActor = async () =>
 
 export type LoginInformation = DeepPick<
   Credentials,
-  "permissions" | "token" | "user.username" | "user.displayName"
+  | "permissions"
+  | "token"
+  | "user.username"
+  | "user.displayName"
+  | "user.userSpecificData"
+  | "user.userSpecificData.key"
+  | "user.userSpecificData.value"
 >;
 export const login: (
   data: MutationLoginArgs,
@@ -82,8 +96,7 @@ export const login: (
           permissions: data.permissions,
           token: data.token,
           user: {
-            displayName: data.user.displayName,
-            username: data.user.username,
+            ...data.user,
           },
         },
       });

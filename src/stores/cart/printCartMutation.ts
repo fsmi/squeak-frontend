@@ -52,10 +52,11 @@ export const printCartWithTag = async (
               }
               associatedTag
               id
+              isUndone
+              isStorno
               lectures {
                 displayName
               }
-
               netValue
               serialId
               username

@@ -13,7 +13,7 @@
             v-for="transaction in $transactions.data"
             :key="transaction.id"
             :prepend-icon="transactionToIcon[transaction.transactionType]"
-            :disabled="transaction.undone"
+            :disabled="transaction.isUndone"
           >
             <template #title>
               {{

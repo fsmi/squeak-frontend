@@ -102,6 +102,8 @@ const mutation = useMutation(
           serialId
           value
           netValue
+          isUndone
+          isStorno
           taxes
           associatedTag
           transactionType
