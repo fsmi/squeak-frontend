@@ -9,6 +9,7 @@ import type { Result } from "./Result";
 export interface BaseMetadata<T, S extends string> {
   type: S;
 }
+
 export type MetadataInfo = {
   key: string;
   supportsComparison: boolean;
@@ -25,39 +26,34 @@ export type MetadataPrimitive =
   | MetadataNumber
   | MetadataDate;
 
-export type MetadataList<
-  B extends boolean = false,
-  O extends boolean = false,
-> = WithValue<
-  BaseMetadata<
-    (B extends true ? WithValue<InnerMetadata<B, O>> : InnerMetadata<B, O>)[],
-    "List"
-  >
->;
-export type MetadataTuple<B extends boolean = false> = WithValue<
-  BaseMetadata<
-    (B extends true ? WithValue<InnerMetadata<B>> : InnerMetadata<B>)[],
-    "Tuple"
-  >
->;
-export type InnerMetadata<
-  B extends boolean = false,
-  O extends boolean = false,
-> =
-  | (B extends true ? WithValue<MetadataPrimitive, O> : MetadataPrimitive)
-  | MetadataList<B, O>
-  | MetadataTuple<B>;
-export type Metadata<
-  B extends boolean = false,
-  O extends boolean = false,
-> = InnerMetadata<B, O> & MetadataInfo;
+export type MetadataList = BaseMetadata<InnerMetadata[], "List"> & {
+  value: InnerMetadata[];
+};
+export type MetadataTuple = BaseMetadata<InnerMetadata[], "Tuple"> & {
+  value: InnerMetadata[];
+};
+export type InnerMetadata = MetadataPrimitive | MetadataList | MetadataTuple;
+export type Metadata = InnerMetadata & MetadataInfo;
 
 export type WithValue<
-  M extends BaseMetadata<unknown, string>,
-  O extends boolean = false,
-> = M extends BaseMetadata<infer T, string>
-  ? M & (O extends true ? { value?: T } : { value: T })
-  : never;
+  M extends
+    | BaseMetadata<unknown, string>
+    | Array<BaseMetadata<unknown, string>>,
+> = M extends Array<infer B extends BaseMetadata<unknown, string>>
+  ? WithValue<B>[]
+  : M extends BaseMetadata<infer T, string>
+    ? Omit<M, "value"> & {
+        value: T extends
+          | BaseMetadata<unknown, string>
+          | Array<BaseMetadata<unknown, string>>
+          ? WithValue<T>
+          // This is currently a workaround as inference of type T on the intersection type MetadaList/MetadataTuple does not work, T is unknown in this case. 
+          : unknown extends T
+            ? WithValue<InnerMetadata>[]
+            : T;
+      }
+    : never;
+
 export type FilterValue<
   M extends BaseMetadata<unknown, string>,
   O extends boolean = false,
@@ -76,27 +72,25 @@ export interface FilterOperation {
   display: FilterDisplay;
   needsData: boolean;
   toDocumentFilter: (
-    metadata: WithValue<Metadata<true>>,
+    metadata: WithValue<Metadata>,
   ) => Result<DocumentFilter, void>;
 }
 
 export function isValidMetadata(
-  m: WithValue<Metadata> | InnerMetadata<true, boolean>,
-): m is NonNullable<WithValue<Metadata> | WithValue<InnerMetadata<true>>> {
+  m: WithValue<Metadata | InnerMetadata>,
+): m is WithValue<Metadata | InnerMetadata> {
   if (m.type === "Tuple" || m.type === "List") {
     return (
       !!m.value &&
       m.value.every((v) =>
-        !!v ? isValidMetadata(v as WithValue<InnerMetadata<true>>) : false,
+        !!v ? isValidMetadata(v) : false,
       )
     );
   }
   return !!m.value;
 }
 
-export function removeValue(
-  m: WithValue<InnerMetadata<true, boolean>>,
-): InnerMetadata<true, true> {
+export function removeValue(m: WithValue<InnerMetadata>): InnerMetadata {
   if (m.type === "Tuple" || m.type === "List") {
     m.value.map(removeValue);
   }
@@ -104,8 +98,8 @@ export function removeValue(
 }
 
 export function withDefaultValue(
-  m: InnerMetadata<boolean, boolean>,
-): InnerMetadata<boolean, false> {
+  m: InnerMetadata,
+): WithValue<InnerMetadata> {
   if (m.type === "Boolean") {
     return {
       ...m,
@@ -138,9 +132,9 @@ export function withDefaultValue(
 }
 
 export function withSuppliedValue(
-  m: InnerMetadata<true, boolean>,
-  value: (typeof m)["value"],
-): InnerMetadata<true, false> {
+  m: InnerMetadata,
+  value: (WithValue<typeof m>)["value"],
+): WithValue<InnerMetadata> {
   if (m.type === "Boolean") {
     return {
       ...m,
@@ -173,7 +167,7 @@ export function withSuppliedValue(
 }
 
 export function metadataToInput(
-  metadata: WithValue<Metadata<true>> | InnerMetadata<true, false>,
+  metadata: WithValue<Metadata | InnerMetadata>,
 ): MetadataInput {
   if (metadata.type === "Tuple" || metadata.type === "List") {
     return {
