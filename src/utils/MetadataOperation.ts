@@ -35,6 +35,7 @@ export type MetadataTuple = BaseMetadata<InnerMetadata[], "Tuple"> & {
 export type InnerMetadata = MetadataPrimitive | MetadataList | MetadataTuple;
 export type Metadata = InnerMetadata & MetadataInfo;
 
+// prettier-ignore
 type ValueType<M> = M extends Array<infer T>
   ? ValueType<T>[]
   : M extends BaseMetadata<infer T, string>
