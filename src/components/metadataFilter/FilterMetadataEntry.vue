@@ -91,6 +91,7 @@ const filterOperation: Ref<FilterValue<Metadata, true>> = ref(
   props.filter ?? { operation: NoFilterOperation },
 );
 const updateEvent = () => {
+  console.log("trying to update");
   if (
     isValidFilterValue(filterOperation.value) &&
     filterOperation.value.operation !== NoFilterOperation

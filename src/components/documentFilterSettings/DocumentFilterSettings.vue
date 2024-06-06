@@ -200,10 +200,7 @@
           </div>
         </v-expansion-panel-title>
         <v-expansion-panel-text v-if="selectedDocTypes.length > 0">
-          <FilterMetadata
-            :filter="metadataFilter"
-            :metadata="selectedDocTypeMetadata"
-          />
+          <FilterMetadata :metadata="selectedDocTypeMetadata" />
         </v-expansion-panel-text>
       </v-expansion-panel>
     </v-expansion-panels>
@@ -242,9 +239,9 @@ import {
 } from "@/utils/DocumentType";
 import { getDocumentMetadata } from "@/utils/Metadata";
 import {
-  MetadataFilter,
+  useMetadataFilter,
   type DocumentMetadataFilter,
-} from "@/utils/MetadataFilter";
+} from "@/stores/metadataFilter";
 import {
   isValidFilterValue,
   type FilterValue,
@@ -259,6 +256,8 @@ import {
   SolutionTypeToIcon,
   SolutionTypeToLocalizationId,
 } from "@/utils/SolutionType";
+import { storeToRefs } from "pinia";
+import { watch } from "vue";
 
 const $auth = useAuth();
 
@@ -355,11 +354,6 @@ const metadataQueries = Object.values(DocumentType).map((documentType) => {
     ...getDocumentMetadata(documentType),
   };
 });
-const metadataFilter = new MetadataFilter();
-metadataFilter.attach((filters) => {
-  selectedMetadataFilter.value = filters;
-  emitFilterValues();
-});
 const metadatas: ComputedRef<Partial<PerDocument<Metadata[]>>> = computed(
   () => {
     return metadataQueries.reduce(
@@ -402,9 +396,8 @@ const selectedTags: Ref<MetadataTagSearchOption[]> = ref([]);
 
 const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
 
-const selectedMetadataFilter = ref<DocumentMetadataFilter | undefined>(
-  undefined,
-);
+const selectedMetadataFilter = storeToRefs(useMetadataFilter()).filters;
+watch(selectedMetadataFilter, () => emitFilterValues());
 
 const selectedDocTypeMetadata = computed(() =>
   selectedDocTypes.value.reduce((acc, documentType) => {

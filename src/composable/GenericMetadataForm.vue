@@ -5,13 +5,13 @@
 </template>
 <script setup lang="ts">
 import { useMetadata } from "@/stores/metadata";
-import type { MetadataFilter } from "@/utils/MetadataFilter";
 import type {
   FilterOperation,
   Metadata,
   WithValue,
 } from "@/utils/MetadataOperation";
 import { DocumentType } from "@/model/generated/graphql";
+import { useMetadataFilter } from "@/stores/metadataFilter";
 
 const props = defineProps<{
   metadata: WithValue<Metadata>;
@@ -24,7 +24,6 @@ const props = defineProps<{
     cols?: number;
   };
   filtering?: {
-    filter: MetadataFilter;
     operation: FilterOperation;
     type: DocumentType;
   };
@@ -37,9 +36,9 @@ function update() {
       (m) => m.key === props.metadata.key,
     ) !== undefined
   ) {
-    props.filtering.filter.setFilter(props.filtering.type, props.metadata.key, {
+    useMetadataFilter().set(props.filtering.type, props.metadata.key, {
       operation: props.filtering.operation,
-      metadata: props.metadata as WithValue<Metadata>,
+      metadata: props.metadata,
     });
   }
 }

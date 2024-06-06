@@ -13,21 +13,20 @@
     <v-card-item class="py-0">
       <ExplicitMetadataFilter
         :metadata="metadata[documentType]!!"
-        :filter="filter"
         :data="examFilters[documentType]"
       />
     </v-card-item>
   </v-card>
 
-  <AdvancedFilterMetadata :metadata="metadata" :filters="filter" />
+  <AdvancedFilterMetadata :metadata="metadata" />
 </template>
 
 <script setup lang="ts">
 import { DocumentType } from "@/model/generated/graphql";
 import {
-  MetadataFilter,
+  useMetadataFilter,
   type DocumentMetadataFilter,
-} from "@/utils/MetadataFilter";
+} from "@/stores/metadataFilter";
 import type { FilterValue, Metadata } from "@/utils/MetadataOperation";
 
 import AdvancedFilterMetadata from "./AdvancedFilterMetadata.vue";
@@ -36,16 +35,18 @@ import { DocumentTypeToLocalizationIdPlural } from "@/utils/DocumentType";
 import { examFilters } from "@/utils/MetadataExplicit";
 import type { Ref } from "vue";
 
-const props = defineProps<{
+defineProps<{
   metadata: { [key in DocumentType]?: Metadata[] };
-  filter: MetadataFilter;
 }>();
 
 const emit = defineEmits<{
   (e: "update:metadata", filter: DocumentMetadataFilter): void;
 }>();
 
-props.filter.attach((filters) => emit("update:metadata", filters));
+const $metadataFilter = useMetadataFilter();
+$metadataFilter.$subscribe((_, { filters }) =>
+  emit("update:metadata", filters),
+);
 </script>
 
 <script lang="ts">

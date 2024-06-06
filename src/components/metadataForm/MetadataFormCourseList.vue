@@ -110,7 +110,7 @@ import {
 } from "@/utils/MetadataOperation";
 import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
-import type { MetadataFilter } from "@/utils/MetadataFilter";
+
 import MetadataListVue from "../metadata/MetadataList.vue";
 import MetadataStringVue from "../metadata/MetadataString.vue";
 import MetadataNumberVue from "../metadata/MetadataNumber.vue";
@@ -127,7 +127,6 @@ const props = defineProps<
     metadata?: WithValue<MList> & MetadataInfo;
     value?: WithValue<InnerMetadata>[];
     filtering?: {
-      filter: MetadataFilter;
       operation: FilterOperation;
       type: DocumentType;
     };

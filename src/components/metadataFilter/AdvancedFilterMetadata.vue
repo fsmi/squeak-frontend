@@ -1,17 +1,18 @@
 <template>
   <div
-    v-for="([type, mdata], index) in Object.entries(props.metadata)"
+    v-for="([type, mdata], index) in Object.entries(props.metadata) as [
+      DocumentType,
+      Metadata[],
+    ][]"
     :key="index"
   >
     <v-card class="mt-4">
       <v-card-title>
-        {{ $t(DocumentTypeToLocalizationId[type as DocumentType]) }}
+        {{ $t(DocumentTypeToLocalizationId[type]) }}
       </v-card-title>
       <v-expansion-panels variant="accordion">
         <v-expansion-panel
-          v-for="[key, filter] in Object.entries(
-            currentFilters[type as DocumentType],
-          )"
+          v-for="[key, filter] in documentFilters[type]"
           :key="key"
         >
           <v-expansion-panel-title>
@@ -21,10 +22,7 @@
                 variant="text"
                 @click.stop="
                   () => {
-                    filters.removeFilter(
-                      type as DocumentType,
-                      filter.metadata!!.key,
-                    );
+                    $metadataFilter.remove(type, filter.metadata!!.key);
                   }
                 "
               />
@@ -46,11 +44,8 @@
               :metadatas="mdata"
               :filter="filter"
               @update:filter="
-                filters.setFilter(
-                  type as DocumentType,
-                  $event.metadata.key,
-                  $event,
-                )
+                console.log('updating', $event);
+                $metadataFilter.set(type, $event.metadata.key, $event);
               "
             />
           </v-expansion-panel-text>
@@ -61,7 +56,7 @@
           <v-col>
             <FilterMetadataEntry
               :metadatas="mdata"
-              @update:filter="newFilter[type as DocumentType] = $event"
+              @update:filter="newFilter[type] = $event"
             />
           </v-col>
           <v-col cols="1">
@@ -70,9 +65,8 @@
               variant="text"
               style="float: right"
               @click="
-                filters.addFilter(type as DocumentType, {
-                  [newFilter[type as DocumentType]!!.metadata!!.key]:
-                    newFilter[type as DocumentType]!!,
+                $metadataFilter.replace(type, {
+                  [newFilter[type]!!.metadata!!.key]: newFilter[type]!!,
                 })
               "
             />
@@ -92,17 +86,33 @@ import {
   DocumentTypeToLocalizationId,
   type PerDocument,
 } from "@/utils/DocumentType";
-import type {
-  DocumentMetadataFilter,
-  MetadataFilter,
-} from "@/utils/MetadataFilter";
+import {
+  useMetadataFilter,
+  type DocumentMetadataFilter,
+} from "@/stores/metadataFilter";
+import { storeToRefs } from "pinia";
+import { computed, type ComputedRef, type Ref } from "vue";
+import { watch } from "vue";
 
 const props = defineProps<{
-  filters: MetadataFilter;
   metadata: { [key in DocumentType]?: Metadata[] };
 }>();
 
+const $metadataFilter = useMetadataFilter();
 const newFilter: Partial<PerDocument<FilterValue<Metadata>>> = {};
-let currentFilters: DocumentMetadataFilter = props.filters.get();
-props.filters.attach((filters) => (currentFilters = filters));
+const currentFilters: Ref<DocumentMetadataFilter> =
+  storeToRefs($metadataFilter).filters;
+const documentFilters: ComputedRef<
+  PerDocument<[string, FilterValue<Metadata>][]>
+> = computed(() => {
+  const entries = Object.entries(props.metadata).map(([type]) => [
+    type,
+    Object.entries(currentFilters.value[type as DocumentType]),
+  ]);
+  return Object.fromEntries(entries);
+});
+$metadataFilter.$subscribe(() => console.log("running documentFilters"));
+watch(currentFilters, () => {
+  console.log("running documentFilters");
+});
 </script>

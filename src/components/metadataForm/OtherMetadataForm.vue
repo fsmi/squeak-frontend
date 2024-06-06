@@ -22,7 +22,7 @@
 
 <script lang="ts" setup>
 import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
-import type { MetadataFilter } from "@/utils/MetadataFilter";
+
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
 import {
   withDefaultValue,
@@ -40,7 +40,6 @@ const props = defineProps<
     metadata: Metadata;
     value?: string;
     filtering?: {
-      filter: MetadataFilter;
       operation: FilterOperation;
       type: DocumentType;
     };

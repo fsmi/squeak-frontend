@@ -26,7 +26,6 @@
 </template>
 
 <script lang="ts" setup>
-import type { MetadataFilter } from "@/utils/MetadataFilter";
 import {
   metadataToInput,
   type FilterOperation,
@@ -47,7 +46,6 @@ const props = withDefaults(
       value?: boolean;
       checkbox?: boolean;
       filtering?: {
-        filter: MetadataFilter;
         operation: FilterOperation;
         type: DocumentType;
       };
