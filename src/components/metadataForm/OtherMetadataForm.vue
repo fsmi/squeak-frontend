@@ -35,6 +35,7 @@ import {
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 import MetadataAny from "../metadata/MetadataAny.vue";
 import { ref } from "vue";
+import { watch } from "vue";
 
 const props = defineProps<
   {
@@ -52,4 +53,11 @@ const emit = defineEmits<{
 }>();
 
 const model = ref(withDefaultValue(props.metadata) as WithValue<Metadata>);
+watch(props, () => {
+  if (props.metadata) {
+    model.value = props.metadata as WithValue<Metadata>;
+  } else {
+    model.value.value = props.value ?? model.value.value;
+  }
+});
 </script>

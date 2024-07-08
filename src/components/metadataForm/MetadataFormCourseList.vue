@@ -122,6 +122,7 @@ import { storeToRefs } from "pinia";
 import { useLectures } from "@/stores/lectures";
 import ExaminerSelection from "../form/ExaminerSelection.vue";
 import { useExaminers } from "@/stores/examiners";
+import { watch } from "vue";
 
 const props = defineProps<
   {
@@ -173,4 +174,11 @@ const metadata = ref<WithValue<MList> & MetadataInfo>(
 );
 const lectures = storeToRefs(useLectures()).data;
 const examiners = storeToRefs(useExaminers()).data;
+watch(props, () => {
+  if (props.metadata) {
+    metadata.value = props.metadata;
+  } else {
+    metadata.value.value = props.value ?? metadata.value.value;
+  }
+});
 </script>

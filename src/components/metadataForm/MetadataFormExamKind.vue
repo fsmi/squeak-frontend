@@ -40,7 +40,7 @@ import {
 } from "@/utils/MetadataOperation";
 import MetadataStringVue from "../metadata/MetadataString.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 
 const props = defineProps<
   {
@@ -69,4 +69,11 @@ const metadata = ref<WithValue<MetadataString> & MetadataInfo>(
 const items = ["bachelor", "master", "state"].map((k) =>
   $t(`metadata.${metadata.value.key}.values.${k}`),
 );
+watch(props, () => {
+  if (props.metadata) {
+    metadata.value = props.metadata;
+  } else {
+    metadata.value.value = props.value ?? metadata.value.value;
+  }
+});
 </script>

@@ -37,7 +37,7 @@ import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
 import MetadataStringVue from "@/components/metadata/MetadataString.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 
 const props = defineProps<
   {
@@ -63,4 +63,11 @@ const metadata = ref<WithValue<MetadataString & MetadataInfo>>(
     optional: false,
   },
 );
+watch(props, () => {
+  if (props.metadata) {
+    metadata.value = props.metadata;
+  } else {
+    metadata.value.value = props.value ?? metadata.value.value;
+  }
+});
 </script>

@@ -40,6 +40,7 @@ import {
 import MetadataBooleanVue from "../metadata/MetadataBoolean.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 import { ref } from "vue";
+import { watch } from "vue";
 
 const props = withDefaults(
   defineProps<
@@ -77,4 +78,11 @@ const metadata = ref<WithValue<MetadataBool> & MetadataInfo>(
     optional: false,
   },
 );
+watch(props, () => {
+  if (props.metadata) {
+    metadata.value = props.metadata;
+  } else {
+    metadata.value.value = props.value ?? metadata.value.value;
+  }
+});
 </script>
