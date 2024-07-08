@@ -1,5 +1,5 @@
-import type { FilterValue, Metadata } from "@/utils/MetadataOperation";
 import { DocumentType } from "@/model/generated/graphql";
+import type { FilterValue, Metadata } from "@/utils/MetadataOperation";
 import { defineStore } from "pinia";
 
 export const EmptyDocumentMetadataFilter = Object.values(DocumentType).reduce(
@@ -20,7 +20,10 @@ export const useMetadataFilter = defineStore({
     set(document: DocumentType, key: string, filter: FilterValue<Metadata>) {
       this.filters[document][key] = filter;
     },
-    replace(document: DocumentType, filters: { [key: string]: FilterValue<Metadata>}) {
+    replace(
+      document: DocumentType,
+      filters: { [key: string]: FilterValue<Metadata> },
+    ) {
       Object.assign(this.filters[document], filters);
     },
     reset(document: DocumentType) {
@@ -31,6 +34,9 @@ export const useMetadataFilter = defineStore({
     },
   },
   getters: {
-    get: ({ filters }) => (document: DocumentType) => filters[document],
-  }
-})
+    get:
+      ({ filters }) =>
+      (document: DocumentType) =>
+        filters[document],
+  },
+});

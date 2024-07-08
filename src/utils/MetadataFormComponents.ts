@@ -13,19 +13,20 @@ const modules: Record<string, () => Promise<Component>> =
  *
  * @example '@/components/metadataForm/MetadataFormThisIsTheKeyInPascalCase.vue' is mapped to 'this-is-the-key-in-pascal-case'
  */
-export const components: Record<string, () => Promise<Component>> = Object.fromEntries(
-  Object.entries(modules).map(([key, value]) => {
-    const _key = (key.match(/.*\/MetadataForm(.*)\.vue/) ?? [])[1];
-    if (_key) {
-      return [
-        // Perform the casing translation
-        _key
-          .split(/(?=[A-Z])/)
-          .join("_")
-          .toLowerCase(),
-        defineAsyncComponent(value),
-      ];
-    }
-    return [];
-  }),
-);
+export const components: Record<string, () => Promise<Component>> =
+  Object.fromEntries(
+    Object.entries(modules).map(([key, value]) => {
+      const _key = (key.match(/.*\/MetadataForm(.*)\.vue/) ?? [])[1];
+      if (_key) {
+        return [
+          // Perform the casing translation
+          _key
+            .split(/(?=[A-Z])/)
+            .join("_")
+            .toLowerCase(),
+          defineAsyncComponent(value),
+        ];
+      }
+      return [];
+    }),
+  );
