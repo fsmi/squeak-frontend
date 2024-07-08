@@ -14,6 +14,7 @@
       <ExplicitMetadataFilter
         :metadata="metadata[documentType]!!"
         :data="examFilters[documentType]"
+        :document-type="documentType"
       />
     </v-card-item>
   </v-card>
