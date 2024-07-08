@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <v-row>
-      <template v-for="{ key, operation } in data" :key="key">
+      <v-col v-for="{ key, operation } in data" :key="key">
         <component
           :is="components[key]"
           :metadata="filterValues[key]"
@@ -19,7 +19,7 @@
             }
           "
         />
-      </template>
+      </v-col>
     </v-row>
   </v-container>
 </template>

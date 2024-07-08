@@ -1,5 +1,5 @@
 <template>
-  <v-col v-bind="sizes">
+  <v-col v-bind="sizes" class="pa-0 ma-0">
     <slot :update="update" />
   </v-col>
 </template>

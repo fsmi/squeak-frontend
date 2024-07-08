@@ -39,11 +39,12 @@
             : 4
         "
       >
-        <metadata-any
+        <component
+          :is="components[filterOperation.metadata?.key]"
           v-if="
             !!filterOperation.metadata && filterOperation.operation.needsData
           "
-          v-model="filterOperation.metadata"
+          :metadata="filterOperation.metadata"
           @update:metadata="
             (data) => {
               if (!!filterOperation.metadata && !!data.value) {
@@ -70,7 +71,7 @@ import {
 } from "@/utils/MetadataOperation";
 import type { Ref } from "vue";
 import { ref } from "vue";
-import MetadataAny from "../metadata/MetadataAny.vue";
+import { components } from "@/utils/MetadataFormComponents";
 
 const props = defineProps({
   metadatas: {
