@@ -4,7 +4,7 @@ import { defineStore } from "pinia";
 
 export const EmptyDocumentMetadataFilter = Object.values(DocumentType).reduce(
   (acc, k) => {
-    return { [k]: [], ...acc };
+    return { [k]: {}, ...acc };
   },
   {},
 ) as DocumentMetadataFilter;
@@ -31,6 +31,6 @@ export const useMetadataFilter = defineStore({
     },
   },
   getters: {
-    get: ({ filters }) => (document: DocumentType) => filters[document]
+    get: ({ filters }) => (document: DocumentType) => filters[document],
   }
 })

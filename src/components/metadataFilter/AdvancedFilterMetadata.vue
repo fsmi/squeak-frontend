@@ -44,8 +44,7 @@
               :metadatas="mdata"
               :filter="filter"
               @update:filter="
-                console.log('updating', $event);
-                $metadataFilter.set(type, $event.metadata.key, $event);
+                $metadataFilter.set(type, $event.metadata.key, $event)
               "
             />
           </v-expansion-panel-text>
@@ -65,9 +64,11 @@
               variant="text"
               style="float: right"
               @click="
-                $metadataFilter.replace(type, {
-                  [newFilter[type]!!.metadata!!.key]: newFilter[type]!!,
-                })
+                $metadataFilter.set(
+                  type,
+                  newFilter[type]!!.metadata!!.key,
+                  newFilter[type]!!,
+                )
               "
             />
           </v-col>
@@ -92,7 +93,6 @@ import {
 } from "@/stores/metadataFilter";
 import { storeToRefs } from "pinia";
 import { computed, type ComputedRef, type Ref } from "vue";
-import { watch } from "vue";
 
 const props = defineProps<{
   metadata: { [key in DocumentType]?: Metadata[] };
@@ -110,9 +110,5 @@ const documentFilters: ComputedRef<
     Object.entries(currentFilters.value[type as DocumentType]),
   ]);
   return Object.fromEntries(entries);
-});
-$metadataFilter.$subscribe(() => console.log("running documentFilters"));
-watch(currentFilters, () => {
-  console.log("running documentFilters");
 });
 </script>

@@ -256,8 +256,6 @@ import {
   SolutionTypeToIcon,
   SolutionTypeToLocalizationId,
 } from "@/utils/SolutionType";
-import { storeToRefs } from "pinia";
-import { watch } from "vue";
 
 const $auth = useAuth();
 
@@ -396,8 +394,11 @@ const selectedTags: Ref<MetadataTagSearchOption[]> = ref([]);
 
 const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
 
-const selectedMetadataFilter = storeToRefs(useMetadataFilter()).filters;
-watch(selectedMetadataFilter, () => emitFilterValues());
+const selectedMetadataFilter = ref(useMetadataFilter().filters);
+useMetadataFilter().$subscribe((_, { filters }) => {
+  selectedMetadataFilter.value = filters;
+  emitFilterValues();
+});
 
 const selectedDocTypeMetadata = computed(() =>
   selectedDocTypes.value.reduce((acc, documentType) => {

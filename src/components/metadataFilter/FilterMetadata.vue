@@ -33,7 +33,7 @@ import AdvancedFilterMetadata from "./AdvancedFilterMetadata.vue";
 import ExplicitMetadataFilter from "./ExplicitMetadataFilter.vue";
 import { DocumentTypeToLocalizationIdPlural } from "@/utils/DocumentType";
 import { examFilters } from "@/utils/MetadataExplicit";
-import type { Ref } from "vue";
+import { type Ref } from "vue";
 
 defineProps<{
   metadata: { [key in DocumentType]?: Metadata[] };
@@ -44,9 +44,9 @@ const emit = defineEmits<{
 }>();
 
 const $metadataFilter = useMetadataFilter();
-$metadataFilter.$subscribe((_, { filters }) =>
-  emit("update:metadata", filters),
-);
+$metadataFilter.$subscribe((_, { filters }) => {
+  emit("update:metadata", filters);
+});
 </script>
 
 <script lang="ts">
