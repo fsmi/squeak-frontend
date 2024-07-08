@@ -1,17 +1,10 @@
 <template>
   <v-container>
     <v-row>
-      <template
-        v-for="{ key, items, operation, metadata: mdata } in data.map(
-          (entry) => {
-            return { ...entry, metadata: metadataByName[entry.key].value };
-          },
-        )"
-        :key="key"
-      >
+      <template v-for="{ key, items, operation } in data" :key="key">
         <component
           :is="components[key]"
-          v-model="metadataByName[key].value"
+          :value="filterValues[key]"
           :items="items"
           tooltip="question"
           @update:metadata="
@@ -43,13 +36,22 @@ const props = defineProps<{
 
 const $metadataFilter = useMetadataFilter();
 
-type MetadataByName = { [key: string]: Ref<Metadata> };
-const metadataByName = computed(() =>
-  props.metadata.reduce<MetadataByName>((acc, val, index) => {
-    return {
-      ...acc,
-      [val.key]: ref(props.metadata[index]),
-    };
-  }, {}),
-);
+const filterValues = computed(() => {
+  const existingValues: Array<[string, WithValue<Metadata>["value"]]> =
+    Object.entries($metadataFilter.get(props.documentType))
+      .filter(([k, v]) =>
+        props.data.find(
+          ({ key, operation }) =>
+            key == k && v.operation.display == operation.display,
+        ),
+      )
+      .map(([k, { metadata }]) => [k, metadata.value]);
+  console.log(
+    "values changed",
+    Object.fromEntries(existingValues),
+    $metadataFilter.get(props.documentType),
+    props.data,
+  );
+  return Object.fromEntries(existingValues);
+});
 </script>
