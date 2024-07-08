@@ -14,10 +14,10 @@
           v-model="metadataByName[key].value"
           :items="items"
           tooltip="question"
-          @update:input="
+          @update:metadata="
             $metadataFilter.set(documentType, key, {
               operation: operation,
-              metadata: mdata as WithValue<Metadata>,
+              metadata: $event,
             })
           "
         />

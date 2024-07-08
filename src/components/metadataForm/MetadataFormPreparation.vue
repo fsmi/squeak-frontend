@@ -13,6 +13,7 @@
         :validate-on="validateOn"
         @update:metadata="
           update();
+          emit('update:metadata', metadata);
           emit('update:input', metadataToInput(metadata));
         "
       >
@@ -51,6 +52,7 @@ const props = defineProps<
 >();
 const emit = defineEmits<{
   (e: "update:input", v: MetadataInput): void;
+  (e: "update:metadata", v: WithValue<MetadataString & MetadataInfo>): void;
 }>();
 
 const metadata = ref<WithValue<MetadataString> & MetadataInfo>(

@@ -14,6 +14,7 @@
         :checkbox="checkbox"
         @update:metadata="
           update();
+          emit('update:metadata', metadata);
           emit('update:input', metadataToInput(metadata));
         "
       >
@@ -63,6 +64,7 @@ const props = withDefaults(
 );
 const emit = defineEmits<{
   (e: "update:input", v: MetadataInput): void;
+  (e: "update:metadata", v: WithValue<MetadataBool & MetadataInfo>): void;
 }>();
 
 const metadata = ref<WithValue<MetadataBool> & MetadataInfo>(
