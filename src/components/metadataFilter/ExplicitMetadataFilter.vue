@@ -7,10 +7,16 @@
           :metadata="filterValues[key]"
           tooltip="question"
           @update:metadata="
-            $metadataFilter.set(documentType, key, {
-              operation: operation,
-              metadata: $event,
-            })
+            ($event: WithValue<Metadata>) => {
+              if ($event.value) {
+                $metadataFilter.set(documentType, key, {
+                  operation: operation,
+                  metadata: $event,
+                });
+              } else {
+                $metadataFilter.remove(documentType, key);
+              }
+            }
           "
         />
       </template>

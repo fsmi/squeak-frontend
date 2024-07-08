@@ -16,10 +16,14 @@
         :data="examFilters[documentType]"
         :document-type="documentType"
       />
+      <ShowMore title="Advanced Filters">
+        <AdvancedFilterMetadata
+          :metadata="metadata[documentType]!!"
+          :document-type="documentType"
+        />
+      </ShowMore>
     </v-card-item>
   </v-card>
-
-  <AdvancedFilterMetadata :metadata="metadata" />
 </template>
 
 <script setup lang="ts">
@@ -35,6 +39,7 @@ import ExplicitMetadataFilter from "./ExplicitMetadataFilter.vue";
 import { DocumentTypeToLocalizationIdPlural } from "@/utils/DocumentType";
 import { examFilters } from "@/utils/MetadataExplicit";
 import { type Ref } from "vue";
+import ShowMore from "../core/ShowMore.vue";
 
 defineProps<{
   metadata: { [key in DocumentType]?: Metadata[] };
