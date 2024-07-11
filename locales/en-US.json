@@ -199,6 +199,39 @@
     "semester": "Semester",
     "solution": "Solution Kind"
   },
+  "lectureAdministration": {
+    "_headings": {
+      "aliases": "Aliases",
+      "comment": "Comment",
+      "displayName": "Displayed name",
+      "faculty": "Faculty",
+      "validated": "Validated"
+    },
+    "createLectureButton": "Create lecture",
+    "createLectureTitle": "Create new lecture",
+    "aliases": {
+      "label": "Aliases",
+      "tooltip": "Any common alternative name used to refer to this lecture."
+    },
+    "comment": {
+      "label": "Comment",
+      "tooltip": "Additional information useful for a user or customer."
+    },
+    "displayName": {
+      "label": "Name",
+      "tooltip": "The publicly shown name of this lecture."
+    },
+    "faculty": {
+      "label": "Faculty",
+      "tooltip": "The responsible faculty for this lecture."
+    },
+    "validated": {
+      "label": "Verified",
+      "tooltip": "A lecture is verified iff it exists and the given information is checked."
+    },
+    "lectureCreatedToastMessage": "Created lecture {lectureName} successfully.",
+    "lectureUpdatedToastMessage": "Updated lecture {lectureName}."
+  },
   "login": {
     "loginPageHeading": "Please enter your FSMI credentials.",
     "passwordLabel": "Password",

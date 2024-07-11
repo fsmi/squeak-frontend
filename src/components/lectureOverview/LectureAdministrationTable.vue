@@ -1,0 +1,152 @@
+<template>
+  <v-text-field
+    v-model="lectureFilter"
+    :label="$t('settings.lectures.filterLabel')"
+    clearable
+  />
+  <v-data-table
+    :headers="[
+      {
+        key: 'displayName',
+        title: $t(`settings.lectures.lectureTable.displayNameColumnLabel`),
+      },
+      {
+        key: 'faculty',
+        title: $t(`settings.lectures.lectureTable.facultyColumnLabel`),
+        width: '10%',
+        value: (item: LecturePart) => item.faculty.displayName,
+      },
+      {
+        key: 'comment',
+        title: $t(`settings.lectures.lectureTable.commentColumnLabel`),
+      },
+      {
+        key: 'validated',
+        title: $t(`settings.lectures.lectureTable.verifiedColumnLabel`),
+        align: 'center',
+        sortable: false,
+        width: '5%',
+      },
+    ]"
+    :items="filteredLectures"
+    show-expand
+  >
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #header.data-table-expand="{}">
+      <div class="d-flex">
+        <CreateLectureDialog>
+          <template #activator="{ props }">
+            <v-btn
+              v-if="Permission.CreateData"
+              v-bind="props"
+              class="mb-1"
+              :icon="mdiPlus"
+              variant="elevated"
+              elevation="2"
+            />
+          </template>
+        </CreateLectureDialog>
+      </div>
+    </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.data-table-expand="colProps">
+      <div class="d-flex">
+        <v-btn
+          v-if="hasPermission(Permission.DeleteData)"
+          :icon="mdiDelete"
+          variant="text"
+          @click="deleteConfirmLecture(colProps.item)"
+        />
+        <v-btn
+          class="animate"
+          variant="flat"
+          :icon="mdiChevronDown"
+          :class="{ rotate: colProps.isExpanded(colProps.internalItem) }"
+          @click="colProps.toggleExpand(colProps.internalItem)"
+        />
+      </div>
+    </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.validated="{ value }">
+      <v-checkbox-btn
+        :model-value="value"
+        variant="text"
+        density="compact"
+        style="width: fit-content"
+        hide-details
+        disabled
+      />
+    </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.displayName="{ value, item }">
+      <div class="d-flex flex-column">
+        <span>{{ value }}</span>
+        <v-chip-group v-if="item.aliases.length > 0" class="pa-0" :max="-1">
+          <v-chip
+            v-for="(entry, index) in item.aliases"
+            :key="index"
+            :text="entry"
+            density="compact"
+            size="small"
+            color="primary"
+          />
+        </v-chip-group>
+      </div>
+    </template>
+
+    <template #expanded-row="{ item, columns }">
+      <tr>
+        <td :colspan="columns.length">
+          <LectureDetail :lecture="item" />
+        </td>
+      </tr>
+    </template>
+  </v-data-table>
+</template>
+
+<script setup lang="ts">
+import { mdiChevronDown, mdiDelete, mdiPlus } from "@mdi/js";
+import { computed, ref } from "vue";
+import { Permission } from "@/model/generated/graphql";
+import { storeToRefs } from "pinia";
+import { useLectures, type LecturePart } from "@/stores/lectures";
+import { useFaculties } from "@/stores/faculties";
+import { useI18n } from "vue-i18n";
+import { useAuth } from "@/stores/auth";
+import { useDialog } from "@/stores/dialog";
+import CreateLectureDialog from "./CreateLectureDialog.vue";
+import LectureDetail from "./LectureDetail.vue";
+
+const lectureFilter = ref<string>("");
+const $lectures = useLectures();
+const lectures = storeToRefs($lectures).data;
+const faculties = storeToRefs(useFaculties()).data;
+const $t = useI18n().t;
+const { hasPermission } = useAuth();
+const $dialog = useDialog();
+
+const filteredLectures = computed(() => {
+  console.log("filteredLectures");
+  return (
+    lectures.value.filter((le) =>
+      `${le.displayName}, ${le.comment}, ${le.aliases.join(", ")}, ${
+        faculties.value.find((fac) => fac.id == le.faculty.id)?.displayName ??
+        ""
+      }`
+        .toLowerCase()
+        .includes(lectureFilter.value.toLowerCase()),
+    ) || []
+  );
+});
+
+const deleteConfirmLecture = (lectureData: LecturePart) => {
+  $dialog.show({
+    message: $t("settings.lectures.deleteLectureDialog.message", {
+      lectureName: lectureData.displayName,
+    }),
+    abortLabel: $t("settings.lectures.deleteLectureDialog.abort"),
+    confirmLabel: $t("settings.lectures.deleteLectureDialog.confirm"),
+    callbackFn: () => $lectures.delete(lectureData.id),
+  });
+};
+</script>

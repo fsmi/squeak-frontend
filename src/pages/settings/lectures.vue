@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import LectureAdministration from "@/components/lectureOverview/LectureAdministration.vue";
+import LectureAdministration from "@/components/lectureOverview/LectureAdministrationTable.vue";
 import DefaultLayout from "@/layouts/DefaultLayout.vue";
 import { definePage } from "vue-router/auto";
 

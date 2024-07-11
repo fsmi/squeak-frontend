@@ -222,7 +222,7 @@ export const useLectures = defineStore({
           // Using push is not possible, not-writable array?
           this.data = [...this.data, resultData];
           useToasts().success(
-            $t("settings.lectures.lectureCreatedToastMessage", {
+            $t("lectureAdministration.lectureCreatedToastMessage", {
               lectureName: resultData.displayName,
             }),
           );
@@ -245,7 +245,7 @@ export const useLectures = defineStore({
             this.data[index].validated = true;
           }
           useToasts().success(
-            $t("settings.lectures.lectureValidatedToastMessage", {
+            $t("lectureAdministration.lectureValidatedToastMessage", {
               lectureName: resultData.displayName,
             }),
           );
@@ -267,7 +267,7 @@ export const useLectures = defineStore({
           if (index === -1) {
             this.refetch();
           } else {
-            this.data[index].aliases = lectureAliases;
+            this.data[index] = { ...this.data[index], aliases: lectureAliases,};
           }
           useToasts().success(
             $t("settings.lectures.lectureUpdateToastMessage", {

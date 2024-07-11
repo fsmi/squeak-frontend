@@ -199,6 +199,39 @@
     "semester": "Semester",
     "solution": "Lösungsart"
   },
+  "lectureAdministration": {
+    "_headings": {
+      "aliases": "Aliase",
+      "comment": "Kommentar",
+      "displayName": "Angezeigter Name",
+      "faculty": "Fakultät",
+      "validated": "Verifiziert"
+    },
+    "createLectureButton": "Vorlesung erstellen",
+    "createLectureTitle": "Erstelle neue Vorlesung",
+    "aliases": {
+      "label": "Aliase",
+      "tooltip": "Häufige Abkürzungen für diese Vorlesung."
+    },
+    "comment": {
+      "label": "Comment",
+      "tooltip": "Nützliche Informationen für den Benutzer oder Kunden."
+    },
+    "displayName": {
+      "label": "Name",
+      "tooltip": "Der öffentlich angezeigte Name."
+    },
+    "faculty": {
+      "label": "Fakultät",
+      "tooltip": "Die Fakultät, die für diese Vorlesung verantwortlich ist."
+    },
+    "validated": {
+      "label": "Verifiziert",
+      "tooltip": "Eine Vorlesung ist nur dann verifiziert, wenn sie existiert und die zugehörigen Informationen korrekt sind."
+    },
+    "lectureCreatedToastMessage": "Vorlesung {lectureName} erfolgreich erstellt.",
+    "lectureUpdatedToastMessage": "Vorlesung {lectureName} aktualisiert."
+  },
   "login": {
     "loginPageHeading": "Bitte gib deine FSMI Anmeldedaten ein.",
     "passwordLabel": "Passwort",
