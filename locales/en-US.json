@@ -176,6 +176,35 @@
     "requestUpdatedToastMessage": "Exam successfully updated.",
     "requestUploadedDocumentToastMessage": "Exam successfully uploaded."
   },
+  "examinerAdministration": {
+    "_headings": {
+      "displayName": "Displayed name",
+      "institute": "Institute",
+      "name": "Last name",
+      "preName": "First name",
+      "validated": "Validated"
+    },
+    "createExaminerButton": "Create examiner",
+    "createExaminerTitle": "Create new examiner",
+    "institute": {
+      "label": "Institute",
+      "tooltip": "The abbreviation of the institute the lecturer is part of."
+    },
+    "name": {
+      "label": "Last name",
+      "tooltip": "The last name of the lecturer."
+    },
+    "prename": {
+      "label": "First name",
+      "tooltip": "The first name of the lecturer."
+    },
+    "validated": {
+      "label": "Verified",
+      "tooltip": "A lecture is verified iff it exists and the given information is checked."
+    },
+    "examinerCreatedToastMessage": "Created examiner {examinerName} successfully.",
+    "examinerUpdatedToastMessage": "Updated examiner {examinerName}."
+  },
   "footer": {
     "copyrightText": "Fachschaft Mathematik/Informatik at KIT",
     "imprintLink": "Imprint",

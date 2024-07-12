@@ -176,6 +176,35 @@
     "requestUpdatedToastMessage": "Klausur erfolgreich geändert.",
     "requestUploadedDocumentToastMessage": "Dokument erfolgreich hochgeladen."
   },
+  "examinerAdministration": {
+    "_headings": {
+      "displayName": "Angezeigter Name",
+      "institute": "Institut",
+      "name": "Nachname",
+      "prename": "Vorname",
+      "validated": "Verifiziert"
+    },
+    "createExaminerButton": "Erstelle Prüfer",
+    "createExaminerTitle": "Erstelle neuen Prüfer",
+    "institute": {
+      "label": "Institut",
+      "tooltip": "Die Abkürzung des Instituts in dem der Prüfer arbeitet"
+    },
+    "name": {
+      "label": "Nachname",
+      "tooltip": "Der Nachname des Prüfers"
+    },
+    "preName": {
+      "label": "Vorname",
+      "tooltip": "Der Vorname des Prüfers"
+    },
+    "validated": {
+      "label": "Verifiziert",
+      "tooltip": "Eine Vorlesung ist nur dann verifiziert, wenn sie existiert und die zugehörigen Informationen korrekt sind."
+    },
+    "examinerCreatedToastMessage": "Prüfer {examinerName} erfolgreich erstellt.",
+    "examinerUpdatedToastMessage": "Prüfer {examinerName} aktualisiert."
+  },
   "footer": {
     "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
     "imprintLink": "Impressum",

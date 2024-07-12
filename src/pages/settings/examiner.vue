@@ -1,11 +1,11 @@
 <template>
   <DefaultLayout>
-    <ExaminerAdministration />
+    <ExaminerAdministrationTable />
   </DefaultLayout>
 </template>
 
 <script setup lang="ts">
-import ExaminerAdministration from "@/components/examinerOverview/ExaminerAdministration.vue";
+import ExaminerAdministrationTable from "@/components/examinerOverview/ExaminerAdministrationTable.vue";
 import DefaultLayout from "@/layouts/DefaultLayout.vue";
 import { definePage } from "vue-router/auto";
 

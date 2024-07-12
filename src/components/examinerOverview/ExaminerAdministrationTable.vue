@@ -1,0 +1,142 @@
+<template>
+  <v-text-field
+    v-model="examinerFilter"
+    :label="$t('settings.lectures.filterLabel')"
+    clearable
+  />
+  <v-data-table
+    :headers="[
+      {
+        key: 'displayName',
+        value: 'displayName',
+        title: $t(`examinerAdministration._headings.displayName`),
+      },
+      {
+        key: 'name',
+        title: $t(`examinerAdministration._headings.name`),
+      },
+      {
+        key: 'prename',
+        title: $t(`examinerAdministration._headings.preName`),
+      },
+      {
+        key: 'institute',
+        title: $t(`examinerAdministration._headings.institute`),
+      },
+      {
+        key: 'validated',
+        title: $t(`examinerAdministration._headings.validated`),
+        align: 'center',
+        sortable: false,
+        width: '5%',
+      },
+    ]"
+    :items="filteredExaminers"
+    show-expand
+  >
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #header.data-table-expand="{}">
+      <div class="d-flex">
+        <CreateExaminerDialog>
+          <template #activator="{ props }">
+            <v-btn
+              v-if="Permission.CreateData"
+              v-bind="props"
+              class="mb-1"
+              :icon="mdiPlus"
+              variant="elevated"
+              elevation="2"
+            />
+          </template>
+        </CreateExaminerDialog>
+      </div>
+    </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.data-table-expand="colProps">
+      <div class="d-flex">
+        <v-btn
+          v-if="hasPermission(Permission.DeleteData)"
+          :icon="mdiDelete"
+          variant="text"
+          @click="deleteConfirmExaminer(colProps.item)"
+        />
+        <v-btn
+          class="animate"
+          variant="flat"
+          :icon="mdiChevronDown"
+          :class="{ rotate: colProps.isExpanded(colProps.internalItem) }"
+          @click="colProps.toggleExpand(colProps.internalItem)"
+        />
+      </div>
+    </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.validated="{ value }">
+      <v-checkbox-btn
+        :model-value="value"
+        variant="text"
+        density="compact"
+        style="width: fit-content"
+        hide-details
+        :disabled="value || !hasPermission(Permission.ValidateData)"
+        @click="validateConfirmExaminer()"
+      />
+    </template>
+
+    <template #expanded-row="{ item, columns }">
+      <tr>
+        <td :colspan="columns.length">
+          <ExaminerDetail :examiner="item" />
+        </td>
+      </tr>
+    </template>
+  </v-data-table>
+</template>
+
+<script setup lang="ts">
+import { mdiChevronDown, mdiDelete, mdiPlus } from "@mdi/js";
+import { computed, ref } from "vue";
+import { Permission, type Examiner } from "@/model/generated/graphql";
+import { storeToRefs } from "pinia";
+import { useI18n } from "vue-i18n";
+import { useAuth } from "@/stores/auth";
+import { useDialog } from "@/stores/dialog";
+import CreateExaminerDialog from "./CreateExaminerDialog.vue";
+import ExaminerDetail from "./ExaminerDetail.vue";
+import { useExaminers } from "@/stores/examiners";
+
+const examinerFilter = ref<string>("");
+const $examiner = useExaminers();
+const examiners = storeToRefs($examiner).data;
+const $t = useI18n().t;
+const { hasPermission } = useAuth();
+const $dialog = useDialog();
+
+const filteredExaminers = computed(
+  () =>
+    examiners.value.filter((ex) =>
+      ex.displayName.toLowerCase().includes(examinerFilter.value.toLowerCase()),
+    ) || [],
+);
+
+const validateConfirmExaminer = async () => {
+  $dialog.show({
+    message: $t("settings.examiners.validateExaminerDialog.message", {
+      examinerName: props.examinerData.displayName,
+    }),
+    abortLabel: $t("settings.examiners.validateExaminerDialog.abort"),
+    confirmLabel: $t("settings.examiners.validateExaminerDialog.confirm"),
+    callbackFn: () => $examiners.validate(props.examinerData.id),
+  });
+};
+
+const deleteConfirmExaminer = (examinerData: Examiner) => {
+  $dialog.show({
+    message: $t("settings.lectures.deleteLectureDialog.message", {
+      lectureName: examinerData.displayName,
+    }),
+    abortLabel: $t("settings.lectures.deleteLectureDialog.abort"),
+    confirmLabel: $t("settings.lectures.deleteLectureDialog.confirm"),
+    callbackFn: () => $examiner.delete(examinerData.id),
+  });
+};
+</script>
