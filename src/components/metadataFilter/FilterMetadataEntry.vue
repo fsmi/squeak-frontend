@@ -46,10 +46,9 @@
           "
           :metadata="filterOperation.metadata"
           @update:metadata="
-            (data) => {
+            (data: WithValue<Metadata>) => {
               if (!!filterOperation.metadata && !!data.value) {
-                filterOperation.metadata.value =
-                  data.value as typeof filterOperation.metadata.value;
+                filterOperation.metadata.value = data.value;
               }
               updateEvent();
             }
@@ -68,6 +67,7 @@ import {
   isValidFilterValue,
   type FilterValue,
   type Metadata,
+  type WithValue,
 } from "@/utils/MetadataOperation";
 import type { Ref } from "vue";
 import { ref } from "vue";
