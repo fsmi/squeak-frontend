@@ -15,7 +15,6 @@
                     :label="$t(`examinerAdministration.name.label`)"
                     :tooltip="$t(`examinerAdministration.name.tooltip`)"
                     variant="outlined"
-                    @update:model-value="saveExaminer({ name: $event })"
                   />
                 </v-col>
                 <v-col cols="12">
@@ -24,9 +23,6 @@
                     :label="$t(`examinerAdministration.prename.label`)"
                     :tooltip="$t(`examinerAdministration.prename.tooltip`)"
                     variant="outlined"
-                    @update:model-value="
-                      saveExaminer({ prename: { value: $event } })
-                    "
                   />
                 </v-col>
                 <v-col cols="12">
@@ -35,9 +31,6 @@
                     :label="$t(`examinerAdministration.institute.label`)"
                     :tooltip="$t(`examinerAdministration.institute.tooltip`)"
                     variant="outlined"
-                    @update:model-value="
-                      saveExaminer({ institute: { value: $event } })
-                    "
                   />
                 </v-col>
                 <v-col cols="12">
@@ -76,9 +69,10 @@
 </template>
 <script setup lang="ts">
 import { ref } from "vue";
-import { useExaminers, type Examiner } from "@/stores/examiners";
+import { useExaminers } from "@/stores/examiners";
 import TextForm from "../form/TextForm.vue";
 import CheckboxForm from "../form/CheckboxForm.vue";
+import type { Examiner } from "@/model/generated/graphql";
 
 const props = defineProps<Partial<Examiner>>();
 const model = ref({

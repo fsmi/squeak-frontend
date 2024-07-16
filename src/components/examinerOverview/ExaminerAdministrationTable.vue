@@ -78,7 +78,7 @@
         style="width: fit-content"
         hide-details
         :disabled="value || !hasPermission(Permission.ValidateData)"
-        @click="validateConfirmExaminer()"
+        @click="validateConfirmExaminer(value)"
       />
     </template>
 
@@ -105,8 +105,8 @@ import ExaminerDetail from "./ExaminerDetail.vue";
 import { useExaminers } from "@/stores/examiners";
 
 const examinerFilter = ref<string>("");
-const $examiner = useExaminers();
-const examiners = storeToRefs($examiner).data;
+const $examiners = useExaminers();
+const examiners = storeToRefs($examiners).data;
 const $t = useI18n().t;
 const { hasPermission } = useAuth();
 const $dialog = useDialog();
@@ -118,14 +118,14 @@ const filteredExaminers = computed(
     ) || [],
 );
 
-const validateConfirmExaminer = async () => {
+const validateConfirmExaminer = async (examinerData: Examiner) => {
   $dialog.show({
     message: $t("settings.examiners.validateExaminerDialog.message", {
-      examinerName: props.examinerData.displayName,
+      examinerName: examinerData.displayName,
     }),
     abortLabel: $t("settings.examiners.validateExaminerDialog.abort"),
     confirmLabel: $t("settings.examiners.validateExaminerDialog.confirm"),
-    callbackFn: () => $examiners.validate(props.examinerData.id),
+    callbackFn: () => $examiners.validate(examinerData.id),
   });
 };
 
@@ -136,7 +136,7 @@ const deleteConfirmExaminer = (examinerData: Examiner) => {
     }),
     abortLabel: $t("settings.lectures.deleteLectureDialog.abort"),
     confirmLabel: $t("settings.lectures.deleteLectureDialog.confirm"),
-    callbackFn: () => $examiner.delete(examinerData.id),
+    callbackFn: () => $examiners.delete(examinerData.id),
   });
 };
 </script>

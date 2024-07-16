@@ -267,7 +267,7 @@ export const useLectures = defineStore({
           if (index === -1) {
             this.refetch();
           } else {
-            this.data[index] = { ...this.data[index], aliases: lectureAliases,};
+            this.data[index] = { ...this.data[index], aliases: lectureAliases };
           }
           useToasts().success(
             $t("settings.lectures.lectureUpdateToastMessage", {

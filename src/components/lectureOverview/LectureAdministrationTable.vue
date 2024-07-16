@@ -14,7 +14,7 @@
         key: 'faculty',
         title: $t(`settings.lectures.lectureTable.facultyColumnLabel`),
         width: '10%',
-        value: (item: LecturePart) => item.faculty.displayName,
+        value: (item: unknown) => (item as LecturePart).faculty.displayName,
       },
       {
         key: 'comment',
@@ -67,14 +67,15 @@
       </div>
     </template>
     <!-- eslint-disable-next-line vue/valid-v-slot -->
-    <template #item.validated="{ value }">
+    <template #item.validated="{ value, item }">
       <v-checkbox-btn
         :model-value="value"
         variant="text"
         density="compact"
         style="width: fit-content"
         hide-details
-        disabled
+        :disabled="value || !hasPermission(Permission.ValidateData)"
+        @click="validateConfirmLecture(item)"
       />
     </template>
     <!-- eslint-disable-next-line vue/valid-v-slot -->
@@ -126,7 +127,6 @@ const { hasPermission } = useAuth();
 const $dialog = useDialog();
 
 const filteredLectures = computed(() => {
-  console.log("filteredLectures");
   return (
     lectures.value.filter((le) =>
       `${le.displayName}, ${le.comment}, ${le.aliases.join(", ")}, ${
@@ -138,6 +138,19 @@ const filteredLectures = computed(() => {
     ) || []
   );
 });
+
+const { t } = useI18n();
+
+const validateConfirmLecture = (lectureData: LecturePart) => {
+  $dialog.show({
+    message: t("settings.lectures.validateLectureDialog.message", {
+      lectureName: lectureData.displayName,
+    }),
+    abortLabel: t("settings.lectures.validateLectureDialog.abort"),
+    confirmLabel: t("settings.lectures.validateLectureDialog.confirm"),
+    callbackFn: () => $lectures.validate(lectureData.id),
+  });
+};
 
 const deleteConfirmLecture = (lectureData: LecturePart) => {
   $dialog.show({

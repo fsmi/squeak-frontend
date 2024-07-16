@@ -181,11 +181,13 @@
       "displayName": "Displayed name",
       "institute": "Institute",
       "name": "Last name",
-      "preName": "First name",
+      "prename": "First name",
       "validated": "Validated"
     },
     "createExaminerButton": "Create examiner",
     "createExaminerTitle": "Create new examiner",
+    "examinerCreatedToastMessage": "Created examiner {examinerName} successfully.",
+    "examinerUpdatedToastMessage": "Updated examiner {examinerName}.",
     "institute": {
       "label": "Institute",
       "tooltip": "The abbreviation of the institute the lecturer is part of."
@@ -201,9 +203,7 @@
     "validated": {
       "label": "Verified",
       "tooltip": "A lecture is verified iff it exists and the given information is checked."
-    },
-    "examinerCreatedToastMessage": "Created examiner {examinerName} successfully.",
-    "examinerUpdatedToastMessage": "Updated examiner {examinerName}."
+    }
   },
   "footer": {
     "copyrightText": "Fachschaft Mathematik/Informatik at KIT",
@@ -236,8 +236,6 @@
       "faculty": "Faculty",
       "validated": "Validated"
     },
-    "createLectureButton": "Create lecture",
-    "createLectureTitle": "Create new lecture",
     "aliases": {
       "label": "Aliases",
       "tooltip": "Any common alternative name used to refer to this lecture."
@@ -246,6 +244,8 @@
       "label": "Comment",
       "tooltip": "Additional information useful for a user or customer."
     },
+    "createLectureButton": "Create lecture",
+    "createLectureTitle": "Create new lecture",
     "displayName": {
       "label": "Name",
       "tooltip": "The publicly shown name of this lecture."
@@ -254,12 +254,12 @@
       "label": "Faculty",
       "tooltip": "The responsible faculty for this lecture."
     },
+    "lectureCreatedToastMessage": "Created lecture {lectureName} successfully.",
+    "lectureUpdatedToastMessage": "Updated lecture {lectureName}.",
     "validated": {
       "label": "Verified",
       "tooltip": "A lecture is verified iff it exists and the given information is checked."
-    },
-    "lectureCreatedToastMessage": "Created lecture {lectureName} successfully.",
-    "lectureUpdatedToastMessage": "Updated lecture {lectureName}."
+    }
   },
   "login": {
     "loginPageHeading": "Please enter your FSMI credentials.",

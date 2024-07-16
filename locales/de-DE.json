@@ -186,6 +186,8 @@
     },
     "createExaminerButton": "Erstelle Prüfer",
     "createExaminerTitle": "Erstelle neuen Prüfer",
+    "examinerCreatedToastMessage": "Prüfer {examinerName} erfolgreich erstellt.",
+    "examinerUpdatedToastMessage": "Prüfer {examinerName} aktualisiert.",
     "institute": {
       "label": "Institut",
       "tooltip": "Die Abkürzung des Instituts in dem der Prüfer arbeitet"
@@ -194,16 +196,14 @@
       "label": "Nachname",
       "tooltip": "Der Nachname des Prüfers"
     },
-    "preName": {
+    "prename": {
       "label": "Vorname",
       "tooltip": "Der Vorname des Prüfers"
     },
     "validated": {
       "label": "Verifiziert",
       "tooltip": "Eine Vorlesung ist nur dann verifiziert, wenn sie existiert und die zugehörigen Informationen korrekt sind."
-    },
-    "examinerCreatedToastMessage": "Prüfer {examinerName} erfolgreich erstellt.",
-    "examinerUpdatedToastMessage": "Prüfer {examinerName} aktualisiert."
+    }
   },
   "footer": {
     "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
@@ -236,8 +236,6 @@
       "faculty": "Fakultät",
       "validated": "Verifiziert"
     },
-    "createLectureButton": "Vorlesung erstellen",
-    "createLectureTitle": "Erstelle neue Vorlesung",
     "aliases": {
       "label": "Aliase",
       "tooltip": "Häufige Abkürzungen für diese Vorlesung."
@@ -246,6 +244,8 @@
       "label": "Comment",
       "tooltip": "Nützliche Informationen für den Benutzer oder Kunden."
     },
+    "createLectureButton": "Vorlesung erstellen",
+    "createLectureTitle": "Erstelle neue Vorlesung",
     "displayName": {
       "label": "Name",
       "tooltip": "Der öffentlich angezeigte Name."
@@ -254,12 +254,12 @@
       "label": "Fakultät",
       "tooltip": "Die Fakultät, die für diese Vorlesung verantwortlich ist."
     },
+    "lectureCreatedToastMessage": "Vorlesung {lectureName} erfolgreich erstellt.",
+    "lectureUpdatedToastMessage": "Vorlesung {lectureName} aktualisiert.",
     "validated": {
       "label": "Verifiziert",
       "tooltip": "Eine Vorlesung ist nur dann verifiziert, wenn sie existiert und die zugehörigen Informationen korrekt sind."
-    },
-    "lectureCreatedToastMessage": "Vorlesung {lectureName} erfolgreich erstellt.",
-    "lectureUpdatedToastMessage": "Vorlesung {lectureName} aktualisiert."
+    }
   },
   "login": {
     "loginPageHeading": "Bitte gib deine FSMI Anmeldedaten ein.",
