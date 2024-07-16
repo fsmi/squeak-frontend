@@ -6,7 +6,6 @@
       max-height="40"
       max-width="40"
       contain
-      color="surface"
       @click="navigateTo('/')"
     />
     <v-app-bar-title class="pointer" @click="navigateTo('/')">

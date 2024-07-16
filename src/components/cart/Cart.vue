@@ -134,17 +134,15 @@
               multiple
               return-object
               @update:model-value="
-                (value) => {
-                  $cart.replaceDeposit(
-                    Object.assign(
-                      {},
-                      ...(value as DepositItemList).map((entry) => ({
-                        [entry.value]: entry.title,
-                      })),
-                    ),
-                    group.deposit,
-                  );
-                }
+                $cart.replaceDeposit(
+                  Object.assign(
+                    {},
+                    ...($event as DepositItemList).map((entry) => ({
+                      [entry.value]: entry.title,
+                    })),
+                  ),
+                  group.deposit,
+                )
               "
             />
           </v-expansion-panel-text>

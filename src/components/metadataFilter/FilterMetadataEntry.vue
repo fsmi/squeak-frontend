@@ -8,7 +8,10 @@
               ? ExtendedFilterOperation
               : NormalFilterOperation
           "
-          :item-title="(item) => $t(`metadataFilter.operator.${item.display}`)"
+          :item-title="
+            (item: FilterOperation) =>
+              $t(`metadataFilter.operator.${item.display}`)
+          "
           :model-value="filterOperation.operation"
           return-object
           density="compact"
@@ -21,7 +24,7 @@
       <v-col :md="4">
         <v-select
           :items="metadatas"
-          :item-title="(item) => $t(`metadata.${item.key}.label`)"
+          :item-title="(item: Metadata) => $t(`metadata.${item.key}.label`)"
           :model-value="filterOperation.metadata"
           return-object
           density="compact"
@@ -39,16 +42,16 @@
             : 4
         "
       >
-        <component
-          :is="components[filterOperation.metadata?.key]"
+        <metadata-any
           v-if="
             !!filterOperation.metadata && filterOperation.operation.needsData
           "
-          :metadata="filterOperation.metadata"
+          v-model="filterOperation.metadata"
           @update:metadata="
-            (data: WithValue<Metadata>) => {
+            (data) => {
               if (!!filterOperation.metadata && !!data.value) {
-                filterOperation.metadata.value = data.value;
+                filterOperation.metadata.value =
+                  data.value as typeof filterOperation.metadata.value;
               }
               updateEvent();
             }
@@ -65,13 +68,13 @@ import {
   NoFilterOperation,
   NormalFilterOperation,
   isValidFilterValue,
+  type FilterOperation,
   type FilterValue,
   type Metadata,
-  type WithValue,
 } from "@/utils/MetadataOperation";
 import type { Ref } from "vue";
 import { ref } from "vue";
-import { components } from "@/utils/MetadataFormComponents";
+import MetadataAny from "../metadata/MetadataAny.vue";
 
 const props = defineProps({
   metadatas: {

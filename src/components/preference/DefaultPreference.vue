@@ -13,11 +13,9 @@
           v-model="value"
           :disabled="false"
           @update:model-value="
-            ($event) => {
-              if ($event !== null) {
-                $preferences.setPreference(address, $event);
-                value = $event;
-              }
+            if ($event !== null) {
+              $preferences.setPreference(address, $event);
+              value = $event;
             }
           "
         />
@@ -29,11 +27,9 @@
           hide-spin-buttons
           hide-details
           @update:model-value="
-            ($event) => {
-              if ($event !== null) {
-                $preferences.setPreference(address, $event);
-                value = $event;
-              }
+            if ($event !== null) {
+              $preferences.setPreference(address, $event);
+              value = $event;
             }
           "
         />
@@ -42,11 +38,9 @@
           :model-value="value"
           hide-details
           @update:model-value="
-            ($event) => {
-              if ($event !== null) {
-                $preferences.setPreference(address, $event);
-                value = $event;
-              }
+            if ($event !== null) {
+              $preferences.setPreference(address, $event);
+              value = $event;
             }
           "
         />

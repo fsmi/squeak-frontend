@@ -16,7 +16,7 @@
     show-select
     show-expand
     :row-props="
-      ({ item }) => ({
+      ({ item }: Record<'item', Document>) => ({
         class: {
           'public-doc': !item.public,
           'selected-doc': $cart.hasDocument(item.id),
@@ -29,29 +29,29 @@
         title: $t('documentSelection.documentTable.enumerationColumnLabel'),
         key: 'index',
         sortable: false,
-        value: (doc) => doc.id,
+        value: (doc: Document) => doc.id,
       },
       {
         title: '',
         key: 'icons',
         sortable: false,
-        value: (doc) => ({
+        value: (doc: Document) => ({
           rating: doc.rating,
           type: doc.type,
-          solution: doc.solution,
+          solution: (doc as WrittenExam)?.solution,
         }),
       },
       {
         title: $t('documentSelection.documentTable.lecturesColumnLabel'),
         key: 'lectures',
         sortable: false,
-        value: (doc) => getCombinedNameString(doc.lectures),
+        value: (doc: Document) => getCombinedNameString(doc.lectures),
       },
       {
         title: $t('documentSelection.documentTable.examinersColumnLabel'),
         key: 'examiners',
         sortable: false,
-        value: (doc) => getCombinedNameString(doc.examiners),
+        value: (doc: Document) => getCombinedNameString(doc.examiners),
       },
       {
         title: $t('documentSelection.documentTable.semesterColumnLabel'),
@@ -73,7 +73,7 @@
         title: '',
         key: 'downloadButton',
         sortable: false,
-        value: (doc) => ({
+        value: (doc: Document) => ({
           file: doc.file,
           downloadable: doc.downloadable,
         }),
@@ -155,7 +155,12 @@ import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue
 import SolutionTypeIcon from "@/components/iconsWithTooltip/SolutionTypeIcon.vue";
 import RatingIcon from "@/components/iconsWithTooltip/RatingIcon.vue";
 import { graphql } from "@/model/generated";
-import { Rating, type DocumentFilter } from "@/model/generated/graphql";
+import {
+  Rating,
+  type Document,
+  type DocumentFilter,
+  type WrittenExam,
+} from "@/model/generated/graphql";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { useI18n } from "vue-i18n";
 import { useCart } from "@/stores/cart";

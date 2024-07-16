@@ -3,10 +3,8 @@
     v-model="dialogProps.open"
     width="auto"
     @update:model-value="
-      (event) => {
-        if (!event && !!dialogProps.abortCallback) {
-          dialogProps.abortCallback();
-        }
+      if (!$event && !!dialogProps.abortCallback) {
+        dialogProps.abortCallback();
       }
     "
   >

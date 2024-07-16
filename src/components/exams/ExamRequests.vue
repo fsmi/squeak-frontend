@@ -19,13 +19,15 @@
               title: $t('examAdministration._headings.lectures'),
               key: 'lecture',
               sortable: false,
-              value: (item) => getCombinedNameString(item.document.lectures),
+              value: (item: ExamRequestPart) =>
+                getCombinedNameString(item.document.lectures),
             },
             {
               title: $t('examAdministration._headings.examiners'),
               key: 'examiner',
               sortable: false,
-              value: (item) => getCombinedNameString(item.document.examiners),
+              value: (item: ExamRequestPart) =>
+                getCombinedNameString(item.document.examiners),
             },
             {
               title: $t('examAdministration._headings.semester'),
@@ -37,8 +39,8 @@
               title: $t('examAdministration._headings.state'),
               key: 'state',
               sortable: false,
-              value: (item) =>
-                $t(RequestStateToLocalizationId[item.state as RequestState]),
+              value: (item: ExamRequestPart) =>
+                $t(RequestStateToLocalizationId[item.state]),
             },
           ]"
           @update:expanded="

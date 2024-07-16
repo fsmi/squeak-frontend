@@ -28,10 +28,8 @@
       :items="tags"
       :menu-props="{ closeOnContentClick: true }"
       @update:model-value="
-        (event) => {
-          emitFilterValues();
-          search = '';
-        }
+        emitFilterValues();
+        search = '';
       "
     >
       <template #no-data>
