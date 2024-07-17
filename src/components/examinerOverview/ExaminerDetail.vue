@@ -6,6 +6,7 @@
           :text="model.name"
           :label="$t(`examinerAdministration.name.label`)"
           :tooltip="$t(`examinerAdministration.name.tooltip`)"
+          hide-details="auto"
           variant="outlined"
           @update:model-value="saveExaminer({ name: $event })"
         />
@@ -15,6 +16,7 @@
           :text="model.prename"
           :label="$t(`examinerAdministration.prename.label`)"
           :tooltip="$t(`examinerAdministration.prename.tooltip`)"
+          hide-details="auto"
           variant="outlined"
           @update:model-value="saveExaminer({ prename: { value: $event } })"
         />
@@ -24,6 +26,7 @@
           :text="model.institute"
           :label="$t(`examinerAdministration.institute.label`)"
           :tooltip="$t(`examinerAdministration.institute.tooltip`)"
+          hide-details="auto"
           variant="outlined"
           @update:model-value="saveExaminer({ institute: { value: $event } })"
         />

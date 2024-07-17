@@ -6,6 +6,7 @@
           :text="model.displayName"
           :label="$t(`lectureAdministration.displayName.label`)"
           :tooltip="$t(`lectureAdministration.displayName.tooltip`)"
+          hide-details="auto"
           variant="outlined"
           @update:model-value="saveLecture({ name: $event })"
         />
@@ -15,6 +16,7 @@
           v-model="model.aliases"
           :label="$t(`lectureAdministration.aliases.label`)"
           :tooltip="$t(`lectureAdministration.aliases.tooltip`)"
+          hide-details="auto"
           @update:model-value="saveAliases($event)"
         />
       </v-col>
@@ -23,6 +25,7 @@
           :label="$t(`lectureAdministration.comment.label`)"
           :tooltip="$t(`lectureAdministration.comment.tooltip`)"
           :comment="model.comment"
+          hide-details="auto"
           @update:model-value="saveLecture({ comment: { value: $event } })"
         />
       </v-col>
@@ -32,6 +35,7 @@
           :label="$t(`lectureAdministration.faculty.label`)"
           :tooltip="$t(`lectureAdministration.faculty.tooltip`)"
           variant="outlined"
+          hide-details="auto"
           @update:model-value="saveLecture({ facultyId: $event })"
         />
       </v-col>

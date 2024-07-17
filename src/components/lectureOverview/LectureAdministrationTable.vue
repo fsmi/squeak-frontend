@@ -30,6 +30,8 @@
     ]"
     :items="filteredLectures"
     show-expand
+    :mobile="null"
+    mobile-breakpoint="sm"
   >
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #header.data-table-expand="{}">
@@ -54,6 +56,7 @@
         <v-btn
           v-if="hasPermission(Permission.DeleteData)"
           :icon="mdiDelete"
+          class="d-none d-sm-block"
           variant="text"
           @click="deleteConfirmLecture(colProps.item)"
         />
@@ -73,6 +76,7 @@
         variant="text"
         density="compact"
         style="width: fit-content"
+        class="float-right float-md-none"
         hide-details
         :disabled="value || !hasPermission(Permission.ValidateData)"
         @click="validateConfirmLecture(item)"
@@ -98,7 +102,17 @@
     <template #expanded-row="{ item, columns }">
       <tr>
         <td :colspan="columns.length">
-          <LectureDetail :lecture="item" />
+          <div class="d-flex flex-column">
+            <LectureDetail :lecture="item" />
+            <v-btn
+              v-if="hasPermission(Permission.DeleteData)"
+              text="Delete"
+              class="d-sm-none dblock mb-2 mx-4"
+              variant="tonal"
+              color="primary"
+              @click="deleteConfirmLecture(item)"
+            />
+          </div>
         </td>
       </tr>
     </template>

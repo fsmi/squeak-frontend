@@ -17,7 +17,7 @@
       },
       {
         key: 'prename',
-        title: $t(`examinerAdministration._headings.preName`),
+        title: $t(`examinerAdministration._headings.prename`),
       },
       {
         key: 'institute',
@@ -33,6 +33,8 @@
     ]"
     :items="filteredExaminers"
     show-expand
+    :mobile="null"
+    mobile-breakpoint="sm"
   >
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #header.data-table-expand="{}">
@@ -57,6 +59,7 @@
         <v-btn
           v-if="hasPermission(Permission.DeleteData)"
           :icon="mdiDelete"
+          class="d-none d-sm-block"
           variant="text"
           @click="deleteConfirmExaminer(colProps.item)"
         />
@@ -75,6 +78,7 @@
         :model-value="value"
         variant="text"
         density="compact"
+        class="float-right float-md-none"
         style="width: fit-content"
         hide-details
         :disabled="value || !hasPermission(Permission.ValidateData)"
@@ -85,7 +89,17 @@
     <template #expanded-row="{ item, columns }">
       <tr>
         <td :colspan="columns.length">
-          <ExaminerDetail :examiner="item" />
+          <div class="d-flex flex-column">
+            <ExaminerDetail :examiner="item" />
+            <v-btn
+              v-if="hasPermission(Permission.DeleteData)"
+              text="Delete"
+              class="d-sm-none dblock mb-2 mx-4"
+              variant="tonal"
+              color="primary"
+              @click="deleteConfirmExaminer(item)"
+            />
+          </div>
         </td>
       </tr>
     </template>
