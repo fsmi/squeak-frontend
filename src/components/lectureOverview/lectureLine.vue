@@ -10,10 +10,8 @@
           lectureData.validated || !hasPermission(Permission.ValidateData)
         "
         @update:model-value="
-          (event) => {
-            if (event) {
-              validateConfirmLecture();
-            }
+          if ($event) {
+            validateConfirmLecture();
           }
         "
       />

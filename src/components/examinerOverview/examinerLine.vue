@@ -10,10 +10,8 @@
           examinerData.validated || !hasPermission(Permission.ValidateData)
         "
         @update:model-value="
-          (event) => {
-            if (event) {
-              validateConfirmExaminer();
-            }
+          if ($event) {
+            validateConfirmExaminer();
           }
         "
       />
