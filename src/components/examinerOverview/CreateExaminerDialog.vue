@@ -4,7 +4,7 @@
       <slot name="activator" :props="_props" />
     </template>
     <template #default="{ isActive }">
-      <v-card :title="$t('examinerAdministration.createLectureTitle')">
+      <v-card :title="$t('examinerAdministration.createExaminerTitle')">
         <v-card-text>
           <v-form>
             <v-container>
