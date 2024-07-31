@@ -1,14 +1,14 @@
 import { useToasts } from "@/stores/toasts";
 import type { FetchResult } from "@apollo/client";
 
-export const useCatchError = <T>(
+export const useCatchError = <T, V>(
   result: FetchResult<T> | null,
-  callback: (data: NonNullable<FetchResult<T>["data"]>) => void,
+  callback: (data: NonNullable<FetchResult<T>["data"]>) => Promise<V> | undefined,
 ) => {
   toastError(result);
 
   if (result?.data) {
-    callback(result.data);
+    return callback(result.data);
   }
 };
 

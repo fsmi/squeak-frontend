@@ -74,11 +74,11 @@
                     <DocumentRatingSelect
                       :rating="Rating.Neutral"
                       variant="outlined"
-                      @update="model.rating = $event"
+                      @update:model-value="model.rating = $event"
                     />
                   </v-col>
                   <v-col sm="6" cols="12">
-                    <FileUpload @upload="model.file = $event" />
+                    <FileUpload @update:upload="model.file = $event" />
                   </v-col>
                   <v-col cols="12">
                     <CommentForm
@@ -87,7 +87,7 @@
                         $t(`examAdministration.internalComment.tooltip`)
                       "
                       :comment="model.internalComment"
-                      @update="model.internalComment = $event"
+                      @update:model-value="model.internalComment = $event"
                     />
                   </v-col>
                   <v-col cols="12">
@@ -95,7 +95,7 @@
                       :label="$t(`examAdministration.publicComment.label`)"
                       :tooltip="$t(`examAdministration.publicComment.tooltip`)"
                       :comment="model.publicComment"
-                      @update="model.publicComment = $event"
+                      @update:model-value="model.publicComment = $event"
                     />
                   </v-col>
                 </template>
@@ -128,7 +128,9 @@
                           },
                   })
                   .then((request) => {
+                    console.log(`got request response`, request, model);
                     if (!!request && !!model.file) {
+                      console.log(`uploading document`, request);
                       $requests.uploadDocument(request, model.file);
                     }
                   });

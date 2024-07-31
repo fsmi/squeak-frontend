@@ -13,7 +13,14 @@
       :prepend-inner-icon="mdiPaperclip"
       :tooltip="$t('examAdministration.fileUpload.tooltip')"
       v-bind="$attrs"
-      @update:model-value="emit('upload', $event[0])"
+      @update:model-value="
+        if (Array.isArray($event)) {
+          emit('update:upload', $event[0]);
+        } else {
+          emit('update:upload', $event);
+        }
+        console.log('file', $event);
+      "
     >
       <template v-if="download" #append-inner>
         <v-btn variant="flat" @click.stop="download()">
@@ -33,6 +40,6 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: "upload", v: File): void;
+  (e: "update:upload", v: File): void;
 }>();
 </script>

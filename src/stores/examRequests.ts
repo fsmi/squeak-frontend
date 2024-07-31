@@ -239,8 +239,7 @@ export const useExamRequests = defineStore({
   actions: {
     async create(state: RequestState, data: DocumentInput) {
       const result = await createMutation.mutate({ state, data });
-      const res = ref<Promise<ExamRequestPart>>();
-      useCatchError(result, (data) => {
+      return useCatchError(result, (data) => {
         const resultData = data.createExamRequest;
 
         if (resultData.__typename === "ExamRequest") {
@@ -248,13 +247,12 @@ export const useExamRequests = defineStore({
           useToasts().success(
             $t("examAdministration.requestCreatedToastMessage"),
           );
-          res.value = Promise.resolve(resultData);
+          return Promise.resolve(resultData);
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
-          res.value = Promise.reject();
+          return Promise.reject();
         }
       });
-      return res.value;
     },
     async updateState(requestId: ExamRequest["id"], state: RequestState) {
       const result = await updateStateMutation.mutate({ requestId, state });
@@ -275,6 +273,7 @@ export const useExamRequests = defineStore({
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
+        return undefined;
       });
     },
     async updateDocument(
@@ -322,6 +321,7 @@ export const useExamRequests = defineStore({
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
+        return undefined;
       });
     },
     async uploadDocument(request: ExamRequestPart, file?: File | null) {
@@ -350,6 +350,7 @@ export const useExamRequests = defineStore({
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
+        return undefined;
       });
     },
     refetch(options?: {
