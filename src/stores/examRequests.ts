@@ -13,7 +13,7 @@ import {
   updateDocumentDataMutation,
   updateDocumentFileMutation,
 } from "@/utils/DocumentData";
-import { useCatchError } from "@/utils/ResultWrapper";
+import { useCatchError, useCatchErrorResult } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useToasts } from "./toasts";
@@ -239,7 +239,7 @@ export const useExamRequests = defineStore({
   actions: {
     async create(state: RequestState, data: DocumentInput) {
       const result = await createMutation.mutate({ state, data });
-      return useCatchError(result, (data) => {
+      return useCatchErrorResult(result, (data) => {
         const resultData = data.createExamRequest;
 
         if (resultData.__typename === "ExamRequest") {
@@ -264,7 +264,7 @@ export const useExamRequests = defineStore({
           if (index === -1) {
             this.refetch();
           } else {
-            this.data[index].state = state;
+            this.data[index] = { ...this.data[index], state };
           }
 
           useToasts().success(
@@ -273,7 +273,6 @@ export const useExamRequests = defineStore({
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
-        return undefined;
       });
     },
     async updateDocument(
@@ -321,7 +320,6 @@ export const useExamRequests = defineStore({
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
-        return undefined;
       });
     },
     async uploadDocument(request: ExamRequestPart, file?: File | null) {
@@ -350,7 +348,6 @@ export const useExamRequests = defineStore({
         } else {
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
-        return undefined;
       });
     },
     refetch(options?: {
