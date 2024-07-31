@@ -20,7 +20,11 @@
                   />
                 </v-col>
                 <v-col sm="6" md="4" cols="12">
-                  <SemesterForm v-model="model.semester" variant="outlined" />
+                  <SemesterForm
+                    :semester="model.semester"
+                    variant="outlined"
+                    @update:model-value="model.semester = $event"
+                  />
                 </v-col>
                 <v-col sm="12" md="4" cols="12">
                   <DocumentTypeSelect v-model="model.type" variant="outlibed" />

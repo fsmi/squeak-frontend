@@ -12,10 +12,8 @@
       variant="outlined"
       :density="undefined"
       :items="items"
-      @update:model-value="
-        model = $event;
-        emit('update', $event);
-      "
+      :multiple="false"
+      @update:model-value="emit('update:model-value', $event)"
     >
       <template #selection="{ item }">
         {{ $t(item.title) }}
@@ -29,20 +27,21 @@
 <script setup lang="ts">
 import { SolutionType } from "@/model/generated/graphql";
 import { SolutionTypeToLocalizationId } from "@/utils/SolutionType";
+import { ref } from "vue";
 
 const props = defineProps<{
+  solution?: SolutionType;
   tooltip?: string;
   label?: string;
   items?: SolutionType[];
 }>();
-const model = defineModel<SolutionType>({ required: true });
-
+const model = ref(props.solution);
 const items = (props.items ?? Object.values(SolutionType)).map((d) => ({
   title: SolutionTypeToLocalizationId[d],
   value: d,
 }));
 
 const emit = defineEmits<{
-  (e: "update", v: SolutionType): void;
+  (e: "update:model-value", v: SolutionType): void;
 }>();
 </script>

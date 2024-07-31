@@ -21,9 +21,9 @@
       <v-col md="4" sm="12" cols="12">
         <SemesterForm
           v-if="isSemester(model.document.semester)"
-          v-model="model.document.semester"
+          :semester="model.document.semester"
           variant="outlined"
-          @update="updateDocumentData({ semester: $event })"
+          @update:model-value="updateDocumentData({ semester: $event })"
         />
       </v-col>
       <v-col md="6" cols="12">
@@ -54,7 +54,7 @@
           v-model="docDownloadable"
           :label="$t(`examAdministration.downloadable.label`)"
           :tooltip="$t(`examAdministration.downloadable.tooltip`)"
-          @update="updateDocumentData({ downloadable: $event })"
+          @update:model-value="updateDocumentData({ downloadable: $event })"
         />
       </v-col>
       <v-col cols="8">
@@ -82,7 +82,7 @@
             )
           "
           :disabled="docPublicDisabled"
-          @update="updateDocumentData({ public: $event })"
+          @update:model-value="updateDocumentData({ public: $event })"
         />
       </v-col>
       <v-col cols="8">
@@ -97,24 +97,25 @@
                   )
               : undefined
           "
-          @upload="$examRequests.uploadDocument(model, $event)"
+          @update:upload="$examRequests.uploadDocument(model, $event)"
         />
       </v-col>
       <v-col cols="6">
         <DocumentRatingSelect
           :rating="Rating.Neutral"
-          @update="updateDocumentData({ rating: $event })"
+          @update:model-value="updateDocumentData({ rating: $event })"
         />
       </v-col>
       <v-col cols="6">
         <SolutionTypeSelect
-          v-model="docSolution"
-          @update="
+          :solution="docSolution"
+          @update:model-value="
+            console.log('hanges', $event);
             updateDocumentData({
               writtenExamData: { solutionType: $event },
               // Adding the docType allows to correctly change the documentType and solutionType
               type: docType,
-            })
+            });
           "
         />
       </v-col>
@@ -123,7 +124,9 @@
           :label="$t(`examAdministration.internalComment.label`)"
           :tooltip="$t(`examAdministration.internalComment.tooltip`)"
           :comment="model.document.internalComment"
-          @update="updateDocumentData({ internalComment: { value: $event } })"
+          @update:model-value="
+            updateDocumentData({ internalComment: { value: $event } })
+          "
         />
       </v-col>
       <v-col cols="12">
@@ -131,7 +134,9 @@
           :label="$t(`examAdministration.publicComment.label`)"
           :tooltip="$t(`examAdministration.publicComment.tooltip`)"
           :comment="model.document.publicComment"
-          @update="updateDocumentData({ publicComment: { value: $event } })"
+          @update:model-value="
+            updateDocumentData({ publicComment: { value: $event } })
+          "
         />
       </v-col>
     </v-row>
@@ -284,8 +289,11 @@ const validOtherOptionRequestState = (
   }
 };
 
-const updateDocumentData = (documentData: DocumentUpdateInput) =>
+const updateDocumentData = (documentData: DocumentUpdateInput) => {
   $examRequests.updateDocument(model.value.document.id, documentData);
+
+  console.log("changes", documentData);
+};
 
 const updateRequestState = (state: RequestState) => {
   $examRequests.updateState(model.value.id, state);

@@ -71,18 +71,24 @@
                   <v-list>
                     <v-list-item>
                       <SemesterForm
-                        v-model="semesterAfter"
+                        :semester="semesterAfter"
                         :label="$t('examAdministration._filter.semesterAfter')"
                         clearable
-                        @update="refetch"
+                        @update:model-value="
+                          semesterAfter = $event;
+                          refetch();
+                        "
                       />
                     </v-list-item>
                     <v-list-item>
                       <SemesterForm
-                        v-model="semesterBefore"
+                        :semester="semesterBefore"
                         :label="$t('examAdministration._filter.semesterBefore')"
                         clearable
-                        @update="refetch"
+                        @update:model-value="
+                          semesterBefore = $event;
+                          refetch();
+                        "
                       />
                     </v-list-item>
                     <v-list-item>
