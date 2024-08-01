@@ -10,7 +10,7 @@
           />
         </v-col>
         <v-col>
-          <SemesterForm v-model="semester" />
+          <SemesterForm :semester="semester" />
         </v-col>
         <v-col>
           <DateForm :date="date" pickable @update="date = $event" />
