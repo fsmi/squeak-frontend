@@ -110,12 +110,11 @@
         <SolutionTypeSelect
           :solution="docSolution"
           @update:model-value="
-            console.log('hanges', $event);
             updateDocumentData({
               writtenExamData: { solutionType: $event },
               // Adding the docType allows to correctly change the documentType and solutionType
               type: docType,
-            });
+            })
           "
         />
       </v-col>
@@ -146,16 +145,10 @@
       <v-btn
         style="min-width: max-content"
         color="primary"
-        :text="
-          $t(
-            RequestStateToLocalizationId[
-              primaryOptionRequestState(model.state)
-            ],
-          )
-        "
+        :text="$t(primaryOptionRequestTextId)"
         @click="
           () => {
-            const state = primaryOptionRequestState(model.state);
+            const state = primaryOptionRequestState;
             updateRequestState(state);
             if (state !== RequestState.Done && model.document.public) {
               updateDocumentData({ public: false });
@@ -164,7 +157,9 @@
             }
           }
         "
-      />
+      >
+        {{ RequestStateToLocalizationId[primaryOptionRequestState] }}
+      </v-btn>
       <v-btn color="primary" variant="tonal" style="min-width: max-content">
         <v-icon :icon="mdiChevronDown"></v-icon>
 
@@ -256,8 +251,8 @@ const $lectures = useLectures();
 const examinerIds = ref(getCombinedIds(model.value.document.examiners));
 const lectureIds = ref(getCombinedIds(model.value.document.lectures));
 
-const primaryOptionRequestState = (current: RequestState) => {
-  switch (current) {
+const primaryOptionRequestState = computed(() => {
+  switch (model.value.state) {
     case RequestState.New:
       return RequestState.Requested;
     case RequestState.Requested:
@@ -266,10 +261,13 @@ const primaryOptionRequestState = (current: RequestState) => {
       return RequestState.Done;
     case RequestState.Rejected:
       return RequestState.Todo;
-    case RequestState.Done:
+    default:
       return RequestState.Todo;
   }
-};
+});
+const primaryOptionRequestTextId = computed(
+  () => RequestStateToLocalizationId[primaryOptionRequestState.value],
+);
 
 const validOtherOptionRequestState = (
   current: RequestState,
@@ -291,8 +289,6 @@ const validOtherOptionRequestState = (
 
 const updateDocumentData = (documentData: DocumentUpdateInput) => {
   $examRequests.updateDocument(model.value.document.id, documentData);
-
-  console.log("changes", documentData);
 };
 
 const updateRequestState = (state: RequestState) => {

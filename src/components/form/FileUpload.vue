@@ -19,7 +19,6 @@
         } else {
           emit('update:upload', $event);
         }
-        console.log('file', $event);
       "
     >
       <template v-if="download" #append-inner>

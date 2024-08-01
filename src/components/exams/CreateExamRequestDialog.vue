@@ -132,9 +132,7 @@
                           },
                   })
                   .then((request) => {
-                    console.log(`got request response`, request, model);
                     if (!!request && !!model.file) {
-                      console.log(`uploading document`, request);
                       $requests.uploadDocument(request, model.file);
                     }
                   });
