@@ -19,13 +19,13 @@
         {{ $t("navbar.preorderLink") }}
       </v-btn>
       <v-btn
-        v-if="$auth.isAuthenticated"
+        v-if="isAuthenticated"
         to="/deposits"
         :prepend-icon="mdiFileUploadOutline"
       >
         {{ $t("navbar.protocolReturnLink") }}
       </v-btn>
-      <v-btn v-if="$auth.isAuthenticated">
+      <v-btn v-if="isAuthenticated">
         {{ $t("navbar.administration") }}
         <v-menu activator="parent">
           <v-list>
@@ -45,7 +45,7 @@
         </v-menu>
       </v-btn>
       <v-btn
-        v-if="!$auth.actor"
+        v-if="!isAuthenticated"
         to="/login"
         variant="tonal"
         :prepend-icon="mdiLogin"
@@ -60,7 +60,7 @@
         rounded
         @click="$auth.logout"
       >
-        {{ $auth.actor.displayName }} - {{ $t("navbar.logoutBtn") }}
+        {{ $auth.actor!!.displayName }} - {{ $t("navbar.logoutBtn") }}
       </v-btn>
     </div>
     <LanguageSelector />
@@ -187,8 +187,10 @@ import LanguageSelector from "./LanguageSelector.vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/stores/auth";
+import { storeToRefs } from "pinia";
 
 const $auth = useAuth();
+const { isAuthenticated } = storeToRefs($auth);
 const navigateTo = useRouter().push;
 
 const drawer = ref(false);
