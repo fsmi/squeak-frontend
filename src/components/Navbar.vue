@@ -45,7 +45,7 @@
         </v-menu>
       </v-btn>
       <v-btn
-        v-if="!isAuthenticated"
+        v-if="!isAuthenticated || !$auth.actor"
         to="/login"
         variant="tonal"
         :prepend-icon="mdiLogin"
@@ -60,7 +60,7 @@
         rounded
         @click="$auth.logout"
       >
-        {{ $auth.actor!!.displayName }} - {{ $t("navbar.logoutBtn") }}
+        {{ $auth.actor.displayName }} - {{ $t("navbar.logoutBtn") }}
       </v-btn>
     </div>
     <LanguageSelector />
