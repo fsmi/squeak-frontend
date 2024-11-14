@@ -1,7 +1,7 @@
 <template>
   <v-text-field
     v-model="examinerFilter"
-    :label="$t('settings.lectures.filterLabel')"
+    :label="$t('settings.examiners.filterLabel')"
     clearable
   />
   <v-data-table
