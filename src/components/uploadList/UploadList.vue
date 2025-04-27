@@ -119,6 +119,7 @@ import { useToasts } from "@/stores/toasts";
 import { useCatchError } from "@/utils/ResultWrapper";
 import { toCustomLocaleDateString } from "@/utils/Locale";
 import Accounting from "../accounting/Accounting.vue";
+import { useAccounting } from "@/stores/accounting";
 
 const { $transactions, $accounting } = useStores();
 const $toast = useToasts();
@@ -172,12 +173,14 @@ const dialogProps = ref<{
 const { mutate: mutateReturnDeposit } = useMutation(
   graphql(`
     mutation returnDeposit(
+      $paymentMethodId: PaymentMethodId!
       $accountingPositionId: AccountingPositionId!
       $depositId: DepositId!
       $force: Boolean!
       $uploadId: UploadId
     ) {
       returnDeposit(
+        paymentMethodId: $paymentMethodId
         accountingPositionId: $accountingPositionId
         depositId: $depositId
         force: $force
@@ -230,6 +233,8 @@ const returnDeposit = async (
     uploadId,
     force,
     accountingPositionId,
+    // TODO: Use correct paymentMethod id.
+    paymentMethodId: useAccounting().defaultPaymentMethod!.id,
   });
   useCatchError(result, (data) => {
     if (data.returnDeposit.__typename === "Transaction") {
@@ -252,11 +257,13 @@ const returnDeposit = async (
 const { mutate: mutatePayoutReward } = useMutation(
   graphql(`
     mutation payoutReward(
+      $paymentMethodId: PaymentMethodId!
       $accountingPositionId: AccountingPositionId!
       $uploadId: UploadId!
       $force: Boolean!
     ) {
       payoutReward(
+        paymentMethodId: $paymentMethodId
         accountingPositionId: $accountingPositionId
         uploadId: $uploadId
         force: $force
@@ -303,6 +310,8 @@ const payoutReward = async (uploadId: string) => {
     uploadId,
     force: false,
     accountingPositionId,
+    // TODO: Use correct paymentMethod id.
+    paymentMethodId: useAccounting().defaultPaymentMethod!.id,
   });
   useCatchError(result, (data) => {
     if (data.payoutReward.__typename === "Transaction") {

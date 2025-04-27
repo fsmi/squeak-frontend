@@ -1,5 +1,9 @@
 import { graphql } from "@/model/generated";
-import type { AccountingPosition, Printer } from "@/model/generated/graphql";
+import type {
+  AccountingPosition,
+  PaymentMethod,
+  Printer,
+} from "@/model/generated/graphql";
 import { useQuery } from "@/utils/Apollo";
 import type { DeepPick } from "@/utils/DeepPick";
 import { useLocalStorage } from "@vueuse/core";
@@ -34,6 +38,28 @@ const printerQuery = useQuery(
   `),
 );
 
+const paymentMethodQuery = useQuery(
+  graphql(`
+    query paymentMethod {
+      paymentMethods {
+        id
+        name
+      }
+    }
+  `),
+);
+
+const defaultPaymentMethodQuery = useQuery(
+  graphql(`
+    query defaultPaymentMethod {
+      defaultPaymentMethod {
+        id
+        name
+      }
+    }
+  `),
+);
+
 export interface AccountingPrinterPosition {
   printer: Pick<Printer, "id" | "name">;
   accounting: Pick<AccountingPosition, "id" | "name">;
@@ -59,17 +85,37 @@ export const useAccounting = defineStore({
       (result) => (printers.value = [...(result.data.config.printers ?? [])]),
     );
 
+    const paymentMethods = ref<PaymentMethod[]>([]);
+    paymentMethodQuery.onResult(
+      (result) =>
+        (paymentMethods.value = [...(result.data.paymentMethods ?? [])]),
+    );
+
+    const defaultPaymentMethod = ref<PaymentMethod | null | undefined>(
+      undefined,
+    );
+    defaultPaymentMethodQuery.onResult(
+      (result) =>
+        (defaultPaymentMethod.value = result.data.defaultPaymentMethod),
+    );
+
     accountingQuery.start();
     printerQuery.start();
+    defaultPaymentMethodQuery.start();
+    paymentMethodQuery.start();
 
     useAuth().$subscribe(() => {
       accountingQuery.refetch();
       printerQuery.refetch();
+      defaultPaymentMethodQuery.refetch();
+      paymentMethodQuery.refetch();
     });
 
     return {
       accounting: accountingPositions,
       printers,
+      paymentMethods,
+      defaultPaymentMethod,
       selected: useLocalStorage(
         "accounting",
         undefined as AccountingPrinterPosition | undefined,

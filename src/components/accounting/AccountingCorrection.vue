@@ -69,7 +69,10 @@ import CommentForm from "../form/CommentForm.vue";
 import { ref } from "vue";
 import Accounting from "./Accounting.vue";
 import MoneyForm from "@/components/form/MoneyForm.vue";
-import { type AccountingPrinterPosition } from "@/stores/accounting";
+import {
+  useAccounting,
+  type AccountingPrinterPosition,
+} from "@/stores/accounting";
 import { useTransactions } from "@/stores/transactions";
 import { useCatchError } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
@@ -91,10 +94,12 @@ const mutation = useMutation(
     mutation accountingCorrection(
       $amount: Money!
       $accountingPositionId: AccountingPositionId!
+      $paymentMethodId: PaymentMethodId!
     ) {
       recordAccountingCorrection(
         amount: $amount
         accountingPositionId: $accountingPositionId
+        paymentMethodId: $paymentMethodId
       ) {
         __typename
         ... on Transaction {
@@ -131,6 +136,8 @@ const submit = () => {
       amount: value.value,
       // submit is only callable if an accounting position is set
       accountingPositionId: accounting.value!.accounting.id,
+      // TODO: Use correct paymentMethod id.
+      paymentMethodId: useAccounting().defaultPaymentMethod!.id,
     })
     .then((result) =>
       useCatchError(result, (data) => {

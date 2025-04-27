@@ -18,6 +18,7 @@ export const printCartWithTag = async (
   const printCartMutation = useMutation(
     graphql(`
       mutation printDocuments(
+        $paymentMethodId: PaymentMethodId!
         $accountingPositionId: AccountingPositionId!
         $deposits: [[LectureId!]!]!
         $documentIds: [DocumentId!]!
@@ -27,6 +28,7 @@ export const printCartWithTag = async (
         $totalPrice: Money!
       ) {
         printDocuments(
+          paymentMethodId: $paymentMethodId
           accountingPositionId: $accountingPositionId
           deposits: $deposits
           donation: $donation
@@ -82,6 +84,8 @@ export const printCartWithTag = async (
     return false;
   }
   const result = await printCartMutation.mutate({
+    // TODO: Use correct paymentMethod id.
+    paymentMethodId: useAccounting().defaultPaymentMethod!.id,
     accountingPositionId,
     printerId,
     deposits,
