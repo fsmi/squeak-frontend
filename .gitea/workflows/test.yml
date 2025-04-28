@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - name: Install jest
-        run: npm install -g jest
+        run: npm install -g jest yarn
       - name: Install dependencies
         run: NUXT_TELEMETRY_DISABLED=1 yarn install --frozen-lockfile
       - name: Testing project
