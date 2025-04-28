@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: 18
 
+      - name: Install Yarn
+        run: npm install -g yarn
+
       - name: Prepare build
         run: |
           echo "building for ${{ inputs.env }}"
