@@ -13,14 +13,12 @@ jobs:
   verify:
     name: "Code verification of squeak-frontend"
     runs-on: ubuntu-latest
-    container:
-      image: git.fsmi.org/shirkanesi/jest-container:latest
-      env:
-        NUXT_TELEMETRY_DISABLED: 1
 
     steps:
       - uses: actions/checkout@v3
+      - name: Install jest
+        run: npm install -g jest
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: NUXT_TELEMETRY_DISABLED=1 yarn install --frozen-lockfile
       - name: Testing project
-        run: yarn verify
+        run: NUXT_TELEMETRY_DISABLED=1 yarn verify
