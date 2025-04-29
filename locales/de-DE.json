@@ -1,8 +1,8 @@
 {
   "_": {
-    "yes": "Ja",
+    "maybe": "Vielleicht",
     "no": "Nein",
-    "maybe": "Vielleicht"
+    "yes": "Ja"
   },
   "accounting": {
     "correction": {
@@ -118,11 +118,11 @@
       },
       "singular": {
         "OralExam": "Mündliche Prüfung",
-        "OralReexam": "Nachprüfung",
-        "WrittenExam": "Klausur",
-        "WrittenMock": "Probeklausur",
         "OralExamHint": "Die Prüfung findet nach Studienordnung grundsätzlich mündlich statt.",
-        "OralReexamHint": "Nach zwei Fehlversuchen fand eine mündliche Nachprüfung statt."
+        "OralReexam": "Nachprüfung",
+        "OralReexamHint": "Nach zwei Fehlversuchen fand eine mündliche Nachprüfung statt.",
+        "WrittenExam": "Klausur",
+        "WrittenMock": "Probeklausur"
       }
     }
   },
@@ -292,10 +292,10 @@
           "label": "Anwesenheit",
           "question": "Hast du die Veranstaltung regelmäßig besucht?",
           "values": {
+            "always": "Immer (>75%)",
             "never": "Nie (<25%)",
-            "sometimes": "Manchmal (25% - 49%)",
             "often": "Häufig (50% - 75%)",
-            "always": "Immer (>75%)"
+            "sometimes": "Manchmal (25% - 49%)"
           }
         },
         "courses": {
@@ -498,21 +498,21 @@
   "protocolUpload": {
     "nextStep": "Weiter",
     "previousStep": "Zurück",
-    "submit": "Einreichen",
     "steps": {
+      "courseInformationOralExam": "Kurse",
+      "courseInformationOralReExam": "Kurse",
+      "examInformationOralExam": "Prüfungsablauf",
+      "examInformationOralReExam": "Prüfungsablauf",
       "examType": "Art der Prüfung",
       "metadata": "Allgemein",
       "personalOralExam": "Studiengang",
       "personalOralReExam": "Studiengang",
-      "courseInformationOralExam": "Kurse",
-      "courseInformationOralReExam": "Kurse",
       "preparationOralExam": "Vorbereitung",
       "preparationOralReExam": "Vorbereitung",
-      "examInformationOralExam": "Prüfungsablauf",
-      "examInformationOralReExam": "Prüfungsablauf",
       "upload": "Hochladen",
       "validateProtocol": "Überprüfen"
-    }
+    },
+    "submit": "Einreichen"
   },
   "rating": {
     "typeLabels": {

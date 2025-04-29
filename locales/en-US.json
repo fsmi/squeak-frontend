@@ -1,8 +1,8 @@
 {
   "_": {
-    "yes": "Yes",
+    "maybe": "Maybe",
     "no": "No",
-    "maybe": "Maybe"
+    "yes": "Yes"
   },
   "accounting": {
     "correction": {
@@ -118,11 +118,11 @@
       },
       "singular": {
         "OralExam": "Oral exam",
-        "OralReexam": "Oral re-exam",
-        "WrittenExam": "Written exam",
-        "WrittenMock": "Mock exam",
         "OralExamHint": "The exam is taken in orally general.",
-        "OralReexamHint": "The exam was taken orally after two previous failed attempts."
+        "OralReexam": "Oral re-exam",
+        "OralReexamHint": "The exam was taken orally after two previous failed attempts.",
+        "WrittenExam": "Written exam",
+        "WrittenMock": "Mock exam"
       }
     }
   },
@@ -292,10 +292,10 @@
           "label": "Attendence",
           "question": "Did you attend regularly?",
           "values": {
+            "always": "Always (>75%)",
             "never": "Never (<25%)",
-            "sometimes": "Sometimes (25% - 49%)",
             "often": "Often (50% - 75%)",
-            "always": "Always (>75%)"
+            "sometimes": "Sometimes (25% - 49%)"
           }
         },
         "courses": {
@@ -498,21 +498,21 @@
   "protocolUpload": {
     "nextStep": "Next",
     "previousStep": "Back",
-    "submit": "Submit",
     "steps": {
+      "courseInformationOralExam": "Courses",
+      "courseInformationOralReExam": "Courses",
+      "examInformationOralExam": "Examination",
+      "examInformationOralReExam": "Examination",
       "examType": "Type of Exam",
       "metadata": "General",
       "personalOralExam": "Field of study",
       "personalOralReExam": "Field of study",
-      "courseInformationOralExam": "Courses",
-      "courseInformationOralReExam": "Courses",
       "preparationOralExam": "Preparation",
       "preparationOralReExam": "Preparation",
-      "examInformationOralExam": "Examination",
-      "examInformationOralReExam": "Examination",
       "upload": "Upload",
       "validateProtocol": "Validate"
-    }
+    },
+    "submit": "Submit"
   },
   "rating": {
     "typeLabels": {
