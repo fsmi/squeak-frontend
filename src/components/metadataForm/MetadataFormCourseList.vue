@@ -11,19 +11,18 @@
         :question="$t(`metadata.${courseList.key}.question`)"
       />
       <v-row>
-        <v-col :md="3" :cols="12">
+        <v-col :md="6" :cols="12">
           <MetadataStringVue
             v-model="newCourse.course"
             :label="`course_list._fields.courses`"
             :tooltip="tooltip"
-            :rules="rules"
             :validate-on="validateOn"
           >
             <template #default="{ update: _update, texts }">
               <LectureSelection
                 v-model="newCourse.course.model"
                 variant="outlined"
-                density="compact"
+                :density="density"
                 hide-details="auto"
                 :label="texts?.label"
                 create-unvalidated
@@ -32,64 +31,93 @@
             </template>
           </MetadataStringVue>
         </v-col>
-        <v-col :md="3" :cols="12">
+        <v-col :md="6" :cols="12">
           <MetadataStringVue
             v-model="newCourse.instructor"
             :label="`course_list._fields.instructors`"
             :tooltip="tooltip"
-            :rules="rules"
             :validate-on="validateOn"
           >
             <template #default="{ update: _update, texts }">
               <ExaminerSelection
                 v-model="newCourse.instructor.model"
                 variant="outlined"
-                density="compact"
                 hide-details="auto"
                 :label="texts?.label"
                 create-unvalidated
+                :density="density"
                 @update:examiners="_update($event?.displayName)"
               />
             </template>
           </MetadataStringVue>
         </v-col>
-        <v-col :md="3" :cols="12">
+        <v-col :md="6" :cols="12">
           <MetadataNumberVue
             v-model="newCourse.year"
             :label="`course_list._fields.year`"
             :tooltip="tooltip"
             hide-details="auto"
+            :density="density"
             :validate-on="validateOn"
           />
         </v-col>
-        <v-col :md="3" :cols="12">
+        <v-col :md="6" :cols="12">
+          <!-- @vue-expect-error TODO: Fix this generic bound sometimes in the future. -->
           <MetadataStringVue
             v-model="newCourse.attendance"
             :label="`course_list._fields.attendance`"
+            :items="attendanceItems"
             :tooltip="tooltip"
-            :rules="rules"
+            :density="density"
             hide-details="auto"
             :validate-on="validateOn"
           />
         </v-col>
-      </v-row>
-      <v-row>
-        <v-col>
+        <v-col :cols="12">
           <v-btn
+            variant="flat"
+            color="secondary"
+            width="100%"
+            density="default"
             @click="
               update();
               addCourse();
             "
           >
-            Add
+            {{ $t("metadata.course_list.add") }}
           </v-btn>
         </v-col>
       </v-row>
       <v-list v-if="courseList.value.length > 0" variant="outlined">
         <v-list-item
-          v-for="course in courseList.value"
+          v-for="(course, index) in courseList.value"
           :key="`${course.value[0].value};${course.value[2].value}`"
         >
+          <template #title>
+            {{
+              `${course.value[2].value} &centerdot; ${course.value[0].value} &centerdot; ${course.value[1].value}`
+            }}
+          </template>
+          <template #subtitle>
+            {{
+              `${$t("metadata.course_list._fields.attendance.label")}: ${$t(
+                `metadata.course_list._fields.attendance.values.${course.value[3].value}`,
+              )}`
+            }}
+          </template>
+          <template #append>
+            <v-list-item-action>
+              <v-btn
+                variant="flat"
+                :icon="mdiClose"
+                @click="
+                  courseList.value = courseList.value.filter(
+                    (_, i) => i != index,
+                  )
+                "
+              />
+            </v-list-item-action>
+          </template>
         </v-list-item>
       </v-list>
     </template>
@@ -116,6 +144,9 @@ import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 import { ref } from "vue";
 import LectureSelection from "../form/LectureSelection.vue";
 import ExaminerSelection from "../form/ExaminerSelection.vue";
+import { mdiClose } from "@mdi/js";
+import { useI18n } from "vue-i18n";
+import { computed } from "vue";
 
 const props = defineProps<
   {
@@ -181,6 +212,16 @@ const courseList = ref<CourseList>(
         optional: false,
       },
 );
+
+// Remove all invalid entries
+courseList.value.value = courseList.value.value.filter(
+  (elem) =>
+    elem.value[0].value &&
+    elem.value[1].value &&
+    elem.value[2].value &&
+    elem.value[3].value,
+);
+
 const addCourse = () => {
   const tuple: CourseListValue = {
     type: "Tuple",
@@ -193,6 +234,36 @@ const addCourse = () => {
   };
   courseList.value.value.push(tuple);
   newCourse.value = def();
-  emit("update:input", metadataToInput(courseList.value));
+  emit(
+    "update:input",
+    // Transform the attendancy key to the localized value
+    metadataToInput({
+      ...courseList.value,
+      value: courseList.value.value.map((course) => ({
+        ...course,
+        value: [
+          course.value[0],
+          course.value[1],
+          course.value[2],
+          {
+            ...course.value[3],
+            value: $t(
+              `metadata.course_list._fields.attendance.values.${course.value[3].value}`,
+            ),
+          },
+        ],
+      })),
+    }),
+  );
 };
+
+const { t: $t } = useI18n();
+
+// Computed ensures that a language switch recompute the items
+const attendanceItems = computed(() =>
+  ["never", "sometimes", "often", "always"].flatMap((item) => ({
+    value: item,
+    title: $t(`metadata.course_list._fields.attendance.values.${item}`),
+  })),
+);
 </script>

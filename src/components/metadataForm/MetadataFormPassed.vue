@@ -12,6 +12,7 @@
         :rules="rules"
         :validate-on="validateOn"
         :checkbox="checkbox"
+        :density="density"
         @update:metadata="
           update();
           emit('update:metadata', metadata);

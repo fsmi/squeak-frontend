@@ -7,6 +7,7 @@
         :tooltip="tooltip"
         :rules="rules"
         :validate-on="validateOn"
+        :density="density"
         @update:metadata="
           update();
           emit('update:metadata', model);

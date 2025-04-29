@@ -11,6 +11,8 @@
         :tooltip="tooltip"
         :rules="rules"
         :validate-on="validateOn"
+        :density="density"
+        area
         @update:metadata="
           update();
           emit('update:metadata', metadata);

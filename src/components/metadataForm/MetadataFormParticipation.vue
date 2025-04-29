@@ -5,12 +5,13 @@
     :filtering="filtering"
   >
     <template #default="{ update }">
-      <MetadataStringVue
+      <MetadataYesNoComment
         v-model="metadata"
         :label="metadata.key"
         :tooltip="tooltip"
         :rules="rules"
         :validate-on="validateOn"
+        :density="density"
         @update:metadata="
           update();
           emit('update:metadata', metadata);
@@ -20,7 +21,7 @@
         <template #title="_props">
           <slot name="title" v-bind="_props" />
         </template>
-      </MetadataStringVue>
+      </MetadataYesNoComment>
     </template>
   </GenericMetadataForm>
 </template>
@@ -36,10 +37,10 @@ import {
   type MetadataString,
   type WithValue,
 } from "@/utils/MetadataOperation";
-import MetadataStringVue from "../metadata/MetadataString.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 import { ref } from "vue";
 import { watch } from "vue";
+import MetadataYesNoComment from "../metadata/MetadataYesNoComment.vue";
 
 const props = defineProps<
   {
