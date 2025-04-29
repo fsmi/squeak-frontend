@@ -23,7 +23,9 @@
           "
         >
           <template #title="{ question }">
-            <v-list-item-title>{{ question }}</v-list-item-title>
+            <div class="mb-2">
+              <p>{{ question }}</p>
+            </div>
           </template>
         </component>
       </template>

@@ -3,12 +3,12 @@
     <v-row justify="center" class="pa-4">
       <v-card class="v-col-12 pb-9" max-width="1000">
         <v-stepper
+          v-model="currentStep"
           min-height="700"
           alt-labels
           editable
           elevation="0"
           color="primary"
-          v-model="currentStep"
         >
           <template #default="{ next, prev }">
             <v-stepper-header class="elevation-0">
@@ -35,8 +35,8 @@
             <v-stepper-window>
               <v-stepper-window-item value="examType">
                 <DocumentTypeSelect
-                  class="mt-2"
                   v-model="type"
+                  class="mt-2"
                   :items="[DocumentType.OralExam, DocumentType.OralReexam]"
                   @update="type = $event"
                 />
@@ -45,8 +45,8 @@
                 <SemesterForm v-model="semester" class="mt-2" />
                 <DateForm :date="date" pickable @update="date = $event" />
                 <LectureSelection
-                  class="mt-3"
                   v-model="lectureIds"
+                  class="mt-3"
                   create-unvalidated
                   variant="outlined"
                   :rules="[idsValid]"
@@ -64,8 +64,8 @@
               />
               <v-stepper-window-item value="upload">
                 <v-text-field
-                  variant="outlined"
                   v-model="tag"
+                  variant="outlined"
                   label="Tag"
                   :rules="[(tag: string | undefined) => !!tag]"
                 />
