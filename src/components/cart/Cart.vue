@@ -184,7 +184,10 @@
         :total="prices.total"
         :exams="prices?.exams ?? 0"
         :deposits="prices?.deposits ?? 0"
-        @update:donation="donation = $event"
+        @update:donation="
+          donation = $event;
+          $cart.setDonation($event);
+        "
       />
       <v-alert
         v-if="donation && prices && donation > highDonationLimit"

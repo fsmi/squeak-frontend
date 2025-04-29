@@ -58,6 +58,11 @@ export const useCart = defineStore({
     };
   },
   actions: {
+
+    setDonation(donationMoneyValue: number) {
+      this.cart.donation = donationMoneyValue
+    },
+
     /**
      * Clear the entire cart.
      */
