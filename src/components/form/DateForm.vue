@@ -12,18 +12,19 @@
           v-model="modelValue"
           :label="label ?? $t(`examAdministration.examDate.label`)"
           variant="outlined"
-          :density="undefined"
           :disbaled="disabled"
+          :density="density"
           v-bind="$attrs"
           @update:model-value="update"
         >
           <template v-if="!disabled" #append-inner="{}">
-            <v-btn :icon="mdiCalendar" v-bind="_props" variant="flat" />
+            <v-btn :icon="mdiCalendar" v-bind="_props" density="compact" variant="flat" />
           </template>
         </inline-edit>
       </template>
       <template v-if="!disabled" #default="{ isActive }">
         <v-date-picker
+          v-bind="props"
           v-model="model"
           show-adjacent-months
           @update:model-value="
@@ -50,6 +51,7 @@ const props = withDefaults(
     label?: string;
     tooltip?: string;
     disabled?: boolean;
+    density?: "compact" | "comfortable";
   }>(),
   {
     date: () => DateTime.now(),

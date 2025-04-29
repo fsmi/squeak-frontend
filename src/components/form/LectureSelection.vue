@@ -7,6 +7,7 @@
       location="end"
     />
     <v-autocomplete
+      v-bind="$attrs"
       v-model="model"
       :label="label ?? $t('form.lectures')"
       :items="lectures"
@@ -21,9 +22,8 @@
       :multiple="!single"
       :chips="!single"
       closable-chips
-      variant="plain"
+      :variant="variant"
       :prepend-inner-icon="model ? mdiPencil : mdiPlus"
-      v-bind="$attrs"
       @update:model-value="
         {
           if (Array.isArray($event)) {
@@ -130,6 +130,7 @@ const props = defineProps<{
   returnObject?: boolean;
   chips?: boolean;
   createUnvalidated?: boolean;
+  variant?: "outlined" | "filled" | "solo" | "plain";
 }>();
 const emit = defineEmits<{
   (e: "update:lectures", selection: LectureSelectionEvent | undefined): void;

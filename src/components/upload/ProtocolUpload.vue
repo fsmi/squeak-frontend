@@ -43,35 +43,49 @@
                 />
               </v-stepper-window-item>
               <v-stepper-window-item value="metadata">
-                <SemesterForm v-model="semester" class="mt-2" />
-                <DateForm :date="date" pickable @update="date = $event" />
+                <v-row justify="space-between" class="ma-0 ga-2">
+                  <SemesterForm
+                    density="compact"
+                    hide-details
+                    v-model="semester"
+                    class="px-0 v-col"
+                  />
+                  <DateForm
+                    density="compact"
+                    :date="date"
+                    pickable
+                    class="v-col px-0"
+                    @update="date = $event"
+                  />
+                </v-row>
                 <LectureSelection
-                  v-model="lectureIds"
-                  class="mt-3"
-                  create-unvalidated
+                  density="compact"
                   variant="outlined"
-                  :rules="[idsValid]"
+                  v-model="lectureIds"
+                  create-unvalidated
                 />
                 <ExaminerSelection
+                  density="compact"
                   v-model="examinerIds"
-                  create-unvalidated
                   variant="outlined"
-                  :rules="[idsValid]"
+                  create-unvalidated
                 />
               </v-stepper-window-item>
               <ProtocolUploadMetadata
                 :type="type"
-                @update="metadataInputs = $event"
+                @update:model-value="metadataInputs = $event"
               />
               <v-stepper-window-item value="upload">
                 <v-text-field
                   v-model="tag"
                   variant="outlined"
                   label="Tag"
-                  :rules="[(tag: string | undefined) => !!tag]"
+                  density="compact"
+                  :rules="[(_tag: string | undefined) => !!_tag]"
                 />
                 <FileUpload
-                  :rules="[(file: File | undefined) => !!file]"
+                  density="compact"
+                  :rules="[(_file: File | undefined) => !!_file]"
                   @upload="file = $event"
                 />
               </v-stepper-window-item>
@@ -156,7 +170,7 @@ const date = ref<DateTime<boolean>>(DateTime.now());
 const examinerIds = ref([]);
 const lectureIds = ref([]);
 const semester = ref(currentSemester());
-const type = ref<DocumentType>(DocumentType.OralReexam);
+const type = ref<DocumentType>(DocumentType.OralExam);
 const file = ref<File>();
 
 const isValid = ref(false);

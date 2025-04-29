@@ -16,7 +16,7 @@
       :multiple="!single"
       :chips="!single"
       :closable-chips="!single"
-      variant="plain"
+      :variant="variant"
       :prepend-inner-icon="model ? mdiPencil : mdiPlus"
       v-bind="$attrs"
       @update:model-value="
@@ -123,6 +123,7 @@ const props = defineProps<{
   tooltip?: string;
   label?: string;
   createUnvalidated?: boolean;
+  variant?: "outlined" | "filled" | "solo" | "plain";
 }>();
 const emit = defineEmits<{
   (e: "update:examiners", selection: ExaminerSelectionEvent | undefined): void;

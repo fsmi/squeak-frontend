@@ -3,6 +3,7 @@
     <v-stepper-window-item v-if="items.length > 0" eager :value="group">
       <template v-for="key in items" :key="key">
         <component
+            class="mt-2"
           :is="components[key]"
           v-if="metadata[key]"
           :metadata="metadata[key]"

@@ -7,6 +7,7 @@
       location="end"
     />
     <v-select
+        :hide-details="hideDetails"
       v-model="model"
       :label="label ?? $t(`form.semester`)"
       variant="outlined"
@@ -34,6 +35,7 @@ const props = defineProps<{
   to?: Semester;
   label?: string;
   tooltip?: string;
+  hideDetails?: boolean;
 }>();
 const model = ref<Semester>(props.semester);
 

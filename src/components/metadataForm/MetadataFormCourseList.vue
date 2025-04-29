@@ -22,9 +22,6 @@
             <template #default="{ update: _update, texts }">
               <LectureSelection
                 v-model="newCourse.course.model"
-                variant="outlined"
-                density="compact"
-                hide-details="auto"
                 :label="texts?.label"
                 create-unvalidated
                 @update:lectures="_update($event?.displayName)"
@@ -43,9 +40,6 @@
             <template #default="{ update: _update, texts }">
               <ExaminerSelection
                 v-model="newCourse.instructor.model"
-                variant="outlined"
-                density="compact"
-                hide-details="auto"
                 :label="texts?.label"
                 create-unvalidated
                 @update:examiners="_update($event?.displayName)"
@@ -58,7 +52,6 @@
             v-model="newCourse.year"
             :label="`course_list._fields.year`"
             :tooltip="tooltip"
-            hide-details="auto"
             :validate-on="validateOn"
           />
         </v-col>
@@ -68,7 +61,6 @@
             :label="`course_list._fields.attendance`"
             :tooltip="tooltip"
             :rules="rules"
-            hide-details="auto"
             :validate-on="validateOn"
           />
         </v-col>
@@ -110,7 +102,6 @@ import {
 } from "@/utils/MetadataOperation";
 import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
-import type { MetadataFilter } from "@/utils/MetadataFilter";
 import MetadataStringVue from "../metadata/MetadataString.vue";
 import MetadataNumberVue from "../metadata/MetadataNumber.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
