@@ -36,6 +36,7 @@
               <v-stepper-window-item value="examType">
                 <DocumentTypeSelect
                   v-model="type"
+                  item-select
                   class="mt-2"
                   :items="[DocumentType.OralExam, DocumentType.OralReexam]"
                   @update="type = $event"

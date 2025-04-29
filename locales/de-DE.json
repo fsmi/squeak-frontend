@@ -115,7 +115,9 @@
         "OralExam": "Mündliche Prüfung",
         "OralReexam": "Nachprüfung",
         "WrittenExam": "Klausur",
-        "WrittenMock": "Probeklausur"
+        "WrittenMock": "Probeklausur",
+        "OralExamHint": "Die Prüfung findet nach Studienordnung grundsätzlich mündlich statt.",
+        "OralReexamHint": "Nach zwei Fehlversuchen fand eine mündliche Nachprüfung statt."
       }
     }
   },

@@ -115,7 +115,9 @@
         "OralExam": "Oral exam",
         "OralReexam": "Oral re-exam",
         "WrittenExam": "Written exam",
-        "WrittenMock": "Mock exam"
+        "WrittenMock": "Mock exam",
+        "OralExamHint": "The exam is taken in orally general.",
+        "OralReexamHint": "The exam was taken orally after two previous failed attempts."
       }
     }
   },
