@@ -1,4 +1,9 @@
 {
+  "_": {
+    "yes": "Yes",
+    "no": "No",
+    "maybe": "Maybe"
+  },
   "accounting": {
     "correction": {
       "amount": {
@@ -285,7 +290,13 @@
         "attendance": {
           "description": "Please indicate if you have attended this cours regularly.",
           "label": "Attendence",
-          "question": "Did you attend regularly?"
+          "question": "Did you attend regularly?",
+          "values": {
+            "never": "Never (<25%)",
+            "sometimes": "Sometimes (25% - 49%)",
+            "often": "Often (50% - 75%)",
+            "always": "Always (>75%)"
+          }
         },
         "courses": {
           "description": "Please name the course you attended.",
@@ -303,6 +314,7 @@
           "question": "When did you attend this course?"
         }
       },
+      "add": "Add entry",
       "description": "List the courses (1st field) you attended with which instructors (2nd field) in which year (3rd field). Indicate if you attended them regularly (4th field). You can describe multiple courses this way.",
       "label": "Attended Course",
       "question": "Which courses did you attend with which instructors in which year to prepare for this exam? Did you attend them regularly?"
@@ -496,9 +508,10 @@
       "courseInformationOralReExam": "Courses",
       "preparationOralExam": "Preparation",
       "preparationOralReExam": "Preparation",
-      "examInformationOralExam": "How the exam went",
-      "examInformationOralReExam": "How the exam went",
-      "upload": "Upload"
+      "examInformationOralExam": "Examination",
+      "examInformationOralReExam": "Examination",
+      "upload": "Upload",
+      "validateProtocol": "Validate"
     }
   },
   "rating": {
@@ -607,6 +620,13 @@
       "ExamPrinted": "Exam printed",
       "Reward": "Reward"
     }
+  },
+  "uploadPage": {
+    "fileUploadArea": {
+      "label": "Drag and drop your file here"
+    },
+    "previewText": "Your protocol will now be generated and a preview shown to you. Please inspect the protocol for correctness and readablity. Afterwards you can submit your protocol.",
+    "tag": "Tag"
   },
   "uploads": {
     "stateLabels": {

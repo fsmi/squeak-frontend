@@ -1,4 +1,9 @@
 {
+  "_": {
+    "yes": "Ja",
+    "no": "Nein",
+    "maybe": "Vielleicht"
+  },
   "accounting": {
     "correction": {
       "amount": {
@@ -284,8 +289,14 @@
       "_fields": {
         "attendance": {
           "description": "Gib bitte an, ob du die Veranstaltung regelmäßig besucht hast.",
-          "label": "Besuchsverhalten",
-          "question": "Hast du die Veranstaltung regelmäßig besucht?"
+          "label": "Anwesenheit",
+          "question": "Hast du die Veranstaltung regelmäßig besucht?",
+          "values": {
+            "never": "Nie (<25%)",
+            "sometimes": "Manchmal (25% - 49%)",
+            "often": "Häufig (50% - 75%)",
+            "always": "Immer (>75%)"
+          }
         },
         "courses": {
           "description": "Gib bitte den Namen der Veranstaltung an.",
@@ -303,6 +314,7 @@
           "question": "Wann hast du die Veranstaltung besucht?"
         }
       },
+      "add": "Eintrag hinzufügen",
       "description": "Gib bitte an, welche Veranstaltungen (1. Feld) du bei welchen Dozierenden (2. Feld) in welchem Jahr (3. Feld) besucht hast und ob du diese regelmäßig besucht hast (4. Feld). Du kannst mehrere Veranstaltungen so beschreiben.",
       "label": "Besuchte Veranstaltung",
       "question": "Welche Veranstaltungen hast du bei welchen Dozierenden im welchen Jahr besucht, um dich auf diese Prüfung vorzubereiten? Hast du sie regelmäßig besucht?"
@@ -498,7 +510,8 @@
       "preparationOralReExam": "Vorbereitung",
       "examInformationOralExam": "Prüfungsablauf",
       "examInformationOralReExam": "Prüfungsablauf",
-      "upload": "Hochladen"
+      "upload": "Hochladen",
+      "validateProtocol": "Überprüfen"
     }
   },
   "rating": {
@@ -607,6 +620,13 @@
       "ExamPrinted": "Druck",
       "Reward": "Erstprotokollentlohnung"
     }
+  },
+  "uploadPage": {
+    "fileUploadArea": {
+      "label": "Ziehe deine Datei hierher"
+    },
+    "previewText": "Dein Protokoll wird nun generiert und anschließend eine Vorschau gezeigt. Bitte überprüfe dein Protokoll auf gute Lesbarkeit und auf Korrektheit. Anschließend kannst du dein Protokoll einreichen.",
+    "tag": "Bezeichner"
   },
   "uploads": {
     "stateLabels": {
