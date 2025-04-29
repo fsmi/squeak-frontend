@@ -3,13 +3,14 @@
     <v-stepper-window-item v-if="items.length > 0" eager :value="group">
       <template v-for="key in items" :key="key">
         <component
-            class="mt-2"
           :is="components[key]"
           v-if="metadata[key]"
+          class="mt-2"
           :metadata="metadata[key]"
           tooltip="description"
           :sizes="{ sm: 12, cols: 12 }"
           :multiple="key === 'course_list'"
+          density="default"
           :rules="[
             (data: unknown) => {
               if (typeof data !== 'boolean') {
@@ -25,7 +26,11 @@
         >
           <template #title="{ question }">
             <div class="mb-2">
-              <p>{{ question }}</p>
+              <p>
+                {{
+                  question + `${metadata[key].optional ? "" : " (&#x22C6;)"}`
+                }}
+              </p>
             </div>
           </template>
         </component>

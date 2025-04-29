@@ -6,9 +6,9 @@
           v-model="currentStep"
           min-height="700"
           alt-labels
-          editable
           elevation="0"
           color="primary"
+          :mobile="mobile"
         >
           <template #default="{ next, prev }">
             <v-stepper-header class="elevation-0">
@@ -16,6 +16,7 @@
                 <v-stepper-item
                   :value="step.name"
                   :title="t('protocolUpload.steps.' + step.name)"
+                  :editable="step.name !== 'validateProtocol'"
                 >
                   <template #icon>
                     <v-icon
@@ -34,58 +35,58 @@
             </v-stepper-header>
             <v-stepper-window>
               <v-stepper-window-item value="examType">
-                <DocumentTypeSelect
-                  v-model="type"
-                  class="mt-2"
-                  :items="[DocumentType.OralExam, DocumentType.OralReexam]"
-                  @update="type = $event"
-                />
-              </v-stepper-window-item>
-              <v-stepper-window-item value="metadata">
                 <v-row justify="space-between" class="ma-0 ga-2">
                   <SemesterForm
-                    density="compact"
-                    hide-details
                     v-model="semester"
+                    hide-details
                     class="px-0 v-col"
                   />
                   <DateForm
-                    density="compact"
                     :date="date"
                     pickable
                     class="v-col px-0"
                     @update="date = $event"
                   />
                 </v-row>
+                <v-row justify="space-between" class="ma-0 ga-2">
+                  <DocumentTypeSelect
+                    v-model="type"
+                    :items="[DocumentType.OralExam, DocumentType.OralReexam]"
+                    @update="type = $event"
+                  />
+                  <v-text-field
+                    v-model="tag"
+                    variant="outlined"
+                    :label="$t('uploadPage.tag')"
+                    :rules="[(_tag: string | undefined) => !!_tag]"
+                  />
+                </v-row>
                 <LectureSelection
                   v-model="lectureIds"
-                  class="mt-3"
+                  variant="outlined"
                   create-unvalidated
                 />
                 <ExaminerSelection
-                  density="compact"
                   v-model="examinerIds"
                   variant="outlined"
                   create-unvalidated
+                />
+                <FileUploadArea
+                  :rules="[(_file: File | undefined) => !!_file]"
+                  @update:upload="file = $event"
                 />
               </v-stepper-window-item>
               <ProtocolUploadMetadata
                 :type="type"
                 @update:model-value="metadataInputs = $event"
               />
-              <v-stepper-window-item value="upload">
-                <v-text-field
-                  v-model="tag"
-                  variant="outlined"
-                  label="Tag"
-                  density="compact"
-                  :rules="[(_tag: string | undefined) => !!_tag]"
-                />
-                <FileUpload
-                  density="compact"
-                  :rules="[(_file: File | undefined) => !!_file]"
-                  @upload="file = $event"
-                />
+              <v-stepper-window-item value="validateProtocol">
+                <p class="text-body-1">{{ $t("uploadPage.previewText") }}</p>
+                <div class="d-flex flex-column justify-center w-100 mt-4">
+                  <Suspense>
+                    <FilePreview :file="preview" :loading="generatingPreview" />
+                  </Suspense>
+                </div>
               </v-stepper-window-item>
             </v-stepper-window>
             <v-stepper-actions
@@ -102,7 +103,7 @@
                 >
                 </v-btn>
               </template>
-              <template v-if="currentStep === 'upload'" #next>
+              <template v-if="currentStep === 'validateProtocol'" #next>
                 <v-btn
                   class="text-none"
                   variant="flat"
@@ -110,6 +111,19 @@
                   :disabled="!isValid"
                   :loading="isUploading"
                   @click="submit()"
+                >
+                </v-btn>
+              </template>
+              <template
+                v-else-if="currentStep.startsWith('examInformation')"
+                #next
+              >
+                <v-btn
+                  class="text-none"
+                  variant="flat"
+                  :text="t('protocolUpload.nextStep')"
+                  :disabled="!isValid"
+                  @click="next"
                 >
                 </v-btn>
               </template>
@@ -140,7 +154,6 @@ import SemesterForm from "@/components/form/SemesterForm.vue";
 import DateForm from "@/components/form/DateForm.vue";
 import LectureSelection from "@/components/form/LectureSelection.vue";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
-import FileUpload from "@/components/form/FileUpload.vue";
 import ProtocolUploadMetadata from "./ProtocolUploadMetadata.vue";
 import DocumentTypeSelect from "../form/DocumentTypeSelect.vue";
 import { useCatchError } from "@/utils/ResultWrapper";
@@ -149,19 +162,23 @@ import {
   mdiAccountSchoolOutline,
   mdiAlertCircleOutline,
   mdiDeskLamp,
-  mdiFileUploadOutline,
+  mdiFile,
   mdiForumOutline,
   mdiHumanMaleBoardPoll,
   mdiPencilOutline,
-  mdiTextBoxEditOutline,
 } from "@mdi/js";
 import { useI18n } from "vue-i18n";
+import FileUploadArea from "../form/FileUploadArea.vue";
+import { useDisplay } from "vuetify/lib/framework.mjs";
+import { watch } from "vue";
+import FilePreview from "../FilePreview.vue";
 
 interface FormStep {
   name: string;
   icon: string;
 }
 
+const { mobile } = useDisplay();
 const { t } = useI18n();
 const tag = ref();
 const date = ref<DateTime<boolean>>(DateTime.now());
@@ -182,11 +199,6 @@ const uploadSteps = computed<FormStep[]>(() => {
       return [
         { name: "examType", icon: mdiPencilOutline, valid: ref(true) },
         {
-          name: "metadata",
-          icon: mdiTextBoxEditOutline,
-          valid: ref(true),
-        },
-        {
           name: "personalOralExam",
           icon: mdiAccountSchoolOutline,
           valid: ref(true),
@@ -202,16 +214,11 @@ const uploadSteps = computed<FormStep[]>(() => {
           icon: mdiForumOutline,
           valid: ref(true),
         },
-        { name: "upload", icon: mdiFileUploadOutline, valid: ref(true) },
+        { name: "validateProtocol", icon: mdiFile, valid: isValid },
       ];
     case DocumentType.OralReexam:
       return [
         { name: "examType", icon: mdiPencilOutline, valid: ref(true) },
-        {
-          name: "metadata",
-          icon: mdiTextBoxEditOutline,
-          valid: ref(true),
-        },
         {
           name: "personalOralReExam",
           icon: mdiAccountSchoolOutline,
@@ -232,7 +239,7 @@ const uploadSteps = computed<FormStep[]>(() => {
           icon: mdiForumOutline,
           valid: ref(true),
         },
-        { name: "upload", icon: mdiFileUploadOutline, valid: ref(true) },
+        { name: "validateProtocol", icon: mdiFile, valid: isValid },
       ];
     case DocumentType.WrittenExam:
       return [];
@@ -308,13 +315,71 @@ const submit = async () => {
   });
 };
 
-const idsValid = (ids: string[] | string | undefined) => {
-  if (!ids) {
-    return false;
+// Upload the metadata to generate a preview if switched to the last page
+const preview = ref<string>();
+
+const previewMutation = useMutation(
+  graphql(`
+    mutation createPreview($data: RestrictedDocumentInput!, $file: Upload!) {
+      createPreview(data: $data, file: $file) {
+        __typename
+        ... on Preview {
+          file
+        }
+        ... on InvalidIdError {
+          msg
+          errorCode
+        }
+        ... on FileTooLargeError {
+          errorCode
+          msg
+        }
+        ... on GeneralError {
+          errorCode
+          msg
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+    }
+  `),
+);
+const generatingPreview = previewMutation.loading;
+
+watch(currentStep, async () => {
+  if (currentStep.value == "validateProtocol") {
+    const result = await previewMutation.mutate({
+      file: file.value,
+      data: {
+        date: date.value.toISODate()!,
+        examinerIds: examinerIds.value,
+        lectureIds: lectureIds.value,
+        semester: semester.value,
+        type: type.value,
+        metadata: Array.from(metadataInputs.value?.entries() ?? []).map(
+          ([key, value]) => ({ key, value }),
+        ),
+      },
+    });
+    useCatchError(result, (data) => {
+      const resultData = data.createPreview;
+
+      if (resultData.__typename === "Preview") {
+        console.log("setting preview", resultData.file);
+        preview.value = resultData.file;
+      } else {
+        useToasts().error(resultData.errorCode + " - " + resultData.msg);
+      }
+    });
   }
-  if (Array.isArray(ids)) {
-    return ids.length > 0;
-  }
-  return true;
-};
+});
 </script>
+<style scoped>
+.pdf {
+  margin: auto;
+  width: 100%;
+  aspect-ratio: 1 / 1.4143;
+}
+</style>
