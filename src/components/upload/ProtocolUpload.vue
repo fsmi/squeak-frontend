@@ -36,7 +36,6 @@
               <v-stepper-window-item value="examType">
                 <DocumentTypeSelect
                   v-model="type"
-                  item-select
                   class="mt-2"
                   :items="[DocumentType.OralExam, DocumentType.OralReexam]"
                   @update="type = $event"
@@ -59,9 +58,8 @@
                   />
                 </v-row>
                 <LectureSelection
-                  density="compact"
-                  variant="outlined"
                   v-model="lectureIds"
+                  class="mt-3"
                   create-unvalidated
                 />
                 <ExaminerSelection
