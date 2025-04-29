@@ -13,6 +13,7 @@
       type="number"
       :rules="rules"
       :validate-on="validateOn"
+      :density="density"
       @update:model-value="
         model.value = Number($event);
         emit('update:metadata', model);
@@ -24,10 +25,10 @@
       :label="texts?.label"
       hide-details
       variant="outlined"
-      density="compact"
       :items="items"
       :rules="rules"
       :validate-on="validateOn"
+      :density="density"
       @update:model-value="
         model.value = Number($event);
         emit('update:metadata', model);

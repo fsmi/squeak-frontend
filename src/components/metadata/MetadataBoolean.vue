@@ -12,6 +12,7 @@
       variant="outlined"
       :rules="rules"
       :validate-on="validateOn"
+      :density="density"
       @update:model-value="
         model.value = !!$event;
         emit('update:metadata', model);
@@ -23,9 +24,9 @@
       :label="texts?.label"
       hide-details
       variant="outlined"
-      density="compact"
       :rules="rules"
       :validate-on="validateOn"
+      :density="density"
       @update:model-value="
         model.value = !!$event;
         emit('update:metadata', model);

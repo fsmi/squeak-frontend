@@ -2,6 +2,7 @@ export type CommonMetadataDiplay<T = unknown> = {
   label?: string;
   labels?: string;
   tooltip?: "question" | "description";
+  density?: "default" | "compact" | "comfortable";
   items?: T[];
   rules?: ((data: T) => boolean | string)[];
   validateOn?:

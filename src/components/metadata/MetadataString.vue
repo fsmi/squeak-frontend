@@ -17,30 +17,61 @@
       :props="props"
     >
       <inline-edit
-        v-if="!items"
+        v-if="!items && !area"
         :model-value="model.value"
         :label="texts?.label"
         variant="outlined"
         :rules="rules"
         :validate-on="validateOn"
+        :density="density"
+        @update:model-value="
+          model.value = $event;
+          emit('update:metadata', model);
+        "
+      />
+      <v-textarea
+        v-else-if="!items && area"
+        :model-value="model.value"
+        :label="texts?.label"
+        variant="outlined"
+        :rules="rules"
+        :validate-on="validateOn"
+        :density="density"
         @update:model-value="
           model.value = $event;
           emit('update:metadata', model);
         "
       />
       <v-combobox
+        v-else-if="custom"
+        v-model="model.value"
+        :label="texts?.label"
+        hide-details
+        variant="outlined"
+        :items="items"
+        :rules="rules"
+        :validate-on="validateOn"
+        :density="density"
+        @update:model-value="
+          model.value = $event;
+          emit('update:metadata', model);
+        "
+      />
+      <v-select
         v-else
         v-model="model.value"
         :label="texts?.label"
         hide-details
         variant="outlined"
-        density="compact"
         :items="items"
         :rules="rules"
         :validate-on="validateOn"
+        :density="density"
         @update:model-value="
-          model.value = $event;
-          emit('update:metadata', model);
+          if ($event) {
+            model.value = $event;
+            emit('update:metadata', model);
+          }
         "
       />
     </slot>
@@ -61,7 +92,9 @@ import InlineEdit from "../core/inlineEdit.vue";
 
 const $i18n = useI18n();
 const model = defineModel<WithValue<MetadataString>>({ required: true });
-const props = defineProps<Omit<CommonMetadataDiplay<T>, "labels">>();
+const props = defineProps<
+  Omit<CommonMetadataDiplay<T>, "labels"> & { custom?: boolean; area?: boolean }
+>();
 const texts = computed(() => {
   return props.label
     ? {
