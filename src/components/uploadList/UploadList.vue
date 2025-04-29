@@ -47,8 +47,8 @@
         <v-btn
           v-if="upload.document.file"
           :icon="mdiEye"
-          :href="upload.document.file"
           variant="flat"
+          @click="useViewDocument(upload.document.file)"
         />
 
         <v-btn
@@ -120,6 +120,7 @@ import { useCatchError } from "@/utils/ResultWrapper";
 import { toCustomLocaleDateString } from "@/utils/Locale";
 import Accounting from "../accounting/Accounting.vue";
 import { useAccounting } from "@/stores/accounting";
+import { useViewDocument } from "@/utils/ViewDocument";
 
 const { $transactions, $accounting } = useStores();
 const $toast = useToasts();
