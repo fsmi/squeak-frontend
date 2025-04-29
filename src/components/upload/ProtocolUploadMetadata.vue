@@ -1,37 +1,33 @@
 <template>
   <template v-for="[group, items] in order[type]" :key="group">
-    <v-container v-if="items.length > 0">
-      {{ group }}
-      <hr />
-      <v-row>
-        <template v-for="key in items" :key="key">
-          <component
-            :is="components[key]"
-            v-if="metadata[key]"
-            :metadata="metadata[key]"
-            tooltip="description"
-            :sizes="{ sm: 3, cols: 12 }"
-            :multiple="key === 'course_list' ? true : false"
-            :rules="[
-              (data: unknown) => {
-                if (typeof data !== 'boolean') {
-                  return metadata[key].optional || !!data;
-                }
-                return true;
-              },
-            ]"
-            @update:input="
-              inputs.set(key, $event);
-              emit('update:model-value', inputs);
-            "
-          >
-            <template #title="{ question }">
-              <v-list-item-title>{{ question }}</v-list-item-title>
-            </template>
-          </component>
-        </template>
-      </v-row>
-    </v-container>
+    <v-stepper-window-item v-if="items.length > 0" eager :value="group">
+      <template v-for="key in items" :key="key">
+        <component
+          :is="components[key]"
+          v-if="metadata[key]"
+          :metadata="metadata[key]"
+          tooltip="description"
+          :sizes="{ sm: 12, cols: 12 }"
+          :multiple="key === 'course_list'"
+          :rules="[
+            (data: unknown) => {
+              if (typeof data !== 'boolean') {
+                return metadata[key].optional || !!data;
+              }
+              return true;
+            },
+          ]"
+          @update:input="
+            inputs.set(key, $event);
+            emit('update:model-value', inputs);
+          "
+        >
+          <template #title="{ question }">
+            <v-list-item-title>{{ question }}</v-list-item-title>
+          </template>
+        </component>
+      </template>
+    </v-stepper-window-item>
   </template>
   <v-container v-if="missing.length > 0">
     {{ $t("protocolUpload.section.other") }}
@@ -42,7 +38,7 @@
           :metadata="metadata[key]"
           tooltip="description"
           :sizes="{ sm: 3, cols: 12 }"
-          :multiple="key === 'course_list' ? true : false"
+          :multiple="key === 'course_list'"
         >
           <template #title="{ question }">
             <v-list-item-title>{{ question }}</v-list-item-title>
@@ -94,42 +90,38 @@ const components: Record<string, () => Promise<Component>> = Object.fromEntries(
 );
 const order: Partial<PerDocument<[string, string[]][]>> = {
   [DocumentType.OralExam]: [
-    ["personal", ["degree"]],
-    ["course", ["recommendation", "participation", "course_list"]],
+    ["personalOralExam", ["degree", "exam_kind"]],
     [
-      "exam",
+      "courseInformationOralExam",
+      ["recommendation", "participation", "course_list"],
+    ],
+    ["preparationOralExam", ["preparation", "hints_preparation"]],
+    [
+      "examInformationOralExam",
       [
-        "exam_kind",
         "duration_minutes",
         "examination_style",
         "recommendation_examiner",
+        "assessor",
         "grade",
         "result_appropriate",
-        "assessor",
         "hints_behavior",
       ],
     ],
-    ["preparation", ["preparation", "hints_preparation"]],
-    ["other", []],
   ],
   [DocumentType.OralReexam]: [
+    ["personalOralReExam", ["degree", "exam_kind"]],
     [
-      "other",
-      [
-        "assessor",
-        "degree",
-        "exam_kind",
-        "duration_minutes",
-        "passed",
-        "result_appropriate",
-        "course_list",
-        "arrangements",
-        "preparation",
-        "hints_preparation",
-        "examination_style",
-        "materials_preparation",
-        "hints_behavior",
-      ],
+      "courseInformationOralReExam",
+      ["course_list", "arrangements", "examination_style", "hints_behavior"],
+    ],
+    [
+      "preparationOralReExam",
+      ["preparation", "materials_preparation", "hints_preparation"],
+    ],
+    [
+      "examInformationOralReExam",
+      ["assessor", "duration_minutes", "passed", "result_appropriate"],
     ],
   ],
 };

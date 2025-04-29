@@ -481,6 +481,24 @@
       "resetState": "Zurücksetzen"
     }
   },
+  "protocolUpload": {
+    "nextStep": "Weiter",
+    "previousStep": "Zurück",
+    "submit": "Einreichen",
+    "steps": {
+      "examType": "Art der Prüfung",
+      "metadata": "Allgemein",
+      "personalOralExam": "Studiengang",
+      "personalOralReExam": "Studiengang",
+      "courseInformationOralExam": "Kurse",
+      "courseInformationOralReExam": "Kurse",
+      "preparationOralExam": "Vorbereitung",
+      "preparationOralReExam": "Vorbereitung",
+      "examInformationOralExam": "Prüfungsablauf",
+      "examInformationOralReExam": "Prüfungsablauf",
+      "upload": "Hochladen"
+    }
+  },
   "rating": {
     "typeLabels": {
       "Excellent": "Ausgezeichnet",

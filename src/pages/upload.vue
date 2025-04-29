@@ -1,11 +1,8 @@
 <template>
-  <DefaultLayout>
-    <ProtocolUpload />
-  </DefaultLayout>
+  <ProtocolUpload />
 </template>
 <script setup lang="ts">
 import ProtocolUpload from "@/components/upload/ProtocolUpload.vue";
-import DefaultLayout from "@/layouts/DefaultLayout.vue";
 import { definePage } from "vue-router/auto";
 
 definePage({

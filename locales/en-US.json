@@ -481,6 +481,24 @@
       "resetState": "Reset state"
     }
   },
+  "protocolUpload": {
+    "nextStep": "Next",
+    "previousStep": "Back",
+    "submit": "Submit",
+    "steps": {
+      "examType": "Type of Exam",
+      "metadata": "General",
+      "personalOralExam": "Field of study",
+      "personalOralReExam": "Field of study",
+      "courseInformationOralExam": "Courses",
+      "courseInformationOralReExam": "Courses",
+      "preparationOralExam": "Preparation",
+      "preparationOralReExam": "Preparation",
+      "examInformationOralExam": "How the exam went",
+      "examInformationOralReExam": "How the exam went",
+      "upload": "Upload"
+    }
+  },
   "rating": {
     "typeLabels": {
       "Excellent": "Excellent",
