@@ -7,8 +7,8 @@
       location="end"
     />
     <v-select
-        :hide-details="hideDetails"
       v-model="model"
+      :hide-details="hideDetails"
       :label="label ?? $t(`form.semester`)"
       variant="outlined"
       :density="undefined"

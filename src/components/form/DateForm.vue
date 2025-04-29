@@ -18,7 +18,12 @@
           @update:model-value="update"
         >
           <template v-if="!disabled" #append-inner="{}">
-            <v-btn :icon="mdiCalendar" v-bind="_props" density="compact" variant="flat" />
+            <v-btn
+              :icon="mdiCalendar"
+              v-bind="_props"
+              density="compact"
+              variant="flat"
+            />
           </template>
         </inline-edit>
       </template>
@@ -59,6 +64,7 @@ const props = withDefaults(
     pickable: false,
     label: undefined,
     tooltip: undefined,
+    density: undefined,
   },
 );
 const model = ref(props.date);
