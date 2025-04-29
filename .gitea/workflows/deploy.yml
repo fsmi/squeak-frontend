@@ -10,7 +10,7 @@ on:
   push:
     branches:
       - release
-      - master
+      - main
     paths-ignore:
       - "**.md"
 
@@ -47,7 +47,7 @@ jobs:
           curl -o known_hosts.txt https://fsmi-dev.fsmi.org/ssh_known_hosts
 
       - name: Deploy new version to test-webserver
-        if: github.ref == 'refs/heads/master'
+        if: github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.SSH_TEST_DEPLOY_KEY }}" | base64 -d > id_ed25519-upload
           chmod g-rwx,o-rwx id_ed25519-upload
