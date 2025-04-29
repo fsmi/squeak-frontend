@@ -5,9 +5,7 @@ import { createApolloProvider } from "@vue/apollo-option";
 import createUploadLink from "apollo-upload-client/createUploadLink.mjs";
 const cache = new InMemoryCache();
 const httpLink = createUploadLink({
-  uri: () =>
-    import.meta.env.VITE_BACKEND_URL ??
-    "https://api.squeak-test.fsmi.uni-karlsruhe.de/",
+  uri: () => import.meta.env.VITE_BACKEND_URL ?? "https://api.squeak.fsmi.org/",
 });
 const authLink = setContext((_, { headers }) => {
   const token = useAuth().token;

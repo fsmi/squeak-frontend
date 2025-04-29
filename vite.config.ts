@@ -16,7 +16,7 @@ export default defineConfig({
         defineModel: true,
       },
     }),
-    vuetify({ autoImport: true, styles: "sass" }),
+    vuetify({ autoImport: { labs: true }, styles: "sass" }),
   ],
   resolve: {
     alias: {
