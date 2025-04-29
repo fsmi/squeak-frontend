@@ -1,7 +1,7 @@
 import { useAuth } from "@/stores/auth";
 import { useCart } from "@/stores/cart";
 import { usePreferences } from "@/stores/preferences";
-import { useTransactions } from "@/stores/transactions";
+import { useOwnTransactions } from "@/stores/ownTransactions";
 import { useAccounting } from "./accounting";
 
 export const useStores = () => ({
@@ -9,5 +9,5 @@ export const useStores = () => ({
   $accounting: useAccounting(),
   $cart: useCart(),
   $preferences: usePreferences(),
-  $transactions: useTransactions(),
+  $transactions: useOwnTransactions(),
 });

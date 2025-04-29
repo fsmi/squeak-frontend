@@ -69,10 +69,10 @@ import {
 import { TransactionType } from "@/model/generated/graphql";
 import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
 import { moneyValueToString } from "@/utils/DataParsingService";
-import { useTransactions } from "@/stores/transactions";
+import { useOwnTransactions } from "@/stores/ownTransactions";
 import AccountingCorrection from "@/components/accounting/AccountingCorrection.vue";
 
-const $transactions = useTransactions();
+const $transactions = useOwnTransactions();
 
 const transactionToIcon: { [key in TransactionType]: string } = {
   [TransactionType.AccountingCorrection]: mdiPrinterPosWrench,

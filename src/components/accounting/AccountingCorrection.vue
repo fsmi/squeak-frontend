@@ -73,7 +73,7 @@ import {
   useAccounting,
   type AccountingPrinterPosition,
 } from "@/stores/accounting";
-import { useTransactions } from "@/stores/transactions";
+import { useOwnTransactions } from "@/stores/ownTransactions";
 import { useCatchError } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
 import { useI18n } from "vue-i18n";
@@ -84,7 +84,7 @@ const value = ref<number>(0);
 const accounting = ref<AccountingPrinterPosition>();
 const isNecessary = ref(false);
 
-const $transactions = useTransactions();
+const $transactions = useOwnTransactions();
 const $toast = useToasts();
 const { t: $t } = useI18n();
 

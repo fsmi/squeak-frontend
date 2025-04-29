@@ -23,12 +23,12 @@ export type StoredTransaction = Omit<
 };
 
 const queryTransactions = graphql(`
-  query transactionsFiltered(
+  query ownTransactionsFiltered(
     $filters: [TransactionFilter!]!
     $cursor: Cursor
     $count: Int!
   ) {
-    transactions(filters: $filters, cursor: $cursor, count: $count) {
+    ownTransactions(filters: $filters, cursor: $cursor, count: $count) {
       results {
         id
         serialId
@@ -76,8 +76,8 @@ const transactionMutation = useMutation(
 export const initialFilter = ref<TransactionFilter[]>([]);
 export const initialAmount = ref(10);
 
-export const useTransactions = defineStore({
-  id: "transactions",
+export const useOwnTransactions = defineStore({
+  id: "ownTransactions",
   state: () => {
     const data = ref<StoredTransaction[]>([]);
     const cursor = ref<unknown>(null);
@@ -86,9 +86,9 @@ export const useTransactions = defineStore({
       count: initialAmount.value,
     });
     query.onResult((result) => {
-      if (result.data && result.data.transactions.__typename) {
-        data.value = [...result.data.transactions.results];
-        cursor.value = result.data.transactions;
+      if (result.data && result.data.ownTransactions.__typename) {
+        data.value = [...result.data.ownTransactions.results];
+        cursor.value = result.data.ownTransactions;
       }
     });
     query.start();

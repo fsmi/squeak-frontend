@@ -6,7 +6,7 @@ import { moneyValueToString } from "@/utils/DataParsingService";
 import { toastError } from "@/utils/ResultWrapper";
 import { useAccounting } from "../accounting";
 import { useToasts } from "../toasts";
-import { useTransactions } from "../transactions";
+import { useOwnTransactions } from "../ownTransactions";
 
 export const printCartWithTag = async (
   tag: string,
@@ -104,7 +104,7 @@ export const printCartWithTag = async (
     return false;
   }
 
-  const $transactions = useTransactions();
+  const $transactions = useOwnTransactions();
 
   $transactions.add(...data.printDocuments.transactions);
   $toast.success(
