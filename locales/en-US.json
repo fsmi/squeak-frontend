@@ -409,12 +409,13 @@
   "navbar": {
     "administration": "Administration",
     "examSelectionLink": "Exam selection",
-    "languageSelectorLabel": "Sprachauswahl",
+    "languageSelectorLabel": "Language selector",
     "loginBtn": "Sign in",
     "logoutBtn": "Sign out",
     "preorderLink": "Pre-orders",
     "protocolReturnLink": "Return protocol",
-    "title": "Exam Shop"
+    "title": "Exam Shop",
+    "uploadLink": "Upload protocol"
   },
   "orders": {
     "deleteOrderDialog": {

@@ -18,6 +18,9 @@
       <v-btn to="/orders" :prepend-icon="mdiBookmarkOutline">
         {{ $t("navbar.preorderLink") }}
       </v-btn>
+      <v-btn to="/upload" :prepend-icon="mdiUploadOutline">
+        {{ $t("navbar.uploadLink") }}
+      </v-btn>
       <v-btn
         v-if="isAuthenticated"
         to="/deposits"
@@ -95,6 +98,15 @@
         "
       >
         {{ $t("navbar.preorderLink") }}
+      </v-list-item>
+      <v-list-item
+        :append-icon="mdiUploadOutline"
+        @click="
+          navigateTo('/upload');
+          closeDrawer();
+        "
+      >
+        {{ $t("navbar.uploadLink") }}
       </v-list-item>
       <v-list-item
         v-if="$auth.isAuthenticated"
@@ -182,6 +194,7 @@ import {
   mdiLogin,
   mdiLogout,
   mdiMenu,
+  mdiUploadOutline,
 } from "@mdi/js";
 import LanguageSelector from "./LanguageSelector.vue";
 import { ref } from "vue";

@@ -414,7 +414,8 @@
     "logoutBtn": "Abmelden",
     "preorderLink": "Vorauswahl",
     "protocolReturnLink": "Protokollrückgabe",
-    "title": "Klausurenverkauf"
+    "title": "Klausurenverkauf",
+    "uploadLink": "Protokoll hochladen"
   },
   "orders": {
     "deleteOrderDialog": {
