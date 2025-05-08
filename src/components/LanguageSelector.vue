@@ -2,7 +2,7 @@
   <v-menu>
     <template #activator="{ props, isActive }">
       <v-btn v-bind="props" :aria-label="$t('navbar.languageSelectorLabel')">
-        <span>{{ Language[locale].icon }}</span>
+        <span>{{ Language[language].icon }}</span>
         <v-icon
           end
           :icon="mdiChevronDown"
@@ -15,7 +15,7 @@
       <v-list-item
         v-for="[code, data] in Object.entries(Language)"
         :key="code"
-        @click="locale = code"
+        @click="language = code"
       >
         <template #prepend>
           {{ data.icon }}
@@ -32,7 +32,10 @@
 import { mdiChevronDown } from "@mdi/js";
 import { useI18n } from "vue-i18n";
 import { Language } from "@/utils/Locale";
-const { locale } = useI18n();
+import {useLocalStorage} from "@vueuse/core";
+const { locale: defaultLocale } = useI18n();
+
+const language = useLocalStorage('language', defaultLocale);
 </script>
 
 <style></style>
