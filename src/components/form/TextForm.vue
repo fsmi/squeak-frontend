@@ -14,8 +14,9 @@
       variant="outlined"
       v-bind="$attrs"
       @update:model-value="model = $event"
-      @focusout="save"
-      @keyup.enter="save"
+      @blur="save()"
+      @update:focused="save()"
+      @keyup.enter="save()"
       @click="() => (isEditing = true)"
       @click:prepend-inner="() => (isEditing = true)"
     />
@@ -37,7 +38,6 @@ const emit = defineEmits<{
   (e: "update:model-value", v: string): void;
 }>();
 const save = () => {
-  if (!isEditing.value) return;
   isEditing.value = false;
   emit("update:model-value", model.value ?? "");
 };

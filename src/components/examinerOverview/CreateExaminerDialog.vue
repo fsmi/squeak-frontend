@@ -15,6 +15,7 @@
                     :label="$t(`examinerAdministration.name.label`)"
                     :tooltip="$t(`examinerAdministration.name.tooltip`)"
                     variant="outlined"
+                    @update:model-value="model.name = $event"
                   />
                 </v-col>
                 <v-col cols="12">
@@ -23,6 +24,7 @@
                     :label="$t(`examinerAdministration.prename.label`)"
                     :tooltip="$t(`examinerAdministration.prename.tooltip`)"
                     variant="outlined"
+                    @update:model-value="model.prename = $event"
                   />
                 </v-col>
                 <v-col cols="12">
@@ -31,6 +33,7 @@
                     :label="$t(`examinerAdministration.institute.label`)"
                     :tooltip="$t(`examinerAdministration.institute.tooltip`)"
                     variant="outlined"
+                    @update:model-value="model.institute = $event"
                   />
                 </v-col>
                 <v-col cols="12">
