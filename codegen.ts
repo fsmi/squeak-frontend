@@ -2,7 +2,8 @@ import type { CodegenConfig } from "@graphql-codegen/cli";
 
 const config: CodegenConfig = {
   overwrite: true,
-  schema: process.env.VITE_BACKEND_URL ?? "https://api.test.squeak.fsmi.org",
+  schema:
+    process.env.BACKEND_URL ?? "https://api.squeak.fsmi.org",
   documents: "src/**/*.(vue|ts)",
   generates: {
     "src/model/generated/": {
