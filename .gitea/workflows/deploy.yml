@@ -37,7 +37,7 @@ jobs:
           echo "building for ${{ inputs.env }}"
           yarn install --frozen-lockfile || true
           [[ ${{github.ref}} == "refs/heads/release" ]] && yarn gql:prod
-          [[ ${{github.ref}} == "refs/heads/master" ]] && yarn gql
+          [[ ${{github.ref}} == "refs/heads/main" ]] && yarn gql
       - name: Build static html
         run: yarn build
 
