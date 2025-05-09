@@ -4,7 +4,7 @@ on:
     paths-ignore:
       - "**.md"
     branches:
-      - master
+      - main
       - release
   pull_request:
   workflow_dispatch:
