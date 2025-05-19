@@ -7,6 +7,7 @@
     :variant="isEditing ? undefined : 'plain'"
     :readonly="!isEditing"
     :prepend-inner-icon="modelValue ? mdiPencil : mdiPlus"
+    @keydown.stop
     @focusout="save"
     @keyup.enter="save"
     @click="() => (isEditing = true)"
