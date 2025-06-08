@@ -250,8 +250,8 @@
         v-if="prices"
         :donation="donation"
         :total="
-          // TODO: adjust total price according to protocol payouts. Perhaps solved by new GraphQL query.
-          prices.total + protocolPayouts
+          // TODO: Handle total correctly with deposits depending on new mutation on backend.
+          prices.total
         "
         :exams="prices?.exams ?? 0"
         :deposits="prices?.deposits ?? 0"
@@ -311,6 +311,19 @@
               {{ $t("cart.saveButton") }}
             </v-btn>
           </v-row>
+          <v-row>
+            <v-col>
+              {{ $t("cart.protocolPayoutLabel") }}:
+              {{ moneyValueToString(protocolPayouts) }}
+            </v-col>
+            <v-btn
+              :prepend-icon="mdiCashRefund"
+              color="primary"
+              @click="$cart.payoutReturnDeposits()"
+            >
+              {{ $t("cart.payoutReturnDeposits") }}
+            </v-btn>
+          </v-row>
         </v-container>
       </v-item-group>
     </v-card>
@@ -324,6 +337,7 @@ import {
   mdiCartRemove,
   mdiCash,
   mdiCashPlus,
+  mdiCashRefund,
   mdiChevronDown,
   mdiDelete,
   mdiFileHidden,

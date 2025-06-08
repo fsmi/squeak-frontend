@@ -3,12 +3,21 @@
     v-model="dialogProps.open"
     width="auto"
     @update:model-value="
-      if (!$event && !!dialogProps.abortCallback) {
+      if (
+        !$event &&
+        !!dialogProps.abortCallback &&
+        (dialogProps.handleDismissAsAbort === undefined ||
+          dialogProps.handleDismissAsAbort === true)
+      ) {
         dialogProps.abortCallback();
       }
     "
   >
-    <v-card v-if="dialogProps.open">
+    <v-card
+      v-if="dialogProps.open"
+      :max-width="dialogProps.width?.max"
+      :min-width="dialogProps.width?.min"
+    >
       <v-card-title v-if="dialogProps.title">
         {{ dialogProps.title }}
       </v-card-title>

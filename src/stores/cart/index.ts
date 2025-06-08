@@ -17,6 +17,7 @@ import { fetchPrices } from "./getPriceQuery";
 import { groupDocuments } from "./groupDocuments";
 import { printCartWithTag } from "./printCartMutation";
 import { CART_DEFAULT } from "./validateCart";
+import { payoutReward, returnDeposit } from "./returnDeposit";
 
 type LectureId = Scalars["LectureId"]["output"];
 // One Deposit maps LectureIds to LectureNames.
@@ -230,6 +231,22 @@ export const useCart = defineStore({
         Object.keys(this.cart.documents),
         price.total,
       );
+    },
+
+    async payoutReturnDeposits() {
+      const price = await this.prices;
+      const $toast = useToasts();
+      if (price === undefined) {
+        $toast.error($t("cart.printingErrorNoPricesToastMessage"));
+        return false;
+      }
+      return await Promise.all(this.cart.returnDeposits.flatMap((deposit) => {
+        const promises = [];
+        promises.push(returnDeposit(deposit.deposit.id, deposit.upload?.id ?? null, false))
+        if (deposit.upload) {
+          promises.push(payoutReward(deposit.upload.id))
+        }
+      }))
     },
 
     async saveCart(tag: string) {
