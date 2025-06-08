@@ -10,6 +10,7 @@ import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useAuth } from "./auth";
+import { useCatchError } from "@/utils/ResultWrapper";
 
 const accountingQuery = useQuery(
   graphql(`
@@ -72,31 +73,50 @@ export const useAccounting = defineStore({
       [],
     );
     accountingQuery.onResult(
-      (result) =>
-        (accountingPositions.value = [
-          ...(result.data.accountingPositions ?? []),
-        ]),
+      (result) => {
+        useCatchError(result, (result) => {
+          if (result.accountingPositions) {
+            accountingPositions.value = [...(result.accountingPositions ?? [])]
+          }
+        })
+      },
     );
 
     const printers = ref<
       DeepPick<Printer, "id" | "name" | "accountingPositions.id">[]
     >([]);
     printerQuery.onResult(
-      (result) => (printers.value = [...(result.data.config.printers ?? [])]),
+      (result) => {
+        useCatchError(result, (result) => {
+          if (result.config) {
+            printers.value = [...(result.config.printers ?? [])]
+          }
+        })
+      }
     );
 
     const paymentMethods = ref<PaymentMethod[]>([]);
     paymentMethodQuery.onResult(
-      (result) =>
-        (paymentMethods.value = [...(result.data.paymentMethods ?? [])]),
+      (result) => {
+        useCatchError(result, (result) => {
+          if (result.paymentMethods) {
+            paymentMethods.value = [...(result.paymentMethods ?? [])]
+          }
+        })
+      },
     );
 
     const defaultPaymentMethod = ref<PaymentMethod | null | undefined>(
       undefined,
     );
     defaultPaymentMethodQuery.onResult(
-      (result) =>
-        (defaultPaymentMethod.value = result.data.defaultPaymentMethod),
+      (result) => {
+        useCatchError(result, (result) => {
+          if (result.defaultPaymentMethod) {
+            defaultPaymentMethod.value = result.defaultPaymentMethod
+          }
+        })
+      },
     );
 
     accountingQuery.start();
