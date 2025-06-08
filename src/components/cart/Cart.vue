@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div v-if="useCart().isEmpty" class="mb-16">
+    <div v-if="useCart().hasNoDocuments" class="mb-16">
       <div class="d-flex justify-center text-h5 mt-12 ma-2">
         <div><v-icon :icon="mdiBee"></v-icon></div>
       </div>
@@ -150,6 +150,9 @@
                     }),
                 )
               "
+              class="mt-2"
+              variant="outlined"
+              hide-details
               chips
               closable-chips
               clearable
@@ -251,9 +254,11 @@
       </v-card-title>
       <LectureSelection
         v-model="extraDeposits"
-        variant="filled"
+        class="mx-2"
+        variant="outlined"
         :label="$t('cart.depositCheckbox')"
         :prepend-inner-icon="undefined"
+        hide-details
         @update:lectures="
           $cart.replaceDeposit(selectionToDeposits($event!), oldExtraDeposits);
           oldExtraDeposits = extraDeposits;

@@ -319,5 +319,9 @@ export const useCart = defineStore({
     isEmpty: ({ cart: { documents, deposits } }) => {
       return deposits.length === 0 && Object.keys(documents).length === 0;
     },
+
+    hasNoDocuments: ({ cart: { documents }}) => {
+      return Object.keys(documents).length === 0
+    }
   },
 });
