@@ -650,6 +650,7 @@
       "valueLabel": "Betrag"
     },
     "label": "Transaktionen & Abrechnung",
+    "noTransactionAvailable": "Du hast bisher keine Transaktion getätigt.",
     "transactionUndoneToastMessage": "{transactionType} Transaktion rückgängig gemacht",
     "typeLabels": {
       "AccountingCorrection": "Abrechnungskorrektur",

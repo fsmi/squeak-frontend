@@ -2,13 +2,16 @@
   <v-expansion-panels>
     <v-expansion-panel>
       <v-expansion-panel-title
-        class="font-weight-bold d-flex justify-space-between"
-        style="font-size: 1.25em"
+        class="font-weight-bold d-flex justify-space-between text-h5"
+        style="font-size: large"
       >
         {{ $t("transactions.label") }}
       </v-expansion-panel-title>
       <v-expansion-panel-text>
-        <v-list>
+        <v-list v-if="$transactions.data.length == 0">
+          <v-list-item :title="$t('transactions.noTransactionAvailable')" />
+        </v-list>
+        <v-list v-else>
           <v-list-item
             v-for="transaction in $transactions.data"
             :key="transaction.id"

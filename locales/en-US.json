@@ -650,6 +650,7 @@
       "valueLabel": "Amount"
     },
     "label": "Transactions & Accounting",
+    "noTransactionAvailable": "You haven't made any transaction yet.",
     "transactionUndoneToastMessage": "{transactionType} transaction undone",
     "typeLabels": {
       "AccountingCorrection": "Accounting correction",
