@@ -1,4 +1,4 @@
-import type { DocumentFilter, MetadataInput } from "@/model/generated/graphql";
+import type { DocumentFilter, MetadataInput, MetadataPair } from "@/model/generated/graphql";
 import type { Result } from "./Result";
 
 /**
@@ -160,7 +160,7 @@ export function withSuppliedValue(
   } else if (m.type === "List" || m.type === "Tuple") {
     return {
       ...m,
-      value: value as [],
+      value: (value as []).map((value, index) => withSuppliedValue(m.value[index], value)),
     };
   }
   // never happens
@@ -451,4 +451,13 @@ export function parse(metadata: string): Result<InnerMetadata, string> {
     state: result.state,
     result: type,
   };
+}
+
+export function parseMetadataPair(pair: MetadataPair, metadatas: Metadata[]): WithValue<Metadata> {
+  const metadata = metadatas.find(({ key }) => key === pair.key);
+  if (metadata === undefined) {
+    throw { error: "not a valid metadata pair", pair }
+  }
+
+  return withSuppliedValue(metadata, JSON.parse(pair.value.json)) as WithValue<Metadata>;
 }

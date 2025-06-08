@@ -1,7 +1,6 @@
 <template>
   <v-progress-linear v-if="loading || !document" indeterminate />
   <div v-else>
-    {{ $i18n }}
     <v-text-field
       :label="$t('documentSelection.documentDetail.dateLabel')"
       :model-value="$d(new Date(document.date))"
@@ -33,7 +32,40 @@
       variant="plain"
       hide-details
     />
-    <!-- TODO show Metadata-->
+    <span class="font-weight-bold text-h6">Metadata</span>
+    <v-container>
+      <v-row>
+        <template
+          v-for="{ key, sm, md } in documentDetailMetadataOrder[document.type]"
+          :key="key"
+        >
+          <v-col
+            v-if="(metadatas ?? {})[key]"
+            class="d-flex justify-center align-center ma-0 px-2 pt-2"
+            :sm="sm"
+            :md="md"
+          >
+            <component
+              :is="metadataFormComponents[key]"
+              v-if="(metadatas ?? {})[key]"
+              class="mt-2"
+              :metadata="
+                parseMetadataPair(
+                  metadatas![key],
+                  $metadata.metadatas.value[document.type],
+                )
+              "
+              :sizes="{ sm: 12, cols: 12 }"
+              :multiple="key === 'course_list'"
+              density="compact"
+              readonly
+              simple
+              hide-details
+            />
+          </v-col>
+        </template>
+      </v-row>
+    </v-container>
   </div>
 </template>
 
@@ -41,6 +73,14 @@
 import { useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
 import { computed, watch } from "vue";
+import { type MetadataPair } from "@/model/generated/graphql";
+import { parseMetadataPair } from "@/utils/MetadataOperation";
+import { storeToRefs } from "pinia";
+import { useMetadata } from "@/stores/metadata";
+import { metadataFormComponents } from "@/utils/MetadataFormComponents";
+import { documentDetailMetadataOrder } from "@/config/constants";
+
+const $metadata = storeToRefs(useMetadata());
 
 const props = defineProps({
   documentId: {
@@ -53,6 +93,7 @@ const { result, loading, refetch } = useQuery(
     query fetchDocumentDetailData($documentId: DocumentId!) {
       documentsById(ids: [$documentId]) {
         date
+        type
         internalComment
         metadata {
           key
@@ -77,6 +118,16 @@ watch(
   },
 );
 const document = computed(() => result.value?.documentsById[0] ?? undefined);
+const metadatas = computed(
+  () =>
+    document.value?.metadata.reduce(
+      (acc, cur) => {
+        acc[cur.key] = cur;
+        return acc;
+      },
+      {} as { [key: string]: MetadataPair },
+    ),
+);
 </script>
 
 <style scoped></style>
