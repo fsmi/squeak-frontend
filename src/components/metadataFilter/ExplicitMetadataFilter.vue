@@ -3,7 +3,7 @@
     <v-row>
       <v-col v-for="{ key, operation } in data" :key="key">
         <component
-          :is="components[key]"
+          :is="metadataFormComponents[key]"
           :metadata="filterValues[key]"
           tooltip="question"
           @update:metadata="
@@ -29,7 +29,7 @@ import type { Metadata, WithValue } from "@/utils/MetadataOperation";
 import type { ExplicitMetadataDisplay } from "@/utils/MetadataExplicit";
 import { computed } from "vue";
 import { useMetadataFilter } from "@/stores/metadataFilter";
-import { components } from "@/utils/MetadataFormComponents";
+import { metadataFormComponents } from "@/utils/MetadataFormComponents";
 
 const props = defineProps<{
   metadata: Metadata[];

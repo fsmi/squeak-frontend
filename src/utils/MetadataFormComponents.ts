@@ -13,7 +13,7 @@ const modules: Record<string, () => Promise<Component>> =
  *
  * @example '@/components/metadataForm/MetadataFormThisIsTheKeyInPascalCase.vue' is mapped to 'this-is-the-key-in-pascal-case'
  */
-export const components: Record<string, () => Promise<Component>> =
+export const metadataFormComponents: Record<string, () => Promise<Component>> =
   Object.fromEntries(
     Object.entries(modules).map(([key, value]) => {
       const _key = (key.match(/.*\/MetadataForm(.*)\.vue/) ?? [])[1];
