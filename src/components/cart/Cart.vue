@@ -150,6 +150,64 @@
       </v-expansion-panels>
     </v-card>
     <v-card
+      v-if="$cartRef.cart.value.returnDeposits.length > 0"
+      class="ma-2 mr-0 rounded-lg"
+      elevation="0"
+    >
+      <v-card-title
+        class="text-wrap font-weight-bold d-flex justify-space-between"
+      >
+        <span style="align-self: end">
+          {{ $t("cart.returnDepositTitle") }}
+        </span>
+      </v-card-title>
+      <v-list>
+        <v-list-item
+          v-for="(item, index) in $cart.cart.returnDeposits"
+          :key="`${item.deposit.id};${item.upload.id}`"
+        >
+          <template #prepend>
+            <span class="mr-4">
+              {{ 1 + index }}
+            </span>
+          </template>
+          <v-list-item-title class="text-wrap">
+            <v-icon :icon="mdiFileOutline" /> {{ item.upload.tag }}
+            <v-icon :icon="mdiArrowRight" /> {{ item.deposit.tag }}
+            <v-icon :icon="mdiCash" />
+          </v-list-item-title>
+          <v-list-item-subtitle
+            v-if="$lectures.data && $lectures.data.length > 0"
+            class="mb-0 pb-0"
+          >
+            {{
+              getCombinedNameString(
+                item.upload.lectureIds
+                  .map((id) => $lectures.data.find((l) => l.id === id))
+                  .filter((l) => l !== undefined),
+              )
+            }}
+          </v-list-item-subtitle>
+          <template #append>
+            <v-btn
+              v-if="item.rewardAvailable"
+              :active="item.payoutReward"
+              :icon="mdiCashPlus"
+              variant="text"
+              @click="$cart.togglePayoutReward(item.upload.id, item.deposit.id)"
+            />
+            <v-btn
+              :icon="mdiDelete"
+              variant="text"
+              @click="
+                $cart.removeReturnDeposit(item.upload.id, item.deposit.id)
+              "
+            />
+          </template>
+        </v-list-item>
+      </v-list>
+    </v-card>
+    <v-card
       v-if="$hasPermission(Permission.PrintDocuments)"
       class="ma-2 rounded-lg"
       elevation="0"
@@ -247,10 +305,15 @@
 
 <script setup lang="ts">
 import {
+  mdiArrowRight,
   mdiBee,
   mdiCartRemove,
+  mdiCash,
+  mdiCashPlus,
   mdiChevronDown,
   mdiDelete,
+  mdiFile,
+  mdiFileOutline,
   mdiFloppy,
   mdiPrinter,
 } from "@mdi/js";
@@ -280,8 +343,12 @@ import { ref } from "vue";
 import { computedAsync } from "@vueuse/core";
 import { useAuth } from "@/stores/auth";
 import LectureSelection from "../form/LectureSelection.vue";
+import { storeToRefs } from "pinia";
+import { useLectures } from "@/stores/lectures";
 
 const $cart = useCart();
+const $cartRef = storeToRefs($cart);
+const $lectures = useLectures();
 const { hasPermission: $hasPermission } = useAuth();
 
 const groupedDocuments = computed(() => $cart.groupedDocumentsByExamType);

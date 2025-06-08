@@ -6,10 +6,11 @@ import type {
 } from "@/stores/cart";
 import { isObject } from "@/utils/DataParsingService";
 
-export const CART_DEFAULT = {
+export const CART_DEFAULT: CartInterior  = {
   documents: {},
   deposits: [],
   donation: 0,
+  returnDeposits: [],
 };
 
 const isDeposit = (value: unknown): value is Deposit => {

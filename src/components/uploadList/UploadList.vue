@@ -44,6 +44,12 @@
           }"
           :refetch="() => refetchUpload"
           load-initial
+          :item-disabled="
+            ({ id }) =>
+              $cart.cart.returnDeposits.find(
+                ({ upload }) => upload.id === id,
+              ) !== undefined
+          "
         >
           <template #filter-after="{ after, update }">
             <DateForm
@@ -91,31 +97,6 @@
               variant="flat"
               @click="useViewDocument(item.document.file)"
             />
-
-            <!-- <v-btn
-              :icon="mdiCashRefund"
-              variant="flat"
-              :disabled="!item.depositAvailable"
-              @click="
-                () => {
-                  if (item.deposit) {
-                    returnDeposit(item.deposit.id, item.id);
-                  } else {
-                    dialogProps = {
-                      isOpen: true,
-                      lectureIds: getCombinedIds(item.document.lectures),
-                      tagFilter: item.tag ?? '',
-                    };
-                    //@ts-ignore
-                    return $refs.selectDepositDialog
-                      .open()
-                      .then((depositId: string) =>
-                        returnDeposit(depositId, item.id),
-                      );
-                  }
-                }
-              "
-            /> -->
             <v-btn
               :icon="
                 selectedUpload?.id == item.id
@@ -124,7 +105,6 @@
               "
               variant="flat"
               @click="
-                console.log('test');
                 selectedUpload =
                   selectedUpload?.id == item.id
                     ? undefined
@@ -133,15 +113,15 @@
                         tag: item.tag ?? undefined,
                         created: item.created,
                         lectureIds: item.document.lectures.map(({ id }) => id),
-                      };
+                        reward: item.rewardAvailable,
+                      }
               "
             />
-            <!-- <v-btn
+            <v-btn
               :icon="mdiCashPlus"
               variant="flat"
               :disabled="!item.rewardAvailable"
-              @click="payoutReward(item.id)"
-            /> -->
+            />
           </template>
         </PaginatedList>
       </v-col>
@@ -200,6 +180,12 @@
               }
             },
           }"
+          :item-disabled="
+            ({ id }) =>
+              $cart.cart.returnDeposits.find(
+                ({ deposit }) => deposit.id === id,
+              ) !== undefined
+          "
         >
           <template #filter-before="{ before, update }">
             <DateForm
@@ -238,117 +224,25 @@
           <template #item-subtitle="{ item }">
             {{ getCombinedNameString(item.lectures) }}
           </template>
-        </PaginatedList>
-        <!-- <InlineEdit
-          v-model="depositFilter.tag"
-          density="default"
-          variant="outlined"
-          :prepend-inner-icon="undefined"
-          :label="$t('depositReturn.filterLabel')"
-        >
-          <template #append-inner>
-            <v-menu :close-on-content-click="false">
-              <template #activator="{ props }">
-                <v-btn v-bind="props" :icon="mdiFilter" variant="flat" />
-              </template>
-              <v-card min-width="300">
-                <v-list>
-                  <v-list-item>
-                    <DateForm
-                      :date="depositFilter.before"
-                      :label="$t('examAdministration._filter.semesterAfter')"
-                      clearable
-                      @update:model-value="
-                        depositFilter.before = $event
-                        // refetch();
-                      "
-                    />
-                  </v-list-item>
-                  <v-list-item>
-                    <DateForm
-                      :semester="depositFilter.after"
-                      :label="$t('examAdministration._filter.semesterBefore')"
-                      clearable
-                      @update:model-value="
-                        depositFilter.after = $event
-                        // refetch();
-                      "
-                    />
-                  </v-list-item>
-                  <v-list-item>
-                    <LectureSelection
-                      v-model="depositFilter.lectureIds"
-                      :lectures="$lectures.data"
-                    />
-                  </v-list-item>
-                </v-list>
-              </v-card>
-            </v-menu>
+          <template #actions="{ item }">
+            <v-btn
+              :icon="mdiCartPlus"
+              variant="flat"
+              @click="
+                $cart.addReturnDeposit(
+                  {
+                    id: selectedUpload!.id,
+                    tag: selectedUpload!.tag,
+                    lectureIds: selectedUpload!.lectureIds,
+                  },
+                  { id: item.id, tag: item.tag },
+                  selectedUpload!.reward,
+                );
+                selectedUpload = undefined;
+              "
+            />
           </template>
-        </InlineEdit>
-        <v-list min-height="30vh" max-height="30vh" class="overflow-y-auto">
-          <template v-if="deposits == undefined"> Ha, leer </template>
-          <v-list-item
-            v-for="deposit in deposits"
-            v-else
-            :key="deposit.id"
-            class="rounded-lg mb-1"
-          >
-            <v-list-item-title>
-              {{ deposit.tag }}
-              <v-chip density="compact">
-                {{ toCustomLocaleDateString(new Date(deposit.created)) }}
-              </v-chip>
-
-              <v-chip density="compact">
-                <v-icon :icon="mdiLink" />
-                {{ moneyValueToString(deposit.value) }}
-              </v-chip>
-            </v-list-item-title>
-            <v-list-item-subtitle class="text-wrap">
-              {{ getCombinedNameString(deposit.lectures) }}
-            </v-list-item-subtitle>
-            <template #append>
-              <v-btn
-                v-if="upload.document.file"
-                :icon="mdiEye"
-                variant="flat"
-                @click="useViewDocument(upload.document.file)"
-              />
-
-              <v-btn
-                :icon="mdiCashRefund"
-                variant="flat"
-                :disabled="!upload.depositAvailable"
-                @click="
-                  () => {
-                    if (upload.deposit) {
-                      returnDeposit(upload.deposit.id, upload.id);
-                    } else {
-                      dialogProps = {
-                        isOpen: true,
-                        lectureIds: getCombinedIds(upload.document.lectures),
-                        tagFilter: upload.tag ?? '',
-                      };
-                      //@ts-ignore
-                      return $refs.selectDepositDialog
-                        .open()
-                        .then((depositId: string) =>
-                          returnDeposit(depositId, upload.id),
-                        );
-                    }
-                  }
-                "
-              />
-              <v-btn
-                :icon="mdiCashPlus"
-                variant="flat"
-                :disabled="!upload.rewardAvailable"
-                @click="payoutReward(upload.id)"
-              />
-            </template>
-          </v-list-item>
-        </v-list> -->
+        </PaginatedList>
       </v-col>
     </v-row>
   </v-container>
@@ -386,36 +280,24 @@
 
 <script setup lang="ts">
 import {
+  mdiCartPlus,
   mdiCashPlus,
-  mdiCashRefund,
-  mdiCheckboxBlank,
   mdiCheckboxBlankOutline,
   mdiCheckboxIntermediate,
-  mdiCheckboxMarked,
-  mdiCheckboxMarkedOutline,
-  mdiDelete,
   mdiEye,
   mdiLink,
-  mdiSelect,
 } from "@mdi/js";
-import { useMutation, useQuery } from "@vue/apollo-composable";
-import { computed, ref, watch } from "vue";
-import { useI18n } from "vue-i18n";
+import { ref } from "vue";
 import AwaitDialog from "@/components/core/awaitDialog.vue";
 import DepositSelector from "@/components/depositSelector/DepositSelector.vue";
 import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue";
 import UploadStateIcon from "@/components/iconsWithTooltip/UploadStateIcon.vue";
 import { graphql } from "@/model/generated";
 import {
-  getCombinedIds,
   getCombinedNameString,
   moneyValueToString,
 } from "@/utils/DataParsingService";
-import { useStores } from "@/stores";
-import { useToasts } from "@/stores/toasts";
-import { useCatchError } from "@/utils/ResultWrapper";
 import { toCustomLocaleDateString } from "@/utils/Locale";
-import { useAccounting } from "@/stores/accounting";
 import { useViewDocument } from "@/utils/ViewDocument";
 import {
   DocumentType,
@@ -431,10 +313,9 @@ import { storeToRefs } from "pinia";
 import { useLectures } from "@/stores/lectures";
 import { DateTime } from "luxon";
 import PaginatedList from "./PaginatedList.vue";
+import { useCart } from "@/stores/cart";
 
-const { $transactions, $accounting } = useStores();
-const $toast = useToasts();
-const { t } = useI18n();
+const $cart = useCart();
 const $lectures = storeToRefs(useLectures());
 const uploadFilter = ref<string>("");
 const uploadQuery = graphql(`
@@ -471,6 +352,7 @@ const selectedUpload = ref<
       tag: DocumentUpload["tag"];
       lectureIds: Lecture["id"][];
       created: DocumentUpload["created"];
+      reward: DocumentUpload["rewardAvailable"];
     }
   | undefined
 >(undefined);
@@ -483,165 +365,6 @@ const refetchUpload = ref(false);
 const refetch = () => {
   refetchUpload.value = true;
   refetchUpload.value = false;
-};
-
-const { mutate: mutateReturnDeposit } = useMutation(
-  graphql(`
-    mutation returnDeposit(
-      $paymentMethodId: PaymentMethodId!
-      $accountingPositionId: AccountingPositionId!
-      $depositId: DepositId!
-      $force: Boolean!
-      $uploadId: UploadId
-    ) {
-      returnDeposit(
-        paymentMethodId: $paymentMethodId
-        accountingPositionId: $accountingPositionId
-        depositId: $depositId
-        force: $force
-        uploadId: $uploadId
-      ) {
-        __typename
-        ... on Transaction {
-          accountingPosition {
-            id
-            name
-            billingPoints {
-              id
-              timestamp
-            }
-          }
-          associatedTag
-          id
-          isUndone
-          isStorno
-          lectures {
-            displayName
-          }
-          netValue
-          serialId
-          taxes
-          timestamp
-          transactionType
-          value
-        }
-        ... on Error {
-          errorCode
-          msg
-        }
-      }
-    }
-  `),
-);
-const returnDeposit = async (
-  depositId: string,
-  uploadId: string | null,
-  force = false,
-) => {
-  const accountingPositionId = $accounting.selected;
-  if (accountingPositionId === undefined) {
-    $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
-    return false;
-  }
-  const result = await mutateReturnDeposit({
-    depositId,
-    uploadId,
-    force,
-    accountingPositionId,
-    // TODO: Use correct paymentMethod id.
-    paymentMethodId: useAccounting().defaultPaymentMethod!.id,
-  });
-  useCatchError(result, (data) => {
-    if (data.returnDeposit.__typename === "Transaction") {
-      $transactions.add(data.returnDeposit);
-      refetch();
-      $toast.success(
-        t("depositReturn.returnedUploadToastMessage", {
-          lectures: getCombinedNameString(data.returnDeposit.lectures),
-          value: moneyValueToString(data.returnDeposit.value),
-        }),
-      );
-    } else {
-      $toast.error(
-        data.returnDeposit.errorCode + ": " + data.returnDeposit.msg,
-      );
-    }
-  });
-};
-
-const { mutate: mutatePayoutReward } = useMutation(
-  graphql(`
-    mutation payoutReward(
-      $paymentMethodId: PaymentMethodId!
-      $accountingPositionId: AccountingPositionId!
-      $uploadId: UploadId!
-      $force: Boolean!
-    ) {
-      payoutReward(
-        paymentMethodId: $paymentMethodId
-        accountingPositionId: $accountingPositionId
-        uploadId: $uploadId
-        force: $force
-      ) {
-        __typename
-        ... on Transaction {
-          accountingPosition {
-            id
-            name
-            billingPoints {
-              id
-              timestamp
-            }
-          }
-          associatedTag
-          id
-          isUndone
-          isStorno
-          lectures {
-            displayName
-          }
-          netValue
-          serialId
-          taxes
-          timestamp
-          transactionType
-          value
-        }
-        ... on Error {
-          errorCode
-          msg
-        }
-      }
-    }
-  `),
-);
-const payoutReward = async (uploadId: string) => {
-  const accountingPositionId = $accounting.selected;
-  if (accountingPositionId === undefined) {
-    $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
-    return false;
-  }
-  const result = await mutatePayoutReward({
-    uploadId,
-    force: false,
-    accountingPositionId,
-    // TODO: Use correct paymentMethod id.
-    paymentMethodId: useAccounting().defaultPaymentMethod!.id,
-  });
-  useCatchError(result, (data) => {
-    if (data.payoutReward.__typename === "Transaction") {
-      $transactions.add(data.payoutReward);
-      refetch();
-      $toast.success(
-        t("depositReturn.payedOutRewardToastMessage", {
-          lectures: getCombinedNameString(data.payoutReward.lectures),
-          value: moneyValueToString(data.payoutReward.value),
-        }),
-      );
-    } else {
-      $toast.error(data.payoutReward.errorCode + ": " + data.payoutReward.msg);
-    }
-  });
 };
 
 const depositQuery = graphql(`

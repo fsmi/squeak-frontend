@@ -63,6 +63,7 @@
       v-else
       :key="index"
       class="rounded-lg mb-1"
+      :disabled="itemDisabled !== undefined ? itemDisabled(item as T) : false"
     >
       <v-list-item-title>
         <slot name="item-title" :item="item" />
@@ -111,6 +112,7 @@ const props = withDefaults(
     precondition?: boolean;
     noDataLabel?: string;
     notReadyLabel?: string;
+    itemDisabled?: (item: T) => boolean;
   }>(),
   { precondition: true },
 );

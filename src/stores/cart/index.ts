@@ -2,6 +2,7 @@ import { $t } from "@/i18n";
 import {
   DocumentType,
   type Document,
+  type DocumentUpload,
   type GeneralError,
   type Lecture,
   type Scalars,
@@ -23,9 +24,23 @@ export type Deposit = { [key: LectureId]: Lecture["displayName"] };
 export type Documents = {
   [key: Scalars["DocumentId"]["output"]]: PartialDocument;
 };
+type ReturnDeposit = {
+  upload: {
+    id: DocumentUpload['id'];
+    tag: DocumentUpload['tag'];
+    lectureIds: Scalars['LectureId']['output'][];
+  }
+  deposit: {
+    id: Scalars['DepositId']['input'];
+    tag: string;
+  }
+  rewardAvailable: DocumentUpload['rewardAvailable'];
+  payoutReward: boolean;
+};
 export interface CartInterior {
   documents: Documents;
   deposits: Deposit[];
+  returnDeposits: ReturnDeposit[];
   donation: Scalars["Money"]["output"];
 }
 export type PartialDocument = DeepPick<
@@ -168,6 +183,38 @@ export const useCart = defineStore({
       this.addDeposit(newDeposit);
     },
 
+    /**
+     * Adds an upload/deposit pair to be able to return the deposit.
+     * Additionally allows this upload to be rewarded.
+     * @param upload The upload to be paired with a deposit
+     * @param deposit The deposit to be paired with an upload
+     * @param reward  Wether the upload is granted an additional reward
+     */
+    addReturnDeposit(upload: ReturnDeposit['upload'], deposit: ReturnDeposit['deposit'], rewardAvailable: DocumentUpload['rewardAvailable']) {
+      this.cart.returnDeposits.push({ upload, deposit, rewardAvailable, payoutReward: rewardAvailable })
+    },
+
+    /**
+     * Toggles if a reward will be paid out or not iff there is a reward available.
+     * @param uploadId The upload paired with the deposit
+     * @param depositId The deposit paired with the upload
+     */
+    togglePayoutReward(uploadId: ReturnDeposit['upload']['id'], depositId: ReturnDeposit['deposit']['id']) {
+      const index = this.cart.returnDeposits.findIndex((dep) => dep.upload.id == uploadId && dep.deposit.id == depositId);
+      if (this.cart.returnDeposits[index].rewardAvailable) {
+        this.cart.returnDeposits[index].payoutReward = !this.cart.returnDeposits[index].payoutReward;
+      }
+    },
+
+    /**
+     * Removes the specified upload/deposit pair.
+     * @param uploadId The upload paired with the deposit
+     * @param depositId The deposit paired with the upload
+     */
+    removeReturnDeposit(uploadId: ReturnDeposit['upload']['id'], depositId: ReturnDeposit['deposit']['id']) {
+      this.cart.returnDeposits = this.cart.returnDeposits.filter((entry) => entry.deposit.id != depositId && entry.upload.id !== uploadId)
+    },
+
     async printCart(tag: string) {
       const price = await this.prices;
       const $toast = useToasts();
@@ -175,6 +222,8 @@ export const useCart = defineStore({
         $toast.error($t("cart.printingErrorNoPricesToastMessage"));
         return false;
       }
+      // TODO: handle resultDeposits
+      // let resultDeposits = await Promise.all()
       return await printCartWithTag(
         tag,
         this.cart.deposits.map((dep) => Object.keys(dep)),
