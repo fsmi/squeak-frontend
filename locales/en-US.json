@@ -163,6 +163,7 @@
     "hint": "Go back to the {link}.",
     "homePage": "Home page",
     "notFound": "Page not found",
+    "unauthorized": "Missing permission for this page.",
     "serverError": "An error occurred"
   },
   "examAdministration": {

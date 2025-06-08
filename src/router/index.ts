@@ -9,16 +9,21 @@ const router = createRouter({
 // AuthGuard-Middleware
 router.beforeEach(async (to) => {
   const meta = to.meta as AuthGuardPageMeta;
-  const { permissions } = await useAuth().user();
+  const $auth = await useAuth();
   if (!!meta.access) {
     const access = await meta
       .access()
-      .then((required) => accessGranted(required, permissions));
-    if (!access) {
+      .then((required) => accessGranted(required, $auth.permissions));
+    if (!access && !$auth.isAuthenticated) {
       return {
         path: "/login",
         query: { next: to.path },
       };
+    } else if (!access) {
+      return {
+        path: "/",
+        query: { error: "unauthorized" }
+      }
     }
   }
 });

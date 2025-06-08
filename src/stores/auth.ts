@@ -70,5 +70,11 @@ export const useAuth = defineStore({
     hasPermission(permission: Permission) {
       return this.permissions?.includes(permission) ?? false;
     },
+    hasAnyPermission(...permissions: Permission[]) {
+      if (this.permissions === undefined) {
+        return false;
+      }
+      return permissions.reduce((acc, perm) => acc || this.permissions!.includes(perm), false);
+    }
   },
 });

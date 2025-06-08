@@ -163,6 +163,7 @@
     "hint": "Gehe zurück zur {link}.",
     "homePage": "Startseite",
     "notFound": "Seite nicht gefunden",
+    "unauthorized": "Unzureichende Berechtigungen für diese Seite.",
     "serverError": "Ein Fehler ist aufgetreten"
   },
   "examAdministration": {

@@ -15,33 +15,57 @@
       <v-btn to="/" :prepend-icon="mdiFileDocumentOutline">
         {{ $t("navbar.examSelectionLink") }}
       </v-btn>
-      <v-btn to="/orders" :prepend-icon="mdiBookmarkOutline">
+      <v-btn
+        v-if="$auth.hasPermission(Permission.QueryDeposits)"
+        to="/orders"
+        :prepend-icon="mdiBookmarkOutline"
+      >
         {{ $t("navbar.preorderLink") }}
       </v-btn>
       <v-btn to="/upload" :prepend-icon="mdiUploadOutline">
         {{ $t("navbar.uploadLink") }}
       </v-btn>
       <v-btn
-        v-if="isAuthenticated"
+        v-if="$auth.hasPermission(Permission.CreateUploads)"
         to="/deposits"
         :prepend-icon="mdiFileUploadOutline"
       >
         {{ $t("navbar.protocolReturnLink") }}
       </v-btn>
-      <v-btn v-if="isAuthenticated">
+      <v-btn
+        v-if="
+          $auth.hasAnyPermission(
+            Permission.UpdateData,
+            Permission.UpdateExamRequests,
+            Permission.UpdateUploads,
+          )
+        "
+      >
         {{ $t("navbar.administration") }}
         <v-menu activator="parent">
           <v-list>
-            <v-list-item to="/settings/examiner">
+            <v-list-item
+              v-if="$auth.hasPermission(Permission.UpdateData)"
+              to="/settings/examiner"
+            >
               {{ $t("settings.examinerPageLink") }}
             </v-list-item>
-            <v-list-item to="/settings/lectures">
+            <v-list-item
+              v-if="$auth.hasPermission(Permission.UpdateData)"
+              to="/settings/lectures"
+            >
               {{ $t("settings.lecturePageLink") }}
             </v-list-item>
-            <v-list-item to="/settings/protocols">
+            <v-list-item
+              v-if="$auth.hasPermission(Permission.UpdateUploads)"
+              to="/settings/protocols"
+            >
               {{ $t("settings.protocolPageLink") }}
             </v-list-item>
-            <v-list-item to="/settings/exams">
+            <v-list-item
+              v-if="$auth.hasPermission(Permission.UpdateExamRequests)"
+              to="/settings/exams"
+            >
               {{ $t("settings.examsPageLink") }}
             </v-list-item>
           </v-list>
@@ -91,6 +115,7 @@
         {{ $t("navbar.examSelectionLink") }}
       </v-list-item>
       <v-list-item
+        v-if="$auth.hasPermission(Permission.QueryDeposits)"
         :append-icon="mdiBookmarkOutline"
         @click="
           navigateTo('/orders');
@@ -109,7 +134,7 @@
         {{ $t("navbar.uploadLink") }}
       </v-list-item>
       <v-list-item
-        v-if="$auth.isAuthenticated"
+        v-if="$auth.hasPermission(Permission.CreateUploads)"
         :append-icon="mdiFileUploadOutline"
         to="/deposits"
         @click="
@@ -119,13 +144,22 @@
       >
         {{ $t("navbar.protocolReturnLink") }}
       </v-list-item>
-      <v-list-group v-if="$auth.isAuthenticated">
+      <v-list-group
+        v-if="
+          $auth.hasAnyPermission(
+            Permission.UpdateData,
+            Permission.UpdateExamRequests,
+            Permission.UpdateUploads,
+          )
+        "
+      >
         <template #activator="{ props }">
           <v-list-item v-bind="props">
             {{ $t("navbar.administration") }}
           </v-list-item>
         </template>
         <v-list-item
+          v-if="$auth.hasPermission(Permission.UpdateData)"
           @click="
             navigateTo('/settings/examiner');
             closeDrawer();
@@ -134,6 +168,7 @@
           {{ $t("settings.examinerPageLink") }}
         </v-list-item>
         <v-list-item
+          v-if="$auth.hasPermission(Permission.UpdateData)"
           @click="
             navigateTo('/settings/lectures');
             closeDrawer();
@@ -142,6 +177,7 @@
           {{ $t("settings.lecturePageLink") }}
         </v-list-item>
         <v-list-item
+          v-if="$auth.hasPermission(Permission.UpdateUploads)"
           @click="
             navigateTo('/settings/protocols');
             closeDrawer();
@@ -150,6 +186,7 @@
           {{ $t("settings.protocolPageLink") }}
         </v-list-item>
         <v-list-item
+          v-if="$auth.hasPermission(Permission.UpdateExamRequests)"
           @click="
             navigateTo('/settings/protocols');
             closeDrawer();
@@ -201,6 +238,7 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/stores/auth";
 import { storeToRefs } from "pinia";
+import { Permission } from "@/model/generated/graphql";
 
 const $auth = useAuth();
 const { isAuthenticated } = storeToRefs($auth);

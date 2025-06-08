@@ -107,18 +107,6 @@ import {
 } from "@/utils/UploadState";
 import DefaultLayout from "@/layouts/DefaultLayout.vue";
 
-definePage({
-  meta: {
-    access: async () => {
-      // This is currently a restriction of the unplug-vue-router package
-      // This will be resolved as stated in https://github.com/posva/unplugin-vue-router/issues/231
-      const permissions = (await import("@/model/generated/graphql"))
-        .Permission;
-      return [permissions.ValidateData];
-    },
-  },
-});
-
 // query for static data
 const { result: basicData } = useQuery(
   graphql(`
@@ -248,5 +236,17 @@ watch(
 // Set default filter after mount, so that the chips can update
 onMounted(() => {
   selectedUploadStates.value = [UploadState.Pending];
+});
+
+definePage({
+  meta: {
+    access: async () => {
+      // This is currently a restriction of the unplug-vue-router package
+      // This will be resolved as stated in https://github.com/posva/unplugin-vue-router/issues/231
+      const permissions = (await import("@/model/generated/graphql"))
+        .Permission;
+      return [permissions.UpdateUploads];
+    },
+  },
 });
 </script>

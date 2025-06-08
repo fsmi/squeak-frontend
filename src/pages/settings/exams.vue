@@ -16,7 +16,7 @@ definePage({
       // This will be resolved as stated in https://github.com/posva/unplugin-vue-router/issues/231
       const permissions = (await import("@/model/generated/graphql"))
         .Permission;
-      return [permissions.CreateUploads];
+      return [permissions.UpdateExamRequests];
     },
   },
 });
