@@ -53,7 +53,7 @@ export const useAuth = defineStore({
       this.data.actor = undefined;
       this.data.permissions = [];
       await this.fetchCurrentActor();
-      router.push("/");
+      router.push({ force: true, path: "/", replace: true });
       const $toast = useToasts();
       $toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
     },
