@@ -1,12 +1,12 @@
 <template>
-  <DefaultLayout>
+  <WithCart>
     <UploadList />
-  </DefaultLayout>
+  </WithCart>
 </template>
 
 <script setup lang="ts">
 import UploadList from "@/components/uploadList/UploadList.vue";
-import DefaultLayout from "@/layouts/DefaultLayout.vue";
+import WithCart from "@/layouts/WithCart.vue";
 import { definePage } from "vue-router/auto";
 
 definePage({

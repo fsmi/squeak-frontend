@@ -1,5 +1,33 @@
 import { useToasts } from "@/stores/toasts";
-import type { FetchResult } from "@apollo/client";
+import type { FetchResult, OperationVariables, QueryResult } from "@apollo/client";
+import type { UseQueryReturn } from "@vue/apollo-composable";
+import type { OnResultContext } from "@vue/apollo-composable/dist/useQuery";
+
+export const useQueryResult = <T, V extends OperationVariables, R>(
+  query: UseQueryReturn<T, V>,
+  onResult: (data: T, context: OnResultContext) => R
+) => {
+  query.onResult((param, context) => {
+    const $toast = useToasts();
+
+    if (param.errors) {
+      param.errors.forEach((e) => {
+        $toast.error(e.name + ": " + e.message);
+      });
+    } else {
+      if (param.data) {
+        onResult(param.data, context)
+        query.stop()
+      }
+    }
+  })
+  query.onError((error) => {
+    const $toast = useToasts();
+    $toast.error("Error: API request failed");
+    console.error(error)
+    query.stop()
+  })
+}
 
 export const useCatchErrorResult = <T, V>(
   result: FetchResult<T> | null,
@@ -15,7 +43,7 @@ export const useCatchErrorResult = <T, V>(
 };
 
 export const useCatchError = <T>(
-  result: FetchResult<T> | null,
+  result: FetchResult<T> | QueryResult<T> | null,
   callback: (data: NonNullable<FetchResult<T>["data"]>) => void,
 ) => {
   toastError(result);

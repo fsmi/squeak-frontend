@@ -3,10 +3,10 @@
     :model-value="init"
     hide-details
     density="compact"
-    v-bind="$attrs"
     :variant="isEditing ? undefined : 'plain'"
     :readonly="!isEditing"
     :prepend-inner-icon="modelValue ? mdiPencil : mdiPlus"
+    v-bind="$attrs"
     @keydown.stop
     @focusout="save"
     @keyup.enter="save"
