@@ -8,7 +8,7 @@
     <v-col :sm="2" :md="3" :cols="4">
       <v-select
         v-model="itemCount"
-        :label="'Einträge'"
+        :label="$t('paginatedList.entries')"
         variant="outlined"
         density="compact"
         :items="[5, 10, 25, 50, 100]"
@@ -49,12 +49,14 @@
   <v-list class="overflow-y-auto">
     <template v-if="conditionsMet !== true">
       <slot name="not-ready">
-        <v-list-item :title="notReadyLabel ?? 'Bedingungen nicht erfüllt.'" />
+        <v-list-item
+          :title="notReadyLabel ?? $t('paginatedList.notReadyLabel')"
+        />
       </slot>
     </template>
     <template v-else-if="items == undefined || items.length == 0">
       <slot name="no-data">
-        <v-list-item :title="noDataLabel ?? 'Ha, leer'" />
+        <v-list-item :title="noDataLabel ?? $t('paginatedList.noDataLabel')" />
       </slot>
     </template>
     <v-list-item

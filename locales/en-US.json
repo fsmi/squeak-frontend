@@ -460,6 +460,11 @@
       "defaultMessage": ""
     }
   },
+  "paginatedList": {
+    "entries": "Entries",
+    "noDataLabel": "No entries found.",
+    "notReadyLabel": "The preconditions are not met."
+  },
   "preferences": {
     "_title": "Preferences",
     "cart": {

@@ -460,6 +460,11 @@
       "defaultMessage": ""
     }
   },
+  "paginatedList": {
+    "entries": "Einträge",
+    "noDataLabel": "Keine Einträge gefunden.",
+    "notReadyLabel": "Die Bedingungen sind nicht erfüllt."
+  },
   "preferences": {
     "_title": "Einstellungen",
     "cart": {
