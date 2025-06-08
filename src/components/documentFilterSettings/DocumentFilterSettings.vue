@@ -106,6 +106,41 @@
             />
           </template>
           <div>
+            <!-- @vue-ignore type of this event is always known -->
+            <v-chip-group
+              multiple
+              filter
+              selected-class="text-primary"
+              class="d-inline"
+              @update:model-value="
+                (event: TagSearchOption[]) => {
+                  selectedTags = selectedTags.filter(
+                    ({ type, value }) =>
+                      (type === 'tag' &&
+                        value.type != SearchOptionType.Faculty) ||
+                      event.includes(value as TagSearchOption),
+                  );
+                  event.forEach((value) =>
+                    selectedTags.push({ type: 'tag', value }),
+                  );
+                }
+              "
+            >
+              <v-chip
+                v-for="faculty in tags
+                  .filter(
+                    ({ type, value }) =>
+                      type === 'tag' && value.type === SearchOptionType.Faculty,
+                  )
+                  .map(({ value }) => value as TagSearchOption)"
+                :key="faculty.id"
+                hide-details
+                :text="faculty.name"
+                :prepend-icon="mdiOfficeBuilding"
+                :value="faculty"
+                @click.stop
+              />
+            </v-chip-group>
             <v-chip-group
               v-model="selectedDocTypes"
               multiple
@@ -211,6 +246,7 @@ import {
   mdiDownload,
   mdiEyeOff,
   mdiFilter,
+  mdiOfficeBuilding,
   mdiSeal,
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";

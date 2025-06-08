@@ -73,9 +73,9 @@ export const getTagsFromFaculty = (
 
 export const getTagsFromData = (data: TagData): TagSearchOption[] => {
   return [
+    ...getTagsFromFaculty(data.faculties),
     ...getTagsFromLectures(data.lectures),
     ...getTagsFromExaminers(data.examiners),
-    ...getTagsFromFaculty(data.faculties),
   ];
 };
 
