@@ -4,8 +4,8 @@ import { useAccounting } from "../accounting";
 import { useToasts } from "../toasts";
 import { useI18n } from "vue-i18n";
 import { useCatchErrorResult } from "@/utils/ResultWrapper";
-import { useTransactions } from "../transactions";
 import { getCombinedNameString, moneyValueToString } from "@/utils/DataParsingService";
+import { useOwnTransactions } from "../ownTransactions";
 
 const { mutate: mutateReturnDeposit } = useMutation(
   graphql(`
@@ -104,7 +104,7 @@ const { mutate: mutatePayoutReward } = useMutation(
 );
 
 const $accounting = useAccounting();
-const $transactions = useTransactions();
+const $transactions = useOwnTransactions();
 
 export const payoutReward = async (uploadId: string) => {
   const accountingPositionId = $accounting.selected;
