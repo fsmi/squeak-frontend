@@ -58,6 +58,8 @@
     "printLabel": "Druck:",
     "printedOrderToastMessage": "Bestellung {tag} gedruckt ({price})",
     "printingErrorNoPricesToastMessage": "Die Kosten konnten für das Drucken nicht ermittelt werden",
+    "returnDepositTitle": "Auszahlungen",
+    "returnDepositBountyTooltip": "Zahle zusätzlich eine Erstprotokollentlohnung aus",
     "saveButton": "Speichern",
     "showCartButtonText": "Warenkorb öffnen",
     "tagInputLabel": "Tag",
@@ -66,10 +68,26 @@
     "totalLabel": "Gesamt:"
   },
   "depositReturn": {
+    "addToCartTooltip": "Auszahlung zum Warenkorb hinzufügen",
     "deleteDepositButtonLabel": "Pfandeintrag löschen",
-    "filterLabel": "Uploadfilter",
+    "depositFilter": {
+      "createdAfterLabel": "Erstellt nach dem",
+      "createdBeforeLabel": "Erstellt vor dem",
+      "label": "Pfandeinträge filtern"
+    },
+    "depositTitle": "Pfandeinträge",
+    "noDepositLabel": "Es exisitiert kein Pfandeintrag zu den eingestellten Filtern.",
+    "noUploadLabel": "Es exisitiert kein Proktoll zu den eingestellten Filtern.",
     "payedOutRewardToastMessage": "Die Erstprotokollentlohnung für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
-    "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})"
+    "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
+    "selectUploadFirstLabel": "Wähle zuerst ein Protokoll aus.",
+    "selectUploadForMatching": "Protokoll auswählen",
+    "uploadFilter": {
+      "uploadedAfterLabel": "Hochgeladen nach dem",
+      "uploadedBeforeLabel": "Hochgeladen vor dem",
+      "label": "Protokolle filtern"
+    },
+    "uploadTitle": "Hochgeladene Protokolle"
   },
   "depositSelector": {
     "dateColumnLabel": "Datum",

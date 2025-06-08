@@ -58,6 +58,8 @@
     "printLabel": "Print:",
     "printedOrderToastMessage": "Printed order {tag} ({price})",
     "printingErrorNoPricesToastMessage": "The price couldn't be fetched for printing",
+    "returnDepositTitle": "Payouts",
+    "returnDepositBountyTooltip": "Payout an additional bounty for first protocols",
     "saveButton": "Save",
     "showCartButtonText": "View cart",
     "tagInputLabel": "Tag",
@@ -67,9 +69,25 @@
   },
   "depositReturn": {
     "deleteDepositButtonLabel": "Delete deposit",
-    "filterLabel": "Filter uploads",
+    "addToCartTooltip": "Add deposit returnal to cart",
+    "depositFilter": {
+      "createdAfterLabel": "Created after",
+      "createdBeforeLabel": "Created before",
+      "label": "Filter deposits"
+    },
+    "depositTitle": "Depsits",
+    "noDepositLabel": "There exists no deposit matching the selected filters.",
+    "noUploadLabel": "There exists no upload matching the selected filters.",
     "payedOutRewardToastMessage": "The reward for the lecture(s) {lectures} was paid out ({value})",
-    "returnedUploadToastMessage": "The deposit for the lecture(s) {lectures} was paid out ({value})"
+    "returnedUploadToastMessage": "The deposit for the lecture(s) {lectures} was paid out ({value})",
+    "selectUploadFirstLabel": "Select an upload first.",
+    "selectUploadForMatching": "Select upload",
+    "uploadFilter": {
+      "uploadedAfterLabel": "Uploaded after",
+      "uploadedBeforeLabel": "Uploaded before",
+      "label": "Filter uploads"
+    },
+    "uploadTitle": "Uploaded protocols"
   },
   "depositSelector": {
     "dateColumnLabel": "Date",
