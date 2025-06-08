@@ -1,9 +1,5 @@
 <template>
-  <v-table
-    v-if="useCart().prices !== null"
-    style="border-collapse: collapse"
-    class="my-4 ml-2"
-  >
+  <v-table v-if="useCart().prices !== null" style="border-collapse: collapse">
     <tbody>
       <tr>
         <td>{{ $t("cart.billingStrategies.classic.donationLabel") }}</td>

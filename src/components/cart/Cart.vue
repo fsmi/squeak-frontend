@@ -1,8 +1,8 @@
 <template>
   <div>
     <div v-if="useCart().hasNoDocuments" class="mb-16">
-      <div class="d-flex justify-center text-h5 mt-12 ma-2">
-        <div><v-icon :icon="mdiBee"></v-icon></div>
+      <div class="d-flex justify-center mt-12 ma-2">
+        <div><v-icon :icon="mdiBee" size="2.5em"></v-icon></div>
       </div>
       <div class="d-flex justify-center text-h5 ma-2">
         {{ $t("cart.empty") }}
