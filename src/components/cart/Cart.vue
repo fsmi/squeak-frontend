@@ -311,7 +311,7 @@
               {{ $t("cart.saveButton") }}
             </v-btn>
           </v-row>
-          <v-row>
+          <v-row v-if="$hasPermission(Permission.ReturnDeposits)">
             <v-col>
               {{ $t("cart.protocolPayoutLabel") }}:
               {{ moneyValueToString(protocolPayouts) }}
