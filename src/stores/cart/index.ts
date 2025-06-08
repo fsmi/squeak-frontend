@@ -1,6 +1,7 @@
 import { $t } from "@/i18n";
 import {
   DocumentType,
+  UploadState,
   type Document,
   type DocumentUpload,
   type GeneralError,
@@ -32,6 +33,7 @@ export type ReturnDeposit = {
     lectureIds: Scalars['LectureId']['output'][];
     rewardAvailable: DocumentUpload['rewardAvailable'];
     payoutReward: boolean;
+    state: DocumentUpload['state'];
   }
   deposit: {
     id: Scalars['DepositId']['input'];
@@ -242,7 +244,7 @@ export const useCart = defineStore({
       }
       return await Promise.all(this.cart.returnDeposits.flatMap((deposit) => {
         const promises = [];
-        promises.push(returnDeposit(deposit.deposit.id, deposit.upload?.id ?? null, false))
+        promises.push(returnDeposit(deposit.deposit.id, deposit.upload?.id ?? null, deposit.upload === undefined || deposit.upload.state === UploadState.Rejected))
         if (deposit.upload) {
           promises.push(payoutReward(deposit.upload.id))
         }

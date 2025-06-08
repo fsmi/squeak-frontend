@@ -288,6 +288,7 @@
                         lectureIds: selectedUpload!.lectureIds,
                         rewardAvailable: selectedUpload!.reward,
                         payoutReward: selectedUpload!.reward,
+                        state: selectedUpload!.state,
                       },
                     );
                   }
@@ -354,7 +355,6 @@ import { DateTime } from "luxon";
 import PaginatedList from "./PaginatedList.vue";
 import { useCart } from "@/stores/cart";
 import { useDialog } from "@/stores/dialog";
-import type { UseQueryReturn } from "@vue/apollo-composable";
 import type { TypedDocumentNode } from "@apollo/client";
 
 const $dialog = useDialog();
@@ -397,6 +397,7 @@ const selectedUpload = ref<
       lectureIds: Lecture["id"][];
       created: DocumentUpload["created"];
       reward: DocumentUpload["rewardAvailable"];
+      state: DocumentUpload["state"];
     }
   | undefined
 >(undefined);
@@ -436,6 +437,7 @@ const selectUpload = (item: UploadItem) => {
     created: item.created,
     lectureIds: item.document.lectures.map(({ id }) => id),
     reward: item.rewardAvailable,
+    state: item.state,
   };
 };
 </script>

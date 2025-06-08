@@ -33,6 +33,7 @@ const isReturnDeposit = (value: unknown): value is ReturnDeposit => {
       && "rewardAvailable" in entry.upload && typeof entry.upload.rewardAvailable === "boolean" 
       && "reward" in entry.upload && typeof entry.upload.reward === "boolean" 
       && "lectureIds" in entry.upload && Array.isArray(entry.upload.lectureIds) && entry.upload.lectureIds.every((id: unknown) => typeof id === "string")
+      && "state" in entry.upload && typeof entry.upload.state === "string"
     ));
 };
 
