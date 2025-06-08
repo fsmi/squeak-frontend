@@ -7,7 +7,6 @@
       location="end"
     />
     <v-autocomplete
-      v-bind="$attrs"
       v-model="model"
       :label="label ?? $t('form.lectures')"
       :items="lectures"
@@ -24,6 +23,7 @@
       closable-chips
       :variant="variant"
       :prepend-inner-icon="model ? mdiPencil : mdiPlus"
+      v-bind="$attrs"
       @update:model-value="
         {
           if (Array.isArray($event)) {
