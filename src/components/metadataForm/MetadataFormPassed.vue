@@ -14,6 +14,8 @@
         :checkbox="checkbox"
         :density="density"
         :disabled="displayOnly"
+        :readonly="readonly"
+        :hide-details="hideDetails"
         @update:metadata="
           update();
           emit('update:metadata', metadata);

@@ -9,6 +9,7 @@ export type CommonMetadataDiplay<T = unknown> = {
   readonly?: boolean;
   displayOnly?: boolean;
   simple?: boolean;
+  hideDetails?: boolean | 'auto';
   validateOn?:
     | "lazy"
     | "blur"

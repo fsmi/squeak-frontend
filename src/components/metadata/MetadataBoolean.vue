@@ -14,6 +14,8 @@
       :validate-on="validateOn"
       :density="density"
       :disabled="displayOnly || disabled"
+      :readonly="readonly"
+      :hide-details="hideDetails"
       @update:model-value="
         model.value = !!$event;
         emit('update:metadata', model);
@@ -23,12 +25,13 @@
       v-else
       v-model="model.value"
       :label="texts?.label"
-      hide-details
       variant="outlined"
       :rules="rules"
       :validate-on="validateOn"
       :density="density"
       :disabled="displayOnly || disabled"
+      :readonly="readonly"
+      :hide-details="hideDetails"
       @update:model-value="
         model.value = !!$event;
         emit('update:metadata', model);

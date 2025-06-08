@@ -93,6 +93,7 @@
           v-for="(course, index) in courseList.value"
           :key="`${course.value[0].value};${course.value[2].value}`"
           :disabled="displayOnly || disabled"
+          :readonly="readonly"
         >
           <template #title>
             {{

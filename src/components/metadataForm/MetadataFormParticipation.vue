@@ -14,6 +14,8 @@
         :validate-on="validateOn"
         :density="density"
         :disabled="displayOnly"
+        :readonly="readonly"
+        :hide-details="hideDetails"
         @update:metadata="
           update();
           emit('update:metadata', metadata);
@@ -33,6 +35,8 @@
         :validate-on="validateOn"
         :density="density"
         :disabled="displayOnly"
+        :readonly="readonly"
+        :hide-details="hideDetails"
         @update:metadata="
           update();
           emit('update:metadata', metadata);

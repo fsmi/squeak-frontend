@@ -10,6 +10,8 @@
       <v-radio-group
         v-model="selection"
         variant="outlined"
+        :label="label"
+        :density="density"
         inline
         v-bind="$attrs"
         @update:model-value="
@@ -30,6 +32,7 @@ import { ref } from "vue";
 defineProps<{
   label: string | undefined;
   tooltip?: string;
+  density?: "default" | "compact" | "comfortable";
 }>();
 const selection = ref(null);
 

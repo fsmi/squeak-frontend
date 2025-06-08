@@ -23,6 +23,7 @@
       v-if="selection"
       label="Explanation"
       :tooltip="tooltip"
+      v-bind="$attrs"
       @update:model-value="
         comment = $event;
         emitUpdate();

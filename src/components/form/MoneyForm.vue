@@ -7,7 +7,6 @@
       location="end"
     />
     <v-text-field
-      v-bind="$attrs"
       :model-value="text"
       class="h-full"
       type="number"
@@ -20,6 +19,7 @@
       :rules="rules"
       :min="min"
       :max="max"
+      v-bind="$attrs"
       @update:model-value="
         {
           const value = Number($event);

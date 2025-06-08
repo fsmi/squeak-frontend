@@ -22,6 +22,8 @@
       :rules="rules"
       :validate-on="validateOn"
       :disabled="displayOnly || disabled"
+      :readonly="readonly"
+      :hide-details="hideDetails"
       @update:model-value="
         model.value = $event;
         emit('update:metadata', model);
