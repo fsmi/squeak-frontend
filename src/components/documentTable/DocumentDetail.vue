@@ -32,8 +32,12 @@
       variant="plain"
       hide-details
     />
-    <span class="font-weight-bold text-h6">Metadata</span>
-    <v-container>
+    <v-container v-if="document.metadata.length > 0">
+      <v-row>
+        <v-col class="font-weight-bold text-h6">{{
+          $t("documentSelection.documentDetail.metadataTitle")
+        }}</v-col>
+      </v-row>
       <v-row>
         <template
           v-for="{ key, sm, md } in documentDetailMetadataOrder[document.type]"

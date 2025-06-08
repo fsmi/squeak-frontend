@@ -114,6 +114,7 @@
     "documentDetail": {
       "dateLabel": "Prüfungsdatum",
       "internalCommentLabel": "Interne Anmerkung",
+      "metadataTitle": "Metadaten",
       "publicCommentLabel": "Anmerkung",
       "publishedLabel": "Veröffentlicht am"
     },
