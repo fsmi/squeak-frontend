@@ -82,6 +82,20 @@
     "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
     "selectUploadFirstLabel": "Wähle zuerst ein Protokoll aus oder suche explizit nach einem Pfandeintrag",
     "selectUploadForMatching": "Protokoll auswählen",
+    "stateDialog": {
+      "pending": {
+        "viewFile": "Protokoll anschauen",
+        "message": "Das hochgeladene Protokoll wurde bisher noch nicht überprüft. \n Bitte zahle das Pfand nur aus, nachdem du das Protokoll selber angeschaut und für gut befunden hast.",
+        "stillProceed": "Das Protokoll ist so in Ordnung",
+        "title": "Protokoll wurde noch nicht überprüft"
+      },
+      "rejected": {
+        "viewFile": "Protokoll anschauen",
+        "message": "Das hochgeladene Protokoll wurde bereits überprüft und als mangelhaft erachtet. \n Bitte sprich den Studi darauf an und bitte ihn darum, das Protokoll entsprechend zu verbessern.",
+        "stillProceed": "Pfand trotzdem auszahlen",
+        "title": "Schlechtes Protokoll"
+      }
+    },
     "uploadFilter": {
       "uploadedAfterLabel": "Hochgeladen nach dem",
       "uploadedBeforeLabel": "Hochgeladen vor dem",

@@ -8,13 +8,18 @@ export interface DialogProps {
   abortLabel?: string;
   callbackFn: () => void;
   abortCallback?: () => void;
+  handleDismissAsAbort?: boolean;
+  width?: {
+    min?: string;
+    max?: string;
+  }
 }
 
 type DialogVars =
   | ({
       open: true;
     } & DialogProps)
-  | ({ open: false } & Pick<DialogProps, "abortCallback">);
+  | ({ open: false } & Pick<DialogProps, "abortCallback" | "handleDismissAsAbort">);
 
 export const useDialog = defineStore({
   id: "dialog",

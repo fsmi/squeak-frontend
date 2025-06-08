@@ -82,6 +82,20 @@
     "returnedUploadToastMessage": "The deposit for the lecture(s) {lectures} was paid out ({value})",
     "selectUploadFirstLabel": "Select an upload first or search for a deposit entry explicitly.",
     "selectUploadForMatching": "Select upload",
+    "stateDialog": {
+      "pending": {
+        "viewFile": "View protocol",
+        "message": "The upload has not been checked yet. Please only return the deposit after you've viewed the upload yourself and it seems alright for you.",
+        "stillProceed": "The protocol looks alright",
+        "title": "Protocol is not examined"
+      },
+      "rejected": {
+        "viewFile": "View protocol",
+        "message": "The upload has been checked and found not to be up to our standards. Please talk to the student about it and ask them to improve it accordingly.",
+        "stillProceed": "Return deposit nontheless",
+        "title": "Bad protocol"
+      }
+    },
     "uploadFilter": {
       "uploadedAfterLabel": "Uploaded after",
       "uploadedBeforeLabel": "Uploaded before",

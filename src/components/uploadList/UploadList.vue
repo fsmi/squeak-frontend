@@ -109,18 +109,55 @@
                   "
                   variant="flat"
                   @click="
-                    selectedUpload =
-                      selectedUpload?.id == item.id
-                        ? undefined
-                        : {
-                            id: item.id,
-                            tag: item.tag ?? undefined,
-                            created: item.created,
-                            lectureIds: item.document.lectures.map(
-                              ({ id }) => id,
-                            ),
-                            reward: item.rewardAvailable,
-                          }
+                    () => {
+                      if (selectedUpload !== undefined) {
+                        selectedUpload = undefined;
+                      } else if (item.state === UploadState.Pending) {
+                        $dialog.dialog = {
+                          open: true,
+                          title: $t('depositReturn.stateDialog.pending.title'),
+                          message: $t(
+                            'depositReturn.stateDialog.pending.message',
+                          ),
+                          abortLabel: $t(
+                            'depositReturn.stateDialog.pending.stillProceed',
+                          ),
+                          confirmLabel: $t(
+                            'depositReturn.stateDialog.pending.viewFile',
+                          ),
+                          abortCallback: () => selectUpload(item),
+                          callbackFn: () =>
+                            useViewDocument(item.document.file!),
+                          handleDismissAsAbort: false,
+                          width: {
+                            max: '50vw',
+                          },
+                        };
+                      } else if (item.state === UploadState.Rejected) {
+                        $dialog.dialog = {
+                          open: true,
+                          title: $t('depositReturn.stateDialog.rejected.title'),
+                          message: $t(
+                            'depositReturn.stateDialog.rejected.message',
+                          ),
+                          abortLabel: $t(
+                            'depositReturn.stateDialog.rejected.stillProceed',
+                          ),
+                          confirmLabel: $t(
+                            'depositReturn.stateDialog.rejected.viewFile',
+                          ),
+                          abortCallback: () => selectUpload(item),
+                          callbackFn: () =>
+                            useViewDocument(item.document.file!),
+                          handleDismissAsAbort: false,
+                          width: {
+                            max: '50vw',
+                          },
+                        };
+                      } else {
+                        selectUpload(item);
+                      }
+                    }
                   "
                 />
               </template>
@@ -302,6 +339,7 @@ import { toCustomLocaleDateString } from "@/utils/Locale";
 import { useViewDocument } from "@/utils/ViewDocument";
 import {
   DocumentType,
+  UploadState,
   type DepositFilter,
   type DocumentUpload,
   type Lecture,
@@ -315,6 +353,11 @@ import { useLectures } from "@/stores/lectures";
 import { DateTime } from "luxon";
 import PaginatedList from "./PaginatedList.vue";
 import { useCart } from "@/stores/cart";
+import { useDialog } from "@/stores/dialog";
+import type { UseQueryReturn } from "@vue/apollo-composable";
+import type { TypedDocumentNode } from "@apollo/client";
+
+const $dialog = useDialog();
 
 const $cart = useCart();
 const $lectures = storeToRefs(useLectures());
@@ -378,4 +421,21 @@ const depositQuery = graphql(`
     }
   }
 `);
+
+type UploadItem = (typeof uploadQuery extends TypedDocumentNode<
+  infer U,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  infer _V
+>
+  ? U
+  : never)["uploads"]["results"][0];
+const selectUpload = (item: UploadItem) => {
+  selectedUpload.value = {
+    id: item.id,
+    tag: item.tag ?? undefined,
+    created: item.created,
+    lectureIds: item.document.lectures.map(({ id }) => id),
+    reward: item.rewardAvailable,
+  };
+};
 </script>
