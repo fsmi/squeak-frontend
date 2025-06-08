@@ -166,6 +166,7 @@
               }
               return {
                 filters,
+                count,
               };
             },
             data: (tag, filter, result) => {
@@ -363,8 +364,8 @@ const refetch = () => {
 };
 
 const depositQuery = graphql(`
-  query getDeposits($filters: [DepositFilter!]!) {
-    deposits(filters: $filters) {
+  query getDepositsToReturn($count: Int!, $filters: [DepositFilter!]!) {
+    deposits(count: $count, filters: $filters) {
       results {
         id
         tag
