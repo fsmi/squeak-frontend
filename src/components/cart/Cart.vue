@@ -164,7 +164,7 @@
       <v-list>
         <v-list-item
           v-for="(item, index) in $cart.cart.returnDeposits"
-          :key="`${item.deposit.id};${item.upload.id}`"
+          :key="`${item.deposit.id}`"
         >
           <template #prepend>
             <span class="mr-4">
@@ -172,7 +172,12 @@
             </span>
           </template>
           <v-list-item-title class="text-wrap">
-            <v-icon :icon="mdiFileOutline" /> {{ item.upload.tag }}
+            <template v-if="item.upload">
+              <v-icon :icon="mdiFileOutline" /> {{ item.upload?.tag }}
+            </template>
+            <template v-else>
+              <v-icon :icon="mdiFileHidden" />
+            </template>
             <v-icon :icon="mdiArrowRight" /> {{ item.deposit.tag }}
             <v-icon :icon="mdiCash" />
           </v-list-item-title>
@@ -182,7 +187,7 @@
           >
             {{
               getCombinedNameString(
-                item.upload.lectureIds
+                item.upload?.lectureIds
                   .map((id) => $lectures.data.find((l) => l.id === id))
                   .filter((l) => l !== undefined),
               )
@@ -192,8 +197,8 @@
             <v-tooltip :text="$t('cart.returnDepositBountyTooltip')">
               <template #activator="{ props: _props }">
                 <v-btn
-                  v-if="item.rewardAvailable"
-                  :active="item.payoutReward"
+                  v-if="item.upload?.rewardAvailable"
+                  :active="item.upload.payoutReward"
                   :icon="mdiCashPlus"
                   variant="text"
                   v-bind="_props"
@@ -206,9 +211,7 @@
             <v-btn
               :icon="mdiDelete"
               variant="text"
-              @click="
-                $cart.removeReturnDeposit(item.upload.id, item.deposit.id)
-              "
+              @click="$cart.removeReturnDeposit(item.deposit.id)"
             />
           </template>
         </v-list-item>
@@ -323,7 +326,7 @@ import {
   mdiCashPlus,
   mdiChevronDown,
   mdiDelete,
-  mdiFile,
+  mdiFileHidden,
   mdiFileOutline,
   mdiFloppy,
   mdiPrinter,
@@ -383,8 +386,8 @@ const prices = computedAsync(async () => {
 
 const protocolPayouts = computed(() =>
   $cartRef.cart.value.returnDeposits.reduce(
-    (prev, { deposit: { value }, payoutReward }) => {
-      if (payoutReward) {
+    (prev, { deposit: { value }, upload }) => {
+      if (upload?.payoutReward) {
         // TODO: Add correct reward and not twice the deposit paid.
         return prev - 2 * value;
       } else {

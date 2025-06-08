@@ -47,7 +47,7 @@
   </InlineEdit>
   <!-- min-height="30vh" max-height="30vh"  -->
   <v-list class="overflow-y-auto">
-    <template v-if="precondition !== true">
+    <template v-if="conditionsMet !== true">
       <slot name="not-ready">
         <v-list-item :title="notReadyLabel ?? 'Bedingungen nicht erfüllt.'" />
       </slot>
@@ -84,7 +84,7 @@
 import type { OperationVariables, TypedDocumentNode } from "@apollo/client";
 import InlineEdit from "../core/inlineEdit.vue";
 import { mdiFilter } from "@mdi/js";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { watch } from "vue";
 import { useQueryV } from "@/utils/Apollo";
 import { useQueryResult } from "@/utils/ResultWrapper";
@@ -108,12 +108,12 @@ const props = withDefaults(
     refetch?: () => boolean;
     loadInitial?: boolean;
     title?: string;
-    precondition?: boolean;
+    preconditions?: ((tag: string | undefined) => boolean)[];
     noDataLabel?: string;
     notReadyLabel?: string;
     itemDisabled?: (item: T) => boolean;
   }>(),
-  { precondition: true },
+  { preconditions: () => [() => true] },
 );
 const tag = defineModel<string | undefined>("tag");
 const modelFilter = ref<Partial<F>>({});
@@ -123,8 +123,12 @@ const items = ref<T[] | undefined>(undefined);
 const itemCount = ref(5);
 const alreadyFetching = ref(false);
 
+const conditionsMet = computed(() =>
+  props.preconditions.reduce((prev, cur) => cur(tag.value) || prev, false),
+);
+
 function fetch() {
-  if (props.precondition === false) {
+  if (!conditionsMet.value) {
     return;
   }
   const result = useQueryV(

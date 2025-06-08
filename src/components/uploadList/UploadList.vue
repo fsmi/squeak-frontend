@@ -26,11 +26,11 @@
                 },
                 { rewardAvailable: true, depositAvailable: true },
               ];
-              if (filter.after != undefined) {
+              if (filter.after !== undefined) {
                 filters.push({ createdAfter: filter.after.toISO() });
               }
               if (
-                filter.lectureIds != undefined &&
+                filter.lectureIds !== undefined &&
                 filter.lectureIds.length > 0
               ) {
                 filters.push({ document: { lectureIds: filter.lectureIds } });
@@ -47,7 +47,7 @@
           :item-disabled="
             ({ id }) =>
               $cart.cart.returnDeposits.find(
-                ({ upload }) => upload.id === id,
+                ({ upload }) => upload?.id === id,
               ) !== undefined
           "
         >
@@ -140,7 +140,10 @@
             lectureIds: selectedUpload?.lectureIds,
           }"
           :label="$t('depositReturn.depositFilter.label')"
-          :precondition="selectedUpload !== undefined"
+          :preconditions="[
+            () => selectedUpload !== undefined,
+            (tag) => tag !== undefined,
+          ]"
           :not-ready-label="$t('depositReturn.selectUploadFirstLabel')"
           :query="{
             document: depositQuery,
@@ -231,16 +234,27 @@
               :icon="mdiCartPlus"
               variant="flat"
               @click="
-                $cart.addReturnDeposit(
-                  {
-                    id: selectedUpload!.id,
-                    tag: selectedUpload!.tag,
-                    lectureIds: selectedUpload!.lectureIds,
-                  },
-                  { id: item.id, tag: item.tag, value: item.value },
-                  selectedUpload!.reward,
-                );
-                selectedUpload = undefined;
+                () => {
+                  if (selectedUpload === undefined) {
+                    $cart.addReturnDeposit({
+                      id: item.id,
+                      tag: item.tag,
+                      value: item.value,
+                    });
+                  } else {
+                    $cart.addReturnDeposit(
+                      { id: item.id, tag: item.tag, value: item.value },
+                      {
+                        id: selectedUpload!.id,
+                        tag: selectedUpload!.tag,
+                        lectureIds: selectedUpload!.lectureIds,
+                        rewardAvailable: selectedUpload!.reward,
+                        payoutReward: selectedUpload!.reward,
+                      },
+                    );
+                  }
+                  selectedUpload = undefined;
+                }
               "
             />
           </template>

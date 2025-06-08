@@ -80,7 +80,7 @@
     "noUploadLabel": "Es exisitiert kein Proktoll zu den eingestellten Filtern.",
     "payedOutRewardToastMessage": "Die Erstprotokollentlohnung für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
     "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
-    "selectUploadFirstLabel": "Wähle zuerst ein Protokoll aus.",
+    "selectUploadFirstLabel": "Wähle zuerst ein Protokoll aus oder suche explizit nach einem Pfandeintrag",
     "selectUploadForMatching": "Protokoll auswählen",
     "uploadFilter": {
       "uploadedAfterLabel": "Hochgeladen nach dem",

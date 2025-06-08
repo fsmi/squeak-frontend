@@ -80,7 +80,7 @@
     "noUploadLabel": "There exists no upload matching the selected filters.",
     "payedOutRewardToastMessage": "The reward for the lecture(s) {lectures} was paid out ({value})",
     "returnedUploadToastMessage": "The deposit for the lecture(s) {lectures} was paid out ({value})",
-    "selectUploadFirstLabel": "Select an upload first.",
+    "selectUploadFirstLabel": "Select an upload first or search for a deposit entry explicitly.",
     "selectUploadForMatching": "Select upload",
     "uploadFilter": {
       "uploadedAfterLabel": "Uploaded after",

@@ -3,6 +3,7 @@ import type {
   Deposit,
   Documents,
   PartialDocument,
+  ReturnDeposit,
 } from "@/stores/cart";
 import { isObject } from "@/utils/DataParsingService";
 
@@ -16,6 +17,23 @@ export const CART_DEFAULT: CartInterior  = {
 const isDeposit = (value: unknown): value is Deposit => {
   if (!isObject(value)) return false;
   return Object.values(value).every((entry) => typeof entry === "string");
+};
+
+const isReturnDeposit = (value: unknown): value is ReturnDeposit => {
+  if (!isObject(value)) return false;
+  return Object.values(value).every((entry) => 
+        "deposit" in entry 
+    && ( "id" in entry.deposit && typeof entry.deposit.id === "string" 
+      && "tag" in entry.deposit && typeof entry.deposit.tag === "string" 
+      && "value" in entry.deposit && typeof entry.deposit.value === "number"
+    ) && (
+      !("upload" in entry) 
+      || "id" in entry.upload && typeof entry.upload.id === "string" 
+      && "tag" in entry.upload && typeof entry.upload.tag === "string" 
+      && "rewardAvailable" in entry.upload && typeof entry.upload.rewardAvailable === "boolean" 
+      && "reward" in entry.upload && typeof entry.upload.reward === "boolean" 
+      && "lectureIds" in entry.upload && Array.isArray(entry.upload.lectureIds) && entry.upload.lectureIds.every((id: unknown) => typeof id === "string")
+    ));
 };
 
 const isPartialDocument = (value: unknown): value is PartialDocument => {
@@ -60,5 +78,9 @@ export const verifyAndCompleteCartInterior = (value: unknown): CartInterior => {
       "donation" in value && typeof value.donation === "number"
         ? value.donation
         : CART_DEFAULT.donation,
+    returnDeposits:
+      "returnDeposits" in value && Array.isArray(value.returnDeposits)
+        ? value.returnDeposits.filter(isReturnDeposit)
+        : CART_DEFAULT.returnDeposits
   };
 };
