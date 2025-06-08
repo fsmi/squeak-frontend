@@ -10,7 +10,7 @@
         :label="$t(`metadata.${courseList.key}.label`)"
         :question="$t(`metadata.${courseList.key}.question`)"
       />
-      <v-row>
+      <v-row v-if="!displayOnly && !readonly">
         <v-col :md="6" :cols="12">
           <MetadataStringVue
             v-model="newCourse.course"
@@ -92,6 +92,7 @@
         <v-list-item
           v-for="(course, index) in courseList.value"
           :key="`${course.value[0].value};${course.value[2].value}`"
+          :disabled="displayOnly || disabled"
         >
           <template #title>
             {{
@@ -100,14 +101,22 @@
           </template>
           <template #subtitle>
             {{
-              `${$t("metadata.course_list._fields.attendance.label")}: ${$t(
-                `metadata.course_list._fields.attendance.values.${course.value[3].value}`,
-              )}`
+              `${$t("metadata.course_list._fields.attendance.label")}: ${
+                // If we supply the values and only display the entries given by the backend, we already retrieved the attendance as string and not as key for translations
+                // TODO: This should be removed in the future iff the backend has changed the type of the metadata.
+                simple
+                  ? course.value[3].value
+                  : $t(
+                      `metadata.course_list._fields.attendance.values.${course.value[3].value}`,
+                    )
+              }`
             }}
           </template>
           <template #append>
             <v-list-item-action>
               <v-btn
+                v-if="!displayOnly && !readonly"
+                :disabled="disabled"
                 variant="flat"
                 :icon="mdiClose"
                 @click="
@@ -214,13 +223,14 @@ const courseList = ref<CourseList>(
 );
 
 // Remove all invalid entries
-courseList.value.value = courseList.value.value.filter(
-  (elem) =>
+courseList.value.value = courseList.value.value.filter((elem) => {
+  return (
     elem.value[0].value &&
     elem.value[1].value &&
     elem.value[2].value &&
-    elem.value[3].value,
-);
+    elem.value[3].value
+  );
+});
 
 const addCourse = () => {
   const tuple: CourseListValue = {

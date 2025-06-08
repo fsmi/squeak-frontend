@@ -13,6 +13,7 @@
         :validate-on="validateOn"
         :density="density"
         :checkbox="checkbox"
+        :disabled="displayOnly"
         @update:metadata="
           update();
           emit('update:metadata', metadata);

@@ -6,12 +6,14 @@
   >
     <template #default="{ update }">
       <MetadataYesNoComment
+        v-if="!simple"
         v-model="metadata"
         :label="metadata.key"
         :tooltip="tooltip"
         :rules="rules"
         :validate-on="validateOn"
         :density="density"
+        :disabled="displayOnly"
         @update:metadata="
           update();
           emit('update:metadata', metadata);
@@ -22,6 +24,25 @@
           <slot name="title" v-bind="_props" />
         </template>
       </MetadataYesNoComment>
+      <MetadataStringComp
+        v-else
+        v-model="metadata"
+        :label="metadata.key"
+        :tooltip="tooltip"
+        :rules="rules"
+        :validate-on="validateOn"
+        :density="density"
+        :disabled="displayOnly"
+        @update:metadata="
+          update();
+          emit('update:metadata', metadata);
+          emit('update:input', metadataToInput(metadata));
+        "
+      >
+        <template #title="_props">
+          <slot name="title" v-bind="_props" />
+        </template>
+      </MetadataStringComp>
     </template>
   </GenericMetadataForm>
 </template>
@@ -41,6 +62,7 @@ import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 import { ref } from "vue";
 import { watch } from "vue";
 import MetadataYesNoComment from "../metadata/MetadataYesNoComment.vue";
+import MetadataStringComp from "../metadata/MetadataString.vue";
 
 const props = defineProps<
   {

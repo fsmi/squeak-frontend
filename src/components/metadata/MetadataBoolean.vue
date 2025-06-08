@@ -13,6 +13,7 @@
       :rules="rules"
       :validate-on="validateOn"
       :density="density"
+      :disabled="displayOnly || disabled"
       @update:model-value="
         model.value = !!$event;
         emit('update:metadata', model);
@@ -27,6 +28,7 @@
       :rules="rules"
       :validate-on="validateOn"
       :density="density"
+      :disabled="displayOnly || disabled"
       @update:model-value="
         model.value = !!$event;
         emit('update:metadata', model);

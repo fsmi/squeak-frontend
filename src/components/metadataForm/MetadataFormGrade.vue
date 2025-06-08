@@ -13,6 +13,7 @@
         :rules="rules"
         :validate-on="validateOn"
         :density="density"
+        :disabled="displayOnly"
         @update:metadata="
           update();
           emit('update:metadata', metadata);

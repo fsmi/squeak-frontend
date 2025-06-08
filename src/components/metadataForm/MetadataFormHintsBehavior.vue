@@ -12,6 +12,7 @@
         :rules="rules"
         :validate-on="validateOn"
         :density="density"
+        :disabled="displayOnly"
         area
         @update:metadata="
           update();

@@ -16,11 +16,13 @@
     :props="props"
   >
     <YesNoForm
+      v-model="model.value"
       :label="texts?.label"
       :tooltip="tooltip === 'description' ? texts?.desc : texts?.question"
       variant="outlined"
       :rules="rules"
       :validate-on="validateOn"
+      :disabled="displayOnly || disabled"
       @update:model-value="
         model.value = $event;
         emit('update:metadata', model);

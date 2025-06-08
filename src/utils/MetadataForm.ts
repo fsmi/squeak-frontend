@@ -5,6 +5,10 @@ export type CommonMetadataDiplay<T = unknown> = {
   density?: "default" | "compact" | "comfortable";
   items?: T[];
   rules?: ((data: T) => boolean | string)[];
+  disabled?: boolean;
+  readonly?: boolean;
+  displayOnly?: boolean;
+  simple?: boolean;
   validateOn?:
     | "lazy"
     | "blur"
