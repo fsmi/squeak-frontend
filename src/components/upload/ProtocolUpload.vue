@@ -16,7 +16,10 @@
                 <v-stepper-item
                   :value="step.name"
                   :title="t('protocolUpload.steps.' + step.name)"
-                  :editable="step.name !== 'validateProtocol'"
+                  :editable="
+                    step.name !== 'validateProtocol' &&
+                    step.name !== 'landingPage'
+                  "
                 >
                   <template #icon>
                     <v-icon
@@ -34,6 +37,9 @@
               </template>
             </v-stepper-header>
             <v-stepper-window>
+              <v-stepper-window-item value="landingPage">
+                <ProtocolUploadLanding />
+              </v-stepper-window-item>
               <v-stepper-window-item value="examType">
                 <v-row justify="space-between" class="ma-0 ga-2">
                   <SemesterForm
@@ -165,6 +171,7 @@ import {
   mdiFile,
   mdiForumOutline,
   mdiHumanMaleBoardPoll,
+  mdiInformation,
   mdiPencilOutline,
 } from "@mdi/js";
 import { useI18n } from "vue-i18n";
@@ -172,6 +179,7 @@ import FileUploadArea from "../form/FileUploadArea.vue";
 import { useDisplay } from "vuetify/lib/framework.mjs";
 import { watch } from "vue";
 import FilePreview from "../FilePreview.vue";
+import ProtocolUploadLanding from "./ProtocolUploadLanding.vue";
 
 interface FormStep {
   name: string;
@@ -191,12 +199,13 @@ const file = ref<File>();
 const isValid = ref(false);
 const metadataInputs = ref<Map<string, MetadataInput>>();
 
-const currentStep = ref("examType");
+const currentStep = ref("landingPage");
 
 const uploadSteps = computed<FormStep[]>(() => {
   switch (type.value) {
     case DocumentType.OralExam:
       return [
+        { name: "landingPage", icon: mdiInformation, valid: ref(true) },
         { name: "examType", icon: mdiPencilOutline, valid: ref(true) },
         {
           name: "personalOralExam",
@@ -218,6 +227,7 @@ const uploadSteps = computed<FormStep[]>(() => {
       ];
     case DocumentType.OralReexam:
       return [
+        { name: "landingPage", icon: mdiInformation, valid: ref(true) },
         { name: "examType", icon: mdiPencilOutline, valid: ref(true) },
         {
           name: "personalOralReExam",

@@ -542,6 +542,7 @@
       "examInformationOralExam": "Examination",
       "examInformationOralReExam": "Examination",
       "examType": "Type of Exam",
+      "landingPage": "Start",
       "metadata": "General",
       "personalOralExam": "Field of study",
       "personalOralReExam": "Field of study",
@@ -663,6 +664,19 @@
     "fileUploadArea": {
       "label": "Drag and drop your file here"
     },
+    "landing": {
+      "generateIntroduction": "You only need to take two steps:",
+      "generateTitlePageDesc": "Previously, you had to fill out the title page yourself. Now you can do it digitally here by answering a few questions. \n Not all questions are mandatory, but all necessary ones are marked with an (*). \n By providing the exam information digitally, we can enable better filtering of protocols in the future.",
+      "generateTitlePageTitle": "Generate the Title Page",
+      "greeting": "Thank you for wanting to upload a protocol for your oral exam! \n This allows other students to better and more comfortably prepare for oral exams. \n \n But surely you are asking yourself this question:",
+      "hi": "Hey there!",
+      "howToGenerateProtocolTitle": "How do I create my protocol?",
+      "useTemplates": "So you don't have to write your own template, we have prepared various templates for you.",
+      "templateButtonLabel": "Templates",
+      "writeProtocol": "Please write your exam using these templates. It’s best to follow a question-answer format so that others can learn well from your protocol. Feel free to add images, examples, helpful contexts, notes on lecture scripts, etc. \n Also, please include references on where to obtain the relevant materials, e.g., Ilias course from 2025, a link to the script, etc. The more precise you are and the more you refer to the relevant sections, the better your protocol can help other students in their learning.",
+      "writeProtocolTitle": "Write down your exam process"
+    },
+
     "previewText": "Your protocol will now be generated and a preview shown to you. Please inspect the protocol for correctness and readablity. Afterwards you can submit your protocol.",
     "tag": "Tag"
   },
