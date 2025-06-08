@@ -78,15 +78,6 @@ const generateGroups = (
     return group1.name <= group2.name ? -1 : 1;
   });
 
-  //Add all deposits to the groups, which hasn't been sorted to documents yet
-  deposits.forEach((dep) =>
-    groups.push({
-      name: Object.values(dep).join(", "),
-      deposit: dep,
-      type,
-      documents: [],
-    }),
-  );
   return [groups, deposits];
 };
 
