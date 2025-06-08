@@ -12,6 +12,7 @@
       variant="outlined"
       :density="undefined"
       :items="items"
+      v-bind="$attrs"
       @update:model-value="
         model = $event;
         emit('update:model-value', $event);

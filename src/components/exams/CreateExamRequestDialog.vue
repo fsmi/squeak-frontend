@@ -11,34 +11,40 @@
               <v-row>
                 <v-col sm="6" md="4" cols="12">
                   <DateForm
-                    v-model="model.date"
+                    :date="model.date"
                     :label="date"
                     type="date"
-                    :date="model.date"
-                    disabled
                     variant="outlined"
+                    hide-details
                   />
                 </v-col>
                 <v-col sm="6" md="4" cols="12">
                   <SemesterForm
                     :semester="model.semester"
                     variant="outlined"
+                    hide-details
                     @update:model-value="model.semester = $event"
                   />
                 </v-col>
                 <v-col sm="12" md="4" cols="12">
-                  <DocumentTypeSelect v-model="model.type" variant="outlibed" />
+                  <DocumentTypeSelect
+                    v-model="model.type"
+                    variant="outlined"
+                    hide-details
+                  />
                 </v-col>
                 <v-col cols="12">
                   <LectureSelection
                     v-model="model.lectureIds"
                     variant="outlined"
+                    hide-details
                   />
                 </v-col>
                 <v-col cols="12">
                   <ExaminerSelection
                     v-model="model.examinerIds"
                     variant="outlined"
+                    hide-details
                   />
                 </v-col>
                 <v-col cols="12">
@@ -46,6 +52,7 @@
                     v-model="model.state"
                     :multiple="false"
                     variant="outlined"
+                    hide-details
                   />
                 </v-col>
                 <template
@@ -58,6 +65,7 @@
                       v-model="model.downloadable"
                       :label="$t(`examAdministration.downloadable.label`)"
                       :tooltip="$t(`examAdministration.downloadable.tooltip`)"
+                      hide-details
                     />
                   </v-col>
                   <v-col cols="6">
@@ -72,17 +80,22 @@
                         )
                       "
                       :disabled="docPublicDisabled"
+                      hide-details
                     />
                   </v-col>
                   <v-col sm="6" cols="12">
                     <DocumentRatingSelect
                       :rating="Rating.Neutral"
                       variant="outlined"
+                      hide-details
                       @update:model-value="model.rating = $event"
                     />
                   </v-col>
                   <v-col sm="6" cols="12">
-                    <FileUpload @update:upload="model.file = $event" />
+                    <FileUpload
+                      hide-details
+                      @update:upload="model.file = $event"
+                    />
                   </v-col>
                   <v-col cols="12">
                     <CommentForm
@@ -91,6 +104,7 @@
                         $t(`examAdministration.internalComment.tooltip`)
                       "
                       :comment="model.internalComment"
+                      hide-details
                       @update:model-value="model.internalComment = $event"
                     />
                   </v-col>
@@ -99,6 +113,7 @@
                       :label="$t(`examAdministration.publicComment.label`)"
                       :tooltip="$t(`examAdministration.publicComment.tooltip`)"
                       :comment="model.publicComment"
+                      hide-details
                       @update:model-value="model.publicComment = $event"
                     />
                   </v-col>
@@ -110,6 +125,8 @@
         <v-card-actions>
           <v-btn
             :text="$t('examAdministration.createExamRequestButton')"
+            color="primary"
+            variant="tonal"
             @click="
               async () => {
                 $requests

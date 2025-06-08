@@ -13,6 +13,7 @@
       :density="undefined"
       :items="items"
       :multiple="false"
+      v-bind="$attrs"
       @update:model-value="emit('update:model-value', $event)"
     >
       <template #selection="{ item }">

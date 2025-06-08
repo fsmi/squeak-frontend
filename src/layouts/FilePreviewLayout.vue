@@ -12,8 +12,10 @@
 
       <!-- TODO: Make this Element sticky! Or at least its content -->
       <v-col v-if="!mobile" class="d-none d-md-inline" sm="12" md="4">
-        <v-card class="w-100 h-100">
-          <v-card-title class="text-center"> Preview </v-card-title>
+        <v-card class="w-100 h-100" elevation="5">
+          <v-card-title class="text-center text-h5 font-weight-bold">
+            {{ $t("preview") }}
+          </v-card-title>
           <v-card-text class="w-100 d-flex">
             <Suspense>
               <FilePreview v-if="file" :file="file" />
@@ -38,7 +40,8 @@ const { mobile } = useDisplay();
 <style scoped>
 .pdf {
   margin: auto;
-  width: clamp(400px, 50%, 800px);
+  width: auto;
+  height: clamp(400px, calc(30vw * 1.4143), 85vh);
   aspect-ratio: 1 / 1.4143;
 }
 </style>

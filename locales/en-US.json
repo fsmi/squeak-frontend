@@ -512,6 +512,7 @@
       }
     }
   },
+  "preview": "Preview",
   "protocolAdministration": {
     "protocolOverview": {
       "examDateLabel": "Date",
@@ -559,6 +560,13 @@
       "NeedsImprovement": "Needs improvement",
       "Neutral": "Neutral"
     }
+  },
+  "requestState": {
+    "done": "Done",
+    "new": "New",
+    "rejected": "Rejected",
+    "requested": "Requested",
+    "todo": "In progress"
   },
   "settings": {
     "examinerPageLink": "Examiners",
@@ -633,13 +641,6 @@
       "official": "Official solution",
       "unofficial": "Unofficial solution"
     }
-  },
-  "state": {
-    "done": "Done",
-    "new": "New",
-    "rejected": "Rejected",
-    "requested": "Requested",
-    "todo": "In progress"
   },
   "transactions": {
     "chip": {

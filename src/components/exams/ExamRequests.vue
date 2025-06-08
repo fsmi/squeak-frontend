@@ -74,6 +74,7 @@
                         :semester="semesterAfter"
                         :label="$t('examAdministration._filter.semesterAfter')"
                         clearable
+                        hide-details="auto"
                         @update:model-value="
                           semesterAfter = $event;
                           refetch();
@@ -85,6 +86,7 @@
                         :semester="semesterBefore"
                         :label="$t('examAdministration._filter.semesterBefore')"
                         clearable
+                        hide-details="auto"
                         @update:model-value="
                           semesterBefore = $event;
                           refetch();
@@ -92,12 +94,17 @@
                       />
                     </v-list-item>
                     <v-list-item>
-                      <RequestStateForm v-model="states" @update="refetch" />
+                      <RequestStateForm
+                        v-model="states"
+                        hide-details="auto"
+                        @update="refetch"
+                      />
                     </v-list-item>
                     <v-list-item>
                       <LectureSelection
                         v-model="lectureIds"
                         :lectures="$lectures.data"
+                        hide-details="auto"
                         @update:lectures="refetch"
                       />
                     </v-list-item>
@@ -105,6 +112,7 @@
                       <ExaminerSelection
                         v-model="examinerIds"
                         :examiners="$examiners.data"
+                        hide-details="auto"
                         @update:examiners="refetch"
                       />
                     </v-list-item>

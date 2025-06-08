@@ -6,18 +6,18 @@
       :text="tooltip"
       location="end"
     />
-    <inline-edit
-      v-model="modelValue"
-      :label="label ?? $t(`examAdministration.examDate.label`)"
-      variant="outlined"
-      :disbaled="disabled"
-      :density="density"
-      v-bind="$attrs"
-      @update:model-value="update"
-    >
-      <template v-if="!disabled" #append-inner="{}">
-        <v-menu :close-on-content-click="false">
-          <template #activator="{ props: _props }">
+    <v-menu :close-on-content-click="false">
+      <template #activator="{ props: _props }">
+        <inline-edit
+          v-model="modelValue"
+          :label="label ?? $t(`examAdministration.examDate.label`)"
+          variant="outlined"
+          :disabled="disabled"
+          :density="density"
+          v-bind="$attrs"
+          @update:model-value="update"
+        >
+          <template v-if="!disabled" #append-inner="{}">
             <v-btn
               :icon="mdiCalendar"
               v-bind="_props"
@@ -36,9 +36,9 @@
               "
             />
           </template>
-        </v-menu>
+        </inline-edit>
       </template>
-    </inline-edit>
+    </v-menu>
   </div>
 </template>
 <script setup lang="ts">

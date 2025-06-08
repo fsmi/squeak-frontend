@@ -35,7 +35,7 @@ const props = defineProps<{
   to?: Semester;
   label?: string;
   tooltip?: string;
-  hideDetails?: boolean;
+  hideDetails?: boolean | "auto";
 }>();
 const model = ref<Semester>(props.semester);
 

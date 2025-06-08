@@ -6,6 +6,7 @@
           :date="DateTime.fromISO(model.created)"
           :label="$t(`examAdministration.created.label`)"
           :tooltip="$t(`examAdministration.created.tooltip`)"
+          hide-details="auto"
           type="datetime"
           variant="outlined"
         />
@@ -15,6 +16,7 @@
           :date="DateTime.fromISO(model.document.date)"
           :label="$t(`examAdministration.examDate.label`)"
           :tooltip="$t(`examAdministration.examDate.tooltip`)"
+          hide-details="auto"
           @update:iso="updateDocumentData({ date: $event })"
         />
       </v-col>
@@ -23,6 +25,7 @@
           v-if="isSemester(model.document.semester)"
           :semester="model.document.semester"
           variant="outlined"
+          hide-details="auto"
           @update:model-value="updateDocumentData({ semester: $event })"
         />
       </v-col>
@@ -30,6 +33,7 @@
         <ExaminerSelection
           v-model="examinerIds"
           variant="outlined"
+          hide-details="auto"
           @update:examiners="
             updateDocumentData({
               examinerIds: ($event ?? []).map(({ id }) => id),
@@ -42,6 +46,7 @@
           v-model="lectureIds"
           variant="outlined"
           create-unvalidated
+          hide-details="auto"
           @update:lectures="
             updateDocumentData({
               lectureIds: ($event ?? []).map(({ id }) => id),
@@ -54,6 +59,7 @@
           v-model="docDownloadable"
           :label="$t(`examAdministration.downloadable.label`)"
           :tooltip="$t(`examAdministration.downloadable.tooltip`)"
+          hide-details="auto"
           @update:model-value="updateDocumentData({ downloadable: $event })"
         />
       </v-col>
@@ -61,6 +67,7 @@
         <DocumentTypeSelect
           v-model="docType"
           :items="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
+          hide-details="auto"
           @update="
             updateDocumentData({
               type: $event,
@@ -82,6 +89,7 @@
             )
           "
           :disabled="docPublicDisabled"
+          hide-details="auto"
           @update:model-value="updateDocumentData({ public: $event })"
         />
       </v-col>
@@ -97,18 +105,21 @@
                   )
               : undefined
           "
+          hide-details="auto"
           @update:upload="$examRequests.uploadDocument(model, $event)"
         />
       </v-col>
       <v-col cols="6">
         <DocumentRatingSelect
           :rating="Rating.Neutral"
+          hide-details="auto"
           @update:model-value="updateDocumentData({ rating: $event })"
         />
       </v-col>
       <v-col cols="6">
         <SolutionTypeSelect
           :solution="docSolution"
+          hide-details="auto"
           @update:model-value="
             updateDocumentData({
               writtenExamData: { solutionType: $event },
@@ -123,6 +134,7 @@
           :label="$t(`examAdministration.internalComment.label`)"
           :tooltip="$t(`examAdministration.internalComment.tooltip`)"
           :comment="model.document.internalComment"
+          hide-details="auto"
           @update:model-value="
             updateDocumentData({ internalComment: { value: $event } })
           "
@@ -133,6 +145,7 @@
           :label="$t(`examAdministration.publicComment.label`)"
           :tooltip="$t(`examAdministration.publicComment.tooltip`)"
           :comment="model.document.publicComment"
+          hide-details="auto"
           @update:model-value="
             updateDocumentData({ publicComment: { value: $event } })
           "
@@ -158,10 +171,10 @@
           }
         "
       >
-        {{ RequestStateToLocalizationId[primaryOptionRequestState] }}
+        {{ $t(RequestStateToLocalizationId[primaryOptionRequestState]) }}
       </v-btn>
       <v-btn color="primary" variant="tonal" style="min-width: max-content">
-        <v-icon :icon="mdiChevronDown"></v-icon>
+        <v-icon :icon="mdiChevronDown" />
 
         <v-menu activator="parent">
           <v-list>
@@ -194,7 +207,7 @@
   </v-container>
 </template>
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { type ExamRequestPart, useExamRequests } from "@/stores/examRequests";
 import { mdiChevronDown } from "@mdi/js";
 import {
@@ -251,23 +264,31 @@ const $lectures = useLectures();
 const examinerIds = ref(getCombinedIds(model.value.document.examiners));
 const lectureIds = ref(getCombinedIds(model.value.document.lectures));
 
-const primaryOptionRequestState = computed(() => {
-  switch (model.value.state) {
-    case RequestState.New:
-      return RequestState.Requested;
-    case RequestState.Requested:
-      return RequestState.Todo;
-    case RequestState.Todo:
-      return RequestState.Done;
-    case RequestState.Rejected:
-      return RequestState.Todo;
-    default:
-      return RequestState.Todo;
-  }
-});
+const primaryOptionRequestState = ref(props.request.state);
 const primaryOptionRequestTextId = computed(
   () => RequestStateToLocalizationId[primaryOptionRequestState.value],
 );
+
+// react to external changes of props
+watch(props, () => {
+  model.value = props.request;
+  switch (model.value.state) {
+    case RequestState.New:
+      primaryOptionRequestState.value = RequestState.Requested;
+      break;
+    case RequestState.Requested:
+      primaryOptionRequestState.value = RequestState.Todo;
+      break;
+    case RequestState.Todo:
+      primaryOptionRequestState.value = RequestState.Done;
+      break;
+    case RequestState.Rejected:
+      primaryOptionRequestState.value = RequestState.Todo;
+      break;
+    default:
+      primaryOptionRequestState.value = RequestState.Todo;
+  }
+});
 
 const validOtherOptionRequestState = (
   current: RequestState,
