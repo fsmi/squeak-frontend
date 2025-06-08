@@ -302,41 +302,61 @@
       <v-item-group class="mt-2">
         <v-container>
           <v-row v-if="$hasPermission(Permission.PrintDocuments)">
-            <accounting sync />
+            <v-col>
+              <accounting sync />
+            </v-col>
           </v-row>
           <v-row>
-            <v-text-field
-              v-model="tagString"
-              :label="$t('cart.tagInputLabel')"
-              variant="outlined"
-              density="comfortable"
-              class="mr-2"
-            />
-            <v-btn-group v-if="$hasPermission(Permission.PrintDocuments)">
+            <v-col cols="12" :sm="8" :md="9">
+              <v-text-field
+                v-model="tagString"
+                :label="$t('cart.tagInputLabel')"
+                variant="outlined"
+                density="compact"
+                hide-details
+                class="mr-2"
+              />
+            </v-col>
+            <v-col
+              v-if="$hasPermission(Permission.PrintDocuments)"
+              class="d-flex justify-center align-center"
+              cols="12"
+              :sm="4"
+              :md="3"
+            >
+              <v-btn-group density="comfortable">
+                <v-btn
+                  :prepend-icon="mdiPrinter"
+                  color="primary"
+                  @click="$cart.printCart(tagString)"
+                >
+                  {{ $t("cart.printButton") }}
+                </v-btn>
+                <v-btn
+                  :icon="mdiFloppy"
+                  variant="tonal"
+                  color="primary"
+                  @click="$cart.saveCart(tagString)"
+                >
+                </v-btn>
+              </v-btn-group>
+            </v-col>
+            <v-col
+              v-else
+              class="d-flex justify-center align-center"
+              cols="12"
+              :sm="4"
+              :md="3"
+            >
               <v-btn
-                :prepend-icon="mdiPrinter"
+                :prepend-icon="mdiFloppy"
                 color="primary"
-                @click="$cart.printCart(tagString)"
-              >
-                {{ $t("cart.printButton") }}
-              </v-btn>
-              <v-btn
-                :icon="mdiFloppy"
-                variant="tonal"
-                color="primary"
+                density="default"
                 @click="$cart.saveCart(tagString)"
               >
+                {{ $t("cart.saveButton") }}
               </v-btn>
-            </v-btn-group>
-            <v-btn
-              v-else
-              :prepend-icon="mdiFloppy"
-              variant="tonal"
-              color="primary"
-              @click="$cart.saveCart(tagString)"
-            >
-              {{ $t("cart.saveButton") }}
-            </v-btn>
+            </v-col>
           </v-row>
           <v-row v-if="$hasPermission(Permission.ReturnDeposits)">
             <v-col>
