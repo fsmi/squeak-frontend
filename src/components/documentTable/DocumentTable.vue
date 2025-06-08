@@ -14,7 +14,7 @@
     ]"
     :items-per-page-text="$t('documentSelection.documentTable.itemCountLabel')"
     show-select
-    show-expand
+    :show-expand="$auth.hasPermission(Permission.AccessDocumentMetadata)"
     :row-props="
       ({ item }: Record<'item', Document>) => ({
         class: {
@@ -139,7 +139,10 @@
     <template #expanded-row="{ columns, item }">
       <tr>
         <td :colspan="columns.length">
-          <DocumentDetail :document-id="item.id" />
+          <DocumentDetail
+            v-if="$auth.hasPermission(Permission.AccessDocumentMetadata)"
+            :document-id="item.id"
+          />
         </td>
       </tr>
     </template>
@@ -156,6 +159,7 @@ import SolutionTypeIcon from "@/components/iconsWithTooltip/SolutionTypeIcon.vue
 import RatingIcon from "@/components/iconsWithTooltip/RatingIcon.vue";
 import { graphql } from "@/model/generated";
 import {
+  Permission,
   Rating,
   type Document,
   type DocumentFilter,
@@ -166,9 +170,11 @@ import { useI18n } from "vue-i18n";
 import { useCart } from "@/stores/cart";
 import { useViewDocument } from "@/utils/ViewDocument";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
+import { useAuth } from "@/stores/auth";
 
 const { t: $t } = useI18n();
 const $cart = useCart();
+const $auth = useAuth();
 
 const selectedDocumentsIds = ref<string[]>([]);
 const itemsPerPage = ref<number>(10);

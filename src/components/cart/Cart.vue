@@ -25,7 +25,7 @@
         </span>
       </v-card-title>
       <v-expansion-panels
-        class="rounded-lg"
+        class="rounded-lg pa-0"
         elevation="0"
         multiple
         variant="accordion"
@@ -76,38 +76,60 @@
               </p>
             </span>
           </v-expansion-panel-title>
-          <v-expansion-panel-text>
-            <v-list class="bg-transparent ma-0">
-              <v-list-item
+          <v-expansion-panel-text class="ma-0 pa-0">
+            <v-expansion-panels
+              class="bg-transparent rounded-lg ma-0 pa-0"
+              elevation="0"
+              variant="accordion"
+            >
+              <v-expansion-panel
                 v-for="(document, index) in group.documents"
                 :key="index"
               >
-                <template #prepend>
-                  <span class="mr-4">
-                    {{ 1 + index }}
-                  </span>
-                </template>
-                <v-list-item-title class="text-wrap">
-                  {{ getCombinedNameString(document.examiners) }}
-                </v-list-item-title>
-                <v-list-item-subtitle class="mb-0 pb-0">
-                  {{
-                    `${document.semester} &centerdot; ${document.numPages} ${$t(
-                      "documentSelection.documentTable.pageCountColumnLabel",
-                    )}`
-                  }}
-                </v-list-item-subtitle>
-                <template #append>
-                  <v-btn
-                    :icon="mdiCartRemove"
-                    variant="plain"
-                    class="text-error"
-                    color="black"
-                    @click="$cart.removeDocument(document.id)"
+                <v-expansion-panel-title class="text-wrap pe-0">
+                  <v-list-item class="ma-0 pa-0">
+                    <template #prepend>
+                      <span class="mr-4">
+                        {{ 1 + index }}
+                      </span>
+                    </template>
+                    <v-list-item-title>
+                      {{ getCombinedNameString(document.examiners) }}
+                    </v-list-item-title>
+                    <v-list-item-subtitle class="mb-0 pb-0">
+                      {{
+                        `${document.semester} &centerdot; ${
+                          document.numPages
+                        } ${$t(
+                          "documentSelection.documentTable.pageCountColumnLabel",
+                        )}`
+                      }}
+                    </v-list-item-subtitle>
+                  </v-list-item>
+                  <template #actions="{ expanded }">
+                    <v-btn
+                      :icon="mdiCartRemove"
+                      variant="plain"
+                      class="text-error"
+                      color="black"
+                      @click="$cart.removeDocument(document.id)"
+                    />
+                    <v-btn
+                      class="animate"
+                      :icon="mdiChevronDown"
+                      :class="expanded ? 'rotate' : ''"
+                      variant="text"
+                    />
+                  </template>
+                </v-expansion-panel-title>
+                <v-expansion-panel-text>
+                  <DocumentDetail
+                    v-if="$hasPermission(Permission.AccessDocumentMetadata)"
+                    :document-id="document.id"
                   />
-                </template>
-              </v-list-item>
-            </v-list>
+                </v-expansion-panel-text>
+              </v-expansion-panel>
+            </v-expansion-panels>
             <v-autocomplete
               v-if="
                 !isWrittenExam(group) &&
@@ -373,6 +395,7 @@ import { useAuth } from "@/stores/auth";
 import LectureSelection from "../form/LectureSelection.vue";
 import { storeToRefs } from "pinia";
 import { useLectures } from "@/stores/lectures";
+import DocumentDetail from "../documentTable/DocumentDetail.vue";
 
 const $cart = useCart();
 const $cartRef = storeToRefs($cart);
