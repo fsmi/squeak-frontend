@@ -1,6 +1,6 @@
 <template>
   <v-form>
-    <v-card class="ma-2 rounded-lg" elevation="0">
+    <v-card class="my-2 rounded-lg" elevation="0">
       <v-card-title
         class="text-wrap font-weight-bold d-flex justify-space-between"
       >

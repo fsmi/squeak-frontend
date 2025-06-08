@@ -282,7 +282,7 @@
               v-model="tagString"
               :label="$t('cart.tagInputLabel')"
               variant="outlined"
-              density="compact"
+              density="comfortable"
               class="mr-2"
             />
             <v-btn-group v-if="$hasPermission(Permission.PrintDocuments)">
