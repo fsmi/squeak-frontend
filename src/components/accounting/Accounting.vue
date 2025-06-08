@@ -7,6 +7,7 @@
     :items="$accounting.accountingPrinterMappings"
     :item-title="displayAccountingPrinterPosition"
     return-object
+    hide-details
     @update:model-value="
       {
         if (sync) {
