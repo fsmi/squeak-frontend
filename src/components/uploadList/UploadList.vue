@@ -4,13 +4,13 @@
       <v-col>
         <PaginatedList
           v-model:tag="uploadFilter"
-          title="Hochgeladene Protokolle"
+          :title="$t('depositReturn.uploadTitle')"
           :filter="{
-            after: undefined as DateTime | undefined,
             before: undefined as DateTime | undefined,
+            after: undefined as DateTime | undefined,
             lectureIds: undefined as Lecture['id'][] | undefined,
           }"
-          label="depositReturn.filterLabel"
+          :label="$t('depositReturn.uploadFilter.label')"
           :query="{
             document: uploadQuery,
             variables: (count, tag, filter) => {
@@ -54,7 +54,7 @@
           <template #filter-after="{ after, update }">
             <DateForm
               :date="after"
-              :label="$t('examAdministration._filter.semesterAfter')"
+              :label="$t('depositReturn.uploadFilter.uploadedAfterLabel')"
               clearable
               @update:model-value="update($event)"
             />
@@ -62,7 +62,7 @@
           <template #filter-before="{ before, update }">
             <DateForm
               :date="before"
-              :label="$t('examAdministration._filter.semesterAfter')"
+              :label="$t('depositReturn.uploadFilter.uploadedBeforeLabel')"
               clearable
               @update:model-value="update($event)"
             />
@@ -71,6 +71,7 @@
             <LectureSelection
               :model-value="lectureIds"
               :lectures="$lectures.data"
+              clearable
               @update:model-value="update($event)"
             />
           </template>
@@ -97,31 +98,33 @@
               variant="flat"
               @click="useViewDocument(item.document.file)"
             />
-            <v-btn
-              :icon="
-                selectedUpload?.id == item.id
-                  ? mdiCheckboxIntermediate
-                  : mdiCheckboxBlankOutline
-              "
-              variant="flat"
-              @click="
-                selectedUpload =
-                  selectedUpload?.id == item.id
-                    ? undefined
-                    : {
-                        id: item.id,
-                        tag: item.tag ?? undefined,
-                        created: item.created,
-                        lectureIds: item.document.lectures.map(({ id }) => id),
-                        reward: item.rewardAvailable,
-                      }
-              "
-            />
-            <v-btn
-              :icon="mdiCashPlus"
-              variant="flat"
-              :disabled="!item.rewardAvailable"
-            />
+            <v-tooltip :text="$t('depositReturn.selectUploadForMatching')">
+              <template #activator="{ props: _props }">
+                <v-btn
+                  v-bind="_props"
+                  :icon="
+                    selectedUpload?.id == item.id
+                      ? mdiCheckboxIntermediate
+                      : mdiCheckboxBlankOutline
+                  "
+                  variant="flat"
+                  @click="
+                    selectedUpload =
+                      selectedUpload?.id == item.id
+                        ? undefined
+                        : {
+                            id: item.id,
+                            tag: item.tag ?? undefined,
+                            created: item.created,
+                            lectureIds: item.document.lectures.map(
+                              ({ id }) => id,
+                            ),
+                            reward: item.rewardAvailable,
+                          }
+                  "
+                />
+              </template>
+            </v-tooltip>
           </template>
         </PaginatedList>
       </v-col>
@@ -129,21 +132,20 @@
     <v-row>
       <v-col>
         <PaginatedList
-          :title="'Pfandeinträge'"
+          :title="$t('depositReturn.depositTitle')"
           :tag="selectedUpload?.tag ?? undefined"
           :filter="{
             after: undefined as DateTime | undefined,
             before: undefined as DateTime | undefined,
             lectureIds: selectedUpload?.lectureIds,
           }"
-          label="test"
+          :label="$t('depositReturn.depositFilter.label')"
           :precondition="selectedUpload !== undefined"
-          :not-ready-label="'Wähle zuerst einen Pfandeintrag aus'"
+          :not-ready-label="$t('depositReturn.selectUploadFirstLabel')"
           :query="{
             document: depositQuery,
             variables: (count, tag, filter) => {
               const filters: DepositFilter[] = [];
-              console.log('filter', filter, tag);
               if (
                 filter.lectureIds != undefined &&
                 filter.lectureIds.length > 0
@@ -190,7 +192,7 @@
           <template #filter-before="{ before, update }">
             <DateForm
               :date="before"
-              :label="$t('examAdministration._filter.semesterAfter')"
+              :label="$t('depositReturn.depositFilter.createdBeforeLabel')"
               clearable
               @update:model-value="update($event)"
             />
@@ -198,7 +200,7 @@
           <template #filter-after="{ after, update }">
             <DateForm
               :date="after"
-              :label="$t('examAdministration._filter.semesterAfter')"
+              :label="$t('depositReturn.depositFilter.createdAfterLabel')"
               clearable
               @update:model-value="update($event)"
             />
@@ -235,7 +237,7 @@
                     tag: selectedUpload!.tag,
                     lectureIds: selectedUpload!.lectureIds,
                   },
-                  { id: item.id, tag: item.tag },
+                  { id: item.id, tag: item.tag, value: item.value },
                   selectedUpload!.reward,
                 );
                 selectedUpload = undefined;
@@ -263,33 +265,17 @@
       }
     "
   /> -->
-  <await-dialog
-    ref="selectDepositDialog"
-    v-slot="{ resolve }"
-    v-model="dialogProps.isOpen"
-  >
-    <v-card max-width="max-content">
-      <deposit-selector
-        :initial-tag-filter="dialogProps.tagFilter"
-        :lecture-ids="dialogProps.lectureIds"
-        @select="(depositId) => resolve(depositId)"
-      />
-    </v-card>
-  </await-dialog>
 </template>
 
 <script setup lang="ts">
 import {
   mdiCartPlus,
-  mdiCashPlus,
   mdiCheckboxBlankOutline,
   mdiCheckboxIntermediate,
   mdiEye,
   mdiLink,
 } from "@mdi/js";
 import { ref } from "vue";
-import AwaitDialog from "@/components/core/awaitDialog.vue";
-import DepositSelector from "@/components/depositSelector/DepositSelector.vue";
 import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue";
 import UploadStateIcon from "@/components/iconsWithTooltip/UploadStateIcon.vue";
 import { graphql } from "@/model/generated";
@@ -356,11 +342,6 @@ const selectedUpload = ref<
     }
   | undefined
 >(undefined);
-const dialogProps = ref<{
-  isOpen: boolean;
-  lectureIds?: string[];
-  tagFilter?: string;
-}>({ isOpen: false });
 const refetchUpload = ref(false);
 const refetch = () => {
   refetchUpload.value = true;

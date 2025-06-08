@@ -33,6 +33,7 @@ type ReturnDeposit = {
   deposit: {
     id: Scalars['DepositId']['input'];
     tag: string;
+    value: number;
   }
   rewardAvailable: DocumentUpload['rewardAvailable'];
   payoutReward: boolean;

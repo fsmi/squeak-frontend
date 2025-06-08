@@ -2,7 +2,7 @@
   <v-row>
     <v-col>
       <slot name="title">
-        <h2 class="h2">{{ $t(title ?? "") }}</h2>
+        <h2 class="h2">{{ title ?? "" }}</h2>
       </slot>
     </v-col>
     <v-col :sm="2" :md="3" :cols="4">
@@ -20,7 +20,7 @@
     density="default"
     variant="outlined"
     :prepend-inner-icon="undefined"
-    :label="$t(label)"
+    :label="label"
   >
     <template #append-inner>
       <v-menu :close-on-content-click="false">
@@ -28,34 +28,33 @@
           <v-btn v-bind="_props" :icon="mdiFilter" variant="flat" />
         </template>
         <v-card min-width="300">
-          <v-list>
-            <v-list-item v-for="key in Object.keys(filter!)" :key="key">
-              <!-- @vue-ignore It is sadly not possible to iterate over the keys of F in a type sense. We assume that users keep the types sane. -->
-              <slot
-                :name="`filter-${key}`"
-                :[key]="modelFilter[key]"
-                :update="(value: unknown) => (modelFilter[key] = value)"
-                >{{ `filter-${key}` }}</slot
-              >
-            </v-list-item>
-          </v-list>
+          <v-container>
+            <v-row>
+              <v-col v-for="key in Object.keys(filter!)" :key="key" :cols="12">
+                <!-- @vue-ignore It is sadly not possible to iterate over the keys of F in a type sense. We assume that users keep the types sane. -->
+                <slot
+                  :name="`filter-${key}`"
+                  :[key]="modelFilter[key]"
+                  :update="(value: unknown) => (modelFilter[key] = value)"
+                  >{{ `filter-${key}` }}</slot
+                >
+              </v-col>
+            </v-row>
+          </v-container>
         </v-card>
       </v-menu>
     </template>
   </InlineEdit>
   <!-- min-height="30vh" max-height="30vh"  -->
   <v-list class="overflow-y-auto">
-    <template v-if="items == undefined || items.length == 0">
-      <slot
-        v-if="precondition === undefined || precondition === true"
-        name="no-data"
-      >
-        <v-list-item :title="$t(noDataLabel ?? 'Ha, leer')" />
+    <template v-if="precondition !== true">
+      <slot name="not-ready">
+        <v-list-item :title="notReadyLabel ?? 'Bedingungen nicht erfüllt.'" />
       </slot>
-      <slot v-else name="not-ready">
-        <v-list-item
-          :title="$t(notReadyLabel ?? 'Bedingungen nicht erfüllt.')"
-        />
+    </template>
+    <template v-else-if="items == undefined || items.length == 0">
+      <slot name="no-data">
+        <v-list-item :title="noDataLabel ?? 'Ha, leer'" />
       </slot>
     </template>
     <v-list-item
@@ -122,8 +121,12 @@ watch(props, (props) => (modelFilter.value = props.filter), { deep: true });
 
 const items = ref<T[] | undefined>(undefined);
 const itemCount = ref(5);
+const alreadyFetching = ref(false);
 
 function fetch() {
+  if (props.precondition === false) {
+    return;
+  }
   const result = useQueryV(
     props.query.document,
     props.query.variables(
@@ -145,10 +148,13 @@ if (props.loadInitial == true) {
 }
 
 watch(
-  [props.refetch ? props.refetch() : undefined, itemCount, modelFilter, tag],
+  [itemCount, modelFilter, tag],
   () => {
-    console.log("refetch", itemCount);
-    fetch();
+    if (!alreadyFetching.value) {
+      alreadyFetching.value = true;
+      fetch();
+      alreadyFetching.value = false;
+    }
   },
   { deep: true },
 );

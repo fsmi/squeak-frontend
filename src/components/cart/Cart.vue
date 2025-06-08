@@ -189,13 +189,20 @@
             }}
           </v-list-item-subtitle>
           <template #append>
-            <v-btn
-              v-if="item.rewardAvailable"
-              :active="item.payoutReward"
-              :icon="mdiCashPlus"
-              variant="text"
-              @click="$cart.togglePayoutReward(item.upload.id, item.deposit.id)"
-            />
+            <v-tooltip :text="$t('cart.returnDepositBountyTooltip')">
+              <template #activator="{ props: _props }">
+                <v-btn
+                  v-if="item.rewardAvailable"
+                  :active="item.payoutReward"
+                  :icon="mdiCashPlus"
+                  variant="text"
+                  v-bind="_props"
+                  @click="
+                    $cart.togglePayoutReward(item.upload.id, item.deposit.id)
+                  "
+                />
+              </template>
+            </v-tooltip>
             <v-btn
               :icon="mdiDelete"
               variant="text"
@@ -239,9 +246,13 @@
       <BillingStrategy
         v-if="prices"
         :donation="donation"
-        :total="prices.total"
+        :total="
+          // TODO: adjust total price according to protocol payouts. Perhaps solved by new GraphQL query.
+          prices.total + protocolPayouts
+        "
         :exams="prices?.exams ?? 0"
         :deposits="prices?.deposits ?? 0"
+        :protocol-payouts="protocolPayouts"
         @update:donation="
           donation = $event;
           $cart.setDonation($event);
@@ -369,6 +380,20 @@ const prices = computedAsync(async () => {
     return undefined;
   }
 });
+
+const protocolPayouts = computed(() =>
+  $cartRef.cart.value.returnDeposits.reduce(
+    (prev, { deposit: { value }, payoutReward }) => {
+      if (payoutReward) {
+        // TODO: Add correct reward and not twice the deposit paid.
+        return prev - 2 * value;
+      } else {
+        return prev - value;
+      }
+    },
+    0,
+  ),
+);
 
 const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;

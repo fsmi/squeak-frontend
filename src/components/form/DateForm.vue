@@ -6,18 +6,18 @@
       :text="tooltip"
       location="end"
     />
-    <v-menu :close-on-content-click="false">
-      <template #activator="{ props: _props }">
-        <inline-edit
-          v-model="modelValue"
-          :label="label ?? $t(`examAdministration.examDate.label`)"
-          variant="outlined"
-          :disbaled="disabled"
-          :density="density"
-          v-bind="$attrs"
-          @update:model-value="update"
-        >
-          <template v-if="!disabled" #append-inner="{}">
+    <inline-edit
+      v-model="modelValue"
+      :label="label ?? $t(`examAdministration.examDate.label`)"
+      variant="outlined"
+      :disbaled="disabled"
+      :density="density"
+      v-bind="$attrs"
+      @update:model-value="update"
+    >
+      <template v-if="!disabled" #append-inner="{}">
+        <v-menu :close-on-content-click="false">
+          <template #activator="{ props: _props }">
             <v-btn
               :icon="mdiCalendar"
               v-bind="_props"
@@ -25,20 +25,20 @@
               variant="flat"
             />
           </template>
-        </inline-edit>
+          <template v-if="!disabled" #default="{ isActive }">
+            <v-date-picker
+              v-bind="props"
+              v-model="model"
+              show-adjacent-months
+              @update:model-value="
+                update($event);
+                isActive.value = false;
+              "
+            />
+          </template>
+        </v-menu>
       </template>
-      <template v-if="!disabled" #default="{ isActive }">
-        <v-date-picker
-          v-bind="props"
-          v-model="model"
-          show-adjacent-months
-          @update:model-value="
-            update($event);
-            isActive.value = false;
-          "
-        />
-      </template>
-    </v-menu>
+    </inline-edit>
   </div>
 </template>
 <script setup lang="ts">
@@ -59,7 +59,6 @@ const props = withDefaults(
     density?: "compact" | "comfortable";
   }>(),
   {
-    date: () => DateTime.now(),
     type: "date",
     pickable: false,
     label: undefined,
@@ -70,21 +69,24 @@ const props = withDefaults(
 const model = ref(props.date);
 
 const emit = defineEmits<{
-  (e: "update:model-value", v: DateTime): void;
-  (e: "update:iso", v: string): void;
+  (e: "update:model-value", v: DateTime | undefined): void;
+  (e: "update:iso", v: string | undefined): void;
 }>();
 
 const modelValue = computed(() => {
+  if ((model.value ?? props.date) === undefined) {
+    return undefined;
+  }
   if (props.type === "date") {
-    return (model.value ?? props.date)
+    return (model.value ?? props.date)!
       .setLocale($locale.value)
       .toLocaleString(DateTime.DATE_SHORT);
   } else if (props.type === "time") {
-    return (model.value ?? props.date)
+    return (model.value ?? props.date)!
       .setLocale($locale.value)
       .toLocaleString(DateTime.TIME_SIMPLE);
   } else {
-    return (model.value ?? props.date)
+    return (model.value ?? props.date)!
       .setLocale($locale.value)
       .toLocaleString(DateTime.DATE_SHORT);
   }
@@ -92,7 +94,12 @@ const modelValue = computed(() => {
 
 const update = (date: string | DateTime) => {
   model.value = typeof date === "string" ? DateTime.fromISO(date) : date;
-  emit("update:model-value", model.value);
-  emit("update:iso", model.value.toISODate()!);
+  if (model.value !== undefined) {
+    emit("update:model-value", model.value);
+    emit("update:iso", model.value.toISODate()!);
+  } else {
+    emit("update:model-value", undefined);
+    emit("update:iso", undefined);
+  }
 };
 </script>

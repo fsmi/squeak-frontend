@@ -11,6 +11,14 @@
     @focusout="save"
     @keyup.enter="save"
     @click="() => (isEditing = true)"
+    @click:clear="
+      () => {
+        isEditing = true;
+        newValue = undefined;
+        console.log('clear', newValue);
+        save();
+      }
+    "
     @click:prepend-inner="() => (isEditing = true)"
     @update:model-value="newValue = $event"
   >
@@ -36,7 +44,9 @@ const emit = defineEmits(["update:modelValue"]);
 const save = () => {
   if (!isEditing.value) return;
   isEditing.value = false;
-  if (newValue.value === props.modelValue) return;
+  if (newValue.value === props.modelValue && newValue.value !== undefined)
+    return;
+  console.log("update", newValue);
   emit("update:modelValue", newValue.value);
 };
 </script>
