@@ -18,6 +18,9 @@ const defaultPreferences = {
     enabled: true,
     shorted: true,
   },
+  depositReturn: {
+    linkSearchBoxes: false,
+  }
 };
 
 type Prefix<T extends string> = T extends "" ? "" : `.${T}`;

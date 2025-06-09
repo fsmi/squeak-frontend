@@ -43,6 +43,7 @@
           </v-container>
         </v-card>
       </v-menu>
+      <slot name="append-inner" />
     </template>
   </InlineEdit>
   <!-- min-height="30vh" max-height="30vh"  -->

@@ -504,6 +504,13 @@
         }
       }
     },
+    "depositReturn": {
+      "_title": "Pfandrückgabe",
+      "linkSearchBoxes": {
+        "_title": "Suchverknüpfung",
+        "_description": "Verknüpfe die Suche für Protokolle und Pfandeinträge. Aktiviere diese Einstellung, wenn du standardmäßig beide Listen gleichzeitig durchsuchen möchtest. Das ist zum Beispiel nützlich, wenn die meisten Studis den selben Präfix für Pfandeintrag und Protokoll angeben."
+      }
+    },
     "quickfilter": {
       "_title": "Schnellfilter",
       "enabled": {

@@ -38,7 +38,6 @@
               return { count, filters };
             },
             data: (tag, filter, result) => {
-              console.log(result.uploads.results);
               return result.uploads.results;
             },
           }"
@@ -51,6 +50,14 @@
               ) !== undefined
           "
         >
+          <template #append-inner>
+            <v-btn
+              :active="linkSearchBoxes"
+              :icon="mdiLinkVariant"
+              variant="flat"
+              @click="linkSearchBoxes = !linkSearchBoxes"
+            />
+          </template>
           <template #filter-after="{ after, update }">
             <DateForm
               :date="after"
@@ -169,8 +176,8 @@
     <v-row>
       <v-col>
         <PaginatedList
+          v-model:tag="depositFilter"
           :title="$t('depositReturn.depositTitle')"
-          :tag="selectedUpload?.tag ?? undefined"
           :filter="{
             after: undefined as DateTime | undefined,
             before: undefined as DateTime | undefined,
@@ -230,6 +237,14 @@
               ) !== undefined
           "
         >
+          <template #append-inner>
+            <v-btn
+              :active="linkSearchBoxes"
+              :icon="mdiLinkVariant"
+              variant="flat"
+              @click="linkSearchBoxes = !linkSearchBoxes"
+            />
+          </template>
           <template #filter-before="{ before, update }">
             <DateForm
               :date="before"
@@ -327,8 +342,9 @@ import {
   mdiCheckboxIntermediate,
   mdiEye,
   mdiLink,
+  mdiLinkVariant,
 } from "@mdi/js";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue";
 import UploadStateIcon from "@/components/iconsWithTooltip/UploadStateIcon.vue";
 import { graphql } from "@/model/generated";
@@ -356,12 +372,47 @@ import PaginatedList from "./PaginatedList.vue";
 import { useCart } from "@/stores/cart";
 import { useDialog } from "@/stores/dialog";
 import type { TypedDocumentNode } from "@apollo/client";
+import { usePreferences } from "@/stores/preferences";
 
 const $dialog = useDialog();
 
 const $cart = useCart();
 const $lectures = storeToRefs(useLectures());
+const $preferences = usePreferences();
+
+const linkSearchBoxes = ref(
+  $preferences.getPreference(
+    "depositReturn.linkSearchBoxes",
+    false,
+  )! as boolean,
+);
+
 const uploadFilter = ref<string>("");
+const depositFilter = ref<string>("");
+
+const selectedUpload = ref<
+  | {
+      id: DocumentUpload["id"];
+      tag: DocumentUpload["tag"];
+      lectureIds: Lecture["id"][];
+      created: DocumentUpload["created"];
+      reward: DocumentUpload["rewardAvailable"];
+      state: DocumentUpload["state"];
+    }
+  | undefined
+>(undefined);
+
+watch(selectedUpload, () => {
+  if (linkSearchBoxes.value) {
+    depositFilter.value = selectedUpload?.value?.tag ?? "";
+  }
+});
+watch(uploadFilter, () => {
+  if (linkSearchBoxes.value === true) {
+    depositFilter.value = uploadFilter.value;
+  }
+});
+
 const uploadQuery = graphql(`
   query uploads($count: Int!, $filters: [UploadFilter!]!) {
     uploads(filters: $filters, count: $count) {
@@ -390,17 +441,6 @@ const uploadQuery = graphql(`
   }
 `);
 
-const selectedUpload = ref<
-  | {
-      id: DocumentUpload["id"];
-      tag: DocumentUpload["tag"];
-      lectureIds: Lecture["id"][];
-      created: DocumentUpload["created"];
-      reward: DocumentUpload["rewardAvailable"];
-      state: DocumentUpload["state"];
-    }
-  | undefined
->(undefined);
 const refetchUpload = ref(false);
 const refetch = () => {
   refetchUpload.value = true;

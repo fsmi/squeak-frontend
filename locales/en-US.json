@@ -504,6 +504,13 @@
         }
       }
     },
+    "depositReturn": {
+      "_title": "Deposit return",
+      "linkSearchBoxes": {
+        "_title": "Link search boxes",
+        "_description": "Link the search boxes of deposits and uploads. Enable this preference if you want to search both lists per default. This is useful if most students use the same prefix for the deposit and the uploaded document."
+      }
+    },
     "quickfilter": {
       "_title": "Quick Filters",
       "enabled": {
