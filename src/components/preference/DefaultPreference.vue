@@ -14,7 +14,7 @@
           :disabled="false"
           @update:model-value="
             if ($event !== null) {
-              $preferences.setPreference(address, $event);
+              $preferences.set(address, $event);
               value = $event;
             }
           "
@@ -28,7 +28,7 @@
           hide-details
           @update:model-value="
             if ($event !== null) {
-              $preferences.setPreference(address, $event);
+              $preferences.set(address, $event);
               value = $event;
             }
           "
@@ -39,7 +39,7 @@
           hide-details
           @update:model-value="
             if ($event !== null) {
-              $preferences.setPreference(address, $event);
+              $preferences.set(address, $event);
               value = $event;
             }
           "
@@ -56,5 +56,5 @@ const $preferences = usePreferences();
 const props = defineProps<{
   address: PreferenceKeys;
 }>();
-const value = ref($preferences.getPreference(props.address));
+const value = ref($preferences.get(props.address));
 </script>

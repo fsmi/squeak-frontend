@@ -381,10 +381,7 @@ const $lectures = storeToRefs(useLectures());
 const $preferences = usePreferences();
 
 const linkSearchBoxes = ref(
-  $preferences.getPreference(
-    "depositReturn.linkSearchBoxes",
-    false,
-  )! as boolean,
+  $preferences.get("depositReturn.linkSearchBoxes", true),
 );
 
 const uploadFilter = ref<string>("");

@@ -1,7 +1,7 @@
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 
-export type Preference = boolean | string | number;
+export type Preference = boolean | string | number | undefined;
 export type PreferenceGroup = { [key: string]: Preference | PreferenceGroup };
 export type FlattenedPreferenceGroup = { [key: string]: Preference };
 export type FlattenedPreferences = {
@@ -35,6 +35,13 @@ type NestedKeys<T> = (
   : never;
 
 export type PreferenceKeys = NestedKeys<typeof defaultPreferences>;
+type PreferenceType<P, K extends string> = K extends keyof P 
+  ? P[K] 
+  : K extends `${infer K2}.${infer Tail}` 
+    ? K2 extends keyof P ? PreferenceType<P[K2], Tail> 
+    : never 
+  : never;
+
 
 function validatePreferences(
   loaded: PreferenceGroup,
@@ -83,13 +90,21 @@ export const usePreferences = defineStore({
     }),
   }),
   actions: {
-    getPreference(key: PreferenceKeys, def?: Preference) {
-      return (resolveGroup(key, this.preferences)[extractKey(key)] ?? def) as
-        | Preference
-        | undefined;
+    get<K extends PreferenceKeys>(key: K, def: PreferenceType<typeof defaultPreferences, K>): PreferenceType<typeof defaultPreferences, K> 
+    {
+      const value = (resolveGroup(key, this.preferences)[extractKey(key)] ?? def);
+      if ((value === undefined || value === null) && value !== def) {
+        throw `Key ${key} does not exist in the preferences`
+      }
+      return value as PreferenceType<typeof defaultPreferences, K>;
     },
-    setPreference(key: PreferenceKeys, preference: Preference) {
-      resolveGroup(key, this.preferences)[extractKey(key)] = preference;
+    getUnchecked<K extends PreferenceKeys>(key: K): PreferenceType<typeof defaultPreferences, K> | undefined | null 
+    {
+      const value = resolveGroup(key, this.preferences)[extractKey(key)];
+      return value as PreferenceType<typeof defaultPreferences, K> | undefined | null;
+    },
+    set<K extends PreferenceKeys>(key: K, value: PreferenceType<typeof defaultPreferences, K>) {
+      resolveGroup(key, this.preferences)[extractKey(key)] = value;
     },
   },
   getters: {

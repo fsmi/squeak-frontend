@@ -9,7 +9,7 @@
           v-model="strategy"
           :items="strategies"
           item-value="title"
-          @update:model-value="$preferences.setPreference(address, $event)"
+          @update:model-value="$preferences.set(address, $event)"
         >
           <template #item="{ item, props: _props }">
             <v-list-item
@@ -62,10 +62,7 @@ const props = defineProps<{
   address: PreferenceKeys;
 }>();
 const strategy = ref(
-  $preferences.getPreference(props.address, "total") as
-    | "classic"
-    | "register"
-    | "total",
+  $preferences.get(props.address, "total") as "classic" | "register" | "total",
 );
 const strategies = [
   { title: "classic", value: BillingStrategyClassic },
