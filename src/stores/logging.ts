@@ -59,6 +59,9 @@ export const useLog = defineStore({
     addLogEntry(log: Omit<LogEntry, 'timestamp'>) {
       if (shouldLog(log.level)) {
         const entry = Object.assign(log, { timestamp: DateTime.now() });
+        if (this.log.length > 500) {
+          this.log.splice(0, 100);
+        }
         this.log.push(entry);
         console[entry.level](`[${entry.level.toUpperCase()}]: ${entry.timestamp.toISO()}`, entry.message, entry);
         if (entry.trace) {
