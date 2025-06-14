@@ -1,5 +1,6 @@
 import { graphql } from "@/model/generated";
 import type { Faculty } from "@/model/generated/graphql";
+import { useQueryResult } from "@/utils/ResultWrapper";
 import { useQuery } from "@vue/apollo-composable";
 import { defineStore } from "pinia";
 import { ref } from "vue";
@@ -18,8 +19,9 @@ export const useFaculties = defineStore("faculties", () => {
       }
     `),
   );
-  query.onResult((result) => {
-    data.value = [...result.data.faculties];
+  useQueryResult(query, (result) => {
+    debug("FacultyStore", "Succesfully fetched faculties", result);
+    data.value = [...result.faculties];
   });
   query.start();
   return { data, refetch: query.refetch };

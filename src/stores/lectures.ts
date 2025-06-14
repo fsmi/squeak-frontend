@@ -3,11 +3,13 @@ import { graphql } from "@/model/generated";
 import type { Lecture, LectureUpdateInput } from "@/model/generated/graphql";
 import { getTagsFromData } from "@/services/tagService";
 import { useMutation, useQuery } from "@/utils/Apollo";
-import { useCatchError } from "@/utils/ResultWrapper";
+import { useCatchError, useQueryResult } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useAuth } from "./auth";
 import { useToasts } from "./toasts";
+
+const TAG = 'LectureStore';
 
 const gqlQuery = graphql(`
   query lectures {
@@ -158,11 +160,10 @@ export const useLectures = defineStore({
   state: () => {
     const data = ref<LecturePart[]>([]);
     const query = useQuery(gqlQuery);
-    query.onResult((result) => {
-      if (result.data) {
-        data.value = [...result.data.lectures];
-      }
-    });
+    useQueryResult(query, (_data) => {
+      debug(TAG,'Successfully fetched lectures', { receivedNumberOfLectures: _data.lectures.length })
+      data.value = [..._data.lectures];
+    })
     query.start();
     useAuth().$subscribe(() => query.refetch());
     return {
@@ -187,12 +188,14 @@ export const useLectures = defineStore({
             this.data[index] = resultData;
           }
 
+          debug(TAG,`Successfully updated lecture ${lectureId}`, { data: lectureData })
           useToasts().success(
             $t("settings.lectures.lectureUpdateToastMessage", {
               lectureName: resultData.displayName,
             }),
           );
         } else {
+          error(TAG,`Update lecture ${lectureId} failed`, { data: lectureData, ...resultData })
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });
@@ -204,12 +207,14 @@ export const useLectures = defineStore({
 
         if (resultData.__typename === "Lecture") {
           this.data = this.data.filter((lecture) => lecture.id != lectureId);
+          debug(TAG,`Successfully deleted lecture ${lectureId}`)
           useToasts().success(
             $t("settings.lectures.lectureDeletedToastMessage", {
               lectureName: resultData.displayName,
             }),
           );
         } else {
+          error(TAG,`Could not delete lecture ${lectureId}`, resultData )
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
       });
@@ -221,12 +226,14 @@ export const useLectures = defineStore({
         if (resultData.__typename === "Lecture") {
           // Using push is not possible, not-writable array?
           this.data = [...this.data, resultData];
+          debug(TAG,`Successfully created lecture ${resultData.id}`, resultData)
           useToasts().success(
             $t("lectureAdministration.lectureCreatedToastMessage", {
               lectureName: resultData.displayName,
             }),
           );
         } else {
+          error(TAG,`Could not create lecture`, resultData);
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });
@@ -244,12 +251,14 @@ export const useLectures = defineStore({
           } else {
             this.data[index].validated = true;
           }
+          debug(TAG,`Successfully validated lecture ${lectureId}`, { name: resultData.displayName })
           useToasts().success(
             $t("lectureAdministration.lectureValidatedToastMessage", {
               lectureName: resultData.displayName,
             }),
           );
         } else {
+          error(TAG,`Could not validate lecture`, resultData);
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });
@@ -269,12 +278,14 @@ export const useLectures = defineStore({
           } else {
             this.data[index] = { ...this.data[index], aliases: lectureAliases };
           }
+          debug(TAG,`Successfully updated aliases of lecture ${lectureId}`, resultData)
           useToasts().success(
             $t("settings.lectures.lectureUpdateToastMessage", {
               lectureName: resultData.displayName,
             }),
           );
         } else {
+          error(TAG,`Could not update aliases of lecture`, resultData);
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });

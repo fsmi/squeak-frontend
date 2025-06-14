@@ -3,11 +3,13 @@ import { graphql } from "@/model/generated";
 import type { Examiner, ExaminerUpdateInput } from "@/model/generated/graphql";
 import { getTagsFromData } from "@/services/tagService";
 import { useMutation, useQuery } from "@/utils/Apollo";
-import { useCatchError } from "@/utils/ResultWrapper";
+import { useCatchError, useQueryResult } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useAuth } from "./auth";
 import { useToasts } from "./toasts";
+
+const TAG = "ExaminerStore";
 
 const gqlQuery = graphql(`
   query examiners {
@@ -118,10 +120,9 @@ export const useExaminers = defineStore({
   state: () => {
     const data = ref<Examiner[]>([]);
     const query = useQuery(gqlQuery);
-    query.onResult((result) => {
-      if (result.data) {
-        data.value = [...result.data.examiners];
-      }
+    useQueryResult(query, (result) => {
+      debug(TAG,'Successfully fetched examiners', { receivedNumbersOfExaminers: result.examiners.length })
+      data.value = [...result.examiners];
     });
     query.start();
     useAuth().$subscribe(() => query.refetch());
@@ -142,12 +143,14 @@ export const useExaminers = defineStore({
 
         if (resultData.__typename === "Examiner") {
           this.data = this.data.filter((examiner) => examiner.id != examinerId);
+          debug(TAG,`Successfully deleted examiner ${examinerId}`)
           useToasts().success(
             $t("settings.examiners.examinerDeletedToastMessage", {
               examinerName: resultData.displayName,
             }),
           );
         } else {
+          error(TAG,`Could not delete examiner ${examinerId}`, resultData )
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
       });
@@ -170,12 +173,14 @@ export const useExaminers = defineStore({
             this.data[index] = resultData;
           }
 
+          debug(TAG,`Successfully updated examiner ${examinerId}`, { data: examinerData })
           useToasts().success(
             $t("settings.examiners.examinerUpdateToastMessage", {
               examinerName: resultData.displayName,
             }),
           );
         } else {
+          error(TAG,` Update examiner ${examinerId} failed`, { data: examinerData, ...resultData })
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });
@@ -187,12 +192,14 @@ export const useExaminers = defineStore({
 
         if (resultData.__typename === "Examiner") {
           this.data.push(resultData);
+          debug(TAG,`Successfully created examiner ${resultData.id}`, resultData)
           useToasts().success(
             $t("settings.examiners.examinerCreatedToastMessage", {
               examinerName: resultData.displayName,
             }),
           );
         } else {
+          error(TAG,`Could not create examiner`, resultData);
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });
@@ -209,12 +216,14 @@ export const useExaminers = defineStore({
           } else {
             this.data[index].validated = true;
           }
+          debug(TAG,`Successfully validated examiner ${examinerId}`, { name: resultData.displayName })
           useToasts().success(
             $t("settings.examiners.examinerValidatedToastMessage", {
               examinerName: resultData.displayName,
             }),
           );
         } else {
+          error(TAG,`Could not validate examiner`, resultData);
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });

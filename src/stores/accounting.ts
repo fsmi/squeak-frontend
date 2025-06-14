@@ -10,7 +10,9 @@ import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useAuth } from "./auth";
-import { useCatchError } from "@/utils/ResultWrapper";
+import { useQueryResult } from "@/utils/ResultWrapper";
+
+const TAG = "AccountingStore"
 
 const accountingQuery = useQuery(
   graphql(`
@@ -72,52 +74,32 @@ export const useAccounting = defineStore({
     const accountingPositions = ref<Pick<AccountingPosition, "id" | "name">[]>(
       [],
     );
-    accountingQuery.onResult(
-      (result) => {
-        useCatchError(result, (result) => {
-          if (result.accountingPositions) {
-            accountingPositions.value = [...(result.accountingPositions ?? [])]
-          }
-        })
-      },
-    );
+    useQueryResult(accountingQuery, (result) => {
+      debug(TAG, "Successfully fetched accounting positions", result);
+      accountingPositions.value = [...(result.accountingPositions ?? [])]
+    });
 
     const printers = ref<
       DeepPick<Printer, "id" | "name" | "accountingPositions.id">[]
     >([]);
-    printerQuery.onResult(
-      (result) => {
-        useCatchError(result, (result) => {
-          if (result.config) {
-            printers.value = [...(result.config.printers ?? [])]
-          }
-        })
-      }
-    );
+    useQueryResult(printerQuery, (result) => {
+      debug(TAG, "Successfully fetched printers", result);
+      printers.value = [...(result.config.printers ?? [])]
+    });
 
     const paymentMethods = ref<PaymentMethod[]>([]);
-    paymentMethodQuery.onResult(
-      (result) => {
-        useCatchError(result, (result) => {
-          if (result.paymentMethods) {
-            paymentMethods.value = [...(result.paymentMethods ?? [])]
-          }
-        })
-      },
-    );
+    useQueryResult(paymentMethodQuery, (result) => {
+      debug(TAG, "Successfully fetched payment methods", result);
+      paymentMethods.value = [...(result.paymentMethods ?? [])]
+    });
 
     const defaultPaymentMethod = ref<PaymentMethod | null | undefined>(
       undefined,
     );
-    defaultPaymentMethodQuery.onResult(
-      (result) => {
-        useCatchError(result, (result) => {
-          if (result.defaultPaymentMethod) {
-            defaultPaymentMethod.value = result.defaultPaymentMethod
-          }
-        })
-      },
-    );
+    useQueryResult(defaultPaymentMethodQuery, (result) => {
+      debug(TAG, "Successfully fetched default payment method", result);
+      defaultPaymentMethod.value = result.defaultPaymentMethod
+    });
 
     accountingQuery.start();
     printerQuery.start();

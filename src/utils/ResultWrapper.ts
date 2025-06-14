@@ -3,7 +3,7 @@ import type { FetchResult, OperationVariables, QueryResult } from "@apollo/clien
 import type { UseQueryReturn } from "@vue/apollo-composable";
 import type { OnResultContext } from "@vue/apollo-composable/dist/useQuery";
 
-export const useQueryResult = <T, V extends OperationVariables, R>(
+export const useQueryResult = <T, V extends OperationVariables, R = void>(
   query: UseQueryReturn<T, V>,
   onResult: (data: T, context: OnResultContext) => R
 ) => {
@@ -21,10 +21,10 @@ export const useQueryResult = <T, V extends OperationVariables, R>(
       }
     }
   })
-  query.onError((error) => {
+  query.onError((err) => {
     const $toast = useToasts();
     $toast.error("Error: API request failed");
-    console.error(error)
+    error('QueryResultWrapper', "API request failed", { error: err })
     query.stop()
   })
 }

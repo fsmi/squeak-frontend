@@ -8,11 +8,13 @@ import type {
   TransactionFilter,
 } from "@/model/generated/graphql";
 import { useMutation, useQueryV } from "@/utils/Apollo";
-import { useCatchError } from "@/utils/ResultWrapper";
+import { useCatchError, useQueryResult } from "@/utils/ResultWrapper";
 import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useToasts } from "./toasts";
+
+const TAG = "OwnTransactionsStore";
 
 export type StoredTransaction = Omit<
   Transaction,
@@ -85,12 +87,11 @@ export const useOwnTransactions = defineStore({
       filters: initialFilter.value,
       count: initialAmount.value,
     });
-    query.onResult((result) => {
-      if (result.data && result.data.ownTransactions.__typename) {
-        data.value = [...result.data.ownTransactions.results];
-        cursor.value = result.data.ownTransactions;
-      }
-    });
+    useQueryResult(query, (result) => {
+      debug(TAG, `retreived own transactions`, { length: result.ownTransactions.results.length })
+      data.value = [...result.ownTransactions.results];
+      cursor.value = result.ownTransactions;
+    })
     query.start();
     return {
       query,
@@ -126,6 +127,9 @@ export const useOwnTransactions = defineStore({
             if (transaction !== undefined) {
               transaction.isUndone = true;
             }
+
+            info(TAG, `transaction ${transactionId} undone`);
+            debug(TAG, `transaction data`, { transaction });
             $toast.success(
               $t("transactions.transactionUndoneToastMessage", {
                 transactionType: $t(
@@ -134,6 +138,7 @@ export const useOwnTransactions = defineStore({
               }),
             );
           } else {
+            error(TAG, `could not undo transaction ${transactionId}`, resultData)
             $toast.error(resultData.errorCode + " - " + resultData.msg);
           }
         }),

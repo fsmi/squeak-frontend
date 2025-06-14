@@ -62,14 +62,18 @@
 
 <script setup lang="ts">
 import { mdiCart, mdiDelete } from "@mdi/js";
-import { useMutation, useQuery } from "@vue/apollo-composable";
-import { computed, ref, watch } from "vue";
+import {
+  useMutation,
+  useQuery,
+  type UseQueryReturn,
+} from "@vue/apollo-composable";
+import { ref, watch } from "vue";
 import { graphql } from "@/model/generated";
 import { Permission, type Order } from "@/model/generated/graphql";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { useI18n } from "vue-i18n";
 import { toCustomLocaleDateString } from "@/utils/Locale";
-import { useCatchError } from "@/utils/ResultWrapper";
+import { useCatchError, useQueryResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
 import { useDialog } from "@/stores/dialog";
 import { useCart } from "@/stores/cart";
@@ -82,7 +86,7 @@ const $toast = useToasts();
 const { t } = useI18n();
 const orderFilter = ref<string>("");
 
-const { result, refetch } = useQuery(
+const query = useQuery(
   graphql(`
     query orders($tagString: String) {
       orders(filters: [{ tag: $tagString }]) {
@@ -120,8 +124,17 @@ const { result, refetch } = useQuery(
   { tagString: orderFilter.value },
 );
 
-const orders = computed(() => result.value?.orders.results || []);
-watch(orderFilter, () => refetch({ tagString: orderFilter.value }));
+const orders = ref<
+  typeof query extends UseQueryReturn<infer T, infer U>
+    ? // @ts-ignore
+      T["orders"]["results"]
+    : never[]
+>([]);
+useQueryResult(query, (result) => {
+  orders.value = [...result.orders.results];
+});
+watch(orderFilter, () => query.refetch({ tagString: orderFilter.value }));
+query.start();
 
 const addOrderToCart = (orderId: string) => {
   const order = orders.value.find((order) => order.id == orderId);
@@ -153,7 +166,7 @@ const deleteConfirmOrder = (order: Pick<Order, "tag" | "id">) => {
     useCatchError(deleteResult, (data) => {
       const deleteData = data.deleteOrder;
       if (deleteData.__typename === "Order") {
-        refetch({ tagString: orderFilter.value });
+        query.refetch({ tagString: orderFilter.value });
         $toast.success(
           t("orders.deletedOrderToastMessage", {
             tag: deleteData.tag,

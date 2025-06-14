@@ -13,10 +13,12 @@ import {
   updateDocumentDataMutation,
   updateDocumentFileMutation,
 } from "@/utils/DocumentData";
-import { useCatchError, useCatchErrorResult } from "@/utils/ResultWrapper";
+import { useCatchError, useCatchErrorResult, useQueryResult } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useToasts } from "./toasts";
+
+const TAG = "ExamRequestsStore";
 
 export type ExamRequestPart = DeepPick<
   ExamRequest,
@@ -222,13 +224,12 @@ export const useExamRequests = defineStore({
       filters: initialFilter.value,
       count: initialAmount.value,
     });
-    query.onResult((result) => {
-      if (result.data) {
-        data.value = [...result.data.examRequests.results];
-        cursor.value = result.data.examRequests.cursor;
-        total.value = result.data.examRequests.totalAvailable;
-      }
-    });
+    useQueryResult(query, (result) => {
+      debug(TAG,'Sucessfully fetched exam requests', { available: result.examRequests.totalAvailable})
+      data.value = [...result.examRequests.results];
+      cursor.value = result.examRequests.cursor;
+      total.value = result.examRequests.totalAvailable;
+    })
     query.start();
     return {
       query,
@@ -244,11 +245,13 @@ export const useExamRequests = defineStore({
 
         if (resultData.__typename === "ExamRequest") {
           this.data = [...this.data, resultData];
+          debug(TAG,`Successfully created exam request`,  { state, data })
           useToasts().success(
             $t("examAdministration.requestCreatedToastMessage"),
           );
           return Promise.resolve(resultData);
         } else {
+         error(TAG,`Exam Request could not be created`, { data, resultData })
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
           return Promise.reject();
         }
@@ -267,10 +270,12 @@ export const useExamRequests = defineStore({
             this.data[index] = { ...this.data[index], state };
           }
 
+          debug(TAG,`Successfully updated exam request ${requestId}`, { state, data })
           useToasts().success(
             $t("examAdministration.requestUpdatedToastMessage"),
           );
         } else {
+         error(TAG,`Exam Request could not be updated`, { data, resultData })
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
       });
@@ -314,10 +319,12 @@ export const useExamRequests = defineStore({
             };
           }
 
+          debug(TAG,`Successfully updated document ${documentId} of exam request ${this.data[index].id}`, { data, documentData })
           useToasts().success(
             $t("examAdministration.requestUpdatedToastMessage"),
           );
         } else {
+         error(TAG,`Update document ${documentId} of exam request failed`, { documentData, resultData })
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
       });
@@ -342,10 +349,12 @@ export const useExamRequests = defineStore({
             this.data[index].document.originalFile = resultData.originalFile;
           }
 
+          debug(TAG,`Successfully uploaded document for exam request ${request.id}`, data )
           useToasts().success(
             $t("examAdministration.requestUploadedDocumentToastMessage"),
           );
         } else {
+         error(TAG,`Could not upload document for exam request`, { request, file, resultData })
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
       });
