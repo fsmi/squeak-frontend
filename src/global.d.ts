@@ -2,11 +2,11 @@
 // Global variables simplify the logging utility and produces cleaner code.
 /* eslint-disable no-var */
 
-import { useLog } from '@/stores/logging';
+import { type SourceSpan } from '@/stores/logging';
 
 declare global {
-  var info: ReturnType<typeof useLog>['info'];
-  var warn: ReturnType<typeof useLog>['warn'];
-  var error: ReturnType<typeof useLog>['error'];
-  var debug: ReturnType<typeof useLog>['debug'];
+  var info:  (tag: string, message: string, other?: object, source?: SourceSpan) => void;
+  var warn:  (tag: string, message: string, other?: object, source?: SourceSpan) => void;
+  var error: (tag: string, message: string, other?: { error?: Error, [key: string]: unknown}, source?: SourceSpan) => void;
+  var debug: (tag: string, message: string, other?: { error?: Error, [key: string]: unknown}, source?: SourceSpan) => void;
 }

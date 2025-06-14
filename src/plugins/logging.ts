@@ -1,4 +1,4 @@
-import { useLog } from "@/stores/logging"
+import { getSourceSpan, useLog, type SourceSpan } from "@/stores/logging"
 import type { App } from "vue";
 
 declare module '@vue/runtime-core' {
@@ -17,22 +17,19 @@ export function registerLogger(app: App) {
   })
 
   const $log = useLog();
+
+  globalThis.info = (tag: string, message: string, other?: object, source?: SourceSpan) => $log.info(tag, message, source ?? getSourceSpan(), other)
+  globalThis.warn = (tag: string, message: string, other?: object, source?: SourceSpan) => $log.warn(tag, message, source ?? getSourceSpan(), other)
+  globalThis.error = (tag: string, message: string, other?: { error?: Error, [key: string]: unknown}, source?: SourceSpan) => $log.error(tag, message, source ?? getSourceSpan(), other)
+  globalThis.debug = (tag: string, message: string, other?: { error?: Error, [key: string]: unknown}, source?: SourceSpan) => $log.debug(tag, message, source ?? getSourceSpan(), other)
+
   app.config.errorHandler = (err, instance, info) => {
-    $log.error(`Vue error:`, { err, info});
+    error('', `Vue error:`, { error: err as Error, info});
   }
   window.addEventListener('unhandledrejection', (event) => {
-    $log.error('Unhandled rejection', event.reason);
+    error('', 'Unhandled rejection', { reason: event.reason });
   })
-  window.addEventListener('error', (error) => {
-    $log.error('Global JS Error', error.error)
+  window.addEventListener('error', (err) => {
+    error('', 'Global JS Error', { error: err.error, err })
   })
-  
-  globalThis.info = $log.info
-  globalThis.warn = $log.warn
-  globalThis.error = $log.error
-  globalThis.debug = $log.debug
-}
-
-export default {
-
 }

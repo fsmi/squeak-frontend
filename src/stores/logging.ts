@@ -4,19 +4,22 @@ import { defineStore } from "pinia";
 
 type LogLevel = 'info' | 'warn' | 'error' | 'debug';
 
+export type SourceSpan = {
+  file: string;
+  line: string;
+}
+
 type LogEntry = {
   level: LogLevel;
+  tag: string;
   message: string;
   timestamp: DateTime;
   other?: object;
-  source?: {
-    file: string;
-    line: string;
-  };
+  source?: SourceSpan;
   trace?: Error;
 }
 
-function getSourceCallSite(stackLevel = 3): { file: string; line: string } | undefined {
+export function getSourceSpan(stackLevel = 3): SourceSpan | undefined {
   const stack = new Error().stack;
   
   if (stack === undefined) {
@@ -50,25 +53,26 @@ export const useLog = defineStore({
   actions: {
     addLogEntry(log: Omit<LogEntry, 'timestamp'>) {
       if (shouldLog(log.level)) {
-        const entry = { timestamp: DateTime.now(), ...log };
+        const entry = Object.assign(log, { timestamp: DateTime.now() });
         this.log.push(entry);
+        console.log(new Error().stack?.split("\n"))
         console[entry.level](`[${entry.level.toUpperCase()}]: ${entry.timestamp.toISO()}`, entry.message, entry);
         if (entry.trace) {
           console[entry.level](entry.trace);
         }
       }
     },
-    info(message: string, other?: object) {
-      this.addLogEntry({ level: 'info', source: getSourceCallSite(), message, other })
+    info(tag: string, message: string, source: SourceSpan | undefined, other?: object) {
+      this.addLogEntry({ level: 'info', tag, source, message, other })
     },
-    error(message: string, {error, ...other}: { error?: Error, [key: string]: unknown} = {}) {
-      this.addLogEntry({ level: 'error', source: getSourceCallSite(), message, other, trace: error ?? new Error() })
+    error(tag: string, message: string, source: SourceSpan | undefined, {error, ...other}: { error?: Error, [key: string]: unknown} = {}) {
+      this.addLogEntry({ level: 'error', tag, source, message, other, trace: error ?? new Error() })
     },
-    warn(message: string, other?: object) {
-      this.addLogEntry({ level: 'warn', source: getSourceCallSite(), message, other })
+    warn(tag: string, message: string, source: SourceSpan | undefined, other?: object) {
+      this.addLogEntry({ level: 'warn', tag, source, message, other })
     },
-    debug(message: string, { error, ...other }: { error?: Error, [key: string]: unknown} = {}) {
-      this.addLogEntry({ level: 'debug', source: getSourceCallSite(), message, other, trace: error })
+    debug(tag: string, message: string, source: SourceSpan | undefined, { error, ...other }: { error?: Error, [key: string]: unknown} = {}) {
+      this.addLogEntry({ level: 'debug', tag, source, message, other, trace: error })
     }
   }
 })
