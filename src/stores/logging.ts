@@ -1,12 +1,15 @@
 import { useSessionStorage } from "@vueuse/core";
 import { DateTime } from "luxon";
 import { defineStore } from "pinia";
+import StackTrace from "stacktrace-js";
+import StackTraceGPS from "stacktrace-gps";
 
 type LogLevel = 'info' | 'warn' | 'error' | 'debug';
 
 export type SourceSpan = {
   file: string;
-  line: string;
+  line: number;
+  function: string;
 }
 
 type LogEntry = {
@@ -19,27 +22,29 @@ type LogEntry = {
   trace?: Error;
 }
 
-export function getSourceSpan(stackLevel = 3): SourceSpan | undefined {
-  const stack = new Error().stack;
-  
-  if (stack === undefined) {
+export async function getSourceSpan(stackLevel = 2): Promise<SourceSpan | undefined> {
+  const frame = await StackTrace.get().then((frames) => {
+    const frame = frames[stackLevel] || frames[frames.length - 1];
+    if (frame.functionName === undefined || frame.fileName === undefined || frame.lineNumber === undefined) {
+      return undefined;
+    }
+    return frame;
+  });
+
+  if (frame === undefined) {
     return undefined;
   }
 
-  const lines = stack.split('\n');
-  const line = lines[stackLevel] || lines[lines.length - 1];
-
-  // This regex was obtained through AI, so should be examined carefully.
-  // The purpose is to parse the stacktraces produced by chromium and firefox to retreive caller information.
-  const match = line.match(/\((.*):(\d+):(\d+)\)/) || line.match(/at (.*):(\d+):(\d+)/); // Firefox
-
-  if (match === undefined || match === null) {
-    return undefined;
-  }
-  return {
-    file: match[1],
-    line: match[2]
-  }
+  return (new StackTraceGPS()).pinpoint(frame as unknown as StackFrame).then((frame) => {
+    if (frame.functionName === undefined || frame.fileName === undefined || frame.lineNumber === undefined) {
+      return undefined;
+    }
+    return {
+      file: frame.fileName,
+      line: frame.lineNumber,
+      function: frame.functionName
+    }
+  })
 }
 
 function shouldLog(level: LogLevel): boolean {
@@ -55,7 +60,6 @@ export const useLog = defineStore({
       if (shouldLog(log.level)) {
         const entry = Object.assign(log, { timestamp: DateTime.now() });
         this.log.push(entry);
-        console.log(new Error().stack?.split("\n"))
         console[entry.level](`[${entry.level.toUpperCase()}]: ${entry.timestamp.toISO()}`, entry.message, entry);
         if (entry.trace) {
           console[entry.level](entry.trace);

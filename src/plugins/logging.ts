@@ -18,10 +18,10 @@ export function registerLogger(app: App) {
 
   const $log = useLog();
 
-  globalThis.info = (tag: string, message: string, other?: object, source?: SourceSpan) => $log.info(tag, message, source ?? getSourceSpan(), other)
-  globalThis.warn = (tag: string, message: string, other?: object, source?: SourceSpan) => $log.warn(tag, message, source ?? getSourceSpan(), other)
-  globalThis.error = (tag: string, message: string, other?: { error?: Error, [key: string]: unknown}, source?: SourceSpan) => $log.error(tag, message, source ?? getSourceSpan(), other)
-  globalThis.debug = (tag: string, message: string, other?: { error?: Error, [key: string]: unknown}, source?: SourceSpan) => $log.debug(tag, message, source ?? getSourceSpan(), other)
+  globalThis.info = async (tag: string, message: string, other?: object, source?: SourceSpan) => $log.info(tag, message, source ?? await getSourceSpan(), other)
+  globalThis.warn = async (tag: string, message: string, other?: object, source?: SourceSpan) => $log.warn(tag, message, source ?? await getSourceSpan(), other)
+  globalThis.error = async (tag: string, message: string, other?: { error?: Error, [key: string]: unknown}, source?: SourceSpan) => $log.error(tag, message, source ?? await getSourceSpan(), other)
+  globalThis.debug = async (tag: string, message: string, other?: { error?: Error, [key: string]: unknown}, source?: SourceSpan) => $log.debug(tag, message, source ?? await getSourceSpan(), other)
 
   app.config.errorHandler = (err, instance, info) => {
     error('', `Vue error:`, { error: err as Error, info});
