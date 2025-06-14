@@ -74,6 +74,7 @@ import { DefaultApolloClient } from "@vue/apollo-composable";
 import { apolloClient, apolloProvider } from "./apollo";
 
 import { useAuth } from "@/stores/auth";
+import { registerLogger } from "./plugins/logging";
 const app = createApp({
   setup: () => {
     provide(DefaultApolloClient, apolloClient);
@@ -88,5 +89,6 @@ app.use(vuetify);
 app.use(apolloProvider);
 app.use(createPinia());
 app.use($i18n);
+registerLogger(app);
 
 app.mount("#app");
