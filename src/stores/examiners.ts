@@ -3,7 +3,7 @@ import { graphql } from "@/model/generated";
 import type { Examiner, ExaminerUpdateInput } from "@/model/generated/graphql";
 import { getTagsFromData } from "@/services/tagService";
 import { useMutation, useQuery } from "@/utils/Apollo";
-import { useCatchError, useQueryResult } from "@/utils/ResultWrapper";
+import { useCatchError, useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useAuth } from "./auth";
@@ -136,9 +136,7 @@ export const useExaminers = defineStore({
       this.query.refetch();
     },
     async delete(examinerId: string) {
-      const result = await deleteMutation.mutate({ examinerId });
-
-      useCatchError(result, (data) => {
+      useMutationResult(deleteMutation, (data) => {
         const resultData = data.deleteExaminer;
 
         if (resultData.__typename === "Examiner") {
@@ -153,16 +151,17 @@ export const useExaminers = defineStore({
           error(TAG,`Could not delete examiner ${examinerId}`, resultData )
           useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
         }
-      });
-      this.data = this.data.filter((examiner) => examiner.id != examinerId);
+      })
+      await debug(TAG, `Attempting to delete examiner ${examinerId}`);
+      deleteMutation.mutate({ examinerId });
+
+      return deleteMutation.loading;
     },
     async update(
       examinerId: Examiner["id"],
       examinerData: Partial<ExaminerUpdateInput>,
     ) {
-      const result = await updateMutation.mutate({ examinerId, examinerData });
-
-      useCatchError(result, (data) => {
+      useMutationResult(updateMutation, (data) => {
         const resultData = data.updateExaminer;
 
         if (resultData.__typename === "Examiner") {
@@ -184,10 +183,13 @@ export const useExaminers = defineStore({
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });
+      await debug(TAG, `Attempting to update examiner ${examinerId}`, examinerData);
+      updateMutation.mutate({ examinerId, examinerData });
+
+      return updateMutation.loading;
     },
     async create(data: CreateExaminer) {
-      const result = await createMutation.mutate(data);
-      useCatchError(result, (data) => {
+      useMutationResult(createMutation, (data) => {
         const resultData = data.createExaminer;
 
         if (resultData.__typename === "Examiner") {
@@ -202,31 +204,38 @@ export const useExaminers = defineStore({
           error(TAG,`Could not create examiner`, resultData);
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
-      });
+      })
+      await debug(TAG, `Attempting to create examiner`, data);
+      createMutation.mutate(data);
+
+      return createMutation.loading;
     },
     async validate(examinerId: Examiner["id"]) {
-      const result = await validateMutation.mutate({ examinerId });
-      useCatchError(result, (data) => {
-        const resultData = data.validateExaminer;
-
-        if (resultData.__typename === "Examiner") {
-          const index = this.data.findIndex((s) => s.id === examinerId);
-          if (index === -1) {
-            this.refetch();
+      useMutationResult(validateMutation, (data) => {
+          const resultData = data.validateExaminer;
+  
+          if (resultData.__typename === "Examiner") {
+            const index = this.data.findIndex((s) => s.id === examinerId);
+            if (index === -1) {
+              this.refetch();
+            } else {
+              this.data[index].validated = true;
+            }
+            debug(TAG,`Successfully validated examiner ${examinerId}`, { name: resultData.displayName })
+            useToasts().success(
+              $t("settings.examiners.examinerValidatedToastMessage", {
+                examinerName: resultData.displayName,
+              }),
+            );
           } else {
-            this.data[index].validated = true;
+            error(TAG,`Could not validate examiner`, resultData);
+            useToasts().error(resultData.errorCode + " - " + resultData.msg);
           }
-          debug(TAG,`Successfully validated examiner ${examinerId}`, { name: resultData.displayName })
-          useToasts().success(
-            $t("settings.examiners.examinerValidatedToastMessage", {
-              examinerName: resultData.displayName,
-            }),
-          );
-        } else {
-          error(TAG,`Could not validate examiner`, resultData);
-          useToasts().error(resultData.errorCode + " - " + resultData.msg);
-        }
-      });
+      })
+      await debug(TAG, `Attempting to validate examiner ${examinerId}`);
+      validateMutation.mutate({ examinerId });
+
+      return validateMutation.loading;
     },
     allValidated(examiners: Examiner["id"][] | { id: Examiner["id"] }[]) {
       const ids = examiners.map((ex) => (typeof ex === "object" ? ex.id : ex));

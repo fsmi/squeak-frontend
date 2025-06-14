@@ -3,7 +3,7 @@ import { graphql } from "@/model/generated";
 import type { Lecture, LectureUpdateInput } from "@/model/generated/graphql";
 import { getTagsFromData } from "@/services/tagService";
 import { useMutation, useQuery } from "@/utils/Apollo";
-import { useCatchError, useQueryResult } from "@/utils/ResultWrapper";
+import { useCatchError, useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useAuth } from "./auth";
@@ -176,8 +176,7 @@ export const useLectures = defineStore({
       this.query.refetch();
     },
     async update(lectureId: string, lectureData: LectureUpdateInput) {
-      const result = await updateMutation.mutate({ lectureId, lectureData });
-      useCatchError(result, (data) => {
+      useMutationResult(updateMutation, (data) => {
         const resultData = data.updateLecture;
 
         if (resultData.__typename === "Lecture") {
@@ -199,6 +198,10 @@ export const useLectures = defineStore({
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });
+      await debug(TAG, `Attempting to update lecture ${lectureId}`, lectureData);
+      
+      updateMutation.mutate({ lectureId, lectureData });
+      return updateMutation.loading;
     },
     async delete(lectureId: string) {
       const result = await deleteMutation.mutate({ lectureId });
@@ -220,8 +223,7 @@ export const useLectures = defineStore({
       });
     },
     async create(data: CreateLecture) {
-      const result = await createMutation.mutate(data);
-      useCatchError(result, (data) => {
+      useMutationResult(createMutation, (data) => {
         const resultData = data.createLecture;
         if (resultData.__typename === "Lecture") {
           // Using push is not possible, not-writable array?
@@ -236,12 +238,14 @@ export const useLectures = defineStore({
           error(TAG,`Could not create lecture`, resultData);
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
-      });
+      })
+      await debug(TAG, "Attempting to create lecture", data);
+      createMutation.mutate(data);
+
       return createMutation.loading;
     },
     async validate(lectureId: string) {
-      const result = await validateMutation.mutate({ lectureId });
-      useCatchError(result, (data) => {
+      useMutationResult(validateMutation, (data) => {
         const resultData = data.validateLecture;
 
         if (resultData.__typename === "Lecture") {
@@ -249,7 +253,7 @@ export const useLectures = defineStore({
           if (index === -1) {
             this.refetch();
           } else {
-            this.data[index].validated = true;
+            this.data[index] = { ...this.data[index], validated: true};
           }
           debug(TAG,`Successfully validated lecture ${lectureId}`, { name: resultData.displayName })
           useToasts().success(
@@ -262,13 +266,13 @@ export const useLectures = defineStore({
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });
+      await debug(TAG, `Attempting to validate lecture ${lectureId}`);
+      validateMutation.mutate({ lectureId });
+      
+      return validateMutation.loading
     },
     async aliases(lectureId: string, lectureAliases: string[]) {
-      const result = await aliasesMutation.mutate({
-        lectureId,
-        lectureAliases,
-      });
-      useCatchError(result, (data) => {
+      useMutationResult(aliasesMutation, (data) => {
         const resultData = data.updateLectureAliases;
 
         if (resultData.__typename === "Lecture") {
@@ -289,6 +293,12 @@ export const useLectures = defineStore({
           useToasts().error(resultData.errorCode + " - " + resultData.msg);
         }
       });
+      await debug(TAG, `Attempting to create aliases for lecture ${lectureId}`, { aliases: lectureAliases });
+      aliasesMutation.mutate({
+        lectureId,
+        lectureAliases,
+      });
+      return aliasesMutation.loading;
     },
     allValidated(lectures: Lecture["id"][] | { id: Lecture["id"] }[]) {
       const ids = lectures.map((lec) =>

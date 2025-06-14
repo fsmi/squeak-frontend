@@ -1,6 +1,6 @@
 import { useToasts } from "@/stores/toasts";
 import type { FetchResult, OperationVariables, QueryResult } from "@apollo/client";
-import type { UseQueryReturn } from "@vue/apollo-composable";
+import type { UseQueryReturn, UseMutationReturn } from "@vue/apollo-composable";
 import type { OnResultContext } from "@vue/apollo-composable/dist/useQuery";
 
 export const useQueryResult = <T, V extends OperationVariables, R = void>(
@@ -12,6 +12,7 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
 
     if (param.errors) {
       param.errors.forEach((e) => {
+        error('QueryResultWrapper', "GraphQL Query returned error", { errors: param.errors });
         $toast.error(e.name + ": " + e.message);
       });
     } else {
@@ -27,6 +28,33 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
     error('QueryResultWrapper', "API request failed", { error: err })
     query.stop()
   })
+}
+
+export const useMutationResult = <T, V extends OperationVariables>(
+  mutation: UseMutationReturn<T,V>,
+  onResult: (data: T, context: OnResultContext) => void
+) => {
+  const onDoneListener = mutation.onDone((param, context) => {
+    const $toast = useToasts();
+
+    if (param.errors) {
+      error('QueryResultWrapper', "GraphQL Mutation returned error", { errors: param.errors });
+      param.errors.forEach((e) => {
+        $toast.error(e.name + ": " + e.message);
+      });
+    } else {
+      if (param.data) {
+        onResult(param.data, context);
+      }
+    }
+    onDoneListener.off();
+  })
+  const onErrorListener = mutation.onError((err) => {
+    const $toast = useToasts();
+    $toast.error("Error: API request failed");
+    error('MutationResultWrapper', "API request failed", { error: err });
+    onErrorListener.off();
+  });
 }
 
 export const useCatchErrorResult = <T, V>(
