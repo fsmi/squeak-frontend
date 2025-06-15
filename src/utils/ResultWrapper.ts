@@ -32,7 +32,8 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
 
 export const useMutationResult = <T, V extends OperationVariables>(
   mutation: UseMutationReturn<T,V>,
-  onResult: (data: T, context: OnResultContext) => void
+  onResult: (data: T, context: OnResultContext) => void,
+  off: boolean = false
 ) => {
   const onDoneListener = mutation.onDone((param, context) => {
     const $toast = useToasts();
@@ -47,13 +48,17 @@ export const useMutationResult = <T, V extends OperationVariables>(
         onResult(param.data, context);
       }
     }
-    onDoneListener.off();
+    if (off) {
+      onDoneListener.off();
+    }
   })
   const onErrorListener = mutation.onError((err) => {
     const $toast = useToasts();
     $toast.error("Error: API request failed");
     error('MutationResultWrapper', "API request failed", { error: err });
-    onErrorListener.off();
+    if (off) { 
+      onErrorListener.off();
+    }
   });
 }
 
