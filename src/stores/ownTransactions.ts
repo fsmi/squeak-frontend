@@ -8,11 +8,12 @@ import type {
   TransactionFilter,
 } from "@/model/generated/graphql";
 import { useMutation, useQueryV } from "@/utils/Apollo";
-import { useCatchError, useQueryResult } from "@/utils/ResultWrapper";
+import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
 import { defineStore } from "pinia";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { useToasts } from "./toasts";
+import type { UseMutationReturn } from "@vue/apollo-composable";
 
 const TAG = "OwnTransactionsStore";
 
@@ -57,7 +58,7 @@ const queryTransactions = graphql(`
   }
 `);
 
-const transactionMutation = useMutation(
+const undoMutation = useMutation(
   graphql(`
     mutation undoTransaction($transactionId: TransactionId!) {
       undoTransaction(transactionId: $transactionId) {
@@ -78,71 +79,86 @@ const transactionMutation = useMutation(
 export const initialFilter = ref<TransactionFilter[]>([]);
 export const initialAmount = ref(10);
 
-export const useOwnTransactions = defineStore({
-  id: "ownTransactions",
-  state: () => {
-    const data = ref<StoredTransaction[]>([]);
-    const cursor = ref<unknown>(null);
-    const query = useQueryV(queryTransactions, {
-      filters: initialFilter.value,
-      count: initialAmount.value,
-    });
-    useQueryResult(query, (result) => {
-      debug(TAG, `retreived own transactions`, { length: result.ownTransactions.results.length })
-      data.value = [...result.ownTransactions.results];
-      cursor.value = result.ownTransactions;
-    })
-    query.start();
-    return {
-      query,
-      data,
-      cursor,
-    };
-  },
-  actions: {
-    add(...transaction: Omit<StoredTransaction, "undone">[]) {
-      this.data.push(
-        ...transaction.map((trans) => ({
-          ...trans,
-          undone: false,
-          lectures: trans.lectures?.map((lecture) => {
-            return { displayName: lecture.displayName };
-          }),
-        })),
+export const useOwnTransactions = defineStore('ownTransactions', () => {
+ 
+  // ------------ state -----------------
+  const data = ref<StoredTransaction[]>([]);
+  const cursor = ref<unknown>(null);
+
+  const state = { data, cursor, isUndoing: undoMutation.loading };
+
+  // query setup
+  const query = useQueryV(queryTransactions, {
+    filters: initialFilter.value,
+    count: initialAmount.value,
+  });
+  useQueryResult(query, (result) => {
+    debug(TAG, `retreived own transactions`, { length: result.ownTransactions.results.length })
+    data.value = [...result.ownTransactions.results];
+    cursor.value = result.ownTransactions;
+  })
+  query.start();
+
+  // --------------- mutation setup --------------------
+  // undo mutation
+  const undoTransaction = ref<typeof undoMutation extends UseMutationReturn<infer _T, infer V> ? V : never>();
+  watch(undoTransaction, async () => {
+    if (undoTransaction.value !== undefined) {
+      await debug(TAG, `Attempting to undo transaction ${undoTransaction.value.transactionId}`);
+      await undoMutation.mutate(undoTransaction.value);
+      undoTransaction.value = undefined;
+    }
+  });
+  useMutationResult(undoMutation, (result) => {
+    const resultData = result.undoTransaction;
+    const { transactionId } = undoTransaction.value!;
+
+    if (resultData.__typename === "Transaction") {
+      const transaction = data.value.find(
+        (trans) => trans.id === transactionId,
       );
-    },
-    clear() {
-      this.data = [];
-    },
-    undo(transactionId: string) {
-      transactionMutation.mutate({ transactionId }).then((result) =>
-        useCatchError(result, (data) => {
-          const resultData = data.undoTransaction;
-          const $toast = useToasts();
+      if (transaction !== undefined) {
+        transaction.isUndone = true;
+      }
 
-          if (resultData.__typename === "Transaction") {
-            const transaction = this.data.find(
-              (trans) => trans.id === transactionId,
-            );
-            if (transaction !== undefined) {
-              transaction.isUndone = true;
-            }
-
-            info(TAG, `transaction ${transactionId} undone`);
-            debug(TAG, `transaction data`, { transaction });
-            $toast.success(
-              $t("transactions.transactionUndoneToastMessage", {
-                transactionType: $t(
-                  TransactionTypeToLocalizationId[resultData.transactionType],
-                ),
-              }),
-            );
-          } else {
-            error(TAG, `could not undo transaction ${transactionId}`, resultData)
-            $toast.error(resultData.errorCode + " - " + resultData.msg);
-          }
+      info(TAG, `transaction ${transactionId} undone`);
+      debug(TAG, `transaction data`, { transaction });
+      useToasts().success(
+        $t("transactions.transactionUndoneToastMessage", {
+          transactionType: $t(
+            TransactionTypeToLocalizationId[resultData.transactionType],
+          ),
         }),
       );
-    },
-  },
+    } else {
+      error(TAG, `could not undo transaction ${transactionId}`, resultData)
+      useToasts().error(resultData.errorCode + " - " + resultData.msg);
+    }
+  });
+
+  // ------- actions -----------
+  async function undo(transactionId: Transaction['id']) {
+    undoTransaction.value = { transactionId };
+    return undoTransaction.value;
+  }
+
+  function add(...transaction: Omit<StoredTransaction, "undone">[]) {
+    data.value.push(
+      ...transaction.map((trans) => ({
+        ...trans,
+        undone: false,
+        lectures: trans.lectures?.map((lecture) => {
+          return { displayName: lecture.displayName };
+        }),
+      })),
+    );
+  }
+
+  function clear() {
+    data.value = [];
+  }
+
+  const actions = { undo, add, clear };
+
+  return { ...state, ...actions }
 });
