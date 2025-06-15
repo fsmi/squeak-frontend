@@ -10,8 +10,8 @@ import type {
 import { useMutation, useQueryV } from "@/utils/Apollo";
 import type { DeepPick } from "@/utils/DeepPick";
 import {
-  updateDocumentDataMutation,
-  updateDocumentFileMutation,
+  updateDocumentDataMutation as getUpdateDocumentDataMutation,
+  updateDocumentFileMutation as getUpdateDocumentFileMutation,
 } from "@/utils/DocumentData";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
@@ -211,6 +211,9 @@ const updateStateMutation = useMutation(
     }
   `),
 );
+
+const updateDocumentDataMutation = getUpdateDocumentDataMutation();
+const updateDocumentFileMutation = getUpdateDocumentFileMutation();
 
 export const initialFilter = ref<ExamRequestFilter[]>([]);
 export const initialAmount = ref(10);

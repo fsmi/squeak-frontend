@@ -1,7 +1,7 @@
 import { graphql } from "@/model/generated";
 import { useMutation } from "./Apollo";
 
-export const updateDocumentDataMutation = useMutation(
+export const updateDocumentDataMutation = () => useMutation(
   graphql(`
     mutation updateDocumentData(
       $documentId: DocumentId!
@@ -22,7 +22,7 @@ export const updateDocumentDataMutation = useMutation(
   `),
 );
 
-export const updateDocumentFileMutation = useMutation(
+export const updateDocumentFileMutation = () => useMutation(
   graphql(`
     mutation updateDocumentFile($documentId: DocumentId!, $file: Upload) {
       updateDocumentFile(documentId: $documentId, file: $file) {

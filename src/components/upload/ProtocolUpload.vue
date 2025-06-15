@@ -162,7 +162,7 @@ import LectureSelection from "@/components/form/LectureSelection.vue";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
 import ProtocolUploadMetadata from "./ProtocolUploadMetadata.vue";
 import DocumentTypeSelect from "../form/DocumentTypeSelect.vue";
-import { useCatchError } from "@/utils/ResultWrapper";
+import { useMutationResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
 import {
   mdiAccountSchoolOutline,
@@ -176,10 +176,12 @@ import {
 } from "@mdi/js";
 import { useI18n } from "vue-i18n";
 import FileUploadArea from "../form/FileUploadArea.vue";
-import { useDisplay } from "vuetify/lib/framework.mjs";
+import { useDisplay } from "vuetify";
 import { watch } from "vue";
 import FilePreview from "../FilePreview.vue";
 import ProtocolUploadLanding from "./ProtocolUploadLanding.vue";
+
+const TAG = "ProtocolUpload";
 
 interface FormStep {
   name: string;
@@ -297,10 +299,24 @@ const uploadMutation = useMutation(
     }
   `),
 );
+useMutationResult(uploadMutation, (data) => {
+  const resultData = data.createUploadForTag;
+
+  if (resultData.__typename === "DocumentUpload") {
+    info(
+      TAG,
+      `Successfully uploaded protocol for ${resultData.tag ?? resultData.id}`,
+    ).then(() => debug(TAG, `Mutation result`, resultData));
+    useToasts().success("success");
+  } else {
+    error(TAG, `Failed to upload protocol for ${tag}`, resultData);
+    useToasts().error(resultData.errorCode + " - " + resultData.msg);
+  }
+});
 const isUploading = uploadMutation.loading;
 
-const submit = async () => {
-  const result = await uploadMutation.mutate({
+const submit = () => {
+  const data = {
     tag: tag.value,
     file: file.value,
     data: {
@@ -313,16 +329,9 @@ const submit = async () => {
         ([key, value]) => ({ key, value }),
       ),
     },
-  });
-  useCatchError(result, (data) => {
-    const resultData = data.createUploadForTag;
-
-    if (resultData.__typename === "DocumentUpload") {
-      useToasts().success("success");
-    } else {
-      useToasts().error(resultData.errorCode + " - " + resultData.msg);
-    }
-  });
+  };
+  info(TAG, `Attempting to upload protocol for ${tag}`, data);
+  uploadMutation.mutate(data);
 };
 
 // Upload the metadata to generate a preview if switched to the last page
@@ -356,11 +365,24 @@ const previewMutation = useMutation(
     }
   `),
 );
+useMutationResult(previewMutation, (data) => {
+  const resultData = data.createPreview;
+
+  if (resultData.__typename === "Preview") {
+    info(TAG, `Successfully created preview for ${tag}`).then(() =>
+      debug(TAG, `Mutation result`, resultData),
+    );
+    preview.value = resultData.file;
+  } else {
+    error(TAG, `Failed to create preview for ${tag}`, resultData);
+    useToasts().error(resultData.errorCode + " - " + resultData.msg);
+  }
+});
 const generatingPreview = previewMutation.loading;
 
 watch(currentStep, async () => {
   if (currentStep.value == "validateProtocol") {
-    const result = await previewMutation.mutate({
+    const data = {
       file: file.value,
       data: {
         date: date.value.toISODate()!,
@@ -372,17 +394,9 @@ watch(currentStep, async () => {
           ([key, value]) => ({ key, value }),
         ),
       },
-    });
-    useCatchError(result, (data) => {
-      const resultData = data.createPreview;
-
-      if (resultData.__typename === "Preview") {
-        console.log("setting preview", resultData.file);
-        preview.value = resultData.file;
-      } else {
-        useToasts().error(resultData.errorCode + " - " + resultData.msg);
-      }
-    });
+    };
+    info(TAG, `Attempting to upload protocol for ${tag}`, data);
+    previewMutation.mutate(data);
   }
 });
 </script>

@@ -74,10 +74,12 @@ import {
   type AccountingPrinterPosition,
 } from "@/stores/accounting";
 import { useOwnTransactions } from "@/stores/ownTransactions";
-import { useCatchError } from "@/utils/ResultWrapper";
+import { useMutationResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
 import { useI18n } from "vue-i18n";
 import { moneyValueToHumanReadableString } from "@/utils/DataParsingService";
+
+const TAG = "AccountingCorrection";
 
 const comment = ref<string>();
 const value = ref<number>(0);
@@ -128,33 +130,45 @@ const mutation = useMutation(
   `),
 );
 
-const submit = () => {
-  const amount = value.value;
-  const accountingName = accounting.value!.accounting.name;
-  mutation
-    .mutate({
-      amount: value.value,
-      // submit is only callable if an accounting position is set
-      accountingPositionId: accounting.value!.accounting.id,
-      // TODO: Use correct paymentMethod id.
-      paymentMethodId: useAccounting().defaultPaymentMethod!.id,
-    })
-    .then((result) =>
-      useCatchError(result, (data) => {
-        const resultData = data.recordAccountingCorrection;
+useMutationResult(mutation, (data) => {
+  const resultData = data.recordAccountingCorrection;
 
-        if (resultData.__typename === "Transaction") {
-          $transactions.add(resultData);
-          $toast.success(
-            $t("accounting.correction.transactionAccountingCorrectionToast", {
-              accountingName,
-              amount: moneyValueToHumanReadableString(amount),
-            }),
-          );
-        } else {
-          $toast.error(resultData.errorCode + " - " + resultData.msg);
-        }
+  if (resultData.__typename === "Transaction") {
+    $transactions.add(resultData);
+    info(TAG, `Successfully corrected accounting`).then(() =>
+      debug(TAG, `Mutation response`, resultData),
+    );
+    $toast.success(
+      $t("accounting.correction.transactionAccountingCorrectionToast", {
+        accountingPosition: resultData.accountingPosition.name,
+        amount: moneyValueToHumanReadableString(resultData.value),
       }),
     );
+  } else {
+    error(TAG, `Failed correcting accounting`, resultData);
+    $toast.error(resultData.errorCode + " - " + resultData.msg);
+  }
+});
+
+const submit = () => {
+  info(
+    TAG,
+    `Attempting to manually correct accounting by ${moneyValueToHumanReadableString(
+      value.value,
+    )}`,
+  ).then(() =>
+    debug(TAG, `Mutation parameters`, {
+      amount: value.value,
+      position: accounting.value!.accounting,
+      paymentMethod: useAccounting().defaultPaymentMethod,
+    }),
+  );
+  mutation.mutate({
+    amount: value.value,
+    // submit is only callable if an accounting position is set
+    accountingPositionId: accounting.value!.accounting.id,
+    // TODO: Use correct paymentMethod id.
+    paymentMethodId: useAccounting().defaultPaymentMethod!.id,
+  });
 };
 </script>

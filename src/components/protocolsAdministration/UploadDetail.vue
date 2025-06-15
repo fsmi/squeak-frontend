@@ -127,7 +127,7 @@ import { useI18n } from "vue-i18n";
 import InlineAutocomplete from "@/components/core/inlineAutocomplete.vue";
 import InlineEdit from "@/components/core/inlineEdit.vue";
 import InlineSelect from "@/components/core/inlineSelect.vue";
-import { useCatchError } from "@/utils/ResultWrapper";
+import { useMutationResult } from "@/utils/ResultWrapper";
 import { graphql } from "@/model/generated/gql";
 import {
   DocumentType,
@@ -145,6 +145,8 @@ import { DocumentTypeToLocalizationId } from "@/utils/DocumentType";
 import { useToasts } from "@/stores/toasts";
 import { RatingToLocalizationId } from "@/utils/Rating";
 import { updateDocumentDataMutation } from "@/utils/DocumentData";
+
+const TAG = "UploadDetail";
 
 const props = defineProps({
   uploadId: { type: String, required: true },
@@ -195,28 +197,39 @@ const uploadData = computed(
   () => result.value?.uploadsById[0] ?? ({} as DocumentUpload),
 );
 const emits = defineEmits(["update:stateChange"]);
+
+const _updateDocumentDataMutation = updateDocumentDataMutation();
+useMutationResult(_updateDocumentDataMutation, (data) => {
+  const resultData = data.updateDocumentData;
+
+  if (
+    resultData.__typename === "OralExam" ||
+    resultData.__typename === "WrittenExam"
+  ) {
+    refetch();
+    info(TAG, `Sucessfully updated document data`).then(() =>
+      debug(TAG, `Mutation result`, resultData),
+    );
+    $toast.success(
+      t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
+        uploadTag: uploadData.value?.tag,
+      }),
+    );
+  } else {
+    error(TAG, `Failed updating document data`, resultData);
+    $toast.error(resultData.errorCode + " - " + resultData.msg);
+  }
+});
+
 const updateDocumentData = async (update: DocumentUpdateInput) => {
-  const result = await updateDocumentDataMutation.mutate({
+  info(TAG, `Attempting to update document data`, update);
+  _updateDocumentDataMutation.mutate({
     documentId: uploadData.value.document.id,
     documentData: update,
   });
-  useCatchError(result, (data) => {
-    const resultData = data.updateDocumentData;
-
-    if ("type" in resultData) {
-      refetch();
-      $toast.success(
-        t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
-          uploadTag: uploadData.value?.tag,
-        }),
-      );
-    } else {
-      $toast.error(resultData.errorCode + " - " + resultData.msg);
-    }
-  });
 };
 
-const { mutate: updateUploadMutation } = useMutation(
+const updateUploadMutation = useMutation(
   graphql(`
     mutation updateUploadState(
       $uploadId: UploadId!
@@ -240,29 +253,37 @@ const { mutate: updateUploadMutation } = useMutation(
     }
   `),
 );
+useMutationResult(updateUploadMutation, (data) => {
+  const resultData = data.updateUploadState;
+
+  if (resultData.__typename === "DocumentUpload") {
+    emits("update:stateChange");
+    refetch();
+    info(TAG, `Sucessfully uploaded document for ${props.uploadId}`).then(() =>
+      debug(TAG, `Mutation result`, resultData),
+    );
+    $toast.success(
+      t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
+        uploadTag: uploadData.value?.tag,
+      }),
+    );
+  } else {
+    error(TAG, `Failed uploading document for ${props.uploadId}`, resultData);
+    $toast.error(resultData.errorCode + " - " + resultData.msg);
+  }
+});
 const updateUploadState = async (
   state: UploadState,
   isPublic: boolean = false,
 ) => {
-  const result = await updateUploadMutation({
+  info(TAG, `Attempting to upload document for ${props.uploadId}`, {
+    state,
+    isPublic,
+  });
+  updateUploadMutation.mutate({
     uploadId: uploadData.value.id,
     public: isPublic,
     state: { state },
-  });
-  useCatchError(result, (data) => {
-    const resultData = data.updateUploadState;
-
-    if (resultData.__typename === "DocumentUpload") {
-      emits("update:stateChange");
-      refetch();
-      $toast.success(
-        t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
-          uploadTag: uploadData.value?.tag,
-        }),
-      );
-    } else {
-      $toast.error(resultData.errorCode + " - " + resultData.msg);
-    }
   });
 };
 

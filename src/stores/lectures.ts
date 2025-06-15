@@ -3,7 +3,7 @@ import { graphql } from "@/model/generated";
 import type { Lecture, LectureUpdateInput } from "@/model/generated/graphql";
 import { getTagsFromData } from "@/services/tagService";
 import { useMutation, useQuery } from "@/utils/Apollo";
-import { useCatchError, useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
+import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { defineStore } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useAuth } from "./auth";

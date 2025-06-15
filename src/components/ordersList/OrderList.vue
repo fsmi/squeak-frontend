@@ -73,11 +73,13 @@ import { Permission, type Order } from "@/model/generated/graphql";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { useI18n } from "vue-i18n";
 import { toCustomLocaleDateString } from "@/utils/Locale";
-import { useCatchError, useQueryResult } from "@/utils/ResultWrapper";
+import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
 import { useDialog } from "@/stores/dialog";
 import { useCart } from "@/stores/cart";
 import { useAuth } from "@/stores/auth";
+
+const TAG = "OrderList";
 
 const $dialog = useDialog();
 const $cart = useCart();
@@ -143,7 +145,7 @@ const addOrderToCart = (orderId: string) => {
   }
 };
 
-const { mutate: mutateDeleteOrder } = useMutation(
+const mutateDeleteOrder = useMutation(
   graphql(`
     mutation deleteOrder($orderId: OrderId!) {
       deleteOrder(orderId: $orderId) {
@@ -160,30 +162,33 @@ const { mutate: mutateDeleteOrder } = useMutation(
     }
   `),
 );
+useMutationResult(mutateDeleteOrder, (data) => {
+  const deleteData = data.deleteOrder;
+  if (deleteData.__typename === "Order") {
+    query.refetch({ tagString: orderFilter.value });
+    info(TAG, `Sucessfully deleted order ${deleteData.tag ?? deleteData.id}`);
+    $toast.success(
+      t("orders.deletedOrderToastMessage", {
+        tag: deleteData.tag,
+      }),
+    );
+    return;
+  }
+  error(TAG, `Failed deleting order`, deleteData);
+  $toast.error(`${deleteData.errorCode} - ${deleteData.msg}`);
+});
+
 const deleteConfirmOrder = (order: Pick<Order, "tag" | "id">) => {
-  const deleteOrder = async () => {
-    const deleteResult = await mutateDeleteOrder({ orderId: order.id });
-    useCatchError(deleteResult, (data) => {
-      const deleteData = data.deleteOrder;
-      if (deleteData.__typename === "Order") {
-        query.refetch({ tagString: orderFilter.value });
-        $toast.success(
-          t("orders.deletedOrderToastMessage", {
-            tag: deleteData.tag,
-          }),
-        );
-        return;
-      }
-      $toast.error(`${deleteData.errorCode} - ${deleteData.msg}`);
-    });
-  };
   $dialog.show({
     message: t("orders.deleteOrderDialog.message", {
       orderTag: order.tag,
     }),
     abortLabel: t("orders.deleteOrderDialog.abort"),
     confirmLabel: t("orders.deleteOrderDialog.confirm"),
-    callbackFn: deleteOrder,
+    callbackFn: () => {
+      info(TAG, `Attempting to delete order ${order.tag ?? order.id}`);
+      mutateDeleteOrder.mutate({ orderId: order.id });
+    },
   });
 };
 </script>
