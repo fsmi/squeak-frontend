@@ -24,6 +24,7 @@
       :disabled="displayOnly || disabled"
       :readonly="readonly"
       :hide-details="hideDetails"
+      :apply-comment-rules="applyCommentRules"
       @update:model-value="
         model.value = $event;
         emit('update:metadata', model);
@@ -41,7 +42,9 @@ import YesNoCommentForm from "../form/YesNoCommentForm.vue";
 
 const $i18n = useI18n();
 const model = defineModel<WithValue<MetadataString>>({ required: true });
-const props = defineProps<Omit<CommonMetadataDiplay<T>, "labels">>();
+const props = defineProps<
+  Omit<CommonMetadataDiplay<T>, "labels"> & { applyCommentRules?: boolean }
+>();
 const texts = computed(() => {
   return props.label
     ? {

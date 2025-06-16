@@ -24,6 +24,7 @@
       label="Explanation"
       :tooltip="tooltip"
       v-bind="$attrs"
+      :rules="applyCommentRules ? $attrs['rules'] : undefined"
       @update:model-value="
         comment = $event;
         emitUpdate();
@@ -39,6 +40,7 @@ const props = defineProps<{
   label: string | undefined;
   comment?: string | null;
   tooltip?: string;
+  applyCommentRules?: boolean;
 }>();
 const selection = ref(null);
 const comment = ref(props.comment);
