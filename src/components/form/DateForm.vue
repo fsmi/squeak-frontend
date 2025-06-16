@@ -25,18 +25,18 @@
               variant="flat"
             />
           </template>
-          <template v-if="!disabled" #default="{ isActive }">
-            <v-date-picker
-              v-bind="props"
-              v-model="model"
-              show-adjacent-months
-              @update:model-value="
-                update($event);
-                isActive.value = false;
-              "
-            />
-          </template>
         </inline-edit>
+      </template>
+      <template v-if="!disabled" #default="{ isActive }">
+        <v-date-picker
+          v-bind="props"
+          v-model="model"
+          show-adjacent-months
+          @update:model-value="
+            update($event);
+            isActive.value = false;
+          "
+        />
       </template>
     </v-menu>
   </div>
