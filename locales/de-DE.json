@@ -168,6 +168,15 @@
     "unauthorized": "Unzureichende Berechtigungen für diese Seite.",
     "serverError": "Ein Fehler ist aufgetreten"
   },
+  "errorReport": {
+    "description": "Wenn du auf einen Fehler stößt, kannst du ihn hier ganz einfach melden. Wenn du den Button unten drückst, lädst du eine JSON-Datei mit den Protokolleinträgen herunter, und dein E-Mail-Client erstellt eine neue E-Mail mit einer Vorlage. Bitte beschreibe, was du getan hast, um den Fehler zu verursachen, und füge die JSON-Datei bei.",
+    "mail": {
+      "title": "[squeak][error] Fehlerbericht: <Dein Titel>",
+      "body": "Liebes Team,\n\nich bin auf den folgenden Fehler gestoßen:\n\n<Bitte beschreibe hier deinen Fehler und wie man ihn reproduzieren kann. Vergiss nicht, die JSON-Datei mit dem Protokollbericht anzuhängen.>\n\nDanke und beste Grüße,\n<Dein Name>"
+    }, 
+    "reportButton": "Einen Fehler melden",
+    "title": "Melden"
+  },
   "examAdministration": {
     "_filter": {
       "semesterAfter": "von",
@@ -509,6 +518,25 @@
       "linkSearchBoxes": {
         "_title": "Suchverknüpfung",
         "_description": "Verknüpfe die Suche für Protokolle und Pfandeinträge. Aktiviere diese Einstellung, wenn du standardmäßig beide Listen gleichzeitig durchsuchen möchtest. Das ist zum Beispiel nützlich, wenn die meisten Studis den selben Präfix für Pfandeintrag und Protokoll angeben."
+      }
+    },
+    "logging": {
+      "_title": "Logging",
+      "logLevel": {
+        "_title": "Log-Level",
+        "_description": "Gibt an, wie detailreich die Logeinträge sind. Achtung: Die Reaktionszeit der Webseite kann durch ein geringeres Log-Level beeinflusst werden."
+      },
+      "numberOfEntries": {
+        "_title": "Loggröße",
+        "_description": "Bestimme wie viele Einträge im Log gespeichert werden sollen. Mehr Einträge können beim Finden und Beheben von Fehlern helfen, aber auch die Reaktionszeit der Webseite verschlechtern."
+      },
+      "stacktrace": {
+        "_title": "Stacktraces",
+        "_description": "Stacktraces helfen bei der Fehlersuche immens, vergrößern aber die Log-Speichergröße immens. Stacktraces werden nur bei Fehlern gespeichert."
+      },
+      "stacktraceInDebug": {
+        "_title": "Stacktraces für Log-Level 'Debug'",
+        "_description": "Aktiviert das Sammeln von Stacktraces für 'Debug'-Einträge. Warnung: Dadurch werden sehr viele Daten gesammelt und die Webseite kann sehr träge werden."
       }
     },
     "quickfilter": {

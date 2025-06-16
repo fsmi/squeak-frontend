@@ -1,5 +1,6 @@
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
+import type { LogLevel } from "./logging";
 
 export type Preference = boolean | string | number | undefined;
 export type PreferenceGroup = { [key: string]: Preference | PreferenceGroup };
@@ -20,6 +21,12 @@ const defaultPreferences = {
   },
   depositReturn: {
     linkSearchBoxes: false,
+  },
+  logging: {
+    numberOfEntries: 200 as 100 | 200 | 500 | 1000,
+    logLevel: "info" as LogLevel,
+    stacktrace: false,
+    stacktraceInDebug: false,
   }
 };
 

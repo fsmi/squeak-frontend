@@ -168,6 +168,15 @@
     "unauthorized": "Missing permission for this page.",
     "serverError": "An error occurred"
   },
+  "errorReport": {
+    "description": "If you encounter any errors, you can easily report them here. By pressing the button below, you will download a JSON file containing the log entries, and your email client will create a new email with a template. Please describe what you did to produce the error and attach the JSON file.",
+    "reportButton": "Report an error",
+    "mail": {
+      "title": "[squeak][error] Error report: <Your Title>",
+      "body": "Dear maintainers,\n\nI have encountered the following error:\n\n<Please describe your error here and how to reproduce it. Remember to attach the JSON-file with the log report.>\n\nThanks and with best regards,\n<Your Name>"
+    },
+    "title": "Report"
+  },
   "examAdministration": {
     "_filter": {
       "semesterAfter": "from",
@@ -509,6 +518,25 @@
       "linkSearchBoxes": {
         "_title": "Link search boxes",
         "_description": "Link the search boxes of deposits and uploads. Enable this preference if you want to search both lists per default. This is useful if most students use the same prefix for the deposit and the uploaded document."
+      }
+    },
+    "logging": {
+      "_title": "Logging",
+      "logLevel": {
+        "_title": "Log Level",
+        "_description": "Indicates how detailed the log entries are. Note: The website's response time may be affected by a lower log level."
+      },
+      "numberOfEntries": {
+        "_title": "Log Size",
+        "_description": "Determine how many entries should be stored in the log. More entries can help in finding and fixing errors, but may also degrade the website's response time."
+      },
+      "stacktrace": {
+        "_title": "Stack Traces",
+        "_description": "Stack traces are immensely helpful for debugging, but significantly increase the log storage size. Stack traces are only stored in the event of errors."
+      },
+      "stacktraceInDebug": {
+        "_title": "Stack Traces for Log Level 'Debug'",
+        "_description": "Enables the collection of stack traces for 'Debug' entries. Warning: This will collect a large amount of data and may cause the website to become very sluggish."
       }
     },
     "quickfilter": {
