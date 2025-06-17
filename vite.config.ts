@@ -1,11 +1,11 @@
+/// <reference types="vitest/config" />
+import { defineConfig, type UserConfig } from "vite";
 import { fileURLToPath, URL } from "node:url";
 
 import vue from "@vitejs/plugin-vue";
 import VueRouter from "unplugin-vue-router/vite";
 import vuetify from "vite-plugin-vuetify";
-import { defineConfig } from "vitest/config";
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     VueRouter({
@@ -30,4 +30,5 @@ export default defineConfig({
   test: {
     globals: true,
   },
-});
+  // This cast has to be resolved by somehow telling ts to include the test field from vitest.
+} as UserConfig);

@@ -222,6 +222,7 @@ export const useExamRequests = defineStore("examRequests", () => {
   // --------------- query setup --------------------
   const query = useQueryV(queryRequests, {
     filters: initialFilter.value,
+    cursor: undefined as unknown,
     count: initialAmount.value,
   });
   useQueryResult(query, (result) => {
