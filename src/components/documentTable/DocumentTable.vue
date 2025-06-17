@@ -29,13 +29,13 @@
         title: $t('documentSelection.documentTable.enumerationColumnLabel'),
         key: 'index',
         sortable: false,
-        value: (doc: Document) => doc.id,
+        value: (doc: DocumentQueryResults) => doc.id,
       },
       {
         title: '',
         key: 'icons',
         sortable: false,
-        value: (doc: Document) => ({
+        value: (doc: DocumentQueryResults) => ({
           rating: doc.rating,
           type: doc.type,
           solution: (doc as WrittenExam)?.solution,
@@ -45,13 +45,15 @@
         title: $t('documentSelection.documentTable.lecturesColumnLabel'),
         key: 'lectures',
         sortable: false,
-        value: (doc: Document) => getCombinedNameString(doc.lectures),
+        value: (doc: DocumentQueryResults) =>
+          getCombinedNameString(doc.lectures),
       },
       {
         title: $t('documentSelection.documentTable.examinersColumnLabel'),
         key: 'examiners',
         sortable: false,
-        value: (doc: Document) => getCombinedNameString(doc.examiners),
+        value: (doc: DocumentQueryResults) =>
+          getCombinedNameString(doc.examiners),
       },
       {
         title: $t('documentSelection.documentTable.semesterColumnLabel'),
@@ -73,7 +75,7 @@
         title: '',
         key: 'downloadButton',
         sortable: false,
-        value: (doc: Document) => ({
+        value: (doc: DocumentQueryResults) => ({
           file: doc.file,
           downloadable: doc.downloadable,
         }),
@@ -151,7 +153,7 @@
 
 <script setup lang="ts">
 import { mdiCart, mdiCartRemove, mdiDownload, mdiEye } from "@mdi/js";
-import { useQuery } from "@vue/apollo-composable";
+import { useQuery, type UseQueryReturn } from "@vue/apollo-composable";
 import { computed, ref, watch } from "vue";
 import LectureCommentBox from "@/components/documentTable/LectureCommentBox.vue";
 import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue";
@@ -226,7 +228,7 @@ const props = defineProps<{
   showLectureNotes?: boolean;
 }>();
 
-const { result, loading, refetch } = useQuery(
+const query = useQuery(
   graphql(`
     query fetchDocumentData($filters: [DocumentFilter!]!, $count: Int!) {
       documents(count: $count, cursor: null, filters: $filters) {
@@ -259,13 +261,22 @@ const { result, loading, refetch } = useQuery(
     filters: props.filterData,
   },
 );
+type DocumentQueryResults = (typeof query extends UseQueryReturn<
+  infer T,
+  infer _B
+>
+  ? T
+  : never)["documents"]["results"][0];
+const { result, loading, refetch } = query;
 watch(
   () => [props.filterData, itemsPerPage.value],
   () => {
     refetch({ count: itemsPerPage.value, filters: props.filterData });
   },
 );
-const documents = computed(() => result.value?.documents.results || []);
+const documents = computed<DocumentQueryResults[]>(
+  () => result.value?.documents.results || [],
+);
 </script>
 
 <style>

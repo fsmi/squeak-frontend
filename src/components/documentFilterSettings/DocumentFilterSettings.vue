@@ -392,7 +392,7 @@ const metadatas: ComputedRef<Partial<PerDocument<Metadata[]>>> = computed(
       (acc, { documentType, metadata, loading }) => {
         return {
           ...acc,
-          [documentType]: metadata.effect.run(),
+          [documentType]: metadata,
         };
       },
       {},

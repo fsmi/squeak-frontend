@@ -56,5 +56,5 @@ const $preferences = usePreferences();
 const props = defineProps<{
   address: PreferenceKeys;
 }>();
-const value = ref($preferences.get(props.address));
+const value = ref($preferences.getUnchecked(props.address));
 </script>

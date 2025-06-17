@@ -61,7 +61,7 @@
   </v-navigation-drawer>
 </template>
 <script setup lang="ts">
-import { useDisplay } from "vuetify/lib/framework.mjs";
+import { useDisplay } from "vuetify";
 import type { FlattenedPreferences } from "@/stores/preferences";
 import DefaultPreference from "./DefaultPreference.vue";
 import type { Component } from "vue";

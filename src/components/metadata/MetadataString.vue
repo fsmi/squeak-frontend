@@ -65,25 +65,27 @@
           emit('update:metadata', model);
         "
       />
-      <v-select
-        v-else
-        v-model="model.value"
-        :label="texts?.label"
-        variant="outlined"
-        :items="items"
-        :rules="rules"
-        :validate-on="validateOn"
-        :density="density"
-        :disabled="displayOnly || disabled"
-        :readonly="readonly"
-        :hide-details="hideDetails"
-        @update:model-value="
-          if ($event) {
-            model.value = $event;
-            emit('update:metadata', model);
-          }
-        "
-      />
+      <template v-else>
+        <!-- @vue-expect-error TODO: Fix this generic bound sometimes in the future. T extends string but metadata has only string. -->
+        <v-select
+          v-model="model.value"
+          :label="texts?.label"
+          variant="outlined"
+          :items="items"
+          :rules="rules"
+          :validate-on="validateOn"
+          :density="density"
+          :disabled="displayOnly || disabled"
+          :readonly="readonly"
+          :hide-details="hideDetails"
+          @update:model-value="
+            if ($event) {
+              model.value = $event;
+              emit('update:metadata', model);
+            }
+          "
+        />
+      </template>
     </slot>
     <v-tooltip
       activator="parent"

@@ -52,7 +52,8 @@
     :is="
       strategies.find(
         (s) =>
-          s.title === (strategy ?? $preferences.get('cart.billing.strategy')),
+          s.title ===
+          (strategy ?? $preferences.getUnchecked('cart.billing.strategy')),
       )!!.value
     "
     v-if="useAuth().hasPermission(Permission.PrintDocuments)"

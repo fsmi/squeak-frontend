@@ -31,7 +31,7 @@
       </v-col>
       <v-col cols="12">
         <FacultySelection
-          v-model="model.faculty"
+          v-model="model.faculty.id"
           :label="$t(`lectureAdministration.faculty.label`)"
           :tooltip="$t(`lectureAdministration.faculty.tooltip`)"
           variant="outlined"

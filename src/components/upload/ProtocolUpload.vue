@@ -43,9 +43,10 @@
               <v-stepper-window-item value="examType">
                 <v-row justify="space-between" class="ma-0 ga-2">
                   <SemesterForm
-                    v-model="semester"
+                    :semester="semester"
                     hide-details
                     class="px-0 v-col"
+                    @update="semester = $event"
                   />
                   <DateForm
                     :date="date"
