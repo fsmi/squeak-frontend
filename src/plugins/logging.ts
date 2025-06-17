@@ -1,4 +1,4 @@
-import { getTrace, useLog, type Trace } from "@/stores/logging";
+import { useLog, type Trace } from "@/stores/logging";
 import type { App } from "vue";
 
 declare module "@vue/runtime-core" {
@@ -15,25 +15,25 @@ export function registerLogger(app: App) {
     message: string,
     other?: object,
     trace?: Trace,
-  ) => $log.info(tag, message, trace ?? (await getTrace()), other);
+  ) => $log.info(tag, message, trace, other);
   globalThis.warn = async (
     tag: string,
     message: string,
     other?: object,
     trace?: Trace,
-  ) => $log.warn(tag, message, trace ?? (await getTrace()), other);
+  ) => $log.warn(tag, message, trace, other);
   globalThis.error = async (
     tag: string,
     message: string,
     other?: { error?: Error; [key: string]: unknown },
     trace?: Trace,
-  ) => $log.error(tag, message, trace ?? (await getTrace()), other);
+  ) => $log.error(tag, message, trace, other);
   globalThis.debug = async (
     tag: string,
     message: string,
     other?: { error?: Error; [key: string]: unknown },
     trace?: Trace,
-  ) => $log.debug(tag, message, trace ?? (await getTrace()), other);
+  ) => $log.debug(tag, message, trace, other);
 
   app.mixin({
     beforeCreate() {

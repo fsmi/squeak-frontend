@@ -522,6 +522,10 @@
     },
     "logging": {
       "_title": "Logging",
+      "allStacktraces": {
+        "_description": "Aktiviert das Sammeln von Stacktraces für alle Einträge. Warnung: Dadurch werden sehr viele Daten gesammelt und die Webseite kann sehr träge werden.",
+        "_title": "Stacktraces für alle Logeinträge"
+      },
       "logLevel": {
         "_description": "Gibt an, wie detailreich die Logeinträge sind. Achtung: Die Reaktionszeit der Webseite kann durch ein geringeres Log-Level beeinflusst werden.",
         "_title": "Log-Level"
@@ -533,10 +537,6 @@
       "stacktrace": {
         "_description": "Stacktraces helfen bei der Fehlersuche immens, vergrößern aber die Log-Speichergröße immens. Stacktraces werden nur bei Fehlern gespeichert.",
         "_title": "Stacktraces"
-      },
-      "stacktraceInDebug": {
-        "_description": "Aktiviert das Sammeln von Stacktraces für 'Debug'-Einträge. Warnung: Dadurch werden sehr viele Daten gesammelt und die Webseite kann sehr träge werden.",
-        "_title": "Stacktraces für Log-Level 'Debug'"
       }
     },
     "quickfilter": {

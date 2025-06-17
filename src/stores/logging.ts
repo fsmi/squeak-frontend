@@ -64,9 +64,7 @@ export async function getTrace(stackLevel = 3): Promise<Trace | undefined> {
           line: frame.lineNumber,
           function: frame.functionName,
         },
-        stacktrace: usePreferences().get("logging.stacktrace", false)
-          ? frames
-          : undefined,
+        stacktrace: frames,
       };
     });
 }
@@ -84,13 +82,28 @@ function shouldLog(level: LogLevel): boolean {
   );
 }
 
+function shouldGetStacktrace(level: LogLevel): boolean {
+  return (
+    level === "error" ||
+    usePreferences().get("logging.stacktrace", false) ||
+    usePreferences().get("logging.allStacktraces", false)
+  );
+}
+
 export const useLog = defineStore({
   id: "log",
   state: () => useSessionStorage("log", { log: [] as LogEntry[] }),
   actions: {
-    addLogEntry(log: Omit<LogEntry, "timestamp">) {
+    async addLogEntry(log: Omit<LogEntry, "timestamp">) {
       if (shouldLog(log.level)) {
         const entry = Object.assign(log, { timestamp: DateTime.now() });
+        if (shouldGetStacktrace(entry.level)) {
+          const trace = await getTrace(4);
+          if (trace) {
+            entry.source = trace.source;
+            entry.stacktrace = trace.stacktrace;
+          }
+        }
         const maxLogSize = usePreferences().get("logging.numberOfEntries", 200);
         if (this.log.length > maxLogSize) {
           this.log.splice(0, maxLogSize * 0.25);
@@ -156,17 +169,10 @@ export const useLog = defineStore({
       trace: Trace | undefined,
       { error, ...other }: { error?: Error; [key: string]: unknown } = {},
     ) {
-      const stacktrace = usePreferences().get(
-        "logging.stacktraceInDebug",
-        false,
-      )
-        ? trace?.stacktrace
-        : undefined;
       this.addLogEntry({
         level: "debug",
         tag,
         source: trace?.source,
-        stacktrace,
         message,
         other,
         error: error,

@@ -522,6 +522,10 @@
     },
     "logging": {
       "_title": "Logging",
+      "allStacktraces": {
+        "_description": "Enables the collection of stack traces for all log entries. Warning: This will collect a large amount of data and may cause the website to become very sluggish.",
+        "_title": "Stack Traces for all entries"
+      },
       "logLevel": {
         "_description": "Indicates how detailed the log entries are. Note: The website's response time may be affected by a lower log level.",
         "_title": "Log Level"
@@ -533,10 +537,6 @@
       "stacktrace": {
         "_description": "Stack traces are immensely helpful for debugging, but significantly increase the log storage size. Stack traces are only stored in the event of errors.",
         "_title": "Stack Traces"
-      },
-      "stacktraceInDebug": {
-        "_description": "Enables the collection of stack traces for 'Debug' entries. Warning: This will collect a large amount of data and may cause the website to become very sluggish.",
-        "_title": "Stack Traces for Log Level 'Debug'"
       }
     },
     "quickfilter": {

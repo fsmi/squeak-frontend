@@ -26,7 +26,7 @@ const defaultPreferences = {
     numberOfEntries: 200 as 100 | 200 | 500 | 1000,
     logLevel: "info" as LogLevel,
     stacktrace: false,
-    stacktraceInDebug: false,
+    allStacktraces: false,
   },
 };
 
