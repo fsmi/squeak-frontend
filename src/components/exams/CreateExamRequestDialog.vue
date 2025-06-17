@@ -144,11 +144,10 @@
                     writtenExamData:
                       model.type !== DocumentType.WrittenExam
                         ? undefined
-                        : {
-                            solutionType: model.writtenExamData.solutionType,
-                          },
+                        : { solutionType: model.writtenExamData.solutionType },
                   })
-                  .then((request) => {
+                  .then(async ({ result }) => {
+                    const request = await result;
                     if (!!request && !!model.file) {
                       $requests.uploadDocument(request, model.file);
                     }
@@ -162,6 +161,7 @@
     </template>
   </v-dialog>
 </template>
+
 <script setup lang="ts">
 import {
   Rating,

@@ -1,11 +1,11 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import type {
-  DocumentInput,
-  DocumentUpdateInput,
-  ExamRequest,
-  ExamRequestFilter,
-  RequestState,
+import {
+  type DocumentInput,
+  type DocumentUpdateInput,
+  type ExamRequest,
+  type ExamRequestFilter,
+  type RequestState,
 } from "@/model/generated/graphql";
 import { useMutation, useQueryV } from "@/utils/Apollo";
 import type { DeepPick } from "@/utils/DeepPick";
@@ -14,10 +14,10 @@ import {
   updateDocumentFileMutation as getUpdateDocumentFileMutation,
 } from "@/utils/DocumentData";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
+import type { UseMutationReturn } from "@vue/apollo-composable";
 import { defineStore } from "pinia";
 import { ref, watch } from "vue";
 import { useToasts } from "./toasts";
-import type { UseMutationReturn } from "@vue/apollo-composable";
 
 const TAG = "ExamRequestsStore";
 
@@ -218,18 +218,20 @@ const updateDocumentFileMutation = getUpdateDocumentFileMutation();
 export const initialFilter = ref<ExamRequestFilter[]>([]);
 export const initialAmount = ref(10);
 
-export const useExamRequests = defineStore('examRequests', () => {
-   // --------------- query setup --------------------
-   const query = useQueryV(queryRequests, {
+export const useExamRequests = defineStore("examRequests", () => {
+  // --------------- query setup --------------------
+  const query = useQueryV(queryRequests, {
     filters: initialFilter.value,
     count: initialAmount.value,
   });
   useQueryResult(query, (result) => {
-    debug(TAG,'Sucessfully fetched exam requests', { available: result.examRequests.totalAvailable})
+    debug(TAG, "Sucessfully fetched exam requests", {
+      available: result.examRequests.totalAvailable,
+    });
     data.value = [...result.examRequests.results];
     cursor.value = result.examRequests.cursor;
     total.value = result.examRequests.totalAvailable;
-  })
+  });
   query.start();
 
   // ------------ state -----------------
@@ -244,42 +246,73 @@ export const useExamRequests = defineStore('examRequests', () => {
     isQuerying: query.loading,
     isCreating: createMutation.loading,
     isUpdating: updateDocumentDataMutation.loading,
-    isUploading: updateDocumentFileMutation.loading
+    isUploading: updateDocumentFileMutation.loading,
   };
 
   // --------------- mutation setup --------------------
   // Create mutation
-  const createExamRequest = ref<typeof createMutation extends UseMutationReturn<infer _T, infer V> ? V : never>();
+  const createExamRequest = ref<
+    (typeof createMutation extends UseMutationReturn<infer _T, infer V>
+      ? V
+      : never) & {
+      onResult: (request: ExamRequestPart) => void;
+      onError: () => void;
+    }
+  >();
   watch(createExamRequest, async () => {
     if (createExamRequest.value !== undefined) {
-      await debug(TAG, `Attempting to create exam request`, createExamRequest.value);
+      await debug(
+        TAG,
+        `Attempting to create exam request`,
+        createExamRequest.value,
+      );
       await createMutation.mutate(createExamRequest.value);
       createExamRequest.value = undefined;
     }
   });
   useMutationResult(createMutation, (result) => {
     const resultData = result.createExamRequest;
-    const { state, data: documentData } = createExamRequest.value!;
+    const {
+      state,
+      data: documentData,
+      onResult,
+      onError,
+    } = createExamRequest.value!;
 
     if (resultData.__typename === "ExamRequest") {
       data.value = [...data.value, resultData];
-      debug(TAG,`Successfully created exam request`,  { state, data: documentData})
-      useToasts().success(
-        $t("examAdministration.requestCreatedToastMessage"),
-      );
+      debug(TAG, `Successfully created exam request`, {
+        state,
+        data: documentData,
+      });
+      onResult(resultData);
+      useToasts().success($t("examAdministration.requestCreatedToastMessage"));
       return Promise.resolve(resultData);
     } else {
-     error(TAG,`Exam Request could not be created`, { data, resultData })
+      onError();
+      error(TAG, `Exam Request could not be created`, { data, resultData });
       useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
       return Promise.reject();
     }
   });
 
   // updateDocument mutation
-  const updateDocumentData = ref<typeof updateDocumentDataMutation extends UseMutationReturn<infer _T, infer V> ? V : never>();
+  const updateDocumentData =
+    ref<
+      typeof updateDocumentDataMutation extends UseMutationReturn<
+        infer _T,
+        infer V
+      >
+        ? V
+        : never
+    >();
   watch(updateDocumentData, async () => {
     if (updateDocumentData.value !== undefined) {
-      await debug(TAG, `Attempting to create exam request`, updateDocumentData.value);
+      await debug(
+        TAG,
+        `Attempting to create exam request`,
+        updateDocumentData.value,
+      );
       await updateDocumentDataMutation.mutate(updateDocumentData.value);
       updateDocumentData.value = undefined;
     }
@@ -316,22 +349,39 @@ export const useExamRequests = defineStore('examRequests', () => {
         };
       }
 
-      debug(TAG,`Successfully updated document ${documentId} of exam request ${data.value[index].id}`, { data, documentData })
-      useToasts().success(
-        $t("examAdministration.requestUpdatedToastMessage"),
+      debug(
+        TAG,
+        `Successfully updated document ${documentId} of exam request ${data.value[index].id}`,
+        { data, documentData },
       );
+      useToasts().success($t("examAdministration.requestUpdatedToastMessage"));
     } else {
-     error(TAG,`Update document ${documentId} of exam request failed`, { documentData, resultData })
+      error(TAG, `Update document ${documentId} of exam request failed`, {
+        documentData,
+        resultData,
+      });
       useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
     }
   });
 
   // upload mutation
-  type UploadFileParameters = typeof updateDocumentFileMutation extends UseMutationReturn<infer _T, infer V> ? V : never;
-  const uploadDocumentFile = ref<UploadFileParameters & { request: ExamRequestPart }>();
+  type UploadFileParameters =
+    typeof updateDocumentFileMutation extends UseMutationReturn<
+      infer _T,
+      infer V
+    >
+      ? V
+      : never;
+  const uploadDocumentFile = ref<
+    UploadFileParameters & { request: ExamRequestPart }
+  >();
   watch(uploadDocumentFile, async () => {
     if (uploadDocumentFile.value !== undefined) {
-      await debug(TAG, `Attempting to create exam request`, uploadDocumentFile.value);
+      await debug(
+        TAG,
+        `Attempting to create exam request`,
+        uploadDocumentFile.value,
+      );
       await updateDocumentFileMutation.mutate(uploadDocumentFile.value);
       uploadDocumentFile.value = undefined;
     }
@@ -352,12 +402,56 @@ export const useExamRequests = defineStore('examRequests', () => {
         data.value[index].document.originalFile = resultData.originalFile;
       }
 
-      debug(TAG,`Successfully uploaded document for exam request ${data.value[index].id}`)
+      debug(
+        TAG,
+        `Successfully uploaded document for exam request ${data.value[index].id}`,
+      );
       useToasts().success(
         $t("examAdministration.requestUploadedDocumentToastMessage"),
       );
     } else {
-     error(TAG,`Could not upload document ${documentId} for exam request ${request.id}`, { resultData })
+      error(
+        TAG,
+        `Could not upload document ${documentId} for exam request ${request.id}`,
+        { resultData },
+      );
+      useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
+    }
+  });
+
+  // update state mutation
+  const updateState =
+    ref<
+      typeof updateStateMutation extends UseMutationReturn<infer _T, infer V>
+        ? V
+        : never
+    >();
+  watch(updateState, async () => {
+    if (updateState.value !== undefined) {
+      await debug(TAG, `Attempting to create exam request`, updateState.value);
+      await updateStateMutation.mutate(updateState.value);
+      updateState.value = undefined;
+    }
+  });
+  useMutationResult(updateStateMutation, (result) => {
+    const resultData = result.updateExamRequestState;
+    const { requestId, state } = updateState.value!;
+    if (resultData.__typename === "ExamRequest") {
+      const index = data.value.findIndex((s) => s.id === resultData.id);
+      if (index === -1) {
+        refetch();
+      } else {
+        data.value[index] = { ...data.value[index], state };
+      }
+
+      debug(TAG, `Successfully updated state of exam request ${requestId}`, {
+        state,
+      });
+      useToasts().success($t("examAdministration.requestUpdatedToastMessage"));
+    } else {
+      error(TAG, `Failed to update state of exam request ${requestId}`, {
+        resultData,
+      });
       useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
     }
   });
@@ -377,26 +471,57 @@ export const useExamRequests = defineStore('examRequests', () => {
   }
 
   async function create(state: RequestState, data: DocumentInput) {
-    createExamRequest.value = { state, data };
-    return createMutation.loading;
+    const result = new Promise<ExamRequestPart | undefined>(
+      (resolve, reject) => {
+        createExamRequest.value = {
+          state,
+          data,
+          onResult(request) {
+            resolve(request);
+          },
+          onError() {
+            reject(undefined);
+          },
+        };
+        return undefined;
+      },
+    );
+
+    return { loading: createMutation.loading, result: result };
   }
 
-  async function updateDocument(documentId: string, documentData: DocumentUpdateInput) {
-    updateDocumentData.value = { documentId , documentData };
+  async function updateDocument(
+    documentId: string,
+    documentData: DocumentUpdateInput,
+  ) {
+    updateDocumentData.value = { documentId, documentData };
     return updateDocumentDataMutation.loading;
   }
 
   async function uploadDocument(request: ExamRequestPart, file?: File | null) {
-    uploadDocumentFile.value = { documentId: request.document.id, file, request }
-    return updateDocumentFileMutation.loading
+    uploadDocumentFile.value = {
+      documentId: request.document.id,
+      file,
+      request,
+    };
+    return updateDocumentFileMutation.loading;
+  }
+
+  async function _updateState(
+    id: ExamRequest["id"],
+    state: ExamRequest["state"],
+  ) {
+    updateState.value = { requestId: id, state };
+    return updateStateMutation.loading;
   }
 
   const actions = {
     refetch,
     create,
     updateDocument,
-    uploadDocument
+    uploadDocument,
+    updateState: _updateState,
   };
 
-  return { ...state, ...actions }
-})
+  return { ...state, ...actions };
+});
