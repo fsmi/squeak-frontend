@@ -17,8 +17,8 @@ import { createOrder } from "./createOrderMutation";
 import { fetchPrices } from "./getPriceQuery";
 import { groupDocuments } from "./groupDocuments";
 import { printCartWithTag } from "./printCartMutation";
-import { CART_DEFAULT } from "./validateCart";
 import { payoutReward, returnDeposit } from "./returnDeposit";
+import { CART_DEFAULT } from "./validateCart";
 
 type LectureId = Scalars["LectureId"]["output"];
 // One Deposit maps LectureIds to LectureNames.
@@ -28,18 +28,18 @@ export type Documents = {
 };
 export type ReturnDeposit = {
   upload?: {
-    id: DocumentUpload['id'];
-    tag: DocumentUpload['tag'];
-    lectureIds: Scalars['LectureId']['output'][];
-    rewardAvailable: DocumentUpload['rewardAvailable'];
+    id: DocumentUpload["id"];
+    tag: DocumentUpload["tag"];
+    lectureIds: Scalars["LectureId"]["output"][];
+    rewardAvailable: DocumentUpload["rewardAvailable"];
     payoutReward: boolean;
-    state: DocumentUpload['state'];
-  }
+    state: DocumentUpload["state"];
+  };
   deposit: {
-    id: Scalars['DepositId']['input'];
+    id: Scalars["DepositId"]["input"];
     tag: string;
     value: number;
-  }
+  };
 };
 export interface CartInterior {
   documents: Documents;
@@ -77,9 +77,8 @@ export const useCart = defineStore({
     };
   },
   actions: {
-
     setDonation(donationMoneyValue: number) {
-      this.cart.donation = donationMoneyValue
+      this.cart.donation = donationMoneyValue;
     },
 
     /**
@@ -193,8 +192,11 @@ export const useCart = defineStore({
      * @param deposit The deposit to be paired with an upload
      * @param upload The upload to be paired with a deposit
      */
-    addReturnDeposit(deposit: ReturnDeposit['deposit'], upload?: ReturnDeposit['upload']) {
-      this.cart.returnDeposits.push({ upload, deposit })
+    addReturnDeposit(
+      deposit: ReturnDeposit["deposit"],
+      upload?: ReturnDeposit["upload"],
+    ) {
+      this.cart.returnDeposits.push({ upload, deposit });
     },
 
     /**
@@ -202,10 +204,19 @@ export const useCart = defineStore({
      * @param uploadId The upload paired with the deposit
      * @param depositId The deposit paired with the upload
      */
-    togglePayoutReward(depositId: ReturnDeposit['deposit']['id'], uploadId: Required<ReturnDeposit>['upload']['id']) {
-      const index = this.cart.returnDeposits.findIndex((dep) => dep.upload && dep.upload.id == uploadId && dep.deposit.id == depositId);
+    togglePayoutReward(
+      depositId: ReturnDeposit["deposit"]["id"],
+      uploadId: Required<ReturnDeposit>["upload"]["id"],
+    ) {
+      const index = this.cart.returnDeposits.findIndex(
+        (dep) =>
+          dep.upload &&
+          dep.upload.id == uploadId &&
+          dep.deposit.id == depositId,
+      );
       if (this.cart.returnDeposits[index].upload!.rewardAvailable) {
-        this.cart.returnDeposits[index].upload!.payoutReward = !this.cart.returnDeposits[index].upload!.payoutReward;
+        this.cart.returnDeposits[index].upload!.payoutReward =
+          !this.cart.returnDeposits[index].upload!.payoutReward;
       }
     },
 
@@ -213,8 +224,10 @@ export const useCart = defineStore({
      * Removes the specified upload/deposit pair.
      * @param depositId The deposit paired with the upload
      */
-    removeReturnDeposit(depositId: ReturnDeposit['deposit']['id']) {
-      this.cart.returnDeposits = this.cart.returnDeposits.filter((entry) => entry.deposit.id != depositId)
+    removeReturnDeposit(depositId: ReturnDeposit["deposit"]["id"]) {
+      this.cart.returnDeposits = this.cart.returnDeposits.filter(
+        (entry) => entry.deposit.id != depositId,
+      );
     },
 
     async printCart(tag: string) {
@@ -242,13 +255,22 @@ export const useCart = defineStore({
         $toast.error($t("cart.printingErrorNoPricesToastMessage"));
         return false;
       }
-      return await Promise.all(this.cart.returnDeposits.flatMap((deposit) => {
-        const promises = [];
-        promises.push(returnDeposit(deposit.deposit.id, deposit.upload?.id ?? null, deposit.upload === undefined || deposit.upload.state === UploadState.Rejected))
-        if (deposit.upload) {
-          promises.push(payoutReward(deposit.upload.id))
-        }
-      }))
+      return await Promise.all(
+        this.cart.returnDeposits.flatMap((deposit) => {
+          const promises = [];
+          promises.push(
+            returnDeposit(
+              deposit.deposit.id,
+              deposit.upload?.id ?? null,
+              deposit.upload === undefined ||
+                deposit.upload.state === UploadState.Rejected,
+            ),
+          );
+          if (deposit.upload) {
+            promises.push(payoutReward(deposit.upload.id));
+          }
+        }),
+      );
     },
 
     async saveCart(tag: string) {
@@ -320,8 +342,8 @@ export const useCart = defineStore({
       return deposits.length === 0 && Object.keys(documents).length === 0;
     },
 
-    hasNoDocuments: ({ cart: { documents }}) => {
-      return Object.keys(documents).length === 0
-    }
+    hasNoDocuments: ({ cart: { documents } }) => {
+      return Object.keys(documents).length === 0;
+    },
   },
 });

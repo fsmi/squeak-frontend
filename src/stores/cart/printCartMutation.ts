@@ -5,8 +5,8 @@ import { useMutation } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { toastError } from "@/utils/ResultWrapper";
 import { useAccounting } from "../accounting";
-import { useToasts } from "../toasts";
 import { useOwnTransactions } from "../ownTransactions";
+import { useToasts } from "../toasts";
 
 export const printCartWithTag = async (
   tag: string,

@@ -22,8 +22,8 @@ router.beforeEach(async (to) => {
     } else if (!access) {
       return {
         path: "/",
-        query: { error: "unauthorized" }
-      }
+        query: { error: "unauthorized" },
+      };
     }
   }
 });

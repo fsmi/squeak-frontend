@@ -1,11 +1,14 @@
 import { graphql } from "@/model/generated";
 import { useMutation } from "@/utils/Apollo";
-import { useAccounting } from "../accounting";
-import { useToasts } from "../toasts";
-import { useI18n } from "vue-i18n";
+import {
+  getCombinedNameString,
+  moneyValueToString,
+} from "@/utils/DataParsingService";
 import { useCatchErrorResult } from "@/utils/ResultWrapper";
-import { getCombinedNameString, moneyValueToString } from "@/utils/DataParsingService";
+import { useI18n } from "vue-i18n";
+import { useAccounting } from "../accounting";
 import { useOwnTransactions } from "../ownTransactions";
+import { useToasts } from "../toasts";
 
 const { mutate: mutateReturnDeposit } = useMutation(
   graphql(`
@@ -121,7 +124,7 @@ export const payoutReward = async (uploadId: string) => {
     // TODO: Use correct paymentMethod id.
     paymentMethodId: useAccounting().defaultPaymentMethod!.id,
   });
-  return await useCatchErrorResult(result, (data) => {
+  return (await useCatchErrorResult(result, (data) => {
     if (data.payoutReward.__typename === "Transaction") {
       $transactions.add(data.payoutReward);
       $toast.success(
@@ -135,7 +138,7 @@ export const payoutReward = async (uploadId: string) => {
       $toast.error(data.payoutReward.errorCode + ": " + data.payoutReward.msg);
       return Promise.resolve(false);
     }
-  }) as boolean;
+  })) as boolean;
 };
 
 export const returnDeposit = async (
@@ -158,7 +161,7 @@ export const returnDeposit = async (
     // TODO: Use correct paymentMethod id.
     paymentMethodId: useAccounting().defaultPaymentMethod!.id,
   });
-  return await useCatchErrorResult(result, (data) => {
+  return (await useCatchErrorResult(result, (data) => {
     if (data.returnDeposit.__typename === "Transaction") {
       $transactions.add(data.returnDeposit);
       $toast.success(
@@ -174,5 +177,5 @@ export const returnDeposit = async (
       );
       return Promise.resolve(false);
     }
-  }) as boolean;
+  })) as boolean;
 };

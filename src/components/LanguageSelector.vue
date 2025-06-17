@@ -32,10 +32,10 @@
 import { mdiChevronDown } from "@mdi/js";
 import { useI18n } from "vue-i18n";
 import { Language } from "@/utils/Locale";
-import {useLocalStorage} from "@vueuse/core";
+import { useLocalStorage } from "@vueuse/core";
 const { locale: defaultLocale } = useI18n();
 
-const language = useLocalStorage('language', defaultLocale);
+const language = useLocalStorage("language", defaultLocale);
 </script>
 
 <style></style>

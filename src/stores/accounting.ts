@@ -6,6 +6,7 @@ import type {
 } from "@/model/generated/graphql";
 import { useQuery } from "@/utils/Apollo";
 import type { DeepPick } from "@/utils/DeepPick";
+import { useCatchError } from "@/utils/ResultWrapper";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { ref } from "vue";

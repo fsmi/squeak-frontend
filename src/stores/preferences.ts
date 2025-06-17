@@ -42,13 +42,13 @@ type NestedKeys<T> = (
   : never;
 
 export type PreferenceKeys = NestedKeys<typeof defaultPreferences>;
-type PreferenceType<P, K extends string> = K extends keyof P 
-  ? P[K] 
-  : K extends `${infer K2}.${infer Tail}` 
-    ? K2 extends keyof P ? PreferenceType<P[K2], Tail> 
-    : never 
-  : never;
-
+type PreferenceType<P, K extends string> = K extends keyof P
+  ? P[K]
+  : K extends `${infer K2}.${infer Tail}`
+    ? K2 extends keyof P
+      ? PreferenceType<P[K2], Tail>
+      : never
+    : never;
 
 function validatePreferences(
   loaded: PreferenceGroup,
@@ -97,20 +97,29 @@ export const usePreferences = defineStore({
     }),
   }),
   actions: {
-    get<K extends PreferenceKeys>(key: K, def: PreferenceType<typeof defaultPreferences, K>): PreferenceType<typeof defaultPreferences, K> 
-    {
-      const value = (resolveGroup(key, this.preferences)[extractKey(key)] ?? def);
+    get<K extends PreferenceKeys>(
+      key: K,
+      def: PreferenceType<typeof defaultPreferences, K>,
+    ): PreferenceType<typeof defaultPreferences, K> {
+      const value = resolveGroup(key, this.preferences)[extractKey(key)] ?? def;
       if ((value === undefined || value === null) && value !== def) {
-        throw `Key ${key} does not exist in the preferences`
+        throw `Key ${key} does not exist in the preferences`;
       }
       return value as PreferenceType<typeof defaultPreferences, K>;
     },
-    getUnchecked<K extends PreferenceKeys>(key: K): PreferenceType<typeof defaultPreferences, K> | undefined | null 
-    {
+    getUnchecked<K extends PreferenceKeys>(
+      key: K,
+    ): PreferenceType<typeof defaultPreferences, K> | undefined | null {
       const value = resolveGroup(key, this.preferences)[extractKey(key)];
-      return value as PreferenceType<typeof defaultPreferences, K> | undefined | null;
+      return value as
+        | PreferenceType<typeof defaultPreferences, K>
+        | undefined
+        | null;
     },
-    set<K extends PreferenceKeys>(key: K, value: PreferenceType<typeof defaultPreferences, K>) {
+    set<K extends PreferenceKeys>(
+      key: K,
+      value: PreferenceType<typeof defaultPreferences, K>,
+    ) {
       resolveGroup(key, this.preferences)[extractKey(key)] = value;
     },
   },

@@ -1,7 +1,7 @@
 import { useAuth } from "@/stores/auth";
 import { useCart } from "@/stores/cart";
-import { usePreferences } from "@/stores/preferences";
 import { useOwnTransactions } from "@/stores/ownTransactions";
+import { usePreferences } from "@/stores/preferences";
 import { useAccounting } from "./accounting";
 
 export const useStores = () => ({

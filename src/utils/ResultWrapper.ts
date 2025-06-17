@@ -1,11 +1,15 @@
 import { useToasts } from "@/stores/toasts";
-import type { FetchResult, OperationVariables, QueryResult } from "@apollo/client";
-import type { UseQueryReturn, UseMutationReturn } from "@vue/apollo-composable";
+import type {
+  FetchResult,
+  OperationVariables,
+  QueryResult,
+} from "@apollo/client";
+import type { UseMutationReturn, UseQueryReturn } from "@vue/apollo-composable";
 import type { OnResultContext } from "@vue/apollo-composable/dist/useQuery";
 
 export const useQueryResult = <T, V extends OperationVariables, R = void>(
   query: UseQueryReturn<T, V>,
-  onResult: (data: T, context: OnResultContext) => R
+  onResult: (data: T, context: OnResultContext) => R,
 ) => {
   query.onResult((param, context) => {
     const $toast = useToasts();
@@ -17,18 +21,19 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
       });
     } else {
       if (param.data) {
-        onResult(param.data, context)
-        query.stop()
+        onResult(param.data, context);
+        query.stop();
       }
     }
-  })
+  });
   query.onError((err) => {
     const $toast = useToasts();
     $toast.error("Error: API request failed");
-    error('QueryResultWrapper', "API request failed", { error: err })
-    query.stop()
-  })
-}
+    error('QueryResultWrapper', "API request failed", { error: err });
+    console.error(error);
+    query.stop();
+  });
+};
 
 export const useMutationResult = <T, V extends OperationVariables>(
   mutation: UseMutationReturn<T,V>,
