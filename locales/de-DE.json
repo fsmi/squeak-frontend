@@ -60,8 +60,8 @@
     "printedOrderToastMessage": "Bestellung {tag} gedruckt ({price})",
     "printingErrorNoPricesToastMessage": "Die Kosten konnten für das Drucken nicht ermittelt werden",
     "protocolPayoutLabel": "Auszuzahlendes Pfand",
-    "returnDepositTitle": "Auszahlungen",
     "returnDepositBountyTooltip": "Zahle zusätzlich eine Erstprotokollentlohnung aus",
+    "returnDepositTitle": "Auszahlungen",
     "saveButton": "Speichern",
     "showCartButtonText": "Warenkorb öffnen",
     "tagInputLabel": "Tag",
@@ -86,22 +86,22 @@
     "selectUploadForMatching": "Protokoll auswählen",
     "stateDialog": {
       "pending": {
-        "viewFile": "Protokoll anschauen",
         "message": "Das hochgeladene Protokoll wurde bisher noch nicht überprüft. \n Bitte zahle das Pfand nur aus, nachdem du das Protokoll selber angeschaut und für gut befunden hast.",
         "stillProceed": "Das Protokoll ist so in Ordnung",
-        "title": "Protokoll wurde noch nicht überprüft"
+        "title": "Protokoll wurde noch nicht überprüft",
+        "viewFile": "Protokoll anschauen"
       },
       "rejected": {
-        "viewFile": "Protokoll anschauen",
         "message": "Das hochgeladene Protokoll wurde bereits überprüft und als mangelhaft erachtet. \n Bitte sprich den Studi darauf an und bitte ihn darum, das Protokoll entsprechend zu verbessern.",
         "stillProceed": "Pfand trotzdem auszahlen",
-        "title": "Schlechtes Protokoll"
+        "title": "Schlechtes Protokoll",
+        "viewFile": "Protokoll anschauen"
       }
     },
     "uploadFilter": {
+      "label": "Protokolle filtern",
       "uploadedAfterLabel": "Hochgeladen nach dem",
-      "uploadedBeforeLabel": "Hochgeladen vor dem",
-      "label": "Protokolle filtern"
+      "uploadedBeforeLabel": "Hochgeladen vor dem"
     },
     "uploadTitle": "Hochgeladene Protokolle"
   },
@@ -165,14 +165,14 @@
     "hint": "Gehe zurück zur {link}.",
     "homePage": "Startseite",
     "notFound": "Seite nicht gefunden",
-    "unauthorized": "Unzureichende Berechtigungen für diese Seite.",
-    "serverError": "Ein Fehler ist aufgetreten"
+    "serverError": "Ein Fehler ist aufgetreten",
+    "unauthorized": "Unzureichende Berechtigungen für diese Seite."
   },
   "errorReport": {
     "description": "Wenn du auf einen Fehler stößt, kannst du ihn hier ganz einfach melden. Wenn du den Button unten drückst, lädst du eine JSON-Datei mit den Protokolleinträgen herunter, und dein E-Mail-Client erstellt eine neue E-Mail mit einer Vorlage. Bitte beschreibe, was du getan hast, um den Fehler zu verursachen, und füge die JSON-Datei bei.",
     "mail": {
-      "title": "[squeak][error] Fehlerbericht: <Dein Titel>",
-      "body": "Liebes Team,\n\nich bin auf den folgenden Fehler gestoßen:\n\n<Bitte beschreibe hier deinen Fehler und wie man ihn reproduzieren kann. Vergiss nicht, die JSON-Datei mit dem Protokollbericht anzuhängen.>\n\nDanke und beste Grüße,\n<Dein Name>"
+      "body": "Liebes Team,\n\nich bin auf den folgenden Fehler gestoßen:\n\n<Bitte beschreibe hier deinen Fehler und wie man ihn reproduzieren kann. Vergiss nicht, die JSON-Datei mit dem Protokollbericht anzuhängen.>\n\nDanke und beste Grüße,\n<Dein Name>",
+      "title": "[squeak][error] Fehlerbericht: <Dein Titel>"
     },
     "reportButton": "Einen Fehler melden",
     "title": "Melden"
@@ -516,27 +516,27 @@
     "depositReturn": {
       "_title": "Pfandrückgabe",
       "linkSearchBoxes": {
-        "_title": "Suchverknüpfung",
-        "_description": "Verknüpfe die Suche für Protokolle und Pfandeinträge. Aktiviere diese Einstellung, wenn du standardmäßig beide Listen gleichzeitig durchsuchen möchtest. Das ist zum Beispiel nützlich, wenn die meisten Studis den selben Präfix für Pfandeintrag und Protokoll angeben."
+        "_description": "Verknüpfe die Suche für Protokolle und Pfandeinträge. Aktiviere diese Einstellung, wenn du standardmäßig beide Listen gleichzeitig durchsuchen möchtest. Das ist zum Beispiel nützlich, wenn die meisten Studis den selben Präfix für Pfandeintrag und Protokoll angeben.",
+        "_title": "Suchverknüpfung"
       }
     },
     "logging": {
       "_title": "Logging",
       "logLevel": {
-        "_title": "Log-Level",
-        "_description": "Gibt an, wie detailreich die Logeinträge sind. Achtung: Die Reaktionszeit der Webseite kann durch ein geringeres Log-Level beeinflusst werden."
+        "_description": "Gibt an, wie detailreich die Logeinträge sind. Achtung: Die Reaktionszeit der Webseite kann durch ein geringeres Log-Level beeinflusst werden.",
+        "_title": "Log-Level"
       },
       "numberOfEntries": {
-        "_title": "Loggröße",
-        "_description": "Bestimme wie viele Einträge im Log gespeichert werden sollen. Mehr Einträge können beim Finden und Beheben von Fehlern helfen, aber auch die Reaktionszeit der Webseite verschlechtern."
+        "_description": "Bestimme wie viele Einträge im Log gespeichert werden sollen. Mehr Einträge können beim Finden und Beheben von Fehlern helfen, aber auch die Reaktionszeit der Webseite verschlechtern.",
+        "_title": "Loggröße"
       },
       "stacktrace": {
-        "_title": "Stacktraces",
-        "_description": "Stacktraces helfen bei der Fehlersuche immens, vergrößern aber die Log-Speichergröße immens. Stacktraces werden nur bei Fehlern gespeichert."
+        "_description": "Stacktraces helfen bei der Fehlersuche immens, vergrößern aber die Log-Speichergröße immens. Stacktraces werden nur bei Fehlern gespeichert.",
+        "_title": "Stacktraces"
       },
       "stacktraceInDebug": {
-        "_title": "Stacktraces für Log-Level 'Debug'",
-        "_description": "Aktiviert das Sammeln von Stacktraces für 'Debug'-Einträge. Warnung: Dadurch werden sehr viele Daten gesammelt und die Webseite kann sehr träge werden."
+        "_description": "Aktiviert das Sammeln von Stacktraces für 'Debug'-Einträge. Warnung: Dadurch werden sehr viele Daten gesammelt und die Webseite kann sehr träge werden.",
+        "_title": "Stacktraces für Log-Level 'Debug'"
       }
     },
     "quickfilter": {
@@ -712,8 +712,8 @@
       "greeting": "Vielen Dank dafür, dass du ein Protokoll zu deiner mündlichen Prüfung hochladen möchtest! \n Damit ermöglichst du anderen Studierenden eine bessere und angenehmere Vorbereitung auf mündliche Prüfungen. \n \n Aber sicherlich stellst du dir diese frage: ",
       "hi": "Hey du!",
       "howToGenerateProtocolTitle": "Wie erstelle ich mein Protokoll?",
-      "useTemplates": "Damit du keine eigene Vorlage schreiben musst, haben wir verschiedene Vorlagen für dich vorbereitet.",
       "templateButtonLabel": "Vorlagen",
+      "useTemplates": "Damit du keine eigene Vorlage schreiben musst, haben wir verschiedene Vorlagen für dich vorbereitet.",
       "writeProtocol": "Bitte schreibe mit diesen Vorlagen deine Prüfung. Halte dich am Besten an ein Frage-Antwort Schema, damit Andere möglichst gut mit deinem Protokoll lernen können. Füge gerne Bilder, Beispiele, hilfreiche Kontexte, Vermerke auf Vorlesungsskripte, ... usw ein. \n Füge auch gerne Verweise an, wo man die entsprechenden Materialien bekommen kann, z.B. Ilias-Kurs aus 2025, einen Link zum Skript, ... Je genauer du bist und desto mehr du auf die entsprechenden Stellen verweist, umso besser kann dein Protokoll anderen Studierenden beim Lernen helfen.",
       "writeProtocolTitle": "Schreibe deinen Prüfungsablauf nieder"
     },

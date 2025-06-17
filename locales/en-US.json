@@ -60,8 +60,8 @@
     "printedOrderToastMessage": "Printed order {tag} ({price})",
     "printingErrorNoPricesToastMessage": "The price couldn't be fetched for printing",
     "protocolPayoutLabel": "Deposit to payout",
-    "returnDepositTitle": "Payouts",
     "returnDepositBountyTooltip": "Payout an additional bounty for first protocols",
+    "returnDepositTitle": "Payouts",
     "saveButton": "Save",
     "showCartButtonText": "View cart",
     "tagInputLabel": "Tag",
@@ -70,8 +70,8 @@
     "totalLabel": "Total:"
   },
   "depositReturn": {
-    "deleteDepositButtonLabel": "Delete deposit",
     "addToCartTooltip": "Add deposit returnal to cart",
+    "deleteDepositButtonLabel": "Delete deposit",
     "depositFilter": {
       "createdAfterLabel": "Created after",
       "createdBeforeLabel": "Created before",
@@ -86,22 +86,22 @@
     "selectUploadForMatching": "Select upload",
     "stateDialog": {
       "pending": {
-        "viewFile": "View protocol",
         "message": "The upload has not been checked yet. Please only return the deposit after you've viewed the upload yourself and it seems alright for you.",
         "stillProceed": "The protocol looks alright",
-        "title": "Protocol is not examined"
+        "title": "Protocol is not examined",
+        "viewFile": "View protocol"
       },
       "rejected": {
-        "viewFile": "View protocol",
         "message": "The upload has been checked and found not to be up to our standards. Please talk to the student about it and ask them to improve it accordingly.",
         "stillProceed": "Return deposit nontheless",
-        "title": "Bad protocol"
+        "title": "Bad protocol",
+        "viewFile": "View protocol"
       }
     },
     "uploadFilter": {
+      "label": "Filter uploads",
       "uploadedAfterLabel": "Uploaded after",
-      "uploadedBeforeLabel": "Uploaded before",
-      "label": "Filter uploads"
+      "uploadedBeforeLabel": "Uploaded before"
     },
     "uploadTitle": "Uploaded protocols"
   },
@@ -115,8 +115,8 @@
   "documentSelection": {
     "documentDetail": {
       "dateLabel": "Date of examination",
-      "metadataTitle": "Metadata",
       "internalCommentLabel": "Internal comment",
+      "metadataTitle": "Metadata",
       "publicCommentLabel": "Comment",
       "publishedLabel": "Published on"
     },
@@ -165,16 +165,16 @@
     "hint": "Go back to the {link}.",
     "homePage": "Home page",
     "notFound": "Page not found",
-    "unauthorized": "Missing permission for this page.",
-    "serverError": "An error occurred"
+    "serverError": "An error occurred",
+    "unauthorized": "Missing permission for this page."
   },
   "errorReport": {
     "description": "If you encounter any errors, you can easily report them here. By pressing the button below, you will download a JSON file containing the log entries, and your email client will create a new email with a template. Please describe what you did to produce the error and attach the JSON file.",
-    "reportButton": "Report an error",
     "mail": {
-      "title": "[squeak][error] Error report: <Your Title>",
-      "body": "Dear maintainers,\n\nI have encountered the following error:\n\n<Please describe your error here and how to reproduce it. Remember to attach the JSON-file with the log report.>\n\nThanks and with best regards,\n<Your Name>"
+      "body": "Dear maintainers,\n\nI have encountered the following error:\n\n<Please describe your error here and how to reproduce it. Remember to attach the JSON-file with the log report.>\n\nThanks and with best regards,\n<Your Name>",
+      "title": "[squeak][error] Error report: <Your Title>"
     },
+    "reportButton": "Report an error",
     "title": "Report"
   },
   "examAdministration": {
@@ -516,27 +516,27 @@
     "depositReturn": {
       "_title": "Deposit return",
       "linkSearchBoxes": {
-        "_title": "Link search boxes",
-        "_description": "Link the search boxes of deposits and uploads. Enable this preference if you want to search both lists per default. This is useful if most students use the same prefix for the deposit and the uploaded document."
+        "_description": "Link the search boxes of deposits and uploads. Enable this preference if you want to search both lists per default. This is useful if most students use the same prefix for the deposit and the uploaded document.",
+        "_title": "Link search boxes"
       }
     },
     "logging": {
       "_title": "Logging",
       "logLevel": {
-        "_title": "Log Level",
-        "_description": "Indicates how detailed the log entries are. Note: The website's response time may be affected by a lower log level."
+        "_description": "Indicates how detailed the log entries are. Note: The website's response time may be affected by a lower log level.",
+        "_title": "Log Level"
       },
       "numberOfEntries": {
-        "_title": "Log Size",
-        "_description": "Determine how many entries should be stored in the log. More entries can help in finding and fixing errors, but may also degrade the website's response time."
+        "_description": "Determine how many entries should be stored in the log. More entries can help in finding and fixing errors, but may also degrade the website's response time.",
+        "_title": "Log Size"
       },
       "stacktrace": {
-        "_title": "Stack Traces",
-        "_description": "Stack traces are immensely helpful for debugging, but significantly increase the log storage size. Stack traces are only stored in the event of errors."
+        "_description": "Stack traces are immensely helpful for debugging, but significantly increase the log storage size. Stack traces are only stored in the event of errors.",
+        "_title": "Stack Traces"
       },
       "stacktraceInDebug": {
-        "_title": "Stack Traces for Log Level 'Debug'",
-        "_description": "Enables the collection of stack traces for 'Debug' entries. Warning: This will collect a large amount of data and may cause the website to become very sluggish."
+        "_description": "Enables the collection of stack traces for 'Debug' entries. Warning: This will collect a large amount of data and may cause the website to become very sluggish.",
+        "_title": "Stack Traces for Log Level 'Debug'"
       }
     },
     "quickfilter": {
@@ -712,8 +712,8 @@
       "greeting": "Thank you for wanting to upload a protocol for your oral exam! \n This allows other students to better and more comfortably prepare for oral exams. \n \n But surely you are asking yourself this question:",
       "hi": "Hey there!",
       "howToGenerateProtocolTitle": "How do I create my protocol?",
-      "useTemplates": "So you don't have to write your own template, we have prepared various templates for you.",
       "templateButtonLabel": "Templates",
+      "useTemplates": "So you don't have to write your own template, we have prepared various templates for you.",
       "writeProtocol": "Please write your exam using these templates. It’s best to follow a question-answer format so that others can learn well from your protocol. Feel free to add images, examples, helpful contexts, notes on lecture scripts, etc. \n Also, please include references on where to obtain the relevant materials, e.g., Ilias course from 2025, a link to the script, etc. The more precise you are and the more you refer to the relevant sections, the better your protocol can help other students in their learning.",
       "writeProtocolTitle": "Write down your exam process"
     },
