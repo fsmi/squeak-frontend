@@ -13,7 +13,9 @@
     </v-row>
     <v-row>
       <v-col class="d-flex justify-center">
-        <h2 class="text-h2 mx-2 mb-2">{{ $t("uploadPage.landing.hi") }}</h2>
+        <h2 class="text-h2 mx-2 mb-2">
+          {{ $t("uploadPage.landing.hi") }}
+        </h2>
       </v-col>
     </v-row>
     <v-row>
@@ -22,15 +24,15 @@
       </v-col>
     </v-row>
     <v-row>
-      <v-col
-        ><h3 class="text-h4">
+      <v-col>
+        <h3 class="text-h4">
           {{ $t("uploadPage.landing.howToGenerateProtocolTitle") }}
-        </h3></v-col
-      >
+        </h3>
+      </v-col>
     </v-row>
-    <v-row
-      ><v-col>{{ $t("uploadPage.landing.generateIntroduction") }}</v-col></v-row
-    >
+    <v-row>
+      <v-col>{{ $t("uploadPage.landing.generateIntroduction") }}</v-col>
+    </v-row>
     <v-row>
       <v-col>
         <ol type="1" class="mx-4">
@@ -65,9 +67,9 @@
     </v-row>
   </v-container>
 
-  <p class="text-body-1"></p>
-  <ol></ol>
-  <p class="text"></p>
+  <p class="text-body-1" />
+  <ol />
+  <p class="text" />
 </template>
 <script setup lang="ts">
 import { protocolTemplatesHref } from "@/config/constants";

@@ -173,7 +173,7 @@
     "mail": {
       "title": "[squeak][error] Fehlerbericht: <Dein Titel>",
       "body": "Liebes Team,\n\nich bin auf den folgenden Fehler gestoßen:\n\n<Bitte beschreibe hier deinen Fehler und wie man ihn reproduzieren kann. Vergiss nicht, die JSON-Datei mit dem Protokollbericht anzuhängen.>\n\nDanke und beste Grüße,\n<Dein Name>"
-    }, 
+    },
     "reportButton": "Einen Fehler melden",
     "title": "Melden"
   },

@@ -60,9 +60,10 @@ export type WithValue<
   M extends
     | BaseMetadata<unknown, string>
     | Array<BaseMetadata<unknown, string>>,
-> = M extends Array<infer B extends BaseMetadata<unknown, string>>
-  ? WithValue<B>[]
-  : Omit<M, "value"> & { value: ValueType<M> };
+> =
+  M extends Array<infer B extends BaseMetadata<unknown, string>>
+    ? WithValue<B>[]
+    : Omit<M, "value"> & { value: ValueType<M> };
 
 export type FilterValue<
   M extends BaseMetadata<unknown, string>,
@@ -90,9 +91,7 @@ export function isValidMetadata(
   m: WithValue<Metadata | InnerMetadata>,
 ): m is WithValue<Metadata | InnerMetadata> {
   if (m.type === "Tuple" || m.type === "List") {
-    return (
-      !!m.value && m.value.every((v) => (!!v ? isValidMetadata(v) : false))
-    );
+    return !!m.value && m.value.every((v) => (v ? isValidMetadata(v) : false));
   }
   return !!m.value;
 }

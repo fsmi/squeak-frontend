@@ -38,7 +38,7 @@ export const uniq = <T>(array: T[]): T[] => {
   const seen: { [key: string]: boolean } = {};
   return array.filter(function (item) {
     if (item === undefined || item === null) return false;
-    return seen.hasOwnProperty(JSON.stringify(item))
+    return Object.prototype.hasOwnProperty.call(seen, JSON.stringify(item))
       ? false
       : (seen[JSON.stringify(item)] = true);
   });

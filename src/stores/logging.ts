@@ -1,22 +1,22 @@
 import { useSessionStorage } from "@vueuse/core";
 import { DateTime } from "luxon";
 import { defineStore } from "pinia";
-import StackTrace from "stacktrace-js";
 import StackTraceGPS from "stacktrace-gps";
+import StackTrace from "stacktrace-js";
 import { usePreferences } from "./preferences";
 
-export type LogLevel = 'info' | 'warn' | 'error' | 'debug';
+export type LogLevel = "info" | "warn" | "error" | "debug";
 
 export type SourceSpan = {
   file: string;
   line: number;
   function: string;
-}
+};
 
 export type Trace = {
-  source: SourceSpan,
-  stacktrace?: StackTrace.StackFrame[]
-}
+  source: SourceSpan;
+  stacktrace?: StackTrace.StackFrame[];
+};
 
 type LogEntry = {
   level: LogLevel;
@@ -27,15 +27,19 @@ type LogEntry = {
   source?: SourceSpan;
   error?: Error;
   stacktrace?: StackTrace.StackFrame[];
-}
+};
 
 export async function getTrace(stackLevel = 3): Promise<Trace | undefined> {
   const trace = await StackTrace.get().then((frames) => {
     const frame = frames[stackLevel] || frames[frames.length - 1];
-    if (frame.functionName === undefined || frame.fileName === undefined || frame.lineNumber === undefined) {
+    if (
+      frame.functionName === undefined ||
+      frame.fileName === undefined ||
+      frame.lineNumber === undefined
+    ) {
       return undefined;
     }
-    return {frame, frames};
+    return { frame, frames };
   });
 
   if (trace === undefined) {
@@ -44,56 +48,129 @@ export async function getTrace(stackLevel = 3): Promise<Trace | undefined> {
 
   const { frame, frames } = trace;
 
-  return (new StackTraceGPS()).pinpoint(frame as unknown as StackFrame).then((frame) => {
-    if (frame.functionName === undefined || frame.fileName === undefined || frame.lineNumber === undefined) {
-      return undefined;
-    }
-    return {
-      source: {
-        file: frame.fileName,
-        line: frame.lineNumber,
-        function: frame.functionName
-      },
-      stacktrace: usePreferences().get('logging.stacktrace', false) ? frames : undefined
-    }
-  })
+  return new StackTraceGPS()
+    .pinpoint(frame as unknown as StackFrame)
+    .then((frame) => {
+      if (
+        frame.functionName === undefined ||
+        frame.fileName === undefined ||
+        frame.lineNumber === undefined
+      ) {
+        return undefined;
+      }
+      return {
+        source: {
+          file: frame.fileName,
+          line: frame.lineNumber,
+          function: frame.functionName,
+        },
+        stacktrace: usePreferences().get("logging.stacktrace", false)
+          ? frames
+          : undefined,
+      };
+    });
 }
 
 function shouldLog(level: LogLevel): boolean {
-  const requestedLevel: LogLevel = usePreferences().get('logging.logLevel', import.meta.env.VITE_LOG_LEVEL ?? 'info');
-  return level === 'error' || requestedLevel === 'debug' || (requestedLevel === 'info' && level === 'info') || (requestedLevel === 'warn' && level !== "debug") 
+  const requestedLevel: LogLevel = usePreferences().get(
+    "logging.logLevel",
+    import.meta.env.VITE_LOG_LEVEL ?? "info",
+  );
+  return (
+    level === "error" ||
+    requestedLevel === "debug" ||
+    (requestedLevel === "info" && level === "info") ||
+    (requestedLevel === "warn" && level !== "debug")
+  );
 }
 
 export const useLog = defineStore({
-  id: 'log',
-  state: () => useSessionStorage('log', {log: [] as LogEntry[]}),
+  id: "log",
+  state: () => useSessionStorage("log", { log: [] as LogEntry[] }),
   actions: {
-    addLogEntry(log: Omit<LogEntry, 'timestamp'>) {
+    addLogEntry(log: Omit<LogEntry, "timestamp">) {
       if (shouldLog(log.level)) {
         const entry = Object.assign(log, { timestamp: DateTime.now() });
-        const maxLogSize = usePreferences().get('logging.numberOfEntries', 200);
+        const maxLogSize = usePreferences().get("logging.numberOfEntries", 200);
         if (this.log.length > maxLogSize) {
           this.log.splice(0, maxLogSize * 0.25);
         }
         this.log.push(entry);
-        console[entry.level](`[${entry.level.toUpperCase()}]: ${entry.timestamp.toISO()}`, entry.message, entry);
+        console[entry.level](
+          `[${entry.level.toUpperCase()}]: ${entry.timestamp.toISO()}`,
+          entry.message,
+          entry,
+        );
         if (entry.error) {
           console[entry.level](entry.error);
         }
       }
     },
-    info(tag: string, message: string, trace: Trace | undefined, other?: object) {
-      this.addLogEntry({ level: 'info', tag, source: trace?.source, message, other })
+    info(
+      tag: string,
+      message: string,
+      trace: Trace | undefined,
+      other?: object,
+    ) {
+      this.addLogEntry({
+        level: "info",
+        tag,
+        source: trace?.source,
+        message,
+        other,
+      });
     },
-    error(tag: string, message: string, trace: Trace | undefined, {error, ...other}: { error?: Error, [key: string]: unknown} = {}) {
-      this.addLogEntry({ level: 'error', tag, source: trace?.source, stacktrace: trace?.stacktrace, message, other, error: error ?? new Error() })
+    error(
+      tag: string,
+      message: string,
+      trace: Trace | undefined,
+      { error, ...other }: { error?: Error; [key: string]: unknown } = {},
+    ) {
+      this.addLogEntry({
+        level: "error",
+        tag,
+        source: trace?.source,
+        stacktrace: trace?.stacktrace,
+        message,
+        other,
+        error: error ?? new Error(),
+      });
     },
-    warn(tag: string, message: string, trace: Trace | undefined, other?: object) {
-      this.addLogEntry({ level: 'warn', tag, source: trace?.source, message, other })
+    warn(
+      tag: string,
+      message: string,
+      trace: Trace | undefined,
+      other?: object,
+    ) {
+      this.addLogEntry({
+        level: "warn",
+        tag,
+        source: trace?.source,
+        message,
+        other,
+      });
     },
-    debug(tag: string, message: string, trace: Trace | undefined, { error, ...other }: { error?: Error, [key: string]: unknown} = {}) {
-      const stacktrace = usePreferences().get('logging.stacktraceInDebug', false) ? trace?.stacktrace : undefined; 
-      this.addLogEntry({ level: 'debug', tag, source: trace?.source, stacktrace, message, other, error: error })
-    }
-  }
-})
+    debug(
+      tag: string,
+      message: string,
+      trace: Trace | undefined,
+      { error, ...other }: { error?: Error; [key: string]: unknown } = {},
+    ) {
+      const stacktrace = usePreferences().get(
+        "logging.stacktraceInDebug",
+        false,
+      )
+        ? trace?.stacktrace
+        : undefined;
+      this.addLogEntry({
+        level: "debug",
+        tag,
+        source: trace?.source,
+        stacktrace,
+        message,
+        other,
+        error: error,
+      });
+    },
+  },
+});

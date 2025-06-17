@@ -27,7 +27,7 @@ const defaultPreferences = {
     logLevel: "info" as LogLevel,
     stacktrace: false,
     stacktraceInDebug: false,
-  }
+  },
 };
 
 type Prefix<T extends string> = T extends "" ? "" : `.${T}`;

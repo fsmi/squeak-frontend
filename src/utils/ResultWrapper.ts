@@ -16,7 +16,9 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
 
     if (param.errors) {
       param.errors.forEach((e) => {
-        error('QueryResultWrapper', "GraphQL Query returned error", { errors: param.errors });
+        error("QueryResultWrapper", "GraphQL Query returned error", {
+          errors: param.errors,
+        });
         $toast.error(e.name + ": " + e.message);
       });
     } else {
@@ -29,22 +31,24 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
   query.onError((err) => {
     const $toast = useToasts();
     $toast.error("Error: API request failed");
-    error('QueryResultWrapper', "API request failed", { error: err });
+    error("QueryResultWrapper", "API request failed", { error: err });
     console.error(error);
     query.stop();
   });
 };
 
 export const useMutationResult = <T, V extends OperationVariables>(
-  mutation: UseMutationReturn<T,V>,
+  mutation: UseMutationReturn<T, V>,
   onResult: (data: T, context: OnResultContext) => void,
-  off: boolean = false
+  off: boolean = false,
 ) => {
   const onDoneListener = mutation.onDone((param, context) => {
     const $toast = useToasts();
 
     if (param.errors) {
-      error('QueryResultWrapper', "GraphQL Mutation returned error", { errors: param.errors });
+      error("QueryResultWrapper", "GraphQL Mutation returned error", {
+        errors: param.errors,
+      });
       param.errors.forEach((e) => {
         $toast.error(e.name + ": " + e.message);
       });
@@ -56,16 +60,16 @@ export const useMutationResult = <T, V extends OperationVariables>(
     if (off) {
       onDoneListener.off();
     }
-  })
+  });
   const onErrorListener = mutation.onError((err) => {
     const $toast = useToasts();
     $toast.error("Error: API request failed");
-    error('MutationResultWrapper', "API request failed", { error: err });
-    if (off) { 
+    error("MutationResultWrapper", "API request failed", { error: err });
+    if (off) {
       onErrorListener.off();
     }
   });
-}
+};
 
 export const useCatchErrorResult = <T, V>(
   result: FetchResult<T> | null,

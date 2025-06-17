@@ -41,6 +41,7 @@
     </v-menu>
   </div>
 </template>
+
 <script setup lang="ts">
 import inlineEdit from "@/components/core/inlineEdit.vue";
 import { mdiCalendar } from "@mdi/js";
@@ -59,6 +60,7 @@ const props = withDefaults(
     density?: "compact" | "comfortable";
   }>(),
   {
+    date: undefined,
     type: "date",
     pickable: false,
     label: undefined,

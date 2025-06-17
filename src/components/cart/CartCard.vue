@@ -4,7 +4,9 @@
       class="font-weight-bold text-h5 d-flex justify-space-between pb-0 mb-0"
       style="font-size: large"
     >
-      <h3 class="d-flex" style="align-self: end">{{ $t("cart.title") }}</h3>
+      <h3 class="d-flex" style="align-self: end">
+        {{ $t("cart.title") }}
+      </h3>
       <v-btn color="primary" @click="clear">
         <v-icon :icon="mdiCartRemove" />
       </v-btn>

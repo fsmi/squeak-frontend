@@ -10,7 +10,9 @@
             </h1>
             <i18n-t keypath="error.hint" tag="p">
               <template #link>
-                <RouterLink to="/">{{ $t("error.homePage") }}</RouterLink>
+                <RouterLink to="/">
+                  {{ $t("error.homePage") }}
+                </RouterLink>
               </template>
             </i18n-t>
           </v-col>

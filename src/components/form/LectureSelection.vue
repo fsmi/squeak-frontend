@@ -116,9 +116,8 @@ import InlineEdit from "../core/inlineEdit.vue";
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
 
-type LectureSelectionEvent = T extends Array<unknown>
-  ? LecturePart[]
-  : LecturePart;
+type LectureSelectionEvent =
+  T extends Array<unknown> ? LecturePart[] : LecturePart;
 
 const model = defineModel<
   LecturePart["id"][] | LecturePart["id"] | undefined

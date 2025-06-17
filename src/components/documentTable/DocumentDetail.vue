@@ -122,15 +122,14 @@ watch(
   },
 );
 const document = computed(() => result.value?.documentsById[0] ?? undefined);
-const metadatas = computed(
-  () =>
-    document.value?.metadata.reduce(
-      (acc, cur) => {
-        acc[cur.key] = cur;
-        return acc;
-      },
-      {} as { [key: string]: MetadataPair },
-    ),
+const metadatas = computed(() =>
+  document.value?.metadata.reduce(
+    (acc, cur) => {
+      acc[cur.key] = cur;
+      return acc;
+    },
+    {} as { [key: string]: MetadataPair },
+  ),
 );
 </script>
 

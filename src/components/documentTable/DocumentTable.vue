@@ -205,7 +205,7 @@ function addToCart(documentId: string): void {
   }
 
   if (isSelected(documentId)) {
-    for (let selectedDocId of selectedDocumentsIds.value) {
+    for (const selectedDocId of selectedDocumentsIds.value) {
       addOne(selectedDocId);
     }
   } else {
@@ -215,7 +215,7 @@ function addToCart(documentId: string): void {
 
 function removeFromCart(documentId: string): void {
   if (isSelected(documentId)) {
-    for (let selectedDocId of selectedDocumentsIds.value) {
+    for (const selectedDocId of selectedDocumentsIds.value) {
       $cart.removeDocument(selectedDocId);
     }
   } else {

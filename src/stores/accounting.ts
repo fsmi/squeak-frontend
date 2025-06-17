@@ -6,14 +6,13 @@ import type {
 } from "@/model/generated/graphql";
 import { useQuery } from "@/utils/Apollo";
 import type { DeepPick } from "@/utils/DeepPick";
-import { useCatchError } from "@/utils/ResultWrapper";
+import { useQueryResult } from "@/utils/ResultWrapper";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useAuth } from "./auth";
-import { useQueryResult } from "@/utils/ResultWrapper";
 
-const TAG = "AccountingStore"
+const TAG = "AccountingStore";
 
 const accountingQuery = useQuery(
   graphql(`
@@ -77,7 +76,7 @@ export const useAccounting = defineStore({
     );
     useQueryResult(accountingQuery, (result) => {
       debug(TAG, "Successfully fetched accounting positions", result);
-      accountingPositions.value = [...(result.accountingPositions ?? [])]
+      accountingPositions.value = [...(result.accountingPositions ?? [])];
     });
 
     const printers = ref<
@@ -85,13 +84,13 @@ export const useAccounting = defineStore({
     >([]);
     useQueryResult(printerQuery, (result) => {
       debug(TAG, "Successfully fetched printers", result);
-      printers.value = [...(result.config.printers ?? [])]
+      printers.value = [...(result.config.printers ?? [])];
     });
 
     const paymentMethods = ref<PaymentMethod[]>([]);
     useQueryResult(paymentMethodQuery, (result) => {
       debug(TAG, "Successfully fetched payment methods", result);
-      paymentMethods.value = [...(result.paymentMethods ?? [])]
+      paymentMethods.value = [...(result.paymentMethods ?? [])];
     });
 
     const defaultPaymentMethod = ref<PaymentMethod | null | undefined>(
@@ -99,7 +98,7 @@ export const useAccounting = defineStore({
     );
     useQueryResult(defaultPaymentMethodQuery, (result) => {
       debug(TAG, "Successfully fetched default payment method", result);
-      defaultPaymentMethod.value = result.defaultPaymentMethod
+      defaultPaymentMethod.value = result.defaultPaymentMethod;
     });
 
     accountingQuery.start();

@@ -4,11 +4,11 @@ import type { Examiner, ExaminerUpdateInput } from "@/model/generated/graphql";
 import { getTagsFromData } from "@/services/tagService";
 import { useMutation, useQuery } from "@/utils/Apollo";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
+import type { UseMutationReturn } from "@vue/apollo-composable";
 import { defineStore } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useAuth } from "./auth";
 import { useToasts } from "./toasts";
-import type { UseMutationReturn } from "@vue/apollo-composable";
 
 const TAG = "ExaminerStore";
 
@@ -116,34 +116,43 @@ export type CreateExaminer = {
   validated: boolean;
 };
 
-export const useExaminers = defineStore('examiners', () => {
-
+export const useExaminers = defineStore("examiners", () => {
   // ------------ state -----------------
   const data = ref<Examiner[]>([]);
-  const state = { 
-    data, 
+  const state = {
+    data,
     isAdding: createMutation.loading,
     isUpdating: updateMutation.loading,
     isDeleting: deleteMutation.loading,
     isValidating: validateMutation.loading,
-  }
+  };
 
   // query setup
   const query = useQuery(gqlQuery);
   useQueryResult(query, (_data) => {
-    debug(TAG,'Successfully fetched examiners', { receivedNumberOfExaminers: _data.examiners.length })
+    debug(TAG, "Successfully fetched examiners", {
+      receivedNumberOfExaminers: _data.examiners.length,
+    });
     data.value = [..._data.examiners];
-  })
+  });
   query.start();
   useAuth().$subscribe(() => query.refetch());
 
-
   // --------------- mutation setup --------------------
   // Update mutation
-  const updateExaminer = ref<typeof updateMutation extends UseMutationReturn<infer _T, infer V> ? V : never>();
+  const updateExaminer =
+    ref<
+      typeof updateMutation extends UseMutationReturn<infer _T, infer V>
+        ? V
+        : never
+    >();
   watch(updateExaminer, async () => {
     if (updateExaminer.value !== undefined) {
-      await debug(TAG, `Attempting to update examiner ${updateExaminer.value.examinerId}`, updateExaminer.value.examinerData);
+      await debug(
+        TAG,
+        `Attempting to update examiner ${updateExaminer.value.examinerId}`,
+        updateExaminer.value.examinerData,
+      );
       await updateMutation.mutate(updateExaminer.value);
       updateExaminer.value = undefined;
     }
@@ -153,27 +162,39 @@ export const useExaminers = defineStore('examiners', () => {
     const { examinerId, examinerData } = updateExaminer.value!;
 
     if (resultData.__typename === "Examiner") {
-      const index = data.value.findIndex((s) => s.id === updateExaminer.value?.examinerId);
+      const index = data.value.findIndex(
+        (s) => s.id === updateExaminer.value?.examinerId,
+      );
       if (index === -1) {
         refetch();
       } else {
         data.value[index] = resultData;
       }
 
-      debug(TAG,`Successfully updated examiner ${examinerId}`, { data: examinerData })
+      debug(TAG, `Successfully updated examiner ${examinerId}`, {
+        data: examinerData,
+      });
       useToasts().success(
         $t("settings.examiners.examinerUpdateToastMessage", {
           examinerName: resultData.displayName,
         }),
       );
     } else {
-      error(TAG,`Update examiner ${examinerId} failed`, { data: examinerData, ...resultData })
+      error(TAG, `Update examiner ${examinerId} failed`, {
+        data: examinerData,
+        ...resultData,
+      });
       useToasts().error(resultData.errorCode + " - " + resultData.msg);
     }
   });
 
   // Delete mutation
-  const deleteExaminer = ref<typeof deleteMutation extends UseMutationReturn<infer _T, infer V> ? V : never>();
+  const deleteExaminer =
+    ref<
+      typeof deleteMutation extends UseMutationReturn<infer _T, infer V>
+        ? V
+        : never
+    >();
   watch(deleteExaminer, async (value) => {
     if (value !== undefined) {
       await debug(TAG, `Attempting to delete examiner ${value.examinerId}`);
@@ -182,26 +203,30 @@ export const useExaminers = defineStore('examiners', () => {
     }
   });
   useMutationResult(deleteMutation, (result) => {
-
     const resultData = result.deleteExaminer;
     const { examinerId } = deleteExaminer.value!;
 
     if (resultData.__typename === "Examiner") {
       data.value = data.value.filter((examiner) => examiner.id != examinerId);
-      debug(TAG,`Successfully deleted examiner ${examinerId}`)
+      debug(TAG, `Successfully deleted examiner ${examinerId}`);
       useToasts().success(
         $t("settings.examiners.examinerDeletedToastMessage", {
           examinerName: resultData.displayName,
         }),
       );
     } else {
-      error(TAG,`Could not delete examiner ${examinerId}`, resultData )
+      error(TAG, `Could not delete examiner ${examinerId}`, resultData);
       useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
     }
   });
 
   // Create mutation
-  const createExaminer = ref<typeof createMutation extends UseMutationReturn<infer _T, infer V> ? V : never>();
+  const createExaminer =
+    ref<
+      typeof createMutation extends UseMutationReturn<infer _T, infer V>
+        ? V
+        : never
+    >();
   watch(createExaminer, async (value) => {
     if (value !== undefined) {
       await debug(TAG, `Attempting to create examiner`, value);
@@ -215,20 +240,28 @@ export const useExaminers = defineStore('examiners', () => {
     if (resultData.__typename === "Examiner") {
       // Using push is not possible, not-writable array?
       data.value = [...data.value, resultData];
-      debug(TAG,`Successfully created examiner ${resultData.id}`, resultData)
+      debug(TAG, `Successfully created examiner ${resultData.id}`, resultData);
       useToasts().success(
         $t("examinerAdministration.examinerCreatedToastMessage", {
           examinerName: resultData.displayName,
         }),
       );
     } else {
-      error(TAG,`Could not create examiner`, {resultData, examiner: createExaminer.value});
+      error(TAG, `Could not create examiner`, {
+        resultData,
+        examiner: createExaminer.value,
+      });
       useToasts().error(resultData.errorCode + " - " + resultData.msg);
     }
   });
 
   // Validate mutation
-  const validateExaminer = ref<typeof validateMutation extends UseMutationReturn<infer _T, infer V> ? V : never>();
+  const validateExaminer =
+    ref<
+      typeof validateMutation extends UseMutationReturn<infer _T, infer V>
+        ? V
+        : never
+    >();
   watch(validateExaminer, async (value) => {
     if (value !== undefined) {
       await debug(TAG, `Attempting to validate examiner`, value);
@@ -245,16 +278,18 @@ export const useExaminers = defineStore('examiners', () => {
       if (index === -1) {
         refetch();
       } else {
-        data.value[index] = { ...data.value[index], validated: true};
+        data.value[index] = { ...data.value[index], validated: true };
       }
-      debug(TAG,`Successfully validated examiner ${examinerId}`, { name: resultData.displayName })
+      debug(TAG, `Successfully validated examiner ${examinerId}`, {
+        name: resultData.displayName,
+      });
       useToasts().success(
         $t("examinerAdministration.examinerValidatedToastMessage", {
           examinerName: resultData.displayName,
         }),
       );
     } else {
-      error(TAG,`Could not validate examiner`, resultData);
+      error(TAG, `Could not validate examiner`, resultData);
       useToasts().error(resultData.errorCode + " - " + resultData.msg);
     }
   });
@@ -264,14 +299,17 @@ export const useExaminers = defineStore('examiners', () => {
     query.refetch();
   }
 
-  async function update(examinerId: Examiner['id'], examinerData: ExaminerUpdateInput) {
-    updateExaminer.value = { examinerId, examinerData }
+  async function update(
+    examinerId: Examiner["id"],
+    examinerData: ExaminerUpdateInput,
+  ) {
+    updateExaminer.value = { examinerId, examinerData };
     return updateMutation.loading;
   }
 
-  async function _delete(examinerId: Examiner['id']) {
+  async function _delete(examinerId: Examiner["id"]) {
     deleteExaminer.value = { examinerId };
-    return deleteMutation.loading
+    return deleteMutation.loading;
   }
 
   async function create(data: CreateExaminer) {
@@ -279,12 +317,14 @@ export const useExaminers = defineStore('examiners', () => {
     return createMutation.loading;
   }
 
-  async function validate(examinerId: Examiner['id']) {
+  async function validate(examinerId: Examiner["id"]) {
     validateExaminer.value = { examinerId };
-    return validateMutation.loading
+    return validateMutation.loading;
   }
 
-  function allValidated(examiners: Examiner["id"][] | { id: Examiner["id"] }[]) {
+  function allValidated(
+    examiners: Examiner["id"][] | { id: Examiner["id"] }[],
+  ) {
     const ids = examiners.map((lec) =>
       typeof lec === "object" ? lec.id : lec,
     );
@@ -292,26 +332,30 @@ export const useExaminers = defineStore('examiners', () => {
       (id) => !validated.value.find((examiner) => examiner.id === id),
     );
   }
-  
+
   const actions = {
-    refetch, 
-    update, 
-    delete: _delete, 
-    create, 
-    validate, 
-    allValidated
-  }
+    refetch,
+    update,
+    delete: _delete,
+    create,
+    validate,
+    allValidated,
+  };
 
   // -------- getters -----------
-  const tags = computed(() => getTagsFromData({ examiners: data.value, faculties: [], lectures: []}));
+  const tags = computed(() =>
+    getTagsFromData({ examiners: data.value, faculties: [], lectures: [] }),
+  );
   const validated = computed(() => data.value.filter((lec) => lec.validated));
-  const byId = computed(() => Object.fromEntries(data.value.map((value) => [value.id, value])));
-  
+  const byId = computed(() =>
+    Object.fromEntries(data.value.map((value) => [value.id, value])),
+  );
+
   const getters = {
     tags,
     validated,
-    byId
-  }
+    byId,
+  };
 
-  return { ...state, ...actions, ...getters }
+  return { ...state, ...actions, ...getters };
 });

@@ -88,7 +88,6 @@
             <v-chip density="compact">
               {{ toCustomLocaleDateString(new Date(item.created)) }}
             </v-chip>
-
             <v-chip v-if="item.deposit" density="compact">
               <v-icon :icon="mdiLink" />
               {{ moneyValueToString(item.deposit.value) }}
@@ -136,9 +135,7 @@
                           callbackFn: () =>
                             useViewDocument(item.document.file!),
                           handleDismissAsAbort: false,
-                          width: {
-                            max: '50vw',
-                          },
+                          width: { max: '50vw' },
                         };
                       } else if (item.state === UploadState.Rejected) {
                         $dialog.dialog = {
@@ -157,9 +154,7 @@
                           callbackFn: () =>
                             useViewDocument(item.document.file!),
                           handleDismissAsAbort: false,
-                          width: {
-                            max: '50vw',
-                          },
+                          width: { max: '50vw' },
                         };
                       } else {
                         selectUpload(item);
@@ -208,10 +203,7 @@
               if (tag != undefined) {
                 filters.push({ tag });
               }
-              return {
-                filters,
-                count,
-              };
+              return { filters, count };
             },
             data: (tag, filter, result) => {
               if (selectedUpload?.tag == undefined) {
@@ -273,10 +265,8 @@
             <v-chip density="compact">
               {{ toCustomLocaleDateString(new Date(item.created)) }}
             </v-chip>
-
             <v-chip density="compact">
-              <v-icon :icon="mdiLink" />
-              {{ moneyValueToString(item.value) }}
+              <v-icon :icon="mdiLink" /> {{ moneyValueToString(item.value) }}
             </v-chip>
           </template>
           <template #item-subtitle="{ item }">
@@ -439,7 +429,7 @@ const uploadQuery = graphql(`
 `);
 
 const refetchUpload = ref(false);
-const refetch = () => {
+const _refetch = () => {
   refetchUpload.value = true;
   refetchUpload.value = false;
 };
@@ -462,7 +452,6 @@ const depositQuery = graphql(`
 
 type UploadItem = (typeof uploadQuery extends TypedDocumentNode<
   infer U,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   infer _V
 >
   ? U

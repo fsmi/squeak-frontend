@@ -32,7 +32,7 @@ const $accounting = useAccounting();
 const displayAccountingPrinterPosition = (
   position: AccountingPrinterPosition,
 ) => {
-  if (!!position.accounting) {
+  if (position.accounting) {
     return `${position.accounting.name} (${position.printer.name})`;
   } else {
     return undefined;

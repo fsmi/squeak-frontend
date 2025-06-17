@@ -365,7 +365,7 @@ const emitFilterValues = () => {
   if (selectedSolutionFilters.value.length !== 0) {
     result.push({ writtenSolutionType: selectedSolutionFilters.value });
   }
-  if (!!selectedMetadataFilter.value) {
+  if (selectedMetadataFilter.value) {
     const metadataFilter = metadataToDocumentFilter(
       selectedMetadataFilter.value,
     );

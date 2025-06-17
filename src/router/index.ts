@@ -10,7 +10,7 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const meta = to.meta as AuthGuardPageMeta;
   const $auth = await useAuth();
-  if (!!meta.access) {
+  if (meta.access) {
     const access = await meta
       .access()
       .then((required) => accessGranted(required, $auth.permissions));

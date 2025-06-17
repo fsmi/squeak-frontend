@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
-import { defineConfig, type UserConfig } from "vite";
 import { fileURLToPath, URL } from "node:url";
+import { defineConfig, type UserConfig } from "vite";
 
 import vue from "@vitejs/plugin-vue";
 import VueRouter from "unplugin-vue-router/vite";

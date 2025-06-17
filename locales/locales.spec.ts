@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import translationsDE from "./de-DE.json";
 import translationsEN from "./en-US.json";
 

@@ -4,7 +4,7 @@
       <v-col :md="4">
         <v-select
           :items="
-            filterOperation.metadata?.supportsComparison ?? false
+            (filterOperation.metadata?.supportsComparison ?? false)
               ? ExtendedFilterOperation
               : NormalFilterOperation
           "

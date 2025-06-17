@@ -79,6 +79,7 @@
     </v-list-item>
   </v-list>
 </template>
+
 <script
   setup
   lang="ts"
@@ -116,7 +117,15 @@ const props = withDefaults(
     notReadyLabel?: string;
     itemDisabled?: (item: T) => boolean;
   }>(),
-  { preconditions: () => [() => true] },
+  {
+    refetch: undefined,
+    loadInitial: undefined,
+    title: undefined,
+    noDataLabel: undefined,
+    notReadyLabel: undefined,
+    itemDisabled: undefined,
+    preconditions: () => [() => true],
+  },
 );
 const tag = defineModel<string | undefined>("tag");
 const modelFilter = ref<Partial<F>>({});

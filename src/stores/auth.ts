@@ -40,13 +40,16 @@ export const useAuth = defineStore({
           this.data.token = result.token;
           this.data.permissions = result.permissions;
 
-          info(TAG,`login: ${result.user.username}`)
-          debug(TAG,`Successfully logged in as user ${result.user.username}`, {user: result.user, permissions: result.permissions})
+          info(TAG, `login: ${result.user.username}`);
+          debug(TAG, `Successfully logged in as user ${result.user.username}`, {
+            user: result.user,
+            permissions: result.permissions,
+          });
 
           const $toast = useToasts();
           $toast.success($t("page.loginFlow.loginSuccessfulMessage"));
         } else {
-          error(TAG,"Could not login", {cause: result})
+          error(TAG, "Could not login", { cause: result });
         }
       });
     },
@@ -54,13 +57,15 @@ export const useAuth = defineStore({
       const { user, permissions } = await fetchCurrentActor();
       this.data.actor = user ?? undefined;
       this.data.permissions = permissions;
-      debug(TAG,`Fetched current user ${user?.displayName}`, { permissions: permissions })
+      debug(TAG, `Fetched current user ${user?.displayName}`, {
+        permissions: permissions,
+      });
     },
     async logout() {
       this.data.token = undefined;
       this.data.actor = undefined;
       this.data.permissions = [];
-      info(TAG,`logout`)
+      info(TAG, `logout`);
       await this.fetchCurrentActor();
       router.push({ force: true, path: "/", replace: true });
       const $toast = useToasts();
@@ -78,16 +83,23 @@ export const useAuth = defineStore({
     },
     hasPermission(permission: Permission) {
       const permit = this.permissions?.includes(permission) ?? false;
-      debug(TAG,`Permission: ${permission}, granted: ${permit}`, { permissions: this.permissions });
+      debug(TAG, `Permission: ${permission}, granted: ${permit}`, {
+        permissions: this.permissions,
+      });
       return permit;
     },
     hasAnyPermission(...permissions: Permission[]) {
       if (this.permissions === undefined) {
         return false;
       }
-      const permit = permissions.reduce((acc, perm) => acc || this.permissions!.includes(perm), false);
-      debug(TAG,`Permissions: ${permissions}, granted: ${permit}`, { permissions:  this.permissions });
+      const permit = permissions.reduce(
+        (acc, perm) => acc || this.permissions!.includes(perm),
+        false,
+      );
+      debug(TAG, `Permissions: ${permissions}, granted: ${permit}`, {
+        permissions: this.permissions,
+      });
       return permit;
-    }
+    },
   },
 });

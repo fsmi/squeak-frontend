@@ -127,7 +127,7 @@ const query = useQuery(
 );
 
 const orders = ref<
-  typeof query extends UseQueryReturn<infer T, infer U>
+  typeof query extends UseQueryReturn<infer T, infer _U>
     ? // @ts-ignore
       T["orders"]["results"]
     : never[]
@@ -168,9 +168,7 @@ useMutationResult(mutateDeleteOrder, (data) => {
     query.refetch({ tagString: orderFilter.value });
     info(TAG, `Sucessfully deleted order ${deleteData.tag ?? deleteData.id}`);
     $toast.success(
-      t("orders.deletedOrderToastMessage", {
-        tag: deleteData.tag,
-      }),
+      t("orders.deletedOrderToastMessage", { tag: deleteData.tag }),
     );
     return;
   }
@@ -180,9 +178,7 @@ useMutationResult(mutateDeleteOrder, (data) => {
 
 const deleteConfirmOrder = (order: Pick<Order, "tag" | "id">) => {
   $dialog.show({
-    message: t("orders.deleteOrderDialog.message", {
-      orderTag: order.tag,
-    }),
+    message: t("orders.deleteOrderDialog.message", { orderTag: order.tag }),
     abortLabel: t("orders.deleteOrderDialog.abort"),
     confirmLabel: t("orders.deleteOrderDialog.confirm"),
     callbackFn: () => {

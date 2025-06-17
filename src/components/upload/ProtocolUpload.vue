@@ -310,7 +310,7 @@ useMutationResult(uploadMutation, (data) => {
     ).then(() => debug(TAG, `Mutation result`, resultData));
     useToasts().success("success");
   } else {
-    error(TAG, `Failed to upload protocol for ${tag}`, resultData);
+    error(TAG, `Failed to upload protocol for ${tag.value}`, resultData);
     useToasts().error(resultData.errorCode + " - " + resultData.msg);
   }
 });
@@ -331,7 +331,7 @@ const submit = () => {
       ),
     },
   };
-  info(TAG, `Attempting to upload protocol for ${tag}`, data);
+  info(TAG, `Attempting to upload protocol for ${tag.value}`, data);
   uploadMutation.mutate(data);
 };
 
@@ -370,12 +370,12 @@ useMutationResult(previewMutation, (data) => {
   const resultData = data.createPreview;
 
   if (resultData.__typename === "Preview") {
-    info(TAG, `Successfully created preview for ${tag}`).then(() =>
+    info(TAG, `Successfully created preview for ${tag.value}`).then(() =>
       debug(TAG, `Mutation result`, resultData),
     );
     preview.value = resultData.file;
   } else {
-    error(TAG, `Failed to create preview for ${tag}`, resultData);
+    error(TAG, `Failed to create preview for ${tag.value}`, resultData);
     useToasts().error(resultData.errorCode + " - " + resultData.msg);
   }
 });
@@ -396,7 +396,7 @@ watch(currentStep, async () => {
         ),
       },
     };
-    info(TAG, `Attempting to upload protocol for ${tag}`, data);
+    info(TAG, `Attempting to upload protocol for ${tag.value}`, data);
     previewMutation.mutate(data);
   }
 });

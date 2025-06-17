@@ -53,10 +53,11 @@
     "@vue/eslint-config-typescript": "^12.0.0",
     "@vue/tsconfig": "^0.4.0",
     "eslint": "^9.29.0",
-    "eslint-plugin-vue": "^9.17.0",
+    "eslint-plugin-vue": "^10.2.0",
+    "globals": "^16.2.0",
     "graphql": "16.8.1",
     "npm-run-all2": "^6.1.1",
-    "prettier": "^3.0.3",
+    "prettier": "^3.5.3",
     "prettier-plugin-organize-imports": "^3.2.4",
     "sass": "1.69.5",
     "typescript": "5.8.3",
@@ -73,34 +74,5 @@
     "plugins": [
       "prettier-plugin-organize-imports"
     ]
-  },
-  "eslintConfig": {
-    "env": {
-      "browser": true,
-      "es2021": true,
-      "node": true
-    },
-    "extends": [
-      "plugin:@typescript-eslint/recommended",
-      "plugin:vue/vue3-recommended",
-      "prettier"
-    ],
-    "overrides": [],
-    "parserOptions": {
-      "parser": "@typescript-eslint/parser",
-      "ecmaVersion": "latest",
-      "sourceType": "module"
-    },
-    "ignorePatterns": [
-      "generated",
-      "node_modules"
-    ],
-    "plugins": [
-      "@typescript-eslint"
-    ],
-    "rules": {
-      "vue/multi-word-component-names": "off",
-      "@typescript-eslint/ban-ts-comment": "off"
-    }
   }
 }

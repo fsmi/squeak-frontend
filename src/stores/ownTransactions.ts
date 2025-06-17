@@ -10,10 +10,10 @@ import type {
 import { useMutation, useQueryV } from "@/utils/Apollo";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
+import type { UseMutationReturn } from "@vue/apollo-composable";
 import { defineStore } from "pinia";
 import { ref, watch } from "vue";
 import { useToasts } from "./toasts";
-import type { UseMutationReturn } from "@vue/apollo-composable";
 
 const TAG = "OwnTransactionsStore";
 
@@ -79,8 +79,7 @@ const undoMutation = useMutation(
 export const initialFilter = ref<TransactionFilter[]>([]);
 export const initialAmount = ref(10);
 
-export const useOwnTransactions = defineStore('ownTransactions', () => {
- 
+export const useOwnTransactions = defineStore("ownTransactions", () => {
   // ------------ state -----------------
   const data = ref<StoredTransaction[]>([]);
   const cursor = ref<unknown>(null);
@@ -93,18 +92,28 @@ export const useOwnTransactions = defineStore('ownTransactions', () => {
     count: initialAmount.value,
   });
   useQueryResult(query, (result) => {
-    debug(TAG, `retreived own transactions`, { length: result.ownTransactions.results.length })
+    debug(TAG, `retreived own transactions`, {
+      length: result.ownTransactions.results.length,
+    });
     data.value = [...result.ownTransactions.results];
     cursor.value = result.ownTransactions;
-  })
+  });
   query.start();
 
   // --------------- mutation setup --------------------
   // undo mutation
-  const undoTransaction = ref<typeof undoMutation extends UseMutationReturn<infer _T, infer V> ? V : never>();
+  const undoTransaction =
+    ref<
+      typeof undoMutation extends UseMutationReturn<infer _T, infer V>
+        ? V
+        : never
+    >();
   watch(undoTransaction, async () => {
     if (undoTransaction.value !== undefined) {
-      await debug(TAG, `Attempting to undo transaction ${undoTransaction.value.transactionId}`);
+      await debug(
+        TAG,
+        `Attempting to undo transaction ${undoTransaction.value.transactionId}`,
+      );
       await undoMutation.mutate(undoTransaction.value);
       undoTransaction.value = undefined;
     }
@@ -131,13 +140,13 @@ export const useOwnTransactions = defineStore('ownTransactions', () => {
         }),
       );
     } else {
-      error(TAG, `could not undo transaction ${transactionId}`, resultData)
+      error(TAG, `could not undo transaction ${transactionId}`, resultData);
       useToasts().error(resultData.errorCode + " - " + resultData.msg);
     }
   });
 
   // ------- actions -----------
-  async function undo(transactionId: Transaction['id']) {
+  async function undo(transactionId: Transaction["id"]) {
     undoTransaction.value = { transactionId };
     return undoTransaction.value;
   }
@@ -160,5 +169,5 @@ export const useOwnTransactions = defineStore('ownTransactions', () => {
 
   const actions = { undo, add, clear };
 
-  return { ...state, ...actions }
+  return { ...state, ...actions };
 });

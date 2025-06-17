@@ -96,7 +96,7 @@
       variant="text"
       :icon="drawer ? mdiClose : mdiMenu"
       @click="drawer = !drawer"
-    ></v-btn>
+    />
   </v-app-bar>
   <v-navigation-drawer
     v-model="drawer"
