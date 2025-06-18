@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "vite",
     "build": "run-p typecheck \"build-only {@}\" --",
+    "build-testing": "run-p typecheck \"build-only {@}\" -- --mode testing",
     "preview": "vite preview",
     "build-only": "vite build",
     "typecheck": "vue-tsc --build --force",

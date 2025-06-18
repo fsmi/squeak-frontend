@@ -38,7 +38,12 @@ jobs:
           yarn install --frozen-lockfile || true
           [[ ${{github.ref}} == "refs/heads/release" ]] && yarn gql:prod
           [[ ${{github.ref}} == "refs/heads/main" ]] && yarn gql
-      - name: Build static html
+      - name: Build static html for test-webserver
+        if: github.ref == 'refs/heads/main'
+        run: yarn build-testing
+
+      - name: Build static html for test-webserver
+        if: github.ref == 'refs/heads/release'
         run: yarn build
 
       - name: Prepare deployment
