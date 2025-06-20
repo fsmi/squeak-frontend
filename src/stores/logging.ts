@@ -86,7 +86,7 @@ function shouldGetStacktrace(level: LogLevel): boolean {
   return (
     level === "error" ||
     usePreferences().get("logging.stacktrace", false) ||
-    usePreferences().get("logging.allStacktraces", false)
+    usePreferences().get("logging.stacktracesAll", false)
   );
 }
 

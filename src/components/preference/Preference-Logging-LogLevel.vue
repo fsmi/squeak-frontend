@@ -27,7 +27,6 @@
 </template>
 <script setup lang="ts">
 import { usePreferences } from "@/stores/preferences";
-import { ref } from "vue";
 const $preferences = usePreferences();
 
 const address = "logging.logLevel";
