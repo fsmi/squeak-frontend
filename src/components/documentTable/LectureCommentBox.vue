@@ -1,7 +1,10 @@
 <!-- The lecture comment box displays all lecture comments for given documents. -->
 
 <template>
-  <v-alert type="info">
+  <v-alert
+    v-if="lectures.filter(({ comment }) => comment).length > 0"
+    type="info"
+  >
     <v-alert-title>{{
       $t("documentSelection.documentTable.commentBoxTitle")
     }}</v-alert-title>
