@@ -1,5 +1,5 @@
 <template>
-  <v-list-item>
+  <v-list-item :disabled="!enabled">
     <v-list-item-title :id="address" class="anchor">
       {{ $t(`preferences.${address}._title`) }}
     </v-list-item-title>
@@ -11,10 +11,9 @@
         <v-switch
           v-if="typeof value === 'boolean'"
           v-model="value"
-          :disabled="false"
+          :disabled="!enabled"
           @update:model-value="
             if ($event !== null) {
-              $preferences.set(address, $event);
               value = $event;
             }
           "
@@ -26,9 +25,9 @@
           step="0.1"
           hide-spin-buttons
           hide-details
+          :disabled="!enabled"
           @update:model-value="
             if ($event !== null) {
-              $preferences.set(address, $event);
               value = $event;
             }
           "
@@ -37,9 +36,9 @@
           v-else
           :model-value="value"
           hide-details
+          :disabled="!enabled"
           @update:model-value="
             if ($event !== null) {
-              $preferences.set(address, $event);
               value = $event;
             }
           "
@@ -50,11 +49,11 @@
 </template>
 <script setup lang="ts">
 import { usePreferences, type PreferenceKeys } from "@/stores/preferences";
-import { ref } from "vue";
-const $preferences = usePreferences();
-
+import { storeToRefs } from "pinia";
+const $preferences = storeToRefs(usePreferences());
 const props = defineProps<{
   address: PreferenceKeys;
 }>();
-const value = ref($preferences.getUnchecked(props.address));
+const value = $preferences[`${props.address}.value`];
+const enabled = $preferences[`${props.address}.enabled`];
 </script>

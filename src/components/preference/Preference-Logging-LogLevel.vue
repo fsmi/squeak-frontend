@@ -31,5 +31,5 @@ import { ref } from "vue";
 const $preferences = usePreferences();
 
 const address = "logging.logLevel";
-const value = ref($preferences.get(address, "info"));
+const value = $preferences[`${address}.value`];
 </script>
