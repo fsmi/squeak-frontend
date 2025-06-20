@@ -20,13 +20,13 @@ const defaultPreferences = {
     numberOfEntries: 200 as 100 | 200 | 500 | 1000,
     logLevel: "info" as LogLevel,
     stacktrace: false,
-    allStacktraces: false,
+    stacktracesAll: false,
   }
 };
 
 const preferenceMetadata: PreferenceMetadata = {
   logging: {
-    allStacktraces: {
+    stacktracesAll: {
       depends: {
         "logging.stacktrace": true,
       }
