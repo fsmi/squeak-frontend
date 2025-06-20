@@ -718,7 +718,10 @@
       "writeProtocolTitle": "Schreibe deinen Prüfungsablauf nieder"
     },
     "previewText": "Dein Protokoll wird nun generiert und anschließend eine Vorschau gezeigt. Bitte überprüfe dein Protokoll auf gute Lesbarkeit und auf Korrektheit. Anschließend kannst du dein Protokoll einreichen.",
-    "tag": "Bezeichner"
+    "tag": {
+      "label": "Bezeichner",
+      "tooltip": "Gib hier bitte deinen Bezeichner an, denn du zum Drucken der Protokolle angegeben hast. Solltest du diesen nicht angeben können, dann gib nun bitte einen Bezeichner an, denn du vor Ort nenen kannst."
+    }
   },
   "uploads": {
     "stateLabels": {

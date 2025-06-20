@@ -64,9 +64,15 @@
                   <v-text-field
                     v-model="tag"
                     variant="outlined"
-                    :label="$t('uploadPage.tag')"
+                    :label="$t('uploadPage.tag.label')"
                     :rules="[(_tag: string | undefined) => !!_tag]"
-                  />
+                  >
+                    <v-tooltip
+                      :text="$t('uploadPage.tag.tooltip')"
+                      location="top"
+                      activator="parent"
+                    />
+                  </v-text-field>
                 </v-row>
                 <LectureSelection
                   v-model="lectureIds"

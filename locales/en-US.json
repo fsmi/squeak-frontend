@@ -719,7 +719,10 @@
     },
 
     "previewText": "Your protocol will now be generated and a preview shown to you. Please inspect the protocol for correctness and readablity. Afterwards you can submit your protocol.",
-    "tag": "Tag"
+    "tag": {
+      "label": "Tag",
+      "tooltip": "Please enter the tag you've given us whilst buying the protocols. If you cannot for some reason, please enter a tag you can tell us to get your deposit back."
+    }
   },
   "uploads": {
     "stateLabels": {
