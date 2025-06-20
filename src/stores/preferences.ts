@@ -1,6 +1,7 @@
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import type { LogLevel } from "./logging";
+import { computed } from "vue";
 
 export type Preference = boolean | string | number | undefined;
 export type PreferenceGroup = { [key: string]: Preference | PreferenceGroup };
@@ -89,64 +90,73 @@ function resolveGroup(key: string, group: PreferenceGroup): PreferenceGroup {
   }
 }
 
-export const usePreferences = defineStore({
-  id: "preferences",
-  state: () => ({
-    preferences: useLocalStorage("preferences", defaultPreferences, {
-      mergeDefaults: validatePreferences,
-    }),
-  }),
-  actions: {
-    get<K extends PreferenceKeys>(
-      key: K,
-      def: PreferenceType<typeof defaultPreferences, K>,
-    ): PreferenceType<typeof defaultPreferences, K> {
-      const value = resolveGroup(key, this.preferences)[extractKey(key)] ?? def;
-      if ((value === undefined || value === null) && value !== def) {
-        throw `Key ${key} does not exist in the preferences`;
-      }
-      return value as PreferenceType<typeof defaultPreferences, K>;
-    },
-    getUnchecked<K extends PreferenceKeys>(
-      key: K,
-    ): PreferenceType<typeof defaultPreferences, K> | undefined | null {
-      const value = resolveGroup(key, this.preferences)[extractKey(key)];
-      return value as
-        | PreferenceType<typeof defaultPreferences, K>
-        | undefined
-        | null;
-    },
-    set<K extends PreferenceKeys>(
-      key: K,
-      value: PreferenceType<typeof defaultPreferences, K>,
-    ) {
-      resolveGroup(key, this.preferences)[extractKey(key)] = value;
-    },
-  },
-  getters: {
-    flattened: ({ preferences }) => {
-      const flatten: (group: PreferenceGroup) => FlattenedPreferenceGroup = (
-        group,
-      ) => {
-        return Object.entries(group).reduce((acc, [key, group]) => {
-          if (typeof group !== "object") {
-            acc[key] = group;
-          } else {
-            Object.entries(flatten(group)).forEach(
-              ([_key, pref]) => (acc[key + "." + _key] = pref),
-            );
-          }
-          return acc;
-        }, {} as FlattenedPreferenceGroup);
-      };
-      return Object.entries(preferences).reduce((acc, [key, group]) => {
+export const usePreferences = defineStore("preferences", () => {
+  const preferences = useLocalStorage("preferences", defaultPreferences, {
+    mergeDefaults: validatePreferences,
+  });
+
+  const state = { preferences };
+
+  // actions
+  function get<K extends PreferenceKeys>(
+    key: K,
+    def: PreferenceType<typeof defaultPreferences, K>,
+  ): PreferenceType<typeof defaultPreferences, K> {
+    const value = resolveGroup(key, preferences)[extractKey(key)] ?? def;
+    if ((value === undefined || value === null) && value !== def) {
+      throw `Key ${key} does not exist in the preferences`;
+    }
+    return value as PreferenceType<typeof defaultPreferences, K>;
+  }
+
+  function getUnchecked<K extends PreferenceKeys>(
+    key: K,
+  ): PreferenceType<typeof defaultPreferences, K> | undefined | null {
+    const value = resolveGroup(key, preferences)[extractKey(key)];
+    return value as
+      | PreferenceType<typeof defaultPreferences, K>
+      | undefined
+      | null;
+  }
+
+  function set<K extends PreferenceKeys>(
+    key: K,
+    value: PreferenceType<typeof defaultPreferences, K>,
+  ) {
+    resolveGroup(key, preferences)[extractKey(key)] = value;
+  }
+
+  const actions = { get, getUnchecked, set }
+
+  // getters
+  const flattened = computed(() => {
+    const flatten: (group: PreferenceGroup) => FlattenedPreferenceGroup = (
+      group,
+    ) => {
+      return Object.entries(group).reduce((acc, [key, group]) => {
         if (typeof group !== "object") {
           acc[key] = group;
         } else {
-          acc[key] = flatten(group);
+          Object.entries(flatten(group)).forEach(
+            ([_key, pref]) => (acc[key + "." + _key] = pref),
+          );
         }
         return acc;
-      }, {} as FlattenedPreferences);
-    },
-  },
-});
+      }, {} as FlattenedPreferenceGroup);
+    };
+    return Object.entries(preferences).reduce((acc, [key, group]) => {
+      if (typeof group !== "object") {
+        acc[key] = group;
+      } else {
+        acc[key] = flatten(group);
+      }
+      return acc;
+    }, {} as FlattenedPreferences);
+  });
+
+  // TODO: add refs to metadata
+
+  const getters = { flattened }
+
+  return { ...state, ...actions, ...getters }
+})
