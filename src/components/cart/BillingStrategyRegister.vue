@@ -86,7 +86,7 @@ import {
   moneyValueToString,
 } from "@/utils/DataParsingService";
 import type { Ref } from "vue";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import MoneyInput from "../form/MoneyForm.vue";
 
 const props = defineProps({
@@ -104,6 +104,10 @@ const emit = defineEmits<{
   (e: "update:donation", deposit: number): void;
 }>();
 emit("update:donation", 0);
+watch(props, () => {
+  given.value = props.total;
+  returned.value = 0;
+});
 
 const givenText: Ref<string | undefined> = ref(
   moneyValueToHumanReadableString(props.total),

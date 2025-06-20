@@ -288,7 +288,7 @@ export const useCart = defineStore({
       const result = fetchPrices({
         numDeposits: deposits.length,
         documentIds: Object.keys(documents),
-        donation,
+        donation: donation ?? 0,
       });
       if (result === undefined) {
         return undefined;

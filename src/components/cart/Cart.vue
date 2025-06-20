@@ -112,7 +112,14 @@
                       variant="plain"
                       class="text-error"
                       color="black"
-                      @click="$cart.removeDocument(document.id)"
+                      @click="
+                        () => {
+                          $cart.removeDocument(document.id);
+                          if (group.documents.length === 1 && group.deposit) {
+                            $cart.removeDeposit(group.deposit);
+                          }
+                        }
+                      "
                     />
                     <v-btn
                       class="animate"
@@ -431,7 +438,7 @@ const groupedDocuments = computed(() => $cart.groupedDocumentsByExamType);
 
 type DepositItemList = { title: string; value: string }[];
 const tagString = ref<string>("");
-const donation: Ref<number | undefined> = ref(undefined);
+const donation: Ref<number> = ref(0);
 
 const prices = computedAsync(async () => {
   const prices = await $cart.prices;

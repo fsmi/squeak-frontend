@@ -55,7 +55,7 @@
 import { useCart } from "@/stores/cart";
 import { moneyValueCeil, moneyValueToString } from "@/utils/DataParsingService";
 import type { Ref } from "vue";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import MoneyInput from "@/components/form/MoneyForm.vue";
 
 const props = defineProps({
@@ -73,6 +73,7 @@ const emit = defineEmits<{
   (e: "update:donation", deposit: number): void;
 }>();
 emit("update:donation", 0);
+watch(props, () => (totalWithDonation.value = props.total));
 
 const totalWithDonation: Ref<number> = ref(props.total);
 </script>

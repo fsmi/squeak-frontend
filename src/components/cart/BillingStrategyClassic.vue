@@ -22,8 +22,9 @@ import { toMoneyValue } from "@/utils/DataParsingService";
 import type { Ref } from "vue";
 import { ref } from "vue";
 import MoneyInput from "../form/MoneyForm.vue";
+import { watch } from "vue";
 
-defineProps({
+const props = defineProps({
   total: {
     type: Number,
     required: true,
@@ -38,6 +39,9 @@ const emit = defineEmits<{
   (e: "update:donation", deposit: number): void;
 }>();
 emit("update:donation", 0);
+watch(props, () => {
+  _donation.value = 0;
+});
 
 const _donation: Ref<number> = ref(0);
 </script>
