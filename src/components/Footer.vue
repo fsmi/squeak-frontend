@@ -2,7 +2,7 @@
   <v-footer color="background" class="align-end">
     <v-row justify="center" no-gutters>
       <v-btn
-        href="https://www.fsmi.uni-karlsruhe.de/Datenschutz.html"
+        href="https://www.fsmi.org/datenschutz/"
         color="black"
         variant="plain"
         class="mx-2"
@@ -12,7 +12,7 @@
         {{ $t("footer.privacyLink") }}
       </v-btn>
       <v-btn
-        href="https://www.fsmi.uni-karlsruhe.de/Impressum.html"
+        href="https://www.fsmi.org/impressum/"
         color="black"
         variant="plain"
         class="mx-2"
