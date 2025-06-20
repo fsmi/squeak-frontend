@@ -29,7 +29,7 @@ export const useAuth = defineStore({
   getters: {
     actor: ({ data: { actor } }) => actor,
     token: ({ data: { token } }) => token,
-    permissions: ({ data: { permissions } }) => permissions,
+    permissions: ({ data: { permissions }}) => permissions,
     isAuthenticated: ({ data: { token } }) => token !== undefined,
   },
   actions: {
@@ -80,6 +80,12 @@ export const useAuth = defineStore({
         token: this.token,
         permissions: this.permissions,
       };
+    },
+    async allPermissions() {
+      if (this.permissions.length === 0) {
+        await fetchCurrentActor()
+      }
+      return this.permissions;
     },
     hasPermission(permission: Permission) {
       const permit = this.permissions?.includes(permission) ?? false;

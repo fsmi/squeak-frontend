@@ -13,7 +13,7 @@ router.beforeEach(async (to) => {
   if (meta.access) {
     const access = await meta
       .access()
-      .then((required) => accessGranted(required, $auth.permissions));
+      .then(async (required) => accessGranted(required, await $auth.allPermissions()));
     if (!access && !$auth.isAuthenticated) {
       return {
         path: "/login",
