@@ -1,7 +1,7 @@
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import type { LogLevel } from "./logging";
-import { computed } from "vue";
+import { computed, type Ref } from "vue";
 
 export type Preference = boolean | string | number | undefined;
 export type PreferenceGroup = { [key: string]: Preference | PreferenceGroup };
@@ -31,7 +31,21 @@ const defaultPreferences = {
   },
 };
 
+const preferenceMetadata: PreferenceMetadata = {
+  logging: {
+    allStacktraces: {
+      depends: {
+        "logging.stacktrace": true,
+      }
+    }
+  }
+}
+
+type Tail<T extends string> = T extends `${infer _}.${infer Rest}` ? Tail<Rest> : T;
+type TailRest<T extends string> = T extends `${infer Head}.${infer Rest}` ? `${Head}${TailRest<Rest> extends '' ? '' : `.${TailRest<Rest>}`}` : '';
+
 type Prefix<T extends string> = T extends "" ? "" : `.${T}`;
+type Suffix<T extends string> = T extends "" ? "" : `${T}.`;
 type NestedKeys<T> = (
   T extends object
     ? {
@@ -50,6 +64,31 @@ type PreferenceType<P, K extends string> = K extends keyof P
       ? PreferenceType<P[K2], Tail>
       : never
     : never;
+
+type PreferenceDataMap<Key extends PreferenceKeys> = {
+  depends: Partial<{ [key in Exclude<PreferenceKeys, Key>]: PreferenceType<typeof defaultPreferences, key> | PreferenceType<typeof defaultPreferences, key>[] | ((value: PreferenceType<typeof defaultPreferences, key>) => boolean)}>
+}
+type NestedPreferenceDataMap<Key extends string, P> = P extends object ? Partial<{ [key in Exclude<keyof P, symbol>]: NestedPreferenceDataMap<`${Suffix<Key>}${key}`, P[key]> }> : Key extends PreferenceKeys ? PreferenceDataMap<Key> : never
+
+/**
+ * This type allows to define additional data related to correctly display and handle preferences, e.g. wether a preference is only enabled iff other preferences has certain values.
+ */
+export type PreferenceMetadata = NestedPreferenceDataMap<'', typeof defaultPreferences>;
+
+type PreferenceRef<Key extends PreferenceKeys> = { value: Ref<PreferenceType<typeof defaultPreferences, Key>>, enabled: Ref<boolean> }
+type NestedPreferenceRef<Key extends string, P> = P extends object 
+  ? { [key in Exclude<keyof P, symbol>]: NestedPreferenceRef<`${Suffix<Key>}${key}`, P[key]> }
+  : Key extends PreferenceKeys
+    ? PreferenceRef<Key> 
+    : never
+type PreferenceRefs = NestedPreferenceRef<'', typeof defaultPreferences>
+
+// type NestedFlattenedPreferenceRefs<T, K extends string, P extends object> = T extends Ref<unknown> 
+//   ? { [key in K]: T } & P
+//   : NestedFlattenedPreferenceRefs<>
+type FlattenedPreferenceRefs = {
+  [k in `${NestedKeys<typeof defaultPreferences>}.${keyof PreferenceRef<PreferenceKeys>}`]: PreferenceRef<TailRest<k>>[Tail<k>]
+}
 
 function validatePreferences(
   loaded: PreferenceGroup,
@@ -154,9 +193,13 @@ export const usePreferences = defineStore("preferences", () => {
     }, {} as FlattenedPreferences);
   });
 
+  const preferenceRefs: FlattenedPreferenceRefs = {
+    
+  } as FlattenedPreferenceRefs
+
   // TODO: add refs to metadata
 
-  const getters = { flattened }
+  const getters = { flattened, ...preferenceRefs }
 
   return { ...state, ...actions, ...getters }
 })
