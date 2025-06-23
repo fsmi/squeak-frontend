@@ -531,12 +531,14 @@
         "_title": "Loggröße"
       },
       "stacktrace": {
-        "_description": "Stacktraces helfen bei der Fehlersuche immens, vergrößern aber die Log-Speichergröße immens. Stacktraces werden nur bei Fehlern gespeichert.",
-        "_title": "Stacktraces"
-      },
-      "stacktracesAll": {
-        "_description": "Aktiviert das Sammeln von Stacktraces für alle Einträge. Warnung: Dadurch werden sehr viele Daten gesammelt und die Webseite kann sehr träge werden.",
-        "_title": "Stacktraces für alle Logeinträge"
+        "all": {
+          "_description": "Aktiviert das Sammeln von Stacktraces für alle Einträge. Warnung: Dadurch werden sehr viele Daten gesammelt und die Webseite kann sehr träge werden.",
+          "_title": "Stacktraces für alle Logeinträge"
+        },
+        "collect": {
+          "_description": "Stacktraces helfen bei der Fehlersuche immens, vergrößern aber die Log-Speichergröße immens. Stacktraces werden nur bei Fehlern gespeichert.",
+          "_title": "Stacktraces"
+        }
       }
     },
     "quickfilter": {
