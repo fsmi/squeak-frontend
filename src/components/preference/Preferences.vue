@@ -47,13 +47,13 @@
     </template>
     <v-list>
       <v-list-item
-        v-for="item in linearizePreferences($preferences.flattened)"
-        :id="`toc-${item.prefKey}`"
-        :key="item.prefKey"
-        :class="`ps-${item.depth * 3}`"
+        v-for="{ key, depth } in linarizedPreferences"
+        :id="`toc-${key}`"
+        :key="key"
+        :class="`ps-${depth * 3}`"
         link
-        :to="`#${item.prefKey}`"
-        :title="$t(`preferences.${item.prefKey}._title`)"
+        :to="`#${key}`"
+        :title="$t(`preferences.${key}._title`)"
         color="primary"
         style="color: inherit"
       />
@@ -62,10 +62,9 @@
 </template>
 <script setup lang="ts">
 import { useDisplay } from "vuetify";
-import type { FlattenedPreferences } from "@/stores/preferences";
 import DefaultPreference from "./DefaultPreference.vue";
 import type { Component } from "vue";
-import { defineAsyncComponent } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import { usePreferences } from "@/stores/preferences";
 
 const $preferences = usePreferences();
@@ -88,20 +87,14 @@ const components = Object.fromEntries(
   }),
 );
 
-const linearizePreferences: (
-  preferences: FlattenedPreferences,
-) => { depth: number; prefKey: string }[] = (preferences) => {
-  return Object.entries(preferences).flatMap(([key, value]) => {
-    if (typeof value !== "object") {
-      return [{ depth: 1, prefKey: key }];
-    }
-    return [
-      { depth: 1, prefKey: key },
-      ...Object.keys(value).map((subkey) => ({
-        depth: 2,
-        prefKey: key + "." + subkey,
-      })),
-    ];
-  });
-};
+const linarizedPreferences = computed(() =>
+  $preferences.flattenedCategoriesOrdering.flatMap(([key, keys]) => [
+    { key, depth: 1 },
+    ...keys.map((_key) => ({
+      key: `${key}.${_key}`,
+      // @ts-ignore key and _key may overlap iff there are preferences and groups in the same hierarchy layer.
+      depth: key === _key ? 1 : 2,
+    })),
+  ]),
+);
 </script>
