@@ -25,13 +25,26 @@ const defaultPreferences = {
 };
 
 const preferenceMetadata: PreferenceMetadata = {
+  __ordering: [
+    "cart",
+    "depositReturn",
+    "quickfilter",
+    "logging"
+  ],
   logging: {
+    __ordering: [
+      "logLevel",
+      "numberOfEntries",
+      "stacktrace",
+      "stacktracesAll"
+    ],
     stacktracesAll: {
       depends: {
         "logging.stacktrace": true,
       },
     },
   },
+
 };
 
 type Tail<T extends string> = T extends `${infer _}.${infer Rest}`
@@ -45,9 +58,13 @@ type HeadRest<T extends string> = T extends `${infer _}.${infer Rest}`
   ? Rest
   : T;
 
-type Get<K extends string, G> = K extends `${infer Key}.${infer Rest}`
+type Get<G extends { [key: string]: unknown }, K extends PrefixKeys<G>> = K extends `${infer Key}.${infer Rest}`
   ? Key extends keyof G
-    ? Get<Rest, Required<G[Key]>>
+    ? G[Key] extends { [key: string]: unknown }
+      ? Rest extends PrefixKeys<Required<G[Key]>> 
+        ? Get<Required<G[Key]>, Rest>
+        : never
+      : never
     : never
   : K extends keyof Required<G>
     ? G[K]
@@ -71,8 +88,27 @@ type NestedKeys<T> = (
   ? Extract<D, string>
   : never;
 
+type IsPrefix<P extends string, K extends string> = Head<P> extends Head<K>
+  ? K extends Head<K>
+    ? false
+    : P extends Head<P>
+      ? true
+      : IsPrefix<HeadRest<P>, HeadRest<K>>
+  : false;
+type FilterPrefix<P extends string, K extends string> = K extends (IsPrefix<P, K> extends true ? K : never) ? K : never
+
+type PrefixKeys<T extends { [key: string]: unknown}> = Exclude<keyof T, symbol> | { 
+  [key in Exclude<keyof T, symbol>]: key extends string 
+    ? T[key] extends { [key: string]: unknown} 
+      ? `${key}.${PrefixKeys<T[key]>}`
+      : `${key}`
+    : never
+  }[Exclude<keyof T, symbol>];
+
 export type Preferences = typeof defaultPreferences;
 export type PreferenceKeys = NestedKeys<Preferences>;
+export type PreferencePrefixKeys = PrefixKeys<Preferences>;
+export type PrefixPreferences = Get<Preferences, PreferencePrefixKeys> | { [key in Exclude<keyof Preferences, symbol>]: Pick<Preferences, key> }[Exclude<keyof Preferences, symbol>]
 
 export type FlattenedPreferenceGroup<G extends PreferenceGroup> = {
   [key in NestedKeys<G>]: ResolvePreference<G, key>;
@@ -82,32 +118,40 @@ export type FlattenedPreferences = FlattenedPreferenceGroup<Preferences>;
 type PreferenceDataMap<Key extends PreferenceKeys> = {
   depends: Partial<{
     [key in Exclude<PreferenceKeys, Key>]:
-      | Get<key, Preferences>
-      | Get<key, Preferences>[]
-      | ((value: Get<key, Preferences>) => boolean);
+      | Get<Preferences, key>
+      | Get<Preferences, key>[]
+      | ((value: Get<Preferences, key>) => boolean);
   }>;
 };
+
+type PreferenceGroupDataMap<G> = {
+  __ordering?: (keyof G)[]
+}
 type NestedPreferenceDataMap<Key extends string, P> = P extends object
   ? Partial<{
-      [key in Exclude<keyof P, symbol>]: NestedPreferenceDataMap<
-        `${Suffix<Key>}${key}`,
-        P[key]
-      >;
-    }>
+      [key in Exclude<keyof P, symbol>]:  P[key] extends object 
+        ? NestedPreferenceDataMap<
+            `${Suffix<Key>}${key}`,
+            P[key]
+          > & PreferenceGroupDataMap<P[key]>
+        : NestedPreferenceDataMap<
+          `${Suffix<Key>}${key}`,
+          P[key]
+        >
+    }> & PreferenceGroupDataMap<P>
   : Key extends PreferenceKeys
     ? PreferenceDataMap<Key>
     : never;
-
 /**
  * This type allows to define additional data related to correctly display and handle preferences, e.g. wether a preference is only enabled iff other preferences has certain values.
  */
 export type PreferenceMetadata = NestedPreferenceDataMap<"", Preferences>;
 
 type FlattenedPreferenceMetadatas = Partial<{
-  [key in PreferenceKeys]: Get<key, Required<typeof preferenceMetadata>>;
+  [key in PreferenceKeys]: key extends PrefixKeys<Required<typeof preferenceMetadata>> ? Get<Required<typeof preferenceMetadata>, key> : never;
 }>;
 type PreferenceRef<Key extends PreferenceKeys> = {
-  value: Ref<Get<Key, Preferences>>;
+  value: Ref<Get<Preferences, Key>>;
   enabled: Ref<boolean>;
 };
 export type FlattenedPreferenceRefKeys =
@@ -266,33 +310,24 @@ export const usePreferences = defineStore("preferences", () => {
   // actions
   function get<K extends PreferenceKeys>(
     key: K,
-    def: Get<K, Preferences>,
-  ): Get<K, Preferences> {
+    def: Get<Preferences, K>,
+  ): Get<Preferences, K> {
     const value = resolveGroup(key, preferences.value)[extractKey(key)] ?? def;
     if ((value === undefined || value === null) && value !== def) {
       throw `Key ${key} does not exist in the preferences`;
     }
-    return value as Get<K, Preferences>;
+    return value as Get<Preferences, K>;
   }
 
   function getUnchecked<K extends PreferenceKeys>(
     key: K,
-  ): Get<K, Preferences> | undefined | null {
+  ): Get<Preferences, K> | undefined | null {
     const value = resolveGroup(key, preferences.value)[extractKey(key)];
-    return value as Get<K, Preferences> | undefined | null;
+    return value as Get<Preferences, K> | undefined | null;
   }
 
-  function set<K extends PreferenceKeys>(key: K, value: Get<K, Preferences>) {
+  function set<K extends PreferenceKeys>(key: K, value: Get<Preferences, K>) {
     resolveGroup(key, preferences.value)[extractKey(key)] = value;
-    console.log(
-      "prefD",
-      key,
-      "shouldBe",
-      value,
-      flattenedCategories,
-      flattened,
-      preferenceRefs,
-    );
   }
 
   function getPreferenceMetadata<Key extends PreferenceKeys>(
@@ -303,6 +338,28 @@ export const usePreferences = defineStore("preferences", () => {
   }
 
   const actions = { get, getUnchecked, set, getPreferenceMetadata };
+
+  const flattenedCategoriesOrdering = computed(() => {
+    function flattenedOrdering<G extends PreferenceGroup>(group: G, metadata: { [key in keyof G]: unknown } | undefined): NestedKeys<G>[] {
+      const keys = (metadata as PreferenceGroupDataMap<G>)?.__ordering || Object.keys(group);
+      return keys.flatMap((key) => {
+        if (typeof group[key] === "object") {
+          return flattenedOrdering(group[key], metadata ? metadata[key] as { [key in keyof typeof group[typeof key]]: unknown } : undefined).map((_key) => `${key.toString()}.${_key}` as NestedKeys<G>)
+        } else {
+          return [key as NestedKeys<G>]
+        }
+      }) 
+    }
+    const ordering = preferenceMetadata.__ordering || Object.keys(defaultPreferences);
+    return ordering.map((key) => {
+        const _key = key as keyof Preferences;
+        if (typeof defaultPreferences[_key] === "object") {
+          return [_key, flattenedOrdering(defaultPreferences[_key], preferenceMetadata[_key] as undefined /* TODO: Improve this type cast */)]
+        } else {
+          return [_key, [_key]]
+        }
+      }).filter((entry) => entry.length > 0 && entry[1].length > 0) as ({ [key in keyof Preferences]: [key, NestedKeys<Preferences[key]>[]] }[keyof Preferences])[]
+  })
 
   // getters
   const flattenedCategories = computed(() => {
@@ -452,8 +509,8 @@ export const usePreferences = defineStore("preferences", () => {
           (acc, [key, value]) => {
             const _key = key as PreferenceKeys;
             const prefValue = flattened.value[_key] as Get<
-              typeof _key,
-              Preferences
+            Preferences,
+            typeof _key
             >;
             if (Array.isArray(value)) {
               return acc && value.find((v) => v === prefValue) !== undefined;
@@ -484,7 +541,7 @@ export const usePreferences = defineStore("preferences", () => {
     {} as FlattenedPreferenceRefs,
   ) as FlattenedPreferenceRefs;
 
-  const getters = { flattened, flattenedCategories, ...preferenceRefs };
+  const getters = { flattened, flattenedCategories, flattenedCategoriesOrdering ,...preferenceRefs };
 
   return { ...state, ...actions, ...getters };
 });

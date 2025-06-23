@@ -3,9 +3,7 @@
     <v-row>
       <v-col md="8" class="mx-auto">
         <v-card
-          v-for="[top, item] in Object.entries(
-            $preferences.flattenedCategories,
-          )"
+          v-for="[top, item] in $preferences.flattenedCategoriesOrdering"
           :key="top"
         >
           <v-card-title>
@@ -20,7 +18,7 @@
                   `${formatPreference(top)}-${formatPreference(group)}`
                 ] ?? DefaultPreference
               "
-              v-for="[group] in Object.entries(item)"
+              v-for="group in item"
               :key="`${top}.${group}`"
               :address="`${top}.${group}`"
             />
@@ -71,7 +69,6 @@ import { defineAsyncComponent } from "vue";
 import { usePreferences } from "@/stores/preferences";
 
 const $preferences = usePreferences();
-console.log("categories", $preferences.flattened);
 const { mobile } = useDisplay();
 const formatPreference = (key: string) =>
   key
