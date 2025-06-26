@@ -1,33 +1,43 @@
 <template>
-  <v-container>
-    <v-row>
-      <v-col md="8" class="mx-auto">
-        <v-card v-for="[top, item] in ordering" :key="top">
-          <v-card-title>
-            <span :id="top" class="anchor">{{ $t(categoryTitle(top)) }}</span>
-          </v-card-title>
-          <template v-if="typeof item === 'object'">
-            <component
-              :is="
-                components[prefComponentFormat(top, group)] ?? DefaultPreference
-              "
-              v-for="group in item"
-              :key="preferenceAddress(top, group)"
-              :address="preferenceAddress(top, group)"
-            />
+  <Transition>
+    <v-container>
+      <v-row>
+        <v-col md="8" class="mx-auto">
+          <template v-for="([top, item], index) in ordering" :key="top">
+            <v-card class="py-4 px-4" elevation="0">
+              <v-card-title>
+                <span :id="top" class="anchor text-h5 font-weight-bold">{{
+                  $t(categoryTitle(top))
+                }}</span>
+              </v-card-title>
+              <v-card-text>
+                <template v-if="typeof item === 'object'">
+                  <component
+                    :is="
+                      components[prefComponentFormat(top, group)] ??
+                      DefaultPreference
+                    "
+                    v-for="group in item"
+                    :key="preferenceAddress(top, group)"
+                    :address="preferenceAddress(top, group)"
+                  />
+                </template>
+                <component
+                  :is="
+                    components[`${prefComponentFormat(top, '')}}`] ??
+                    DefaultPreference
+                  "
+                  v-else
+                  :address="preferenceAddress(top, '')"
+                />
+              </v-card-text>
+            </v-card>
+            <v-divider v-if="index !== ordering.length - 1" />
           </template>
-          <component
-            :is="
-              components[`${prefComponentFormat(top, '')}}`] ??
-              DefaultPreference
-            "
-            v-else
-            :address="preferenceAddress(top, '')"
-          />
-        </v-card>
-      </v-col>
-    </v-row>
-  </v-container>
+        </v-col>
+      </v-row>
+    </v-container>
+  </Transition>
   <!-- TODO: Highlight the top-most visible setting in the view area -->
   <v-navigation-drawer
     permanent
@@ -51,7 +61,7 @@
         :to="`#${key}`"
         :title="$t(categoryTitle(key))"
         color="primary"
-        style="color: inherit"
+        @click="() => scroll()"
       />
     </v-list>
   </v-navigation-drawer>
@@ -60,11 +70,12 @@
 import { useDisplay } from "vuetify";
 import DefaultPreference from "./DefaultPreference.vue";
 import type { Component } from "vue";
-import { computed, defineAsyncComponent } from "vue";
+import { computed, defineAsyncComponent, onMounted } from "vue";
 import {
   usePreferences,
   type PreferencesGroupPrefixKeys,
 } from "@/stores/preferences";
+import { useRoute } from "vue-router";
 
 const props = defineProps<{
   prefix?: PreferencesGroupPrefixKeys;
@@ -140,4 +151,20 @@ const linarizedPreferences = computed(() => {
       })),
   ]);
 });
+
+function scroll() {
+  document.getElementById(window.location.hash.substring(1))?.scrollIntoView();
+}
+
+onMounted(() => {
+  if (useRoute().hash) {
+    scroll();
+  }
+});
 </script>
+
+<style lang="scss">
+:global(html) {
+  scroll-behavior: smooth;
+}
+</style>

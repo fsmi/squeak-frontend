@@ -1,6 +1,6 @@
 <template>
   <v-list-item>
-    <v-list-item-title :id="address" class="anchor">
+    <v-list-item-title :id="address" class="anchor font-weight-medium">
       {{ $t(`preferences.${address}._title`) }}
     </v-list-item-title>
     <v-list-item-subtitle>

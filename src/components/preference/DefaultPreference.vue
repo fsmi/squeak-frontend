@@ -1,6 +1,6 @@
 <template>
   <v-list-item :disabled="!enabled">
-    <v-list-item-title :id="address" class="anchor">
+    <v-list-item-title :id="address" class="anchor font-weight-medium">
       {{ $t(`preferences.${address}._title`) }}
     </v-list-item-title>
     <v-list-item-subtitle>
@@ -12,6 +12,7 @@
           v-if="typeof value === 'boolean'"
           v-model="value"
           :disabled="!enabled"
+          hide-details
           @update:model-value="
             if ($event !== null) {
               value = $event;

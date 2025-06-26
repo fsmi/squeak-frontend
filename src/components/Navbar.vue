@@ -95,6 +95,13 @@
       >
         {{ $auth.actor.displayName }} - {{ $t("navbar.logoutBtn") }}
       </v-btn>
+      <v-btn
+        v-if="$auth.isAuthenticated"
+        :aria-label="$t('navbar.preferencesLabel')"
+        to="/preferences"
+      >
+        <v-icon :icon="mdiCog" />
+      </v-btn>
     </div>
     <LanguageSelector />
     <v-btn
@@ -241,6 +248,7 @@
 import {
   mdiBookmarkOutline,
   mdiClose,
+  mdiCog,
   mdiFileDocumentOutline,
   mdiFileUploadOutline,
   mdiLogin,

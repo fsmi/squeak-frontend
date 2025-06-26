@@ -1,6 +1,5 @@
 <template>
   <EmptyLayout>
-    {{ prefix }}
     <Preferences v-if="prefix === undefined" />
     <Preferences v-else :prefix="prefix!" />
   </EmptyLayout>
