@@ -2,31 +2,27 @@
   <v-container>
     <v-row>
       <v-col md="8" class="mx-auto">
-        <v-card
-          v-for="[top, item] in $preferences.flattenedCategoriesOrdering"
-          :key="top"
-        >
+        <v-card v-for="[top, item] in ordering" :key="top">
           <v-card-title>
-            <span :id="top" class="anchor">{{
-              $t(`preferences.${top}._title`)
-            }}</span>
+            <span :id="top" class="anchor">{{ $t(categoryTitle(top)) }}</span>
           </v-card-title>
           <template v-if="typeof item === 'object'">
             <component
               :is="
-                components[
-                  `${formatPreference(top)}-${formatPreference(group)}`
-                ] ?? DefaultPreference
+                components[prefComponentFormat(top, group)] ?? DefaultPreference
               "
               v-for="group in item"
-              :key="`${top}.${group}`"
-              :address="`${top}.${group}`"
+              :key="preferenceAddress(top, group)"
+              :address="preferenceAddress(top, group)"
             />
           </template>
           <component
-            :is="components[`${formatPreference(top)}}`] ?? DefaultPreference"
+            :is="
+              components[`${prefComponentFormat(top, '')}}`] ??
+              DefaultPreference
+            "
             v-else
-            :address="top"
+            :address="preferenceAddress(top, '')"
           />
         </v-card>
       </v-col>
@@ -53,7 +49,7 @@
         :class="`ps-${depth * 3}`"
         link
         :to="`#${key}`"
-        :title="$t(`preferences.${key}._title`)"
+        :title="$t(categoryTitle(key))"
         color="primary"
         style="color: inherit"
       />
@@ -65,7 +61,14 @@ import { useDisplay } from "vuetify";
 import DefaultPreference from "./DefaultPreference.vue";
 import type { Component } from "vue";
 import { computed, defineAsyncComponent } from "vue";
-import { usePreferences } from "@/stores/preferences";
+import {
+  usePreferences,
+  type PreferencesGroupPrefixKeys,
+} from "@/stores/preferences";
+
+const props = defineProps<{
+  prefix?: PreferencesGroupPrefixKeys;
+}>();
 
 const $preferences = usePreferences();
 const { mobile } = useDisplay();
@@ -77,6 +80,44 @@ const formatPreference = (key: string) =>
     )
     .join("-");
 
+const prefComponentFormat = (top: string, key: string) => {
+  if (props.prefix) {
+    return `${formatPreference(props.prefix)}-${formatPreference(top)}${key === "" || key === top ? "" : `-${formatPreference(key)}`}`;
+  } else {
+    return `${formatPreference(top)}${key === "" || key === top ? "" : `-${formatPreference(key)}`}`;
+  }
+};
+
+const preferenceAddress = (top: string, key: string) => {
+  if (props.prefix) {
+    return `${props.prefix}.${top}${top === key ? `` : `.${key}`}`;
+  } else {
+    return `${top}${top === key ? `` : `.${key}`}`;
+  }
+};
+
+const categoryTitle = (top: string) => {
+  if (props.prefix) {
+    return `preferences.${props.prefix}.${top}._title`;
+  } else {
+    return `preferences.${top}._title`;
+  }
+};
+
+const categories = computed(() => {
+  if (props.prefix) {
+    return $preferences.getPrefixFlattenedCategories(props.prefix);
+  } else {
+    return $preferences.flattenedCategories;
+  }
+});
+
+const ordering = computed(() => {
+  return props.prefix
+    ? $preferences.getPrefixFlattenedCategoriesOrdering(props.prefix)
+    : $preferences.flattenedCategoriesOrdering;
+});
+
 // Import all defined custom preferences asyncly
 const modules: Record<string, () => Promise<Component>> =
   import.meta.glob<Component>("./Preference-*.vue");
@@ -87,14 +128,16 @@ const components = Object.fromEntries(
   }),
 );
 
-const linarizedPreferences = computed(() =>
-  $preferences.flattenedCategoriesOrdering.flatMap(([key, keys]) => [
+const linarizedPreferences = computed(() => {
+  return ordering.value.flatMap(([key, keys]: [string, string[]]) => [
     { key, depth: 1 },
-    ...keys.map((_key) => ({
-      key: `${key}.${_key}`,
-      // @ts-ignore key and _key may overlap iff there are preferences and groups in the same hierarchy layer.
-      depth: key === _key ? 1 : 2,
-    })),
-  ]),
-);
+    ...keys
+      .filter((_key) => key !== _key)
+      .map((_key) => ({
+        key: `${key}.${_key}`,
+        // @ts-ignore key and _key may overlap iff there are preferences and groups in the same hierarchy layer.
+        depth: key === _key ? 1 : 2,
+      })),
+  ]);
+});
 </script>
