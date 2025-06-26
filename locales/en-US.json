@@ -574,6 +574,7 @@
         "_title": "Log Size"
       },
       "stacktrace": {
+        "_title": "Stack Trace",
         "all": {
           "_description": "Enables the collection of stack traces for all log entries. Warning: This will collect a large amount of data and may cause the website to become very sluggish.",
           "_title": "Stack Traces for all entries"

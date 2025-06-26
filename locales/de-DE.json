@@ -574,6 +574,7 @@
         "_title": "Loggröße"
       },
       "stacktrace": {
+        "_title": "Stacktrace",
         "all": {
           "_description": "Aktiviert das Sammeln von Stacktraces für alle Einträge. Warnung: Dadurch werden sehr viele Daten gesammelt und die Webseite kann sehr träge werden.",
           "_title": "Stacktraces für alle Logeinträge"
