@@ -10,6 +10,7 @@ import type { OnResultContext } from "@vue/apollo-composable/dist/useQuery";
 export const useQueryResult = <T, V extends OperationVariables, R = void>(
   query: UseQueryReturn<T, V>,
   onResult: (data: T, context: OnResultContext) => R,
+  stop: boolean = true,
 ) => {
   query.onResult((param, context) => {
     const $toast = useToasts();
@@ -24,7 +25,9 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
     } else {
       if (param.data) {
         onResult(param.data, context);
-        query.stop();
+        if (stop) {
+          query.stop();
+        }
       }
     }
   });
@@ -33,7 +36,9 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
     $toast.error("Error: API request failed");
     error("QueryResultWrapper", "API request failed", { error: err });
     console.error(error);
-    query.stop();
+    if (stop) {
+      query.stop();
+    }
   });
 };
 

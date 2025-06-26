@@ -63,6 +63,12 @@
               {{ $t("settings.protocolPageLink") }}
             </v-list-item>
             <v-list-item
+              v-if="$auth.hasPermission(Permission.UpdateData)"
+              to="/settings/documents"
+            >
+              {{ $t("settings.writtenExamsPageLink") }}
+            </v-list-item>
+            <v-list-item
               v-if="$auth.hasPermission(Permission.UpdateExamRequests)"
               to="/settings/exams"
             >
@@ -184,6 +190,15 @@
           "
         >
           {{ $t("settings.protocolPageLink") }}
+        </v-list-item>
+        <v-list-item
+          v-if="$auth.hasPermission(Permission.UpdateData)"
+          @click="
+            navigateTo('/settings/documents');
+            closeDrawer();
+          "
+        >
+          {{ $t("settings.writtenExamsPageLink") }}
         </v-list-item>
         <v-list-item
           v-if="$auth.hasPermission(Permission.UpdateExamRequests)"
