@@ -95,29 +95,42 @@ type PrefixKeys<T extends { [key: string]: unknown }> =
         : never;
     }[Exclude<keyof T, symbol>];
 
-type ProperPrefixKeys<T extends { [key: string]: unknown }> = Exclude<TailRest<Exclude<PrefixKeys<T>, number>>, ''>
+type ProperPrefixKeys<T extends { [key: string]: unknown }> = Exclude<
+  TailRest<Exclude<PrefixKeys<T>, number>>,
+  ""
+>;
 
 export type Preferences = typeof defaultPreferences;
 export type PreferenceKeys = NestedKeys<Preferences>;
 export type PreferencePrefixKeys = PrefixKeys<Preferences>;
-export type PreferencesGroupPrefixKeys = ProperPrefixKeys<Preferences>
+export type PreferencesGroupPrefixKeys = ProperPrefixKeys<Preferences>;
 export type PrefixPreferences =
   | Get<Preferences, PreferencePrefixKeys>
   | {
       [key in Exclude<keyof Preferences, symbol>]: Pick<Preferences, key>;
     }[Exclude<keyof Preferences, symbol>];
 
-type PreferenceOrderingPair<K1 extends string, K2 extends string> = K1 extends Head<K2> ? [K1, HeadRest<K2>[]] : never
-type PreferenceGroupOrdering<G extends PreferenceGroup, K extends keyof G = keyof G> = (K extends string ? PreferenceOrderingPair<K, NestedKeys<G>> : never)[];
-type PreferenceGroupOrderingByPrefix<P extends PreferencesGroupPrefixKeys | undefined> = P extends undefined ? PreferenceGroupOrdering<Preferences> : PreferenceGroupOrdering<Get<Preferences, Exclude<P, undefined>>>
+type PreferenceOrderingPair<K1 extends string, K2 extends string> =
+  K1 extends Head<K2> ? [K1, HeadRest<K2>[]] : never;
+type PreferenceGroupOrdering<
+  G extends PreferenceGroup,
+  K extends keyof G = keyof G,
+> = (K extends string ? PreferenceOrderingPair<K, NestedKeys<G>> : never)[];
+type PreferenceGroupOrderingByPrefix<
+  P extends PreferencesGroupPrefixKeys | undefined,
+> = P extends undefined
+  ? PreferenceGroupOrdering<Preferences>
+  : PreferenceGroupOrdering<Get<Preferences, Exclude<P, undefined>>>;
 
 export type FlattenedPreferenceGroup<G extends PreferenceGroup> = {
   [key in NestedKeys<G>]: ResolvePreference<G, key>;
 };
 export type FlattenedPreferences = FlattenedPreferenceGroup<Preferences>;
 type FlattenedCategoryPreferenceGroup<G extends PreferenceGroup> = {
-  [key in keyof G]: G[key] extends PreferenceGroup ? FlattenedPreferenceGroup<G[key]> : G[key]
-}
+  [key in keyof G]: G[key] extends PreferenceGroup
+    ? FlattenedPreferenceGroup<G[key]>
+    : G[key];
+};
 
 type PreferenceDataMap<Key extends PreferenceKeys> = {
   depends: Partial<{
@@ -300,23 +313,35 @@ function extractKey<K extends string>(key: K): Tail<K> {
   return key.split(".").reverse()[0] as Tail<K>;
 }
 
-function resolvePreference<G extends { [key: string]: unknown }, K extends NestedKeys<G>>(key: K, group: G): { [key in Tail<K>]: Preference } {
+function resolvePreference<
+  G extends { [key: string]: unknown },
+  K extends NestedKeys<G>,
+>(key: K, group: G): { [key in Tail<K>]: Preference } {
   const [head, ...remainder] = (key as string).split(".");
   const tail = remainder.join(".") as Tail<K>;
-  if ((tail === undefined || tail === "")) {
-    return group as { [key in Tail<K>]: Preference }
+  if (tail === undefined || tail === "") {
+    return group as { [key in Tail<K>]: Preference };
   } else {
-    return resolvePreference(tail, group[head] as { [key: string]: unknown }) as { [key in Tail<K>]: Preference }
+    return resolvePreference(
+      tail,
+      group[head] as { [key: string]: unknown },
+    ) as { [key in Tail<K>]: Preference };
   }
 }
 
-function resolveGroup<G extends { [key: string]: unknown }, K extends Exclude<PrefixKeys<G>, number>>(key: K, group: G): Get<G, K> {
+function resolveGroup<
+  G extends { [key: string]: unknown },
+  K extends Exclude<PrefixKeys<G>, number>,
+>(key: K, group: G): Get<G, K> {
   const [head, ...remainder] = (key as string).split(".");
   const tail = remainder.join(".");
   if (tail === undefined || tail === "") {
     return group[head] as Get<G, K>;
   } else {
-    return resolveGroup(tail, group[head] as { [key: string]: unknown }) as Get<G, K>;
+    return resolveGroup(tail, group[head] as { [key: string]: unknown }) as Get<
+      G,
+      K
+    >;
   }
 }
 
@@ -334,7 +359,10 @@ export const usePreferences = defineStore("preferences", () => {
     key: K,
     def: Get<Preferences, K>,
   ): Get<Preferences, K> {
-    const value = resolvePreference(key, preferences.value as Preferences)[extractKey(key)] ?? def;
+    const value =
+      resolvePreference(key, preferences.value as Preferences)[
+        extractKey(key)
+      ] ?? def;
     if ((value === undefined || value === null) && value !== def) {
       throw `Key ${key} does not exist in the preferences`;
     }
@@ -344,26 +372,38 @@ export const usePreferences = defineStore("preferences", () => {
   function getUnchecked<K extends PreferenceKeys>(
     key: K,
   ): Get<Preferences, K> | undefined | null {
-    const value = resolvePreference(key, preferences.value as Preferences)[extractKey(key)];
+    const value = resolvePreference(key, preferences.value as Preferences)[
+      extractKey(key)
+    ];
     return value as Get<Preferences, K> | undefined | null;
   }
 
   function isPrefix(prefix: string): prefix is PreferencesGroupPrefixKeys {
-    return resolveGroup(prefix as PreferencesGroupPrefixKeys, defaultPreferences) !== undefined
+    return (
+      resolveGroup(prefix as PreferencesGroupPrefixKeys, defaultPreferences) !==
+      undefined
+    );
   }
 
   function set<K extends PreferenceKeys>(key: K, value: Get<Preferences, K>) {
-    resolvePreference(key, preferences.value as Preferences)[extractKey(key)] = value;
+    resolvePreference(key, preferences.value as Preferences)[extractKey(key)] =
+      value;
   }
 
   function getPreferenceMetadata<Key extends PreferenceKeys>(
     key: Key,
   ): FlattenedPreferenceMetadatas[Key] {
-    const value = resolvePreference(key, preferences.value as Preferences)[extractKey(key)];
+    const value = resolvePreference(key, preferences.value as Preferences)[
+      extractKey(key)
+    ];
     return value as FlattenedPreferenceMetadatas[Key];
   }
 
-  function getPrefixFlattenedCategories<P extends PreferencePrefixKeys | ''>(prefix: P): FlattenedCategoryPreferenceGroup<P extends '' ? Preferences : Get<Preferences, Exclude<P, ''>>> {
+  function getPrefixFlattenedCategories<P extends PreferencePrefixKeys | "">(
+    prefix: P,
+  ): FlattenedCategoryPreferenceGroup<
+    P extends "" ? Preferences : Get<Preferences, Exclude<P, "">>
+  > {
     function flatten<G extends PreferenceGroup>(
       group: G,
     ): FlattenedPreferenceGroup<G> {
@@ -388,7 +428,10 @@ export const usePreferences = defineStore("preferences", () => {
         {} as FlattenedPreferenceGroup<G>,
       );
     }
-    const group = prefix === '' ? preferences.value : resolveGroup(prefix, preferences.value)!;
+    const group =
+      prefix === ""
+        ? preferences.value
+        : resolveGroup(prefix, preferences.value)!;
     const entries = Object.entries(group);
     return entries.reduce(
       (acc, [key, entry]) => {
@@ -402,11 +445,15 @@ export const usePreferences = defineStore("preferences", () => {
           return { ...acc, [_key]: entry };
         }
       },
-      {} as FlattenedCategoryPreferenceGroup<P extends '' ? Preferences : Get<Preferences, Exclude<P, ''>>>,
+      {} as FlattenedCategoryPreferenceGroup<
+        P extends "" ? Preferences : Get<Preferences, Exclude<P, "">>
+      >,
     );
   }
 
-  function getPrefixFlattenedMetadata<P extends PreferencePrefixKeys | ''>(prefix: P) {
+  function getPrefixFlattenedMetadata<P extends PreferencePrefixKeys | "">(
+    prefix: P,
+  ) {
     function flatten<
       Prefix extends string,
       G extends PreferenceGroup,
@@ -459,12 +506,21 @@ export const usePreferences = defineStore("preferences", () => {
       if (typeof group !== "object") {
         return undefined;
       } else {
-        return flatten(prefix, group, resolveGroup(prefix, preferenceMetadata) as NestedPreferenceDataMap<P, typeof group>);
+        return flatten(
+          prefix,
+          group,
+          resolveGroup(prefix, preferenceMetadata) as NestedPreferenceDataMap<
+            P,
+            typeof group
+          >,
+        );
       }
     }
   }
 
-  function getPrefixFlattenedCategoriesOrdering<P extends PreferencesGroupPrefixKeys | undefined>(prefix?: P): PreferenceGroupOrderingByPrefix<P> {
+  function getPrefixFlattenedCategoriesOrdering<
+    P extends PreferencesGroupPrefixKeys | undefined,
+  >(prefix?: P): PreferenceGroupOrderingByPrefix<P> {
     function flattenedOrdering<G extends PreferenceGroup>(
       group: G,
       metadata: { [key in keyof G]: unknown } | undefined,
@@ -490,7 +546,8 @@ export const usePreferences = defineStore("preferences", () => {
     if (prefix === undefined) {
       const preferenceGroup: Preferences = defaultPreferences;
       const metadataGroup: PreferenceMetadata = preferenceMetadata;
-      const ordering = metadataGroup.__ordering ?? Object.keys(defaultPreferences);
+      const ordering =
+        metadataGroup.__ordering ?? Object.keys(defaultPreferences);
       return ordering
         .map((key) => {
           const _key = key as keyof typeof preferenceGroup;
@@ -498,48 +555,81 @@ export const usePreferences = defineStore("preferences", () => {
             return [
               _key,
               flattenedOrdering(
-                preferenceGroup[_key] as Get<Preferences, Exclude<P, undefined>>,
-                // @ts-ignore
-                metadataGroup ? metadataGroup[_key as string] : undefined /* TODO: Improve this type cast */,
+                preferenceGroup[_key] as Get<
+                  Preferences,
+                  Exclude<P, undefined>
+                >,
+                metadataGroup
+                  ? // @ts-ignore
+                    metadataGroup[_key as string]
+                  : undefined /* TODO: Improve this type cast */,
               ),
             ];
           } else {
             return [_key, [_key]];
           }
         })
-        .filter((entry) => entry.length > 0 && entry[1].length > 0) as PreferenceGroupOrderingByPrefix<P>
+        .filter(
+          (entry) => entry.length > 0 && entry[1].length > 0,
+        ) as PreferenceGroupOrderingByPrefix<P>;
     } else {
-      const preferenceGroup = resolveGroup<Preferences, Exclude<P, undefined>>(prefix as Exclude<P, undefined>, defaultPreferences);
-      const metadataGroup = (resolveGroup(prefix, preferenceMetadata) as PreferenceGroupDataMap<typeof preferenceGroup> | undefined);
-      const ordering = metadataGroup?.__ordering ?? Object.keys(preferenceGroup);
+      const preferenceGroup = resolveGroup<Preferences, Exclude<P, undefined>>(
+        prefix as Exclude<P, undefined>,
+        defaultPreferences,
+      );
+      const metadataGroup = resolveGroup(prefix, preferenceMetadata) as
+        | PreferenceGroupDataMap<typeof preferenceGroup>
+        | undefined;
+      const ordering =
+        metadataGroup?.__ordering ?? Object.keys(preferenceGroup);
       const result = ordering
-      .map((key) => {
-        const _key = key as keyof typeof preferenceGroup;
-        if (typeof preferenceGroup[_key] === "object") {
-          return [
-            _key,
-            flattenedOrdering(
-              preferenceGroup[_key] as Get<Preferences, Exclude<P, undefined>>,
-              // @ts-ignore
-                metadataGroup ? metadataGroup[_key as string] : undefined /* TODO: Improve this type cast */,
-            ) as NestedKeys< Get<Preferences, Exclude<P, undefined>>>[],
-          ];
-        } else {
-          return [_key, [_key]];
-        }
-      })
-      .filter((entry) => entry.length > 0 && (entry[1] as NestedKeys< Get<Preferences, Exclude<P, undefined>>>[]).length > 0) as PreferenceGroupOrderingByPrefix<P>;
+        .map((key) => {
+          const _key = key as keyof typeof preferenceGroup;
+          if (typeof preferenceGroup[_key] === "object") {
+            return [
+              _key,
+              flattenedOrdering(
+                preferenceGroup[_key] as Get<
+                  Preferences,
+                  Exclude<P, undefined>
+                >,
+                metadataGroup
+                  ? // @ts-ignore
+                    metadataGroup[_key as string]
+                  : undefined /* TODO: Improve this type cast */,
+              ) as NestedKeys<Get<Preferences, Exclude<P, undefined>>>[],
+            ];
+          } else {
+            return [_key, [_key]];
+          }
+        })
+        .filter(
+          (entry) =>
+            entry.length > 0 &&
+            (entry[1] as NestedKeys<Get<Preferences, Exclude<P, undefined>>>[])
+              .length > 0,
+        ) as PreferenceGroupOrderingByPrefix<P>;
       return result;
     }
   }
 
-  const actions = { get, getUnchecked, isPrefix, set, getPreferenceMetadata, getPrefixFlattenedCategories, getPrefixFlattenedMetadata, getPrefixFlattenedCategoriesOrdering };
+  const actions = {
+    get,
+    getUnchecked,
+    isPrefix,
+    set,
+    getPreferenceMetadata,
+    getPrefixFlattenedCategories,
+    getPrefixFlattenedMetadata,
+    getPrefixFlattenedCategoriesOrdering,
+  };
 
   // getters
-  const flattenedCategoriesOrdering = computed(() => getPrefixFlattenedCategoriesOrdering());
+  const flattenedCategoriesOrdering = computed(() =>
+    getPrefixFlattenedCategoriesOrdering(),
+  );
 
-  const flattenedCategories = computed(() => getPrefixFlattenedCategories(''));
-
+  const flattenedCategories = computed(() => getPrefixFlattenedCategories(""));
 
   const flattened = computed(() => {
     const entries = Object.entries(flattenedCategories.value);
@@ -581,7 +671,13 @@ export const usePreferences = defineStore("preferences", () => {
     }, {} as FlattenedPreferenceGroup<Preferences>);
   });
 
-  const flattenedMetadata = computed(() => getPrefixFlattenedMetadata('') as FlattenedPreferenceMetadataGroup<'', Preferences>);
+  const flattenedMetadata = computed(
+    () =>
+      getPrefixFlattenedMetadata("") as FlattenedPreferenceMetadataGroup<
+        "",
+        Preferences
+      >,
+  );
 
   const keys = computed(() => {
     const _key: <G extends PreferenceGroup, K extends Exclude<keyof G, symbol>>(

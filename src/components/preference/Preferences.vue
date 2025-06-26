@@ -104,7 +104,7 @@ const categoryTitle = (top: string) => {
   }
 };
 
-const categories = computed(() => {
+const _categories = computed(() => {
   if (props.prefix) {
     return $preferences.getPrefixFlattenedCategories(props.prefix);
   } else {
