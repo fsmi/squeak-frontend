@@ -347,8 +347,6 @@ useQueryResult(
   },
   false,
 );
-const isLoading = computed(() => query.loading);
-
 const metadatas = computed(() =>
   model.value?.metadata.reduce(
     (acc, cur) => {

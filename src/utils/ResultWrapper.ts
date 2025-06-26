@@ -12,7 +12,7 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
   onResult: (data: T, context: OnResultContext) => R,
   stop: boolean = true,
 ) => {
-  query.onResult((param, context) => {
+  const { off: queryOff } = query.onResult((param, context) => {
     const $toast = useToasts();
 
     if (param.errors) {
@@ -26,18 +26,18 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
       if (param.data) {
         onResult(param.data, context);
         if (stop) {
-          query.stop();
+          queryOff();
         }
       }
     }
   });
-  query.onError((err) => {
+  const { off: errorOff } = query.onError((err) => {
     const $toast = useToasts();
     $toast.error("Error: API request failed");
     error("QueryResultWrapper", "API request failed", { error: err });
     console.error(error);
     if (stop) {
-      query.stop();
+      errorOff();
     }
   });
 };

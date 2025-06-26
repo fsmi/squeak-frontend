@@ -68,15 +68,9 @@
 
 <script setup lang="ts">
 import { useQuery, type UseQueryReturn } from "@vue/apollo-composable";
-import { computed, onMounted, type Ref, watchEffect } from "vue";
+import { watchEffect } from "vue";
 import { graphql } from "@/model/generated/gql";
-import {
-  DocumentType,
-  UploadState,
-  type DocumentFilter,
-  type UploadFilter,
-} from "@/model/generated/graphql";
-import { SearchOptionType, type TagSearchOption } from "@/services/tagService";
+import { DocumentType, type DocumentFilter } from "@/model/generated/graphql";
 
 import { definePage } from "vue-router/auto";
 import { ref } from "vue";
@@ -142,66 +136,9 @@ useQueryResult(
   false,
 );
 watchEffect(() => {
-  console.log("update");
   query.refetch({ count: itemsPerPage.value, filters: filterData.value });
 });
 query.start();
-
-// static data
-
-// filter refs
-const selectedUploadStates: Ref<UploadState[]> = ref([]);
-const selectedTags: Ref<TagSearchOption[]> = ref([]);
-
-// builds filter from filter refs
-const filters = computed<UploadFilter[]>(() => {
-  const result: UploadFilter[] = [];
-  const lectureIds = [
-    ...new Set(
-      selectedTags.value
-        .filter(
-          (x) =>
-            x.type === SearchOptionType.Lecture ||
-            x.type === SearchOptionType.LectureUnvalidated,
-        )
-        .map((x) => x.id),
-    ),
-  ];
-  if (lectureIds.length !== 0) {
-    result.push({ document: { lectureIds: lectureIds } });
-  }
-  const examinerIds = [
-    ...new Set(
-      selectedTags.value
-        .filter(
-          (x) =>
-            x.type === SearchOptionType.Examiner ||
-            x.type === SearchOptionType.ExaminerUnvalidated,
-        )
-        .map((x) => x.id),
-    ),
-  ];
-  const facultyIds = [
-    ...new Set(
-      selectedTags.value.filter((x) => x.type === SearchOptionType.Faculty),
-    ),
-  ];
-  if (examinerIds.length !== 0) {
-    result.push({ document: { examinerIds: examinerIds } });
-  }
-  if (selectedUploadStates.value.length !== 0) {
-    result.push({ state: selectedUploadStates.value });
-  }
-  facultyIds.forEach((faculty) => {
-    result.push({ document: { faculty: faculty.id } });
-  });
-  return result;
-});
-
-// Set default filter after mount, so that the chips can update
-onMounted(() => {
-  selectedUploadStates.value = [UploadState.Pending];
-});
 
 definePage({
   meta: {

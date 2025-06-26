@@ -112,37 +112,6 @@
     "moneyValueColumnLabel": "Betrag",
     "tagColumnLabel": "Bezeichner"
   },
-  "documentSelection": {
-    "documentDetail": {
-      "dateLabel": "Prüfungsdatum",
-      "internalCommentLabel": "Interne Anmerkung",
-      "metadataTitle": "Metadaten",
-      "publicCommentLabel": "Anmerkung",
-      "publishedLabel": "Veröffentlicht am"
-    },
-    "documentFilterSettings": {
-      "documentFilterComboboxPlaceholder": "Prüfungen oder Prüfer suchen",
-      "downloadableDocumentsLabel": "Nur Herunterladbare",
-      "hiddenDocumentsLabel": "Versteckte",
-      "nodata": "Kein Eintrag:",
-      "noquickfilter": "Kein Filter:",
-      "ratingExcellentLabel": "Nur Gute"
-    },
-    "documentTable": {
-      "commentBoxTitle": "Hinweise zu den angezeigten Vorlesungen:",
-      "documentSelectedNotAvailable": "Dokument mit id={documentId} ist ausgewählt aber nicht verfügbar!",
-      "enumerationColumnLabel": "#",
-      "examinersColumnLabel": "Prüfer",
-      "excellent": "Sehr gut",
-      "itemCountLabel": "Anzahl der Dokumente",
-      "lecturesColumnLabel": "Vorlesung(en)",
-      "loadingLabel": "Laden... Bitte warten",
-      "needsImprovement": "Weniger gut",
-      "pageCountColumnLabel": "Seiten",
-      "semesterColumnLabel": "Semester",
-      "solutionTypeLabel": "Lösung"
-    }
-  },
   "documentAdministration": {
     "_headings": {
       "#": "#",
@@ -184,6 +153,37 @@
     "publicComment": {
       "label": "Öffentlicher Kommentar",
       "tooltip": "Kommentare in diesem Feld werden allen Benutzern angezeigt."
+    }
+  },
+  "documentSelection": {
+    "documentDetail": {
+      "dateLabel": "Prüfungsdatum",
+      "internalCommentLabel": "Interne Anmerkung",
+      "metadataTitle": "Metadaten",
+      "publicCommentLabel": "Anmerkung",
+      "publishedLabel": "Veröffentlicht am"
+    },
+    "documentFilterSettings": {
+      "documentFilterComboboxPlaceholder": "Prüfungen oder Prüfer suchen",
+      "downloadableDocumentsLabel": "Nur Herunterladbare",
+      "hiddenDocumentsLabel": "Versteckte",
+      "nodata": "Kein Eintrag:",
+      "noquickfilter": "Kein Filter:",
+      "ratingExcellentLabel": "Nur Gute"
+    },
+    "documentTable": {
+      "commentBoxTitle": "Hinweise zu den angezeigten Vorlesungen:",
+      "documentSelectedNotAvailable": "Dokument mit id={documentId} ist ausgewählt aber nicht verfügbar!",
+      "enumerationColumnLabel": "#",
+      "examinersColumnLabel": "Prüfer",
+      "excellent": "Sehr gut",
+      "itemCountLabel": "Anzahl der Dokumente",
+      "lecturesColumnLabel": "Vorlesung(en)",
+      "loadingLabel": "Laden... Bitte warten",
+      "needsImprovement": "Weniger gut",
+      "pageCountColumnLabel": "Seiten",
+      "semesterColumnLabel": "Semester",
+      "solutionTypeLabel": "Lösung"
     }
   },
   "documents": {
