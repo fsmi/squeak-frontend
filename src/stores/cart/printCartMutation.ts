@@ -74,20 +74,20 @@ export const printCartWithTag = async (
   );
 
   const $toast = useToasts();
-  const {
-    accounting: { id: accountingPositionId },
-    printer: { id: printerId },
-  } = useAccounting().selected!;
+  const { accounting, printer, paymentMethod } = useAccounting().selected!;
 
-  if (accountingPositionId === undefined || printerId === undefined) {
+  if (
+    accounting === undefined ||
+    printer === undefined ||
+    paymentMethod === undefined
+  ) {
     $toast.error($t("accounting.noAccountingPositionSelectedMessage"));
     return false;
   }
   const result = await printCartMutation.mutate({
-    // TODO: Use correct paymentMethod id.
-    paymentMethodId: useAccounting().defaultPaymentMethod!.id,
-    accountingPositionId,
-    printerId,
+    paymentMethodId: paymentMethod.id,
+    accountingPositionId: accounting.id,
+    printerId: printer.id,
     deposits,
     tag,
     donation,

@@ -64,10 +64,10 @@ const defaultPaymentMethodQuery = useQuery(
 );
 
 export type AccountingPrinterPosition = {
-  printer: Pick<Printer, 'id' | 'name'>;
-  accounting: Pick<AccountingPosition, 'id' | 'name'>;
-  paymentMethod: Pick<PaymentMethod, 'id' | 'name'>;
-}
+  printer: Pick<Printer, "id" | "name">;
+  accounting: Pick<AccountingPosition, "id" | "name">;
+  paymentMethod: Pick<PaymentMethod, "id" | "name">;
+};
 
 export const useAccounting = defineStore({
   id: "accounting",
@@ -106,15 +106,13 @@ export const useAccounting = defineStore({
       paymentMethods.value = [...(result.paymentMethods ?? [])];
     });
 
-    const defaultPaymentMethod = ref<PaymentMethod | undefined>(
-      undefined,
-    );
+    const defaultPaymentMethod = ref<PaymentMethod | undefined>(undefined);
     useQueryResult(defaultPaymentMethodQuery, (result) => {
       if (result.defaultPaymentMethod) {
         debug(TAG, "Successfully fetched default payment method", result);
         defaultPaymentMethod.value = result.defaultPaymentMethod;
         if (selected.value.paymentMethod === undefined) {
-          selected.value.paymentMethod = result.defaultPaymentMethod!
+          selected.value.paymentMethod = result.defaultPaymentMethod!;
         }
       } else {
         debug(TAG, "Did not receive any default payment method", result);
@@ -138,19 +136,27 @@ export const useAccounting = defineStore({
       printers,
       paymentMethods,
       defaultPaymentMethod,
-      selected
+      selected,
     };
   },
   actions: {
-    compatiblePrinters(accountingPositionId: AccountingPosition['id']) {
-      return this.printers.filter((printer) => printer.accountingPositions.find(({id}) => id === accountingPositionId ) !== undefined)
-    }
+    compatiblePrinters(accountingPositionId: AccountingPosition["id"]) {
+      return this.printers.filter(
+        (printer) =>
+          printer.accountingPositions.find(
+            ({ id }) => id === accountingPositionId,
+          ) !== undefined,
+      );
+    },
   },
   getters: {
     accountingByID: ({ accounting }) =>
       Object.fromEntries(accounting.map((pos) => [pos.id, pos])),
     printerByID: ({ printers }) =>
       Object.fromEntries(printers.map((printer) => [printer.id, printer])),
-    paymentByID: ({ paymentMethods }) => Object.fromEntries(paymentMethods.map((method) => [method.id, method.name]))
+    paymentByID: ({ paymentMethods }) =>
+      Object.fromEntries(
+        paymentMethods.map((method) => [method.id, method.name]),
+      ),
   },
 });

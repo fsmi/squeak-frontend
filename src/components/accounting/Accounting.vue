@@ -68,14 +68,8 @@
 </template>
 
 <script setup lang="ts">
-import type {
-  AccountingPosition,
-  PaymentMethod,
-} from "@/model/generated/graphql";
-import {
-  useAccounting,
-  type AccountingPrinterPosition,
-} from "@/stores/accounting";
+import type { AccountingPosition } from "@/model/generated/graphql";
+import { useAccounting } from "@/stores/accounting";
 import { ref, watchEffect } from "vue";
 
 const $accounting = useAccounting();

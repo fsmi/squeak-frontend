@@ -81,10 +81,7 @@ import CommentForm from "../form/CommentForm.vue";
 import { ref } from "vue";
 import Accounting from "./Accounting.vue";
 import MoneyForm from "@/components/form/MoneyForm.vue";
-import {
-  useAccounting,
-  type AccountingPrinterPosition,
-} from "@/stores/accounting";
+import { type AccountingPrinterPosition } from "@/stores/accounting";
 import { useOwnTransactions } from "@/stores/ownTransactions";
 import { useMutationResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";

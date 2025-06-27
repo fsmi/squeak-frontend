@@ -110,19 +110,18 @@ const $accounting = useAccounting();
 const $transactions = useOwnTransactions();
 
 export const payoutReward = async (uploadId: string) => {
-  const accountingPositionId = $accounting.selected;
+  const { accounting, paymentMethod } = $accounting.selected;
   const $toast = useToasts();
   const { t } = useI18n();
-  if (accountingPositionId === undefined) {
+  if (accounting === undefined || paymentMethod === undefined) {
     $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
     return false;
   }
   const result = await mutatePayoutReward({
     uploadId,
     force: false,
-    accountingPositionId,
-    // TODO: Use correct paymentMethod id.
-    paymentMethodId: useAccounting().defaultPaymentMethod!.id,
+    accountingPositionId: accounting.id,
+    paymentMethodId: paymentMethod.id,
   });
   return (await useCatchErrorResult(result, (data) => {
     if (data.payoutReward.__typename === "Transaction") {
@@ -146,10 +145,10 @@ export const returnDeposit = async (
   uploadId: string | null,
   force = false,
 ) => {
-  const accountingPositionId = $accounting.selected;
+  const { accounting, paymentMethod } = $accounting.selected;
   const $toast = useToasts();
   const { t } = useI18n();
-  if (accountingPositionId === undefined) {
+  if (accounting === undefined || paymentMethod === undefined) {
     $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
     return false;
   }
@@ -157,9 +156,8 @@ export const returnDeposit = async (
     depositId,
     uploadId,
     force,
-    accountingPositionId,
-    // TODO: Use correct paymentMethod id.
-    paymentMethodId: useAccounting().defaultPaymentMethod!.id,
+    accountingPositionId: accounting?.id,
+    paymentMethodId: paymentMethod.id,
   });
   return (await useCatchErrorResult(result, (data) => {
     if (data.returnDeposit.__typename === "Transaction") {
