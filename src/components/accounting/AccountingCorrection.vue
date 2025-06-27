@@ -19,11 +19,21 @@
               :tooltip="$t(`accounting.correction.amount.tooltip`)"
             />
           </v-col>
+        </v-row>
+        <v-row>
           <v-col>
             <Accounting
               hide-details
+              :accounting="null"
               variant="filled"
-              @update="accounting = $event"
+              select-payment-method
+              @update="
+                ({ accounting, paymentMethod }) => {
+                  if (accounting && paymentMethod) {
+                    accountingInfo = { accounting, paymentMethod };
+                  }
+                }
+              "
             />
           </v-col>
         </v-row>
@@ -53,7 +63,9 @@
         <v-btn
           color="primary"
           :disabled="
-            !accounting || (comment?.trim().length ?? 0) === 0 || !isNecessary
+            !accountingInfo ||
+            (comment?.trim().length ?? 0) === 0 ||
+            !isNecessary
           "
           @click="submit"
           >{{ $t("accounting.correction.submitLabel") }}</v-btn
@@ -83,7 +95,7 @@ const TAG = "AccountingCorrection";
 
 const comment = ref<string>();
 const value = ref<number>(0);
-const accounting = ref<AccountingPrinterPosition>();
+const accountingInfo = ref<Omit<AccountingPrinterPosition, "printer">>();
 const isNecessary = ref(false);
 
 const $transactions = useOwnTransactions();
@@ -159,16 +171,16 @@ const submit = () => {
   ).then(() =>
     debug(TAG, `Mutation parameters`, {
       amount: value.value,
-      position: accounting.value!.accounting,
-      paymentMethod: useAccounting().defaultPaymentMethod,
+      position: accountingInfo.value!.accounting,
+      paymentMethod: accountingInfo.value!.paymentMethod.id,
     }),
   );
   mutation.mutate({
     amount: value.value,
     // submit is only callable if an accounting position is set
-    accountingPositionId: accounting.value!.accounting.id,
+    accountingPositionId: accountingInfo.value!.accounting.id,
     // TODO: Use correct paymentMethod id.
-    paymentMethodId: useAccounting().defaultPaymentMethod!.id,
+    paymentMethodId: accountingInfo.value!.paymentMethod.id,
   });
 };
 </script>
