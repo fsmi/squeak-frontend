@@ -21,7 +21,11 @@
       "transactionAccountingCorrectionToast": "Successfully corrected accounting {accountingName} by {amount}€"
     },
     "noAccountingPositionSelectedMessage": "No accounting position is selected.",
-    "title": "Accounting position"
+    "selection": {
+      "accountingLabel": "Accounting position",
+      "paymentMethodLabel": "Payment method",
+      "printerLabel": "Printer"
+    }
   },
   "bcp47": "en-US",
   "cart": {

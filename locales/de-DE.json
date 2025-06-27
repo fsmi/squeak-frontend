@@ -21,7 +21,11 @@
       "transactionAccountingCorrectionToast": "Kasse {accountingName} erfogreich um {amount}€ korrigiert."
     },
     "noAccountingPositionSelectedMessage": "Es ist kein Abrechnungsposten ausgewählt.",
-    "title": "Abrechnungsposten"
+    "selection": {
+      "accountingLabel": "Abrechnungsposten",
+      "paymentMethodLabel": "Bezahlmethode",
+      "printerLabel": "Drucker"
+    }
   },
   "bcp47": "de-DE",
   "cart": {

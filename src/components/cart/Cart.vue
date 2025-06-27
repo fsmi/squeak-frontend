@@ -310,7 +310,12 @@
         <v-container>
           <v-row v-if="$hasPermission(Permission.PrintDocuments)">
             <v-col>
-              <accounting sync />
+              <accounting
+                sync
+                select-payment-method
+                select-printer
+                :accounting="null"
+              />
             </v-col>
           </v-row>
           <v-row>
