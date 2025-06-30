@@ -2,787 +2,839 @@ import { en } from "vuetify/locale";
 
 export default {
   $vuetify: en,
-  "_": {
-    "maybe": "Maybe",
-    "no": "No",
-    "yes": "Yes"
+  _: {
+    maybe: "Maybe",
+    no: "No",
+    yes: "Yes",
   },
-  "accounting": {
-    "correction": {
-      "amount": {
-        "label": "Correction Amount",
-        "tooltip": "A positive amount adds money to the selected accounting position, a negative subtracts from it."
+  accounting: {
+    correction: {
+      amount: {
+        label: "Correction Amount",
+        tooltip:
+          "A positive amount adds money to the selected accounting position, a negative subtracts from it.",
       },
-      "comment": {
-        "label": "Correction Comment",
-        "tooltip": "Describe with great accuracy why this correction takes place."
+      comment: {
+        label: "Correction Comment",
+        tooltip:
+          "Describe with great accuracy why this correction takes place.",
       },
-      "describtion": "Please note: An accounting correction should only be used as a last resort to rectify the cash register after an error. Whenever possible, utilize other, more automated and informative methods to correct the cash register, such as reversing a transaction or entering donations through the shopping cart, to save unnecessary work for the finance team.",
-      "isNecessaryLabel": "This accounting correction is necessary. There is no other way to make this correction, such as reversing another transaction.",
-      "submitLabel": "Submit Correction",
-      "titleLabel": "Accounting Correction",
-      "transactionAccountingCorrectionToast": "Successfully corrected accounting {accountingName} by {amount}€"
+      describtion:
+        "Please note: An accounting correction should only be used as a last resort to rectify the cash register after an error. Whenever possible, utilize other, more automated and informative methods to correct the cash register, such as reversing a transaction or entering donations through the shopping cart, to save unnecessary work for the finance team.",
+      isNecessaryLabel:
+        "This accounting correction is necessary. There is no other way to make this correction, such as reversing another transaction.",
+      submitLabel: "Submit Correction",
+      titleLabel: "Accounting Correction",
+      transactionAccountingCorrectionToast:
+        "Successfully corrected accounting {accountingName} by {amount}€",
     },
-    "noAccountingPositionSelectedMessage": "No accounting position is selected.",
-    "selection": {
-      "accountingLabel": "Accounting position",
-      "paymentMethodLabel": "Payment method",
-      "printerLabel": "Printer"
-    }
+    noAccountingPositionSelectedMessage: "No accounting position is selected.",
+    selection: {
+      accountingLabel: "Accounting position",
+      paymentMethodLabel: "Payment method",
+      printerLabel: "Printer",
+    },
   },
-  "bcp47": "en-US",
-  "cart": {
-    "addDepositLabel": "Add deposit",
-    "backToSelection": "Go shopping!",
-    "billingLabel": "Billing",
-    "billingStrategies": {
-      "classic": {
-        "donationLabel": "Donation:",
-        "name": "Classic"
+  bcp47: "en-US",
+  cart: {
+    addDepositLabel: "Add deposit",
+    backToSelection: "Go shopping!",
+    billingLabel: "Billing",
+    billingStrategies: {
+      classic: {
+        donationLabel: "Donation:",
+        name: "Classic",
       },
-      "register": {
-        "cashGivenLabel": "Received Cash:",
-        "changeGivenLabel": "Change given:",
-        "changeLabel": "Change:",
-        "name": "Register"
+      register: {
+        cashGivenLabel: "Received Cash:",
+        changeGivenLabel: "Change given:",
+        changeLabel: "Change:",
+        name: "Register",
       },
-      "total": {
-        "name": "Total oriented",
-        "totalWithDonationLabel": "Total with Donation:"
-      }
-    },
-    "createdOrderToastMessage": "Created order {tag} ({price})",
-    "depositCheckbox": "Deposit",
-    "depositLabel": "Deposit:",
-    "donationHighWarning": "Attention, the donation is pretty high ({donation}).",
-    "donationLabel": "Donation:",
-    "donationNegativeWarning": "Attention, the donation is negative.",
-    "empty": "Your cart is empty.",
-    "examLabel": "exams",
-    "loadingPricesLabel": "loading...",
-    "noEmptyTagToastMessage": "The order has no Tag",
-    "payoutReturnDeposits": "Payout deposit",
-    "printButton": "Print",
-    "printLabel": "Print:",
-    "printedOrderToastMessage": "Printed order {tag} ({price})",
-    "printingErrorNoPricesToastMessage": "The price couldn't be fetched for printing",
-    "protocolPayoutLabel": "Deposit to payout",
-    "returnDepositBountyTooltip": "Payout an additional bounty for first protocols",
-    "returnDepositTitle": "Payouts",
-    "saveButton": "Save",
-    "showCartButtonText": "View cart",
-    "tagInputLabel": "Tag",
-    "title": "Cart",
-    "totalCostsLabel": "Total costs",
-    "totalLabel": "Total:"
-  },
-  "depositReturn": {
-    "addToCartTooltip": "Add deposit returnal to cart",
-    "deleteDepositButtonLabel": "Delete deposit",
-    "depositFilter": {
-      "createdAfterLabel": "Created after",
-      "createdBeforeLabel": "Created before",
-      "label": "Filter deposits"
-    },
-    "depositTitle": "Depsits",
-    "noDepositLabel": "There exists no deposit matching the selected filters.",
-    "noUploadLabel": "There exists no upload matching the selected filters.",
-    "payedOutRewardToastMessage": "The reward for the lecture(s) {lectures} was paid out ({value})",
-    "returnedUploadToastMessage": "The deposit for the lecture(s) {lectures} was paid out ({value})",
-    "selectUploadFirstLabel": "Select an upload first or search for a deposit entry explicitly.",
-    "selectUploadForMatching": "Select upload",
-    "stateDialog": {
-      "pending": {
-        "message": "The upload has not been checked yet. Please only return the deposit after you've viewed the upload yourself and it seems alright for you.",
-        "stillProceed": "The protocol looks alright",
-        "title": "Protocol is not examined",
-        "viewFile": "View protocol"
+      total: {
+        name: "Total oriented",
+        totalWithDonationLabel: "Total with Donation:",
       },
-      "rejected": {
-        "message": "The upload has been checked and found not to be up to our standards. Please talk to the student about it and ask them to improve it accordingly.",
-        "stillProceed": "Return deposit nontheless",
-        "title": "Bad protocol",
-        "viewFile": "View protocol"
-      }
     },
-    "uploadFilter": {
-      "label": "Filter uploads",
-      "uploadedAfterLabel": "Uploaded after",
-      "uploadedBeforeLabel": "Uploaded before"
+    createdOrderToastMessage: "Created order {tag} ({price})",
+    depositCheckbox: "Deposit",
+    depositLabel: "Deposit:",
+    donationHighWarning: "Attention, the donation is pretty high ({donation}).",
+    donationLabel: "Donation:",
+    donationNegativeWarning: "Attention, the donation is negative.",
+    empty: "Your cart is empty.",
+    examLabel: "exams",
+    loadingPricesLabel: "loading...",
+    noEmptyTagToastMessage: "The order has no Tag",
+    payoutReturnDeposits: "Payout deposit",
+    printButton: "Print",
+    printLabel: "Print:",
+    printedOrderToastMessage: "Printed order {tag} ({price})",
+    printingErrorNoPricesToastMessage:
+      "The price couldn't be fetched for printing",
+    protocolPayoutLabel: "Deposit to payout",
+    returnDepositBountyTooltip:
+      "Payout an additional bounty for first protocols",
+    returnDepositTitle: "Payouts",
+    saveButton: "Save",
+    showCartButtonText: "View cart",
+    tagInputLabel: "Tag",
+    title: "Cart",
+    totalCostsLabel: "Total costs",
+    totalLabel: "Total:",
+  },
+  depositReturn: {
+    addToCartTooltip: "Add deposit returnal to cart",
+    deleteDepositButtonLabel: "Delete deposit",
+    depositFilter: {
+      createdAfterLabel: "Created after",
+      createdBeforeLabel: "Created before",
+      label: "Filter deposits",
     },
-    "uploadTitle": "Uploaded protocols"
+    depositTitle: "Depsits",
+    noDepositLabel: "There exists no deposit matching the selected filters.",
+    noUploadLabel: "There exists no upload matching the selected filters.",
+    payedOutRewardToastMessage:
+      "The reward for the lecture(s) {lectures} was paid out ({value})",
+    returnedUploadToastMessage:
+      "The deposit for the lecture(s) {lectures} was paid out ({value})",
+    selectUploadFirstLabel:
+      "Select an upload first or search for a deposit entry explicitly.",
+    selectUploadForMatching: "Select upload",
+    stateDialog: {
+      pending: {
+        message:
+          "The upload has not been checked yet. Please only return the deposit after you've viewed the upload yourself and it seems alright for you.",
+        stillProceed: "The protocol looks alright",
+        title: "Protocol is not examined",
+        viewFile: "View protocol",
+      },
+      rejected: {
+        message:
+          "The upload has been checked and found not to be up to our standards. Please talk to the student about it and ask them to improve it accordingly.",
+        stillProceed: "Return deposit nontheless",
+        title: "Bad protocol",
+        viewFile: "View protocol",
+      },
+    },
+    uploadFilter: {
+      label: "Filter uploads",
+      uploadedAfterLabel: "Uploaded after",
+      uploadedBeforeLabel: "Uploaded before",
+    },
+    uploadTitle: "Uploaded protocols",
   },
-  "depositSelector": {
-    "dateColumnLabel": "Date",
-    "filterLabel": "Filter by tag",
-    "lecturesColumnLabel": "Lecture(s)",
-    "moneyValueColumnLabel": "Amount",
-    "tagColumnLabel": "Tag"
+  depositSelector: {
+    dateColumnLabel: "Date",
+    filterLabel: "Filter by tag",
+    lecturesColumnLabel: "Lecture(s)",
+    moneyValueColumnLabel: "Amount",
+    tagColumnLabel: "Tag",
   },
-  "documentAdministration": {
-    "_headings": {
+  documentAdministration: {
+    _headings: {
       "#": "#",
-      "examiners": "Examiners",
-      "lectures": "Lectures",
-      "semester": "Semester"
-    }
+      examiners: "Examiners",
+      lectures: "Lectures",
+      semester: "Semester",
+    },
   },
-  "documentDetail": {
-    "created": {
-      "label": "Created on",
-      "tooltip": "When was this exam request created?"
+  documentDetail: {
+    created: {
+      label: "Created on",
+      tooltip: "When was this exam request created?",
     },
-    "documentRating": {
-      "label": "Exam rating",
-      "tooltip": "Is this exam a suitable represantive to learn with?"
+    documentRating: {
+      label: "Exam rating",
+      tooltip: "Is this exam a suitable represantive to learn with?",
     },
-    "downloadable": {
-      "label": "Downloadable",
-      "tooltip": "If this field is set, the attached exam is downloadable for everyone."
+    downloadable: {
+      label: "Downloadable",
+      tooltip:
+        "If this field is set, the attached exam is downloadable for everyone.",
     },
-    "examDate": {
-      "label": "Exam Date",
-      "tooltip": "When was the exam taken?"
+    examDate: {
+      label: "Exam Date",
+      tooltip: "When was the exam taken?",
     },
-    "fileUpload": {
-      "label": "Upload Exam",
-      "tooltip": "Upload a file here to modify the attached exam."
+    fileUpload: {
+      label: "Upload Exam",
+      tooltip: "Upload a file here to modify the attached exam.",
     },
-    "internalComment": {
-      "label": "Internal Comment",
-      "tooltip": "Comments in this field are visible only to registered users."
+    internalComment: {
+      label: "Internal Comment",
+      tooltip: "Comments in this field are visible only to registered users.",
     },
-    "public": {
-      "disabled": "To publish an exam, a file must be uploaded and associated with a validated lecture and a validated examiner.",
-      "label": "Published",
-      "tooltip": "If this field is set, the exam is public and can be purchased or downloaded."
+    public: {
+      disabled:
+        "To publish an exam, a file must be uploaded and associated with a validated lecture and a validated examiner.",
+      label: "Published",
+      tooltip:
+        "If this field is set, the exam is public and can be purchased or downloaded.",
     },
-    "publicComment": {
-      "label": "Public Comment",
-      "tooltip": "Comments in this field are visible to all users."
-    }
+    publicComment: {
+      label: "Public Comment",
+      tooltip: "Comments in this field are visible to all users.",
+    },
   },
-  "documentSelection": {
-    "documentDetail": {
-      "dateLabel": "Date of examination",
-      "internalCommentLabel": "Internal comment",
-      "metadataTitle": "Metadata",
-      "publicCommentLabel": "Comment",
-      "publishedLabel": "Published on"
+  documentSelection: {
+    documentDetail: {
+      dateLabel: "Date of examination",
+      internalCommentLabel: "Internal comment",
+      metadataTitle: "Metadata",
+      publicCommentLabel: "Comment",
+      publishedLabel: "Published on",
     },
-    "documentFilterSettings": {
-      "documentFilterComboboxPlaceholder": "Search lectures and examiners",
-      "downloadableDocumentsLabel": "Downloadable only",
-      "hiddenDocumentsLabel": "Hidden",
-      "nodata": "No Entry:",
-      "noquickfilter": "No Filter:",
-      "ratingExcellentLabel": "Excellent only"
+    documentFilterSettings: {
+      documentFilterComboboxPlaceholder: "Search lectures and examiners",
+      downloadableDocumentsLabel: "Downloadable only",
+      hiddenDocumentsLabel: "Hidden",
+      nodata: "No Entry:",
+      noquickfilter: "No Filter:",
+      ratingExcellentLabel: "Excellent only",
     },
-    "documentTable": {
-      "commentBoxTitle": "Notes on the lectures displayed:",
-      "documentSelectedNotAvailable": "Document with id={documentId} is selected but unavailable!",
-      "enumerationColumnLabel": "#",
-      "examinersColumnLabel": "Examiner(s)",
-      "excellent": "Excellent",
-      "itemCountLabel": "Amount of documents",
-      "lecturesColumnLabel": "Lecture(s)",
-      "loadingLabel": "Loading... Please wait",
-      "needsImprovement": "Needs improvement",
-      "pageCountColumnLabel": "Pages",
-      "semesterColumnLabel": "Semester",
-      "solutionTypeLabel": "Solution"
-    }
+    documentTable: {
+      commentBoxTitle: "Notes on the lectures displayed:",
+      documentSelectedNotAvailable:
+        "Document with id={documentId} is selected but unavailable!",
+      enumerationColumnLabel: "#",
+      examinersColumnLabel: "Examiner(s)",
+      excellent: "Excellent",
+      itemCountLabel: "Amount of documents",
+      lecturesColumnLabel: "Lecture(s)",
+      loadingLabel: "Loading... Please wait",
+      needsImprovement: "Needs improvement",
+      pageCountColumnLabel: "Pages",
+      semesterColumnLabel: "Semester",
+      solutionTypeLabel: "Solution",
+    },
   },
-  "documents": {
-    "typeLabels": {
-      "plural": {
-        "OralExam": "Oral exams",
-        "OralReexam": "Oral re-exams",
-        "WrittenExam": "Written exams",
-        "WrittenMock": "Mock exams"
+  documents: {
+    typeLabels: {
+      plural: {
+        OralExam: "Oral exams",
+        OralReexam: "Oral re-exams",
+        WrittenExam: "Written exams",
+        WrittenMock: "Mock exams",
       },
-      "singular": {
-        "OralExam": "Oral exam",
-        "OralExamHint": "The exam is taken in orally general.",
-        "OralReexam": "Oral re-exam",
-        "OralReexamHint": "The exam was taken orally after two previous failed attempts.",
-        "WrittenExam": "Written exam",
-        "WrittenMock": "Mock exam"
-      }
-    }
-  },
-  "error": {
-    "hint": "Go back to the {link}.",
-    "homePage": "Home page",
-    "notFound": "Page not found",
-    "serverError": "An error occurred",
-    "unauthorized": "Missing permission for this page."
-  },
-  "errorReport": {
-    "description": "If you encounter any errors, you can easily report them here. By pressing the button below, you will download a JSON file containing the log entries, and your email client will create a new email with a template. Please describe what you did to produce the error and attach the JSON file.",
-    "mail": {
-      "body": "Dear maintainers,\n\nI have encountered the following error:\n\n<Please describe your error here and how to reproduce it. Remember to attach the JSON-file with the log report.>\n\nThanks and with best regards,\n<Your Name>",
-      "title": "[squeak][error] Error report: <Your Title>"
+      singular: {
+        OralExam: "Oral exam",
+        OralExamHint: "The exam is taken in orally general.",
+        OralReexam: "Oral re-exam",
+        OralReexamHint:
+          "The exam was taken orally after two previous failed attempts.",
+        WrittenExam: "Written exam",
+        WrittenMock: "Mock exam",
+      },
     },
-    "reportButton": "Report an error",
-    "title": "Report"
   },
-  "examAdministration": {
-    "_filter": {
-      "semesterAfter": "from",
-      "semesterBefore": "until"
+  error: {
+    hint: "Go back to the {link}.",
+    homePage: "Home page",
+    notFound: "Page not found",
+    serverError: "An error occurred",
+    unauthorized: "Missing permission for this page.",
+  },
+  errorReport: {
+    description:
+      "If you encounter any errors, you can easily report them here. By pressing the button below, you will download a JSON file containing the log entries, and your email client will create a new email with a template. Please describe what you did to produce the error and attach the JSON file.",
+    mail: {
+      body: "Dear maintainers,\n\nI have encountered the following error:\n\n<Please describe your error here and how to reproduce it. Remember to attach the JSON-file with the log report.>\n\nThanks and with best regards,\n<Your Name>",
+      title: "[squeak][error] Error report: <Your Title>",
     },
-    "_headings": {
+    reportButton: "Report an error",
+    title: "Report",
+  },
+  examAdministration: {
+    _filter: {
+      semesterAfter: "from",
+      semesterBefore: "until",
+    },
+    _headings: {
       "#": "#",
-      "examiners": "Examiners",
-      "lectures": "Lectures",
-      "semester": "Semester",
-      "state": "State"
+      examiners: "Examiners",
+      lectures: "Lectures",
+      semester: "Semester",
+      state: "State",
     },
-    "createExamRequestButton": "Create request",
-    "createExamRequestTitle": "Create new exam request",
-    "created": {
-      "label": "Created on",
-      "tooltip": "When was this exam request created?"
+    createExamRequestButton: "Create request",
+    createExamRequestTitle: "Create new exam request",
+    created: {
+      label: "Created on",
+      tooltip: "When was this exam request created?",
     },
-    "documentRating": {
-      "label": "Exam rating",
-      "tooltip": "Is this exam a suitable represantive to learn with?"
+    documentRating: {
+      label: "Exam rating",
+      tooltip: "Is this exam a suitable represantive to learn with?",
     },
-    "downloadable": {
-      "label": "Downloadable",
-      "tooltip": "If this field is set, the attached exam is downloadable for everyone."
+    downloadable: {
+      label: "Downloadable",
+      tooltip:
+        "If this field is set, the attached exam is downloadable for everyone.",
     },
-    "examDate": {
-      "label": "Exam Date",
-      "tooltip": "When was the exam taken?"
+    examDate: {
+      label: "Exam Date",
+      tooltip: "When was the exam taken?",
     },
-    "fileUpload": {
-      "label": "Upload Exam",
-      "tooltip": "Upload a file here to modify the attached exam."
+    fileUpload: {
+      label: "Upload Exam",
+      tooltip: "Upload a file here to modify the attached exam.",
     },
-    "internalComment": {
-      "label": "Internal Comment",
-      "tooltip": "Comments in this field are visible only to registered users."
+    internalComment: {
+      label: "Internal Comment",
+      tooltip: "Comments in this field are visible only to registered users.",
     },
-    "public": {
-      "disabled": "To publish an exam, a file must be uploaded and associated with a validated lecture and a validated examiner.",
-      "label": "Published",
-      "tooltip": "If this field is set, the exam is public and can be purchased or downloaded."
+    public: {
+      disabled:
+        "To publish an exam, a file must be uploaded and associated with a validated lecture and a validated examiner.",
+      label: "Published",
+      tooltip:
+        "If this field is set, the exam is public and can be purchased or downloaded.",
     },
-    "publicComment": {
-      "label": "Public Comment",
-      "tooltip": "Comments in this field are visible to all users."
+    publicComment: {
+      label: "Public Comment",
+      tooltip: "Comments in this field are visible to all users.",
     },
-    "requestCreatedToastMessage": "Exam request successfully created.",
-    "requestUpdatedToastMessage": "Exam successfully updated.",
-    "requestUploadedDocumentToastMessage": "Exam successfully uploaded."
+    requestCreatedToastMessage: "Exam request successfully created.",
+    requestUpdatedToastMessage: "Exam successfully updated.",
+    requestUploadedDocumentToastMessage: "Exam successfully uploaded.",
   },
-  "examinerAdministration": {
-    "_headings": {
-      "displayName": "Displayed name",
-      "institute": "Institute",
-      "name": "Last name",
-      "prename": "First name",
-      "validated": "Validated"
+  examinerAdministration: {
+    _headings: {
+      displayName: "Displayed name",
+      institute: "Institute",
+      name: "Last name",
+      prename: "First name",
+      validated: "Validated",
     },
-    "createExaminerButton": "Create examiner",
-    "createExaminerTitle": "Create new examiner",
-    "examinerCreatedToastMessage": "Created examiner {examinerName} successfully.",
-    "examinerUpdatedToastMessage": "Updated examiner {examinerName}.",
-    "institute": {
-      "label": "Institute",
-      "tooltip": "The abbreviation of the institute the lecturer is part of."
+    createExaminerButton: "Create examiner",
+    createExaminerTitle: "Create new examiner",
+    examinerCreatedToastMessage:
+      "Created examiner {examinerName} successfully.",
+    examinerUpdatedToastMessage: "Updated examiner {examinerName}.",
+    institute: {
+      label: "Institute",
+      tooltip: "The abbreviation of the institute the lecturer is part of.",
     },
-    "name": {
-      "label": "Last name",
-      "tooltip": "The last name of the lecturer."
+    name: {
+      label: "Last name",
+      tooltip: "The last name of the lecturer.",
     },
-    "prename": {
-      "label": "First name",
-      "tooltip": "The first name of the lecturer."
+    prename: {
+      label: "First name",
+      tooltip: "The first name of the lecturer.",
     },
-    "validated": {
-      "label": "Verified",
-      "tooltip": "A lecture is verified iff it exists and the given information is checked."
-    }
+    validated: {
+      label: "Verified",
+      tooltip:
+        "A lecture is verified iff it exists and the given information is checked.",
+    },
   },
-  "footer": {
-    "copyrightText": "Fachschaft Mathematik/Informatik at KIT",
-    "imprintLink": "Imprint",
-    "privacyLink": "Privacy"
+  footer: {
+    copyrightText: "Fachschaft Mathematik/Informatik at KIT",
+    imprintLink: "Imprint",
+    privacyLink: "Privacy",
   },
-  "form": {
-    "createUnvalidatedExaminer": {
-      "create": "Create",
-      "institute": "Institute",
-      "name": "Name",
-      "prename": "Prename"
+  form: {
+    createUnvalidatedExaminer: {
+      create: "Create",
+      institute: "Institute",
+      name: "Name",
+      prename: "Prename",
     },
-    "createUnvalidatedLecture": {
-      "create": "Create",
-      "faculty": "Faculty",
-      "name": "Name"
+    createUnvalidatedLecture: {
+      create: "Create",
+      faculty: "Faculty",
+      name: "Name",
     },
-    "documentType": "Exam Type",
-    "examiners": "Examiners",
-    "lectures": "Lectures",
-    "semester": "Semester",
-    "solution": "Solution Kind"
+    documentType: "Exam Type",
+    examiners: "Examiners",
+    lectures: "Lectures",
+    semester: "Semester",
+    solution: "Solution Kind",
   },
-  "lectureAdministration": {
-    "_headings": {
-      "aliases": "Aliases",
-      "comment": "Comment",
-      "displayName": "Displayed name",
-      "faculty": "Faculty",
-      "validated": "Validated"
+  lectureAdministration: {
+    _headings: {
+      aliases: "Aliases",
+      comment: "Comment",
+      displayName: "Displayed name",
+      faculty: "Faculty",
+      validated: "Validated",
     },
-    "aliases": {
-      "label": "Aliases",
-      "tooltip": "Any common alternative name used to refer to this lecture."
+    aliases: {
+      label: "Aliases",
+      tooltip: "Any common alternative name used to refer to this lecture.",
     },
-    "comment": {
-      "label": "Comment",
-      "tooltip": "Additional information useful for a user or customer."
+    comment: {
+      label: "Comment",
+      tooltip: "Additional information useful for a user or customer.",
     },
-    "createLectureButton": "Create lecture",
-    "createLectureTitle": "Create new lecture",
-    "displayName": {
-      "label": "Name",
-      "tooltip": "The publicly shown name of this lecture."
+    createLectureButton: "Create lecture",
+    createLectureTitle: "Create new lecture",
+    displayName: {
+      label: "Name",
+      tooltip: "The publicly shown name of this lecture.",
     },
-    "faculty": {
-      "label": "Faculty",
-      "tooltip": "The responsible faculty for this lecture."
+    faculty: {
+      label: "Faculty",
+      tooltip: "The responsible faculty for this lecture.",
     },
-    "lectureCreatedToastMessage": "Created lecture {lectureName} successfully.",
-    "lectureUpdatedToastMessage": "Updated lecture {lectureName}.",
-    "validated": {
-      "label": "Verified",
-      "tooltip": "A lecture is verified iff it exists and the given information is checked."
-    }
+    lectureCreatedToastMessage: "Created lecture {lectureName} successfully.",
+    lectureUpdatedToastMessage: "Updated lecture {lectureName}.",
+    validated: {
+      label: "Verified",
+      tooltip:
+        "A lecture is verified iff it exists and the given information is checked.",
+    },
   },
-  "login": {
-    "loginPageHeading": "Please enter your FSMI credentials.",
-    "passwordLabel": "Password",
-    "submitLabel": "Sign in",
-    "usernameLabel": "Username"
+  login: {
+    loginPageHeading: "Please enter your FSMI credentials.",
+    passwordLabel: "Password",
+    submitLabel: "Sign in",
+    usernameLabel: "Username",
   },
-  "metadata": {
-    "arrangements": {
-      "description": "Describe any agreements made for the exam, if applicable.",
-      "label": "Arrangements",
-      "question": "Did any agreements regarding form or content take place before the exam? Were they adhered to?"
+  metadata: {
+    arrangements: {
+      description: "Describe any agreements made for the exam, if applicable.",
+      label: "Arrangements",
+      question:
+        "Did any agreements regarding form or content take place before the exam? Were they adhered to?",
     },
-    "assessor": {
-      "description": "Specify the name of the assessor if known.",
-      "label": "Assessor",
-      "question": "Who was the assessor for your exam?"
+    assessor: {
+      description: "Specify the name of the assessor if known.",
+      label: "Assessor",
+      question: "Who was the assessor for your exam?",
     },
-    "course_list": {
-      "_fields": {
-        "attendance": {
-          "description": "Please indicate if you have attended this cours regularly.",
-          "label": "Attendence",
-          "question": "Did you attend regularly?",
-          "values": {
-            "always": "Always (>75%)",
-            "never": "Never (<25%)",
-            "often": "Often (50% - 75%)",
-            "sometimes": "Sometimes (25% - 49%)"
-          }
+    course_list: {
+      _fields: {
+        attendance: {
+          description:
+            "Please indicate if you have attended this cours regularly.",
+          label: "Attendence",
+          question: "Did you attend regularly?",
+          values: {
+            always: "Always (>75%)",
+            never: "Never (<25%)",
+            often: "Often (50% - 75%)",
+            sometimes: "Sometimes (25% - 49%)",
+          },
         },
-        "courses": {
-          "description": "Please name the course you attended.",
-          "label": "Course",
-          "question": "Which course did you attend?"
+        courses: {
+          description: "Please name the course you attended.",
+          label: "Course",
+          question: "Which course did you attend?",
         },
-        "instructors": {
-          "description": "Please name the instructor of the course.",
-          "label": "Instructor",
-          "question": "Who instructed the course?"
+        instructors: {
+          description: "Please name the instructor of the course.",
+          label: "Instructor",
+          question: "Who instructed the course?",
         },
-        "year": {
-          "description": "Please tell when you have attended this couse.",
-          "label": "Year",
-          "question": "When did you attend this course?"
-        }
+        year: {
+          description: "Please tell when you have attended this couse.",
+          label: "Year",
+          question: "When did you attend this course?",
+        },
       },
-      "add": "Add entry",
-      "description": "List the courses (1st field) you attended with which instructors (2nd field) in which year (3rd field). Indicate if you attended them regularly (4th field). You can describe multiple courses this way.",
-      "label": "Attended Course",
-      "question": "Which courses did you attend with which instructors in which year to prepare for this exam? Did you attend them regularly?"
+      add: "Add entry",
+      description:
+        "List the courses (1st field) you attended with which instructors (2nd field) in which year (3rd field). Indicate if you attended them regularly (4th field). You can describe multiple courses this way.",
+      label: "Attended Course",
+      question:
+        "Which courses did you attend with which instructors in which year to prepare for this exam? Did you attend them regularly?",
     },
-    "degree": {
-      "description": "Please indicate your current degree program.",
-      "label": "Degree Program",
-      "question": "What is your degree program?"
+    degree: {
+      description: "Please indicate your current degree program.",
+      label: "Degree Program",
+      question: "What is your degree program?",
     },
-    "duration_minutes": {
-      "description": "Please provide the (estimated) duration of the exam in minutes.",
-      "label": "Exam Duration",
-      "question": "How long did the exam last in minutes?"
+    duration_minutes: {
+      description:
+        "Please provide the (estimated) duration of the exam in minutes.",
+      label: "Exam Duration",
+      question: "How long did the exam last in minutes?",
     },
-    "exam_kind": {
-      "description": "Specify the type of your exam, e.g., Bachelor's exam, Master's exam, State exam.",
-      "label": "Exam Type",
-      "question": "Was your exam a Bachelor's/Master's/State examination/Other exam?",
-      "values": {
-        "bachelor": "Bachelor's examination",
-        "master": "Master's examination",
-        "state": "State examination"
-      }
+    exam_kind: {
+      description:
+        "Specify the type of your exam, e.g., Bachelor's exam, Master's exam, State exam.",
+      label: "Exam Type",
+      question:
+        "Was your exam a Bachelor's/Master's/State examination/Other exam?",
+      values: {
+        bachelor: "Bachelor's examination",
+        master: "Master's examination",
+        state: "State examination",
+      },
     },
-    "examination_style": {
-      "description": "Describe in detail the format in which the examiner conducted the exam.",
-      "label": "Examination Style",
-      "question": "What was the examination style of the examiner?"
+    examination_style: {
+      description:
+        "Describe in detail the format in which the examiner conducted the exam.",
+      label: "Examination Style",
+      question: "What was the examination style of the examiner?",
     },
-    "grade": {
-      "description": "Please state your grade.",
-      "label": "Grade",
-      "question": "What is your grade?"
+    grade: {
+      description: "Please state your grade.",
+      label: "Grade",
+      question: "What is your grade?",
     },
-    "hints_behavior": {
-      "description": "If you have any tips regarding behavior during the exam, please provide them here.",
-      "label": "Behavioral Tips",
-      "question": "Do you have any tips for behavior during the exam?"
+    hints_behavior: {
+      description:
+        "If you have any tips regarding behavior during the exam, please provide them here.",
+      label: "Behavioral Tips",
+      question: "Do you have any tips for behavior during the exam?",
     },
-    "hints_preparation": {
-      "description": "If you have any tips for easing exam preparation, please provide them here.",
-      "label": "Preparation Tips",
-      "question": "What tips for preparation can you provide?"
+    hints_preparation: {
+      description:
+        "If you have any tips for easing exam preparation, please provide them here.",
+      label: "Preparation Tips",
+      question: "What tips for preparation can you provide?",
     },
-    "materials_preparation": {
-      "description": "List the materials you used for exam preparation.",
-      "label": "Preparation Materials",
-      "question": "Which materials did you use for preparation? Which ones were most helpful?"
+    materials_preparation: {
+      description: "List the materials you used for exam preparation.",
+      label: "Preparation Materials",
+      question:
+        "Which materials did you use for preparation? Which ones were most helpful?",
     },
-    "participation": {
-      "description": "Indicate whether attending the course was beneficial for you.",
-      "label": "Course Attendance",
-      "question": "Was attending the course worthwhile for you?"
+    participation: {
+      description:
+        "Indicate whether attending the course was beneficial for you.",
+      label: "Course Attendance",
+      question: "Was attending the course worthwhile for you?",
     },
-    "passed": {
-      "description": "Please specify whether you passed the exam.",
-      "label": "Passed",
-      "question": "Did you pass the exam?"
+    passed: {
+      description: "Please specify whether you passed the exam.",
+      label: "Passed",
+      question: "Did you pass the exam?",
     },
-    "preparation": {
-      "description": "Please describe how you prepared for the exam.",
-      "label": "Exam Preparation",
-      "question": "How long and how did you prepare for the exam, alone or with others?"
+    preparation: {
+      description: "Please describe how you prepared for the exam.",
+      label: "Exam Preparation",
+      question:
+        "How long and how did you prepare for the exam, alone or with others?",
     },
-    "recommendation": {
-      "description": "Indicate whether you would recommend the course.",
-      "label": "Course Recommendation",
-      "question": "Can you recommend the course to others?"
+    recommendation: {
+      description: "Indicate whether you would recommend the course.",
+      label: "Course Recommendation",
+      question: "Can you recommend the course to others?",
     },
-    "recommendation_examiner": {
-      "description": "Indicate whether you would recommend the examiner.",
-      "label": "Examiner Recommendation",
-      "question": "Can you recommend an exam with your examiner to others?"
+    recommendation_examiner: {
+      description: "Indicate whether you would recommend the examiner.",
+      label: "Examiner Recommendation",
+      question: "Can you recommend an exam with your examiner to others?",
     },
-    "result_appropriate": {
-      "description": "Please state whether you find the exam result appropriate.",
-      "label": "Result Appropriateness",
-      "question": "Do you consider the result as appropriate?"
-    }
+    result_appropriate: {
+      description: "Please state whether you find the exam result appropriate.",
+      label: "Result Appropriateness",
+      question: "Do you consider the result as appropriate?",
+    },
   },
-  "metadataFilter": {
-    "common": "Common",
-    "operator": {
-      "eq": "equal",
-      "gt": "greater or equal",
-      "has": "has",
-      "lt": "less or equal",
-      "misses": "misses",
-      "none": "-"
-    }
-  },
-  "navbar": {
-    "administration": "Administration",
-    "examSelectionLink": "Exam selection",
-    "languageSelectorLabel": "Language selector",
-    "loginBtn": "Sign in",
-    "logoutBtn": "Sign out",
-    "preorderLink": "Pre-orders",
-    "protocolReturnLink": "Return protocol",
-    "title": "Exam Shop",
-    "uploadLink": "Upload protocol"
-  },
-  "orders": {
-    "deleteOrderDialog": {
-      "abort": "Abort",
-      "confirm": "Delete",
-      "message": "Do you want to delete the order '{orderTag}'?"
+  metadataFilter: {
+    common: "Common",
+    operator: {
+      eq: "equal",
+      gt: "greater or equal",
+      has: "has",
+      lt: "less or equal",
+      misses: "misses",
+      none: "-",
     },
-    "deletedOrderToastMessage": "Order '{tag}' deleted",
-    "filterLabel": "Filter preselection",
-    "ordersTable": {
-      "createDateColumnLabel": "Created at",
-      "lecturesColumnLabel": "Lecture(s)",
-      "tagColumnLabel": "Tag"
-    }
   },
-  "page": {
-    "loginFlow": {
-      "loginSuccessfulMessage": "Signed in",
-      "logoutSuccessfulMessage": "Signed out",
-      "serverUnreachableMessage": "The server couldn't be reached"
+  navbar: {
+    administration: "Administration",
+    examSelectionLink: "Exam selection",
+    languageSelectorLabel: "Language selector",
+    loginBtn: "Sign in",
+    logoutBtn: "Sign out",
+    preorderLink: "Pre-orders",
+    protocolReturnLink: "Return protocol",
+    title: "Exam Shop",
+    uploadLink: "Upload protocol",
+  },
+  orders: {
+    deleteOrderDialog: {
+      abort: "Abort",
+      confirm: "Delete",
+      message: "Do you want to delete the order '{orderTag}'?",
     },
-    "title": "Squeak",
-    "toast": {
-      "defaultMessage": ""
-    }
+    deletedOrderToastMessage: "Order '{tag}' deleted",
+    filterLabel: "Filter preselection",
+    ordersTable: {
+      createDateColumnLabel: "Created at",
+      lecturesColumnLabel: "Lecture(s)",
+      tagColumnLabel: "Tag",
+    },
   },
-  "paginatedList": {
-    "entries": "Entries",
-    "noDataLabel": "No entries found.",
-    "notReadyLabel": "The preconditions are not met."
+  page: {
+    loginFlow: {
+      loginSuccessfulMessage: "Signed in",
+      logoutSuccessfulMessage: "Signed out",
+      serverUnreachableMessage: "The server couldn't be reached",
+    },
+    title: "Squeak",
+    toast: {
+      defaultMessage: "",
+    },
   },
-  "preferences": {
-    "_title": "Preferences",
-    "cart": {
-      "_title": "Cart",
-      "billing": {
-        "strategy": {
-          "_title": "Billing Process",
-          "strategies": {
-            "classic": {
-              "description": "The classic way of billing. Calculate the change and donation manually and enter the donation amount by hand."
+  paginatedList: {
+    entries: "Entries",
+    noDataLabel: "No entries found.",
+    notReadyLabel: "The preconditions are not met.",
+  },
+  preferences: {
+    _title: "Preferences",
+    cart: {
+      _title: "Cart",
+      billing: {
+        strategy: {
+          _title: "Billing Process",
+          strategies: {
+            classic: {
+              description:
+                "The classic way of billing. Calculate the change and donation manually and enter the donation amount by hand.",
             },
-            "register": {
-              "description": "A cash register will do all the calculations for you, including this billing process. Specify the amount of money given and the change you gave back. The donation will be calculated automatically."
+            register: {
+              description:
+                "A cash register will do all the calculations for you, including this billing process. Specify the amount of money given and the change you gave back. The donation will be calculated automatically.",
             },
-            "total": {
-              "description": "The fastest way to settle rounded amounts. Simply enter the final amount with the donation and give back change yourself. The donation will be calculated automatically."
-            }
-          }
-        }
-      }
-    },
-    "depositReturn": {
-      "_title": "Deposit return",
-      "linkSearchBoxes": {
-        "_description": "Link the search boxes of deposits and uploads. Enable this preference if you want to search both lists per default. This is useful if most students use the same prefix for the deposit and the uploaded document.",
-        "_title": "Link search boxes"
-      }
-    },
-    "logging": {
-      "_title": "Logging",
-      "logLevel": {
-        "_description": "Indicates how detailed the log entries are. Note: The website's response time may be affected by a lower log level.",
-        "_title": "Log Level"
-      },
-      "numberOfEntries": {
-        "_description": "Determine how many entries should be stored in the log. More entries can help in finding and fixing errors, but may also degrade the website's response time.",
-        "_title": "Log Size"
-      },
-      "stacktrace": {
-        "_title": "Stack Trace",
-        "all": {
-          "_description": "Enables the collection of stack traces for all log entries. Warning: This will collect a large amount of data and may cause the website to become very sluggish.",
-          "_title": "Stack Traces for all entries"
+            total: {
+              description:
+                "The fastest way to settle rounded amounts. Simply enter the final amount with the donation and give back change yourself. The donation will be calculated automatically.",
+            },
+          },
         },
-        "collect": {
-          "_description": "Stack traces are immensely helpful for debugging, but significantly increase the log storage size. Stack traces are only stored in the event of errors.",
-          "_title": "Stack Traces"
-        }
-      }
-    },
-    "quickfilter": {
-      "_title": "Quick Filters",
-      "enabled": {
-        "_description": "With the quick filters, you can directly search in the query for other attributes, such as the grade.",
-        "_title": "Enable Quick Filters"
       },
-      "shorted": {
-        "_description": "Shorten the quick filters as much as possible.",
-        "_title": "Shorten Quick Filters"
-      }
-    }
-  },
-  "preview": "Preview",
-  "protocolAdministration": {
-    "protocolOverview": {
-      "examDateLabel": "Date",
-      "examTypeLabel": "Exam type",
-      "examinerLabel": "Examiner(s)",
-      "internalCommentLabel": "Internal comment",
-      "lecturesLabel": "Lecture(s)",
-      "pageCountLabel": "Page count",
-      "protocolSearchPlaceHolder": "Search institutes, lectures and examiners",
-      "publicCommentLabel": "Public comment",
-      "ratingLabel": "Rating",
-      "semesterLabel": "Semester",
-      "uploadUpdatedToastMessage": "Upload '{uploadTag}' saved"
     },
-    "stateChange": {
-      "acceptAndDontPublish": "Accept but don't publish",
-      "acceptAndPublish": "Accept and publish",
-      "declineButtonLabel": "Decline",
-      "resetState": "Reset state"
-    }
-  },
-  "protocolUpload": {
-    "nextStep": "Next",
-    "previousStep": "Back",
-    "steps": {
-      "courseInformationOralExam": "Courses",
-      "courseInformationOralReExam": "Courses",
-      "examInformationOralExam": "Examination",
-      "examInformationOralReExam": "Examination",
-      "examType": "Type of Exam",
-      "landingPage": "Start",
-      "metadata": "General",
-      "personalOralExam": "Field of study",
-      "personalOralReExam": "Field of study",
-      "preparationOralExam": "Preparation",
-      "preparationOralReExam": "Preparation",
-      "upload": "Upload",
-      "validateProtocol": "Validate"
-    },
-    "submit": "Submit"
-  },
-  "rating": {
-    "typeLabels": {
-      "Excellent": "Excellent",
-      "NeedsImprovement": "Needs improvement",
-      "Neutral": "Neutral"
-    }
-  },
-  "requestState": {
-    "done": "Done",
-    "new": "New",
-    "rejected": "Rejected",
-    "requested": "Requested",
-    "todo": "In progress"
-  },
-  "settings": {
-    "examinerPageLink": "Examiners",
-    "examiners": {
-      "createExaminerLabel": "Add new examiner",
-      "deleteExaminerDialog": {
-        "abort": "Abort",
-        "confirm": "Delete",
-        "message": "Do you want to delete the examiner '{examinerName}'?"
+    depositReturn: {
+      _title: "Deposit return",
+      linkSearchBoxes: {
+        _description:
+          "Link the search boxes of deposits and uploads. Enable this preference if you want to search both lists per default. This is useful if most students use the same prefix for the deposit and the uploaded document.",
+        _title: "Link search boxes",
       },
-      "examinerCreatedToastMessage": "Created examiner {examinerName}",
-      "examinerDeletedToastMessage": "Deleted examiner {examinerName}",
-      "examinerTable": {
-        "displayNameColumnLabel": "Displayed name",
-        "firstNameColumnLabel": "First name",
-        "instituteColumnLabel": "Institute",
-        "lastNameColumnLabel": "Last name",
-        "verifiedColumnLabel": "Verified"
+    },
+    logging: {
+      _title: "Logging",
+      logLevel: {
+        _description:
+          "Indicates how detailed the log entries are. Note: The website's response time may be affected by a lower log level.",
+        _title: "Log Level",
       },
-      "examinerUpdateToastMessage": "Saved examiner {examinerName}",
-      "examinerValidatedToastMessage": "Verified examiner {examinerName}",
-      "filterLabel": "Filter examiners",
-      "validateExaminerDialog": {
-        "abort": "Abort",
-        "confirm": "Validate",
-        "message": "Do you want to validate the examiner '{examinerName}'?"
-      }
-    },
-    "examsPageLink": "Exams",
-    "lecturePageLink": "Lectures",
-    "lectures": {
-      "createLectureLabel": "Add new lecture",
-      "deleteLectureDialog": {
-        "abort": "Abort",
-        "confirm": "Delete",
-        "message": "Do you want to delete the lecture '{lectureName}'?"
+      numberOfEntries: {
+        _description:
+          "Determine how many entries should be stored in the log. More entries can help in finding and fixing errors, but may also degrade the website's response time.",
+        _title: "Log Size",
       },
-      "filterLabel": "Filter lectures",
-      "lectureCreatedToastMessage": "Created lecture {lectureName}",
-      "lectureDeletedToastMessage": "Deleted lecture {lectureName}",
-      "lectureTable": {
-        "aliasesColumnLabel": "Aliases",
-        "commentColumnLabel": "Comment",
-        "displayNameColumnLabel": "Displayed name",
-        "facultyColumnLabel": "Faculty",
-        "verifiedColumnLabel": "Verified"
+      stacktrace: {
+        _title: "Stack Trace",
+        all: {
+          _description:
+            "Enables the collection of stack traces for all log entries. Warning: This will collect a large amount of data and may cause the website to become very sluggish.",
+          _title: "Stack Traces for all entries",
+        },
+        collect: {
+          _description:
+            "Stack traces are immensely helpful for debugging, but significantly increase the log storage size. Stack traces are only stored in the event of errors.",
+          _title: "Stack Traces",
+        },
       },
-      "lectureUpdateToastMessage": "Saved lecture {lectureName}",
-      "lectureValidatedToastMessage": "Verified lecture {lectureName}",
-      "noFacultyErrorToast": "Please specify a faculty",
-      "noNameErrorToast": "Please specify a name",
-      "validateLectureDialog": {
-        "abort": "Abort",
-        "confirm": "Validate",
-        "message": "Do you want to validate the lecture '{lectureName}'?"
-      }
     },
-    "protocolPageLink": "Protocols",
-    "protocols": {
-      "protocolTable": {
-        "dateColumnLabel": "Date",
-        "examinersColumnLabel": "Examiner(s)",
-        "lecturesColumnLabel": "Lecture(s)",
-        "stateColumnLabel": "State",
-        "tagColumnLabel": "Tag"
-      }
+    quickfilter: {
+      _title: "Quick Filters",
+      enabled: {
+        _description:
+          "With the quick filters, you can directly search in the query for other attributes, such as the grade.",
+        _title: "Enable Quick Filters",
+      },
+      shorted: {
+        _description: "Shorten the quick filters as much as possible.",
+        _title: "Shorten Quick Filters",
+      },
     },
-    "writtenExamsPageLink": "Exams"
   },
-  "solutions": {
-    "typeLabels": {
-      "none": "No solution",
-      "official": "Official solution",
-      "unofficial": "Unofficial solution"
-    }
-  },
-  "transactions": {
-    "chip": {
-      "lecturesLabel": "Lecture(s)",
-      "tagLabel": "Tag",
-      "timestampLabel": "Timestamp",
-      "undoButtonLabel": "Undo transaction",
-      "valueLabel": "Amount"
+  preview: "Preview",
+  protocolAdministration: {
+    protocolOverview: {
+      examDateLabel: "Date",
+      examTypeLabel: "Exam type",
+      examinerLabel: "Examiner(s)",
+      internalCommentLabel: "Internal comment",
+      lecturesLabel: "Lecture(s)",
+      pageCountLabel: "Page count",
+      protocolSearchPlaceHolder: "Search institutes, lectures and examiners",
+      publicCommentLabel: "Public comment",
+      ratingLabel: "Rating",
+      semesterLabel: "Semester",
+      uploadUpdatedToastMessage: "Upload '{uploadTag}' saved",
     },
-    "label": "Transactions & Accounting",
-    "noTransactionAvailable": "You haven't made any transaction yet.",
-    "transactionUndoneToastMessage": "{transactionType} transaction undone",
-    "typeLabels": {
-      "AccountingCorrection": "Accounting correction",
-      "DepositReturned": "Deposit returned",
-      "DepositTaken": "Deposit taken",
-      "Donation": "Donation",
-      "ExamPrinted": "Exam printed",
-      "Reward": "Reward"
-    }
-  },
-  "uploadPage": {
-    "fileUploadArea": {
-      "label": "Drag and drop your file here"
+    stateChange: {
+      acceptAndDontPublish: "Accept but don't publish",
+      acceptAndPublish: "Accept and publish",
+      declineButtonLabel: "Decline",
+      resetState: "Reset state",
     },
-    "landing": {
-      "generateIntroduction": "You only need to take two steps:",
-      "generateTitlePageDesc": "Previously, you had to fill out the title page yourself. Now you can do it digitally here by answering a few questions. \n Not all questions are mandatory, but all necessary ones are marked with an (*). \n By providing the exam information digitally, we can enable better filtering of protocols in the future.",
-      "generateTitlePageTitle": "Generate the Title Page",
-      "greeting": "Thank you for wanting to upload a protocol for your oral exam! \n This allows other students to better and more comfortably prepare for oral exams. \n \n But surely you are asking yourself this question:",
-      "hi": "Hey there!",
-      "howToGenerateProtocolTitle": "How do I create my protocol?",
-      "templateButtonLabel": "Templates",
-      "useTemplates": "So you don't have to write your own template, we have prepared various templates for you.",
-      "writeProtocol": "Please write your exam using these templates. It’s best to follow a question-answer format so that others can learn well from your protocol. Feel free to add images, examples, helpful contexts, notes on lecture scripts, etc. \n Also, please include references on where to obtain the relevant materials, e.g., Ilias course from 2025, a link to the script, etc. The more precise you are and the more you refer to the relevant sections, the better your protocol can help other students in their learning.",
-      "writeProtocolTitle": "Write down your exam process"
+  },
+  protocolUpload: {
+    nextStep: "Next",
+    previousStep: "Back",
+    steps: {
+      courseInformationOralExam: "Courses",
+      courseInformationOralReExam: "Courses",
+      examInformationOralExam: "Examination",
+      examInformationOralReExam: "Examination",
+      examType: "Type of Exam",
+      landingPage: "Start",
+      metadata: "General",
+      personalOralExam: "Field of study",
+      personalOralReExam: "Field of study",
+      preparationOralExam: "Preparation",
+      preparationOralReExam: "Preparation",
+      upload: "Upload",
+      validateProtocol: "Validate",
+    },
+    submit: "Submit",
+  },
+  rating: {
+    typeLabels: {
+      Excellent: "Excellent",
+      NeedsImprovement: "Needs improvement",
+      Neutral: "Neutral",
+    },
+  },
+  requestState: {
+    done: "Done",
+    new: "New",
+    rejected: "Rejected",
+    requested: "Requested",
+    todo: "In progress",
+  },
+  settings: {
+    examinerPageLink: "Examiners",
+    examiners: {
+      createExaminerLabel: "Add new examiner",
+      deleteExaminerDialog: {
+        abort: "Abort",
+        confirm: "Delete",
+        message: "Do you want to delete the examiner '{examinerName}'?",
+      },
+      examinerCreatedToastMessage: "Created examiner {examinerName}",
+      examinerDeletedToastMessage: "Deleted examiner {examinerName}",
+      examinerTable: {
+        displayNameColumnLabel: "Displayed name",
+        firstNameColumnLabel: "First name",
+        instituteColumnLabel: "Institute",
+        lastNameColumnLabel: "Last name",
+        verifiedColumnLabel: "Verified",
+      },
+      examinerUpdateToastMessage: "Saved examiner {examinerName}",
+      examinerValidatedToastMessage: "Verified examiner {examinerName}",
+      filterLabel: "Filter examiners",
+      validateExaminerDialog: {
+        abort: "Abort",
+        confirm: "Validate",
+        message: "Do you want to validate the examiner '{examinerName}'?",
+      },
+    },
+    examsPageLink: "Exams",
+    lecturePageLink: "Lectures",
+    lectures: {
+      createLectureLabel: "Add new lecture",
+      deleteLectureDialog: {
+        abort: "Abort",
+        confirm: "Delete",
+        message: "Do you want to delete the lecture '{lectureName}'?",
+      },
+      filterLabel: "Filter lectures",
+      lectureCreatedToastMessage: "Created lecture {lectureName}",
+      lectureDeletedToastMessage: "Deleted lecture {lectureName}",
+      lectureTable: {
+        aliasesColumnLabel: "Aliases",
+        commentColumnLabel: "Comment",
+        displayNameColumnLabel: "Displayed name",
+        facultyColumnLabel: "Faculty",
+        verifiedColumnLabel: "Verified",
+      },
+      lectureUpdateToastMessage: "Saved lecture {lectureName}",
+      lectureValidatedToastMessage: "Verified lecture {lectureName}",
+      noFacultyErrorToast: "Please specify a faculty",
+      noNameErrorToast: "Please specify a name",
+      validateLectureDialog: {
+        abort: "Abort",
+        confirm: "Validate",
+        message: "Do you want to validate the lecture '{lectureName}'?",
+      },
+    },
+    protocolPageLink: "Protocols",
+    protocols: {
+      protocolTable: {
+        dateColumnLabel: "Date",
+        examinersColumnLabel: "Examiner(s)",
+        lecturesColumnLabel: "Lecture(s)",
+        stateColumnLabel: "State",
+        tagColumnLabel: "Tag",
+      },
+    },
+    writtenExamsPageLink: "Exams",
+  },
+  solutions: {
+    typeLabels: {
+      none: "No solution",
+      official: "Official solution",
+      unofficial: "Unofficial solution",
+    },
+  },
+  transactions: {
+    chip: {
+      lecturesLabel: "Lecture(s)",
+      tagLabel: "Tag",
+      timestampLabel: "Timestamp",
+      undoButtonLabel: "Undo transaction",
+      valueLabel: "Amount",
+    },
+    label: "Transactions & Accounting",
+    noTransactionAvailable: "You haven't made any transaction yet.",
+    transactionUndoneToastMessage: "{transactionType} transaction undone",
+    typeLabels: {
+      AccountingCorrection: "Accounting correction",
+      DepositReturned: "Deposit returned",
+      DepositTaken: "Deposit taken",
+      Donation: "Donation",
+      ExamPrinted: "Exam printed",
+      Reward: "Reward",
+    },
+  },
+  uploadPage: {
+    fileUploadArea: {
+      label: "Drag and drop your file here",
+    },
+    landing: {
+      generateIntroduction: "You only need to take two steps:",
+      generateTitlePageDesc:
+        "Previously, you had to fill out the title page yourself. Now you can do it digitally here by answering a few questions. \n Not all questions are mandatory, but all necessary ones are marked with an (*). \n By providing the exam information digitally, we can enable better filtering of protocols in the future.",
+      generateTitlePageTitle: "Generate the Title Page",
+      greeting:
+        "Thank you for wanting to upload a protocol for your oral exam! \n This allows other students to better and more comfortably prepare for oral exams. \n \n But surely you are asking yourself this question:",
+      hi: "Hey there!",
+      howToGenerateProtocolTitle: "How do I create my protocol?",
+      templateButtonLabel: "Templates",
+      useTemplates:
+        "So you don't have to write your own template, we have prepared various templates for you.",
+      writeProtocol:
+        "Please write your exam using these templates. It’s best to follow a question-answer format so that others can learn well from your protocol. Feel free to add images, examples, helpful contexts, notes on lecture scripts, etc. \n Also, please include references on where to obtain the relevant materials, e.g., Ilias course from 2025, a link to the script, etc. The more precise you are and the more you refer to the relevant sections, the better your protocol can help other students in their learning.",
+      writeProtocolTitle: "Write down your exam process",
     },
 
-    "previewText": "Your protocol will now be generated and a preview shown to you. Please inspect the protocol for correctness and readablity. Afterwards you can submit your protocol.",
-    "tag": {
-      "label": "Tag",
-      "tooltip": "Please enter the tag you've given us whilst buying the protocols. If you cannot for some reason, please enter a tag you can tell us to get your deposit back."
-    }
+    previewText:
+      "Your protocol will now be generated and a preview shown to you. Please inspect the protocol for correctness and readablity. Afterwards you can submit your protocol.",
+    tag: {
+      label: "Tag",
+      tooltip:
+        "Please enter the tag you've given us whilst buying the protocols. If you cannot for some reason, please enter a tag you can tell us to get your deposit back.",
+    },
   },
-  "uploads": {
-    "stateLabels": {
-      "Approved": "Upload approved",
-      "Pending": "Approval pending",
-      "Rejected": "Upload rejected"
-    }
-  }
-}
+  uploads: {
+    stateLabels: {
+      Approved: "Upload approved",
+      Pending: "Approval pending",
+      Rejected: "Upload rejected",
+    },
+  },
+};

@@ -2,786 +2,851 @@ import { de } from "vuetify/locale";
 
 export default {
   $vuetify: de,
-  "_": {
-    "maybe": "Vielleicht",
-    "no": "Nein",
-    "yes": "Ja"
+  _: {
+    maybe: "Vielleicht",
+    no: "Nein",
+    yes: "Ja",
   },
-  "accounting": {
-    "correction": {
-      "amount": {
-        "label": "Korrekturbetrag",
-        "tooltip": "Ein positiver Betrag bedeutet dass Geld der ausgewählten Kasse hinzugefügt wird, ein negativer dass Geld entnommen wird."
+  accounting: {
+    correction: {
+      amount: {
+        label: "Korrekturbetrag",
+        tooltip:
+          "Ein positiver Betrag bedeutet dass Geld der ausgewählten Kasse hinzugefügt wird, ein negativer dass Geld entnommen wird.",
       },
-      "comment": {
-        "label": "Korrekturkommentar",
-        "tooltip": "Beschreibe möglichst genau was passiert ist, um diese Korrektur vorzunehmen."
+      comment: {
+        label: "Korrekturkommentar",
+        tooltip:
+          "Beschreibe möglichst genau was passiert ist, um diese Korrektur vorzunehmen.",
       },
-      "describtion": "Bitte beachte: Eine Abrechnungskorrektur dient nur als letzter Ausweg um die Kasse nach einem Fehler zu korrigieren. Nutze bitte falls möglich andere, mehr automatisierte und aussagekräftigere Möglichkeiten um die Kasse richtigzustellen, wie z.B. eine Transaktion rückgängig machen oder Spenden über den Warenkorb einzupflegen, um Finanzen unnötige Arbeit zu sparen.",
-      "isNecessaryLabel": "Diese Abrechnungskorrektur ist notwendig. Es gibt keine andere Möglichkeit diese Korrektur durcnzuführen, wie z.B. das Rückgängigmachen einer anderen Transaktion.",
-      "submitLabel": "Korrektur vornehmen",
-      "titleLabel": "Abrechnungskorrektur",
-      "transactionAccountingCorrectionToast": "Kasse {accountingName} erfogreich um {amount}€ korrigiert."
+      describtion:
+        "Bitte beachte: Eine Abrechnungskorrektur dient nur als letzter Ausweg um die Kasse nach einem Fehler zu korrigieren. Nutze bitte falls möglich andere, mehr automatisierte und aussagekräftigere Möglichkeiten um die Kasse richtigzustellen, wie z.B. eine Transaktion rückgängig machen oder Spenden über den Warenkorb einzupflegen, um Finanzen unnötige Arbeit zu sparen.",
+      isNecessaryLabel:
+        "Diese Abrechnungskorrektur ist notwendig. Es gibt keine andere Möglichkeit diese Korrektur durcnzuführen, wie z.B. das Rückgängigmachen einer anderen Transaktion.",
+      submitLabel: "Korrektur vornehmen",
+      titleLabel: "Abrechnungskorrektur",
+      transactionAccountingCorrectionToast:
+        "Kasse {accountingName} erfogreich um {amount}€ korrigiert.",
     },
-    "noAccountingPositionSelectedMessage": "Es ist kein Abrechnungsposten ausgewählt.",
-    "selection": {
-      "accountingLabel": "Abrechnungsposten",
-      "paymentMethodLabel": "Bezahlmethode",
-      "printerLabel": "Drucker"
-    }
+    noAccountingPositionSelectedMessage:
+      "Es ist kein Abrechnungsposten ausgewählt.",
+    selection: {
+      accountingLabel: "Abrechnungsposten",
+      paymentMethodLabel: "Bezahlmethode",
+      printerLabel: "Drucker",
+    },
   },
-  "bcp47": "de-DE",
-  "cart": {
-    "addDepositLabel": "Pfand hinzufügen",
-    "backToSelection": "Einkaufen!",
-    "billingLabel": "Abrechnung",
-    "billingStrategies": {
-      "classic": {
-        "donationLabel": "Spende:",
-        "name": "Klassisch"
+  bcp47: "de-DE",
+  cart: {
+    addDepositLabel: "Pfand hinzufügen",
+    backToSelection: "Einkaufen!",
+    billingLabel: "Abrechnung",
+    billingStrategies: {
+      classic: {
+        donationLabel: "Spende:",
+        name: "Klassisch",
       },
-      "register": {
-        "cashGivenLabel": "Geld gegeben:",
-        "changeGivenLabel": "Rückgeld gegeben:",
-        "changeLabel": "Rückgeld:",
-        "name": "Registierkasse"
+      register: {
+        cashGivenLabel: "Geld gegeben:",
+        changeGivenLabel: "Rückgeld gegeben:",
+        changeLabel: "Rückgeld:",
+        name: "Registierkasse",
       },
-      "total": {
-        "name": "Gesamtorientiert",
-        "totalWithDonationLabel": "Gesamt mit Spende:"
-      }
-    },
-    "createdOrderToastMessage": "Bestellung {tag} gespeichert ({price}) ",
-    "depositCheckbox": "Pfand",
-    "depositLabel": "Pfand:",
-    "donationHighWarning": "Achtung, du hast eine hohe Spende ({donation}) angegeben.",
-    "donationLabel": "Spende:",
-    "donationNegativeWarning": "Achtung, du hast eine negative Spende angegeben.",
-    "empty": "Dein Einkaufswagen ist leer.",
-    "examLabel": "Prüfungen",
-    "loadingPricesLabel": "lade...",
-    "noEmptyTagToastMessage": "Die Bestellung hat keinen Bezeichner",
-    "payoutReturnDeposits": "Pfand auszahlen",
-    "printButton": "Drucken",
-    "printLabel": "Druck:",
-    "printedOrderToastMessage": "Bestellung {tag} gedruckt ({price})",
-    "printingErrorNoPricesToastMessage": "Die Kosten konnten für das Drucken nicht ermittelt werden",
-    "protocolPayoutLabel": "Auszuzahlendes Pfand",
-    "returnDepositBountyTooltip": "Zahle zusätzlich eine Erstprotokollentlohnung aus",
-    "returnDepositTitle": "Auszahlungen",
-    "saveButton": "Speichern",
-    "showCartButtonText": "Warenkorb öffnen",
-    "tagInputLabel": "Tag",
-    "title": "Warenkorb",
-    "totalCostsLabel": "Gesamtkosten",
-    "totalLabel": "Gesamt:"
-  },
-  "depositReturn": {
-    "addToCartTooltip": "Auszahlung zum Warenkorb hinzufügen",
-    "deleteDepositButtonLabel": "Pfandeintrag löschen",
-    "depositFilter": {
-      "createdAfterLabel": "Erstellt nach dem",
-      "createdBeforeLabel": "Erstellt vor dem",
-      "label": "Pfandeinträge filtern"
-    },
-    "depositTitle": "Pfandeinträge",
-    "noDepositLabel": "Es exisitiert kein Pfandeintrag zu den eingestellten Filtern.",
-    "noUploadLabel": "Es exisitiert kein Proktoll zu den eingestellten Filtern.",
-    "payedOutRewardToastMessage": "Die Erstprotokollentlohnung für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
-    "returnedUploadToastMessage": "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
-    "selectUploadFirstLabel": "Wähle zuerst ein Protokoll aus oder suche explizit nach einem Pfandeintrag",
-    "selectUploadForMatching": "Protokoll auswählen",
-    "stateDialog": {
-      "pending": {
-        "message": "Das hochgeladene Protokoll wurde bisher noch nicht überprüft. \n Bitte zahle das Pfand nur aus, nachdem du das Protokoll selber angeschaut und für gut befunden hast.",
-        "stillProceed": "Das Protokoll ist so in Ordnung",
-        "title": "Protokoll wurde noch nicht überprüft",
-        "viewFile": "Protokoll anschauen"
+      total: {
+        name: "Gesamtorientiert",
+        totalWithDonationLabel: "Gesamt mit Spende:",
       },
-      "rejected": {
-        "message": "Das hochgeladene Protokoll wurde bereits überprüft und als mangelhaft erachtet. \n Bitte sprich den Studi darauf an und bitte ihn darum, das Protokoll entsprechend zu verbessern.",
-        "stillProceed": "Pfand trotzdem auszahlen",
-        "title": "Schlechtes Protokoll",
-        "viewFile": "Protokoll anschauen"
-      }
     },
-    "uploadFilter": {
-      "label": "Protokolle filtern",
-      "uploadedAfterLabel": "Hochgeladen nach dem",
-      "uploadedBeforeLabel": "Hochgeladen vor dem"
+    createdOrderToastMessage: "Bestellung {tag} gespeichert ({price}) ",
+    depositCheckbox: "Pfand",
+    depositLabel: "Pfand:",
+    donationHighWarning:
+      "Achtung, du hast eine hohe Spende ({donation}) angegeben.",
+    donationLabel: "Spende:",
+    donationNegativeWarning: "Achtung, du hast eine negative Spende angegeben.",
+    empty: "Dein Einkaufswagen ist leer.",
+    examLabel: "Prüfungen",
+    loadingPricesLabel: "lade...",
+    noEmptyTagToastMessage: "Die Bestellung hat keinen Bezeichner",
+    payoutReturnDeposits: "Pfand auszahlen",
+    printButton: "Drucken",
+    printLabel: "Druck:",
+    printedOrderToastMessage: "Bestellung {tag} gedruckt ({price})",
+    printingErrorNoPricesToastMessage:
+      "Die Kosten konnten für das Drucken nicht ermittelt werden",
+    protocolPayoutLabel: "Auszuzahlendes Pfand",
+    returnDepositBountyTooltip:
+      "Zahle zusätzlich eine Erstprotokollentlohnung aus",
+    returnDepositTitle: "Auszahlungen",
+    saveButton: "Speichern",
+    showCartButtonText: "Warenkorb öffnen",
+    tagInputLabel: "Tag",
+    title: "Warenkorb",
+    totalCostsLabel: "Gesamtkosten",
+    totalLabel: "Gesamt:",
+  },
+  depositReturn: {
+    addToCartTooltip: "Auszahlung zum Warenkorb hinzufügen",
+    deleteDepositButtonLabel: "Pfandeintrag löschen",
+    depositFilter: {
+      createdAfterLabel: "Erstellt nach dem",
+      createdBeforeLabel: "Erstellt vor dem",
+      label: "Pfandeinträge filtern",
     },
-    "uploadTitle": "Hochgeladene Protokolle"
+    depositTitle: "Pfandeinträge",
+    noDepositLabel:
+      "Es exisitiert kein Pfandeintrag zu den eingestellten Filtern.",
+    noUploadLabel: "Es exisitiert kein Proktoll zu den eingestellten Filtern.",
+    payedOutRewardToastMessage:
+      "Die Erstprotokollentlohnung für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
+    returnedUploadToastMessage:
+      "Das Pfand für die Vorlesungen {lectures} wurde ausgezahlt ({value})",
+    selectUploadFirstLabel:
+      "Wähle zuerst ein Protokoll aus oder suche explizit nach einem Pfandeintrag",
+    selectUploadForMatching: "Protokoll auswählen",
+    stateDialog: {
+      pending: {
+        message:
+          "Das hochgeladene Protokoll wurde bisher noch nicht überprüft. \n Bitte zahle das Pfand nur aus, nachdem du das Protokoll selber angeschaut und für gut befunden hast.",
+        stillProceed: "Das Protokoll ist so in Ordnung",
+        title: "Protokoll wurde noch nicht überprüft",
+        viewFile: "Protokoll anschauen",
+      },
+      rejected: {
+        message:
+          "Das hochgeladene Protokoll wurde bereits überprüft und als mangelhaft erachtet. \n Bitte sprich den Studi darauf an und bitte ihn darum, das Protokoll entsprechend zu verbessern.",
+        stillProceed: "Pfand trotzdem auszahlen",
+        title: "Schlechtes Protokoll",
+        viewFile: "Protokoll anschauen",
+      },
+    },
+    uploadFilter: {
+      label: "Protokolle filtern",
+      uploadedAfterLabel: "Hochgeladen nach dem",
+      uploadedBeforeLabel: "Hochgeladen vor dem",
+    },
+    uploadTitle: "Hochgeladene Protokolle",
   },
-  "depositSelector": {
-    "dateColumnLabel": "Datum",
-    "filterLabel": "Bezeichner Filter",
-    "lecturesColumnLabel": "Vorlesung(en)",
-    "moneyValueColumnLabel": "Betrag",
-    "tagColumnLabel": "Bezeichner"
+  depositSelector: {
+    dateColumnLabel: "Datum",
+    filterLabel: "Bezeichner Filter",
+    lecturesColumnLabel: "Vorlesung(en)",
+    moneyValueColumnLabel: "Betrag",
+    tagColumnLabel: "Bezeichner",
   },
-  "documentAdministration": {
-    "_headings": {
+  documentAdministration: {
+    _headings: {
       "#": "#",
-      "examiners": "Prüfende",
-      "lectures": "Vorlesungen",
-      "semester": "Semester"
-    }
+      examiners: "Prüfende",
+      lectures: "Vorlesungen",
+      semester: "Semester",
+    },
   },
-  "documentDetail": {
-    "created": {
-      "label": "Erstellt am",
-      "tooltip": "Wann wurde diese Klausuranfrage erstellt?"
+  documentDetail: {
+    created: {
+      label: "Erstellt am",
+      tooltip: "Wann wurde diese Klausuranfrage erstellt?",
     },
-    "documentRating": {
-      "label": "Klausurbewertung",
-      "tooltip": "Wie gut und repräsentativ ist die Klausur zum Lernen?"
+    documentRating: {
+      label: "Klausurbewertung",
+      tooltip: "Wie gut und repräsentativ ist die Klausur zum Lernen?",
     },
-    "downloadable": {
-      "label": "Downloadbar",
-      "tooltip": "Wenn das Feld gesetzt ist, ist die hinterlegte Klausur für alle herunterladbar."
+    downloadable: {
+      label: "Downloadbar",
+      tooltip:
+        "Wenn das Feld gesetzt ist, ist die hinterlegte Klausur für alle herunterladbar.",
     },
-    "examDate": {
-      "label": "Tag der Klausur",
-      "tooltip": "Wann wurde die Klausur geschrieben?"
+    examDate: {
+      label: "Tag der Klausur",
+      tooltip: "Wann wurde die Klausur geschrieben?",
     },
-    "fileUpload": {
-      "label": "Klausur hochladen",
-      "tooltip": "Lade hier eine Datei hoch, um die hinterlegte Klausur zu verändern."
+    fileUpload: {
+      label: "Klausur hochladen",
+      tooltip:
+        "Lade hier eine Datei hoch, um die hinterlegte Klausur zu verändern.",
     },
-    "internalComment": {
-      "label": "Interner Kommentar",
-      "tooltip": "Kommentare in diesem Feld werden nur angemeldeten Benutzern angezeigt."
+    internalComment: {
+      label: "Interner Kommentar",
+      tooltip:
+        "Kommentare in diesem Feld werden nur angemeldeten Benutzern angezeigt.",
     },
-    "public": {
-      "disabled": "Um eine Klausur zu veröffentlichen, muss eine Datei hochgeladen sein und einer validierten Vorlesung und einer validierten Prüfendenen Person zugeordnet sein.",
-      "label": "Veröffentlicht",
-      "tooltip": "Wenn das Feld gesetzt ist, ist die Klausur öffentlich und kann gekauft oder gedownloaded werden."
+    public: {
+      disabled:
+        "Um eine Klausur zu veröffentlichen, muss eine Datei hochgeladen sein und einer validierten Vorlesung und einer validierten Prüfendenen Person zugeordnet sein.",
+      label: "Veröffentlicht",
+      tooltip:
+        "Wenn das Feld gesetzt ist, ist die Klausur öffentlich und kann gekauft oder gedownloaded werden.",
     },
-    "publicComment": {
-      "label": "Öffentlicher Kommentar",
-      "tooltip": "Kommentare in diesem Feld werden allen Benutzern angezeigt."
-    }
+    publicComment: {
+      label: "Öffentlicher Kommentar",
+      tooltip: "Kommentare in diesem Feld werden allen Benutzern angezeigt.",
+    },
   },
-  "documentSelection": {
-    "documentDetail": {
-      "dateLabel": "Prüfungsdatum",
-      "internalCommentLabel": "Interne Anmerkung",
-      "metadataTitle": "Metadaten",
-      "publicCommentLabel": "Anmerkung",
-      "publishedLabel": "Veröffentlicht am"
+  documentSelection: {
+    documentDetail: {
+      dateLabel: "Prüfungsdatum",
+      internalCommentLabel: "Interne Anmerkung",
+      metadataTitle: "Metadaten",
+      publicCommentLabel: "Anmerkung",
+      publishedLabel: "Veröffentlicht am",
     },
-    "documentFilterSettings": {
-      "documentFilterComboboxPlaceholder": "Prüfungen oder Prüfer suchen",
-      "downloadableDocumentsLabel": "Nur Herunterladbare",
-      "hiddenDocumentsLabel": "Versteckte",
-      "nodata": "Kein Eintrag:",
-      "noquickfilter": "Kein Filter:",
-      "ratingExcellentLabel": "Nur Gute"
+    documentFilterSettings: {
+      documentFilterComboboxPlaceholder: "Prüfungen oder Prüfer suchen",
+      downloadableDocumentsLabel: "Nur Herunterladbare",
+      hiddenDocumentsLabel: "Versteckte",
+      nodata: "Kein Eintrag:",
+      noquickfilter: "Kein Filter:",
+      ratingExcellentLabel: "Nur Gute",
     },
-    "documentTable": {
-      "commentBoxTitle": "Hinweise zu den angezeigten Vorlesungen:",
-      "documentSelectedNotAvailable": "Dokument mit id={documentId} ist ausgewählt aber nicht verfügbar!",
-      "enumerationColumnLabel": "#",
-      "examinersColumnLabel": "Prüfer",
-      "excellent": "Sehr gut",
-      "itemCountLabel": "Anzahl der Dokumente",
-      "lecturesColumnLabel": "Vorlesung(en)",
-      "loadingLabel": "Laden... Bitte warten",
-      "needsImprovement": "Weniger gut",
-      "pageCountColumnLabel": "Seiten",
-      "semesterColumnLabel": "Semester",
-      "solutionTypeLabel": "Lösung"
-    }
+    documentTable: {
+      commentBoxTitle: "Hinweise zu den angezeigten Vorlesungen:",
+      documentSelectedNotAvailable:
+        "Dokument mit id={documentId} ist ausgewählt aber nicht verfügbar!",
+      enumerationColumnLabel: "#",
+      examinersColumnLabel: "Prüfer",
+      excellent: "Sehr gut",
+      itemCountLabel: "Anzahl der Dokumente",
+      lecturesColumnLabel: "Vorlesung(en)",
+      loadingLabel: "Laden... Bitte warten",
+      needsImprovement: "Weniger gut",
+      pageCountColumnLabel: "Seiten",
+      semesterColumnLabel: "Semester",
+      solutionTypeLabel: "Lösung",
+    },
   },
-  "documents": {
-    "typeLabels": {
-      "plural": {
-        "OralExam": "Mündliche Prüfungen",
-        "OralReexam": "Nachprüfungen",
-        "WrittenExam": "Schriftliche Prüfungen",
-        "WrittenMock": "Probeklausuren"
+  documents: {
+    typeLabels: {
+      plural: {
+        OralExam: "Mündliche Prüfungen",
+        OralReexam: "Nachprüfungen",
+        WrittenExam: "Schriftliche Prüfungen",
+        WrittenMock: "Probeklausuren",
       },
-      "singular": {
-        "OralExam": "Mündliche Prüfung",
-        "OralExamHint": "Die Prüfung findet nach Studienordnung grundsätzlich mündlich statt.",
-        "OralReexam": "Nachprüfung",
-        "OralReexamHint": "Nach zwei Fehlversuchen fand eine mündliche Nachprüfung statt.",
-        "WrittenExam": "Klausur",
-        "WrittenMock": "Probeklausur"
-      }
-    }
-  },
-  "error": {
-    "hint": "Gehe zurück zur {link}.",
-    "homePage": "Startseite",
-    "notFound": "Seite nicht gefunden",
-    "serverError": "Ein Fehler ist aufgetreten",
-    "unauthorized": "Unzureichende Berechtigungen für diese Seite."
-  },
-  "errorReport": {
-    "description": "Wenn du auf einen Fehler stößt, kannst du ihn hier ganz einfach melden. Wenn du den Button unten drückst, lädst du eine JSON-Datei mit den Protokolleinträgen herunter, und dein E-Mail-Client erstellt eine neue E-Mail mit einer Vorlage. Bitte beschreibe, was du getan hast, um den Fehler zu verursachen, und füge die JSON-Datei bei.",
-    "mail": {
-      "body": "Liebes Team,\n\nich bin auf den folgenden Fehler gestoßen:\n\n<Bitte beschreibe hier deinen Fehler und wie man ihn reproduzieren kann. Vergiss nicht, die JSON-Datei mit dem Protokollbericht anzuhängen.>\n\nDanke und beste Grüße,\n<Dein Name>",
-      "title": "[squeak][error] Fehlerbericht: <Dein Titel>"
+      singular: {
+        OralExam: "Mündliche Prüfung",
+        OralExamHint:
+          "Die Prüfung findet nach Studienordnung grundsätzlich mündlich statt.",
+        OralReexam: "Nachprüfung",
+        OralReexamHint:
+          "Nach zwei Fehlversuchen fand eine mündliche Nachprüfung statt.",
+        WrittenExam: "Klausur",
+        WrittenMock: "Probeklausur",
+      },
     },
-    "reportButton": "Einen Fehler melden",
-    "title": "Melden"
   },
-  "examAdministration": {
-    "_filter": {
-      "semesterAfter": "von",
-      "semesterBefore": "bis"
+  error: {
+    hint: "Gehe zurück zur {link}.",
+    homePage: "Startseite",
+    notFound: "Seite nicht gefunden",
+    serverError: "Ein Fehler ist aufgetreten",
+    unauthorized: "Unzureichende Berechtigungen für diese Seite.",
+  },
+  errorReport: {
+    description:
+      "Wenn du auf einen Fehler stößt, kannst du ihn hier ganz einfach melden. Wenn du den Button unten drückst, lädst du eine JSON-Datei mit den Protokolleinträgen herunter, und dein E-Mail-Client erstellt eine neue E-Mail mit einer Vorlage. Bitte beschreibe, was du getan hast, um den Fehler zu verursachen, und füge die JSON-Datei bei.",
+    mail: {
+      body: "Liebes Team,\n\nich bin auf den folgenden Fehler gestoßen:\n\n<Bitte beschreibe hier deinen Fehler und wie man ihn reproduzieren kann. Vergiss nicht, die JSON-Datei mit dem Protokollbericht anzuhängen.>\n\nDanke und beste Grüße,\n<Dein Name>",
+      title: "[squeak][error] Fehlerbericht: <Dein Titel>",
     },
-    "_headings": {
+    reportButton: "Einen Fehler melden",
+    title: "Melden",
+  },
+  examAdministration: {
+    _filter: {
+      semesterAfter: "von",
+      semesterBefore: "bis",
+    },
+    _headings: {
       "#": "#",
-      "examiners": "Prüfende",
-      "lectures": "Vorlesungen",
-      "semester": "Semester",
-      "state": "Status"
+      examiners: "Prüfende",
+      lectures: "Vorlesungen",
+      semester: "Semester",
+      state: "Status",
     },
-    "createExamRequestButton": "Erstelle Anfrage",
-    "createExamRequestTitle": "Erstelle neue Klausuranfrage",
-    "created": {
-      "label": "Erstellt am",
-      "tooltip": "Wann wurde diese Klausuranfrage erstellt?"
+    createExamRequestButton: "Erstelle Anfrage",
+    createExamRequestTitle: "Erstelle neue Klausuranfrage",
+    created: {
+      label: "Erstellt am",
+      tooltip: "Wann wurde diese Klausuranfrage erstellt?",
     },
-    "documentRating": {
-      "label": "Klausurbewertung",
-      "tooltip": "Wie gut und repräsentativ ist die Klausur zum Lernen?"
+    documentRating: {
+      label: "Klausurbewertung",
+      tooltip: "Wie gut und repräsentativ ist die Klausur zum Lernen?",
     },
-    "downloadable": {
-      "label": "Downloadbar",
-      "tooltip": "Wenn das Feld gesetzt ist, ist die hinterlegte Klausur für alle herunterladbar."
+    downloadable: {
+      label: "Downloadbar",
+      tooltip:
+        "Wenn das Feld gesetzt ist, ist die hinterlegte Klausur für alle herunterladbar.",
     },
-    "examDate": {
-      "label": "Tag der Klausur",
-      "tooltip": "Wann wurde die Klausur geschrieben?"
+    examDate: {
+      label: "Tag der Klausur",
+      tooltip: "Wann wurde die Klausur geschrieben?",
     },
-    "fileUpload": {
-      "label": "Klausur hochladen",
-      "tooltip": "Lade hier eine Datei hoch, um die hinterlegte Klausur zu verändern."
+    fileUpload: {
+      label: "Klausur hochladen",
+      tooltip:
+        "Lade hier eine Datei hoch, um die hinterlegte Klausur zu verändern.",
     },
-    "internalComment": {
-      "label": "Interner Kommentar",
-      "tooltip": "Kommentare in diesem Feld werden nur angemeldeten Benutzern angezeigt."
+    internalComment: {
+      label: "Interner Kommentar",
+      tooltip:
+        "Kommentare in diesem Feld werden nur angemeldeten Benutzern angezeigt.",
     },
-    "public": {
-      "disabled": "Um eine Klausur zu veröffentlichen, muss eine Datei hochgeladen sein und einer validierten Vorlesung und einer validierten Prüfendenen Person zugeordnet sein.",
-      "label": "Veröffentlicht",
-      "tooltip": "Wenn das Feld gesetzt ist, ist die Klausur öffentlich und kann gekauft oder gedownloaded werden."
+    public: {
+      disabled:
+        "Um eine Klausur zu veröffentlichen, muss eine Datei hochgeladen sein und einer validierten Vorlesung und einer validierten Prüfendenen Person zugeordnet sein.",
+      label: "Veröffentlicht",
+      tooltip:
+        "Wenn das Feld gesetzt ist, ist die Klausur öffentlich und kann gekauft oder gedownloaded werden.",
     },
-    "publicComment": {
-      "label": "Öffentlicher Kommentar",
-      "tooltip": "Kommentare in diesem Feld werden allen Benutzern angezeigt."
+    publicComment: {
+      label: "Öffentlicher Kommentar",
+      tooltip: "Kommentare in diesem Feld werden allen Benutzern angezeigt.",
     },
-    "requestCreatedToastMessage": "Klausuranfrage erfolgreich erstellt",
-    "requestUpdatedToastMessage": "Klausur erfolgreich geändert.",
-    "requestUploadedDocumentToastMessage": "Dokument erfolgreich hochgeladen."
+    requestCreatedToastMessage: "Klausuranfrage erfolgreich erstellt",
+    requestUpdatedToastMessage: "Klausur erfolgreich geändert.",
+    requestUploadedDocumentToastMessage: "Dokument erfolgreich hochgeladen.",
   },
-  "examinerAdministration": {
-    "_headings": {
-      "displayName": "Angezeigter Name",
-      "institute": "Institut",
-      "name": "Nachname",
-      "prename": "Vorname",
-      "validated": "Verifiziert"
+  examinerAdministration: {
+    _headings: {
+      displayName: "Angezeigter Name",
+      institute: "Institut",
+      name: "Nachname",
+      prename: "Vorname",
+      validated: "Verifiziert",
     },
-    "createExaminerButton": "Erstelle Prüfer",
-    "createExaminerTitle": "Erstelle neuen Prüfer",
-    "examinerCreatedToastMessage": "Prüfer {examinerName} erfolgreich erstellt.",
-    "examinerUpdatedToastMessage": "Prüfer {examinerName} aktualisiert.",
-    "institute": {
-      "label": "Institut",
-      "tooltip": "Die Abkürzung des Instituts in dem der Prüfer arbeitet"
+    createExaminerButton: "Erstelle Prüfer",
+    createExaminerTitle: "Erstelle neuen Prüfer",
+    examinerCreatedToastMessage: "Prüfer {examinerName} erfolgreich erstellt.",
+    examinerUpdatedToastMessage: "Prüfer {examinerName} aktualisiert.",
+    institute: {
+      label: "Institut",
+      tooltip: "Die Abkürzung des Instituts in dem der Prüfer arbeitet",
     },
-    "name": {
-      "label": "Nachname",
-      "tooltip": "Der Nachname des Prüfers"
+    name: {
+      label: "Nachname",
+      tooltip: "Der Nachname des Prüfers",
     },
-    "prename": {
-      "label": "Vorname",
-      "tooltip": "Der Vorname des Prüfers"
+    prename: {
+      label: "Vorname",
+      tooltip: "Der Vorname des Prüfers",
     },
-    "validated": {
-      "label": "Verifiziert",
-      "tooltip": "Eine Vorlesung ist nur dann verifiziert, wenn sie existiert und die zugehörigen Informationen korrekt sind."
-    }
+    validated: {
+      label: "Verifiziert",
+      tooltip:
+        "Eine Vorlesung ist nur dann verifiziert, wenn sie existiert und die zugehörigen Informationen korrekt sind.",
+    },
   },
-  "footer": {
-    "copyrightText": "Fachschaft Mathematik/Informatik am KIT",
-    "imprintLink": "Impressum",
-    "privacyLink": "Datenschutz"
+  footer: {
+    copyrightText: "Fachschaft Mathematik/Informatik am KIT",
+    imprintLink: "Impressum",
+    privacyLink: "Datenschutz",
   },
-  "form": {
-    "createUnvalidatedExaminer": {
-      "create": "Erstellen",
-      "institute": "Institut",
-      "name": "Nachname",
-      "prename": "Vorname"
+  form: {
+    createUnvalidatedExaminer: {
+      create: "Erstellen",
+      institute: "Institut",
+      name: "Nachname",
+      prename: "Vorname",
     },
-    "createUnvalidatedLecture": {
-      "create": "Erstellen",
-      "faculty": "Fakultät",
-      "name": "Name"
+    createUnvalidatedLecture: {
+      create: "Erstellen",
+      faculty: "Fakultät",
+      name: "Name",
     },
-    "documentType": "Prüfungsart",
-    "examiners": "Prüfende",
-    "lectures": "Vorlesungen",
-    "semester": "Semester",
-    "solution": "Lösungsart"
+    documentType: "Prüfungsart",
+    examiners: "Prüfende",
+    lectures: "Vorlesungen",
+    semester: "Semester",
+    solution: "Lösungsart",
   },
-  "lectureAdministration": {
-    "_headings": {
-      "aliases": "Aliase",
-      "comment": "Kommentar",
-      "displayName": "Angezeigter Name",
-      "faculty": "Fakultät",
-      "validated": "Verifiziert"
+  lectureAdministration: {
+    _headings: {
+      aliases: "Aliase",
+      comment: "Kommentar",
+      displayName: "Angezeigter Name",
+      faculty: "Fakultät",
+      validated: "Verifiziert",
     },
-    "aliases": {
-      "label": "Aliase",
-      "tooltip": "Häufige Abkürzungen für diese Vorlesung."
+    aliases: {
+      label: "Aliase",
+      tooltip: "Häufige Abkürzungen für diese Vorlesung.",
     },
-    "comment": {
-      "label": "Comment",
-      "tooltip": "Nützliche Informationen für den Benutzer oder Kunden."
+    comment: {
+      label: "Comment",
+      tooltip: "Nützliche Informationen für den Benutzer oder Kunden.",
     },
-    "createLectureButton": "Vorlesung erstellen",
-    "createLectureTitle": "Erstelle neue Vorlesung",
-    "displayName": {
-      "label": "Name",
-      "tooltip": "Der öffentlich angezeigte Name."
+    createLectureButton: "Vorlesung erstellen",
+    createLectureTitle: "Erstelle neue Vorlesung",
+    displayName: {
+      label: "Name",
+      tooltip: "Der öffentlich angezeigte Name.",
     },
-    "faculty": {
-      "label": "Fakultät",
-      "tooltip": "Die Fakultät, die für diese Vorlesung verantwortlich ist."
+    faculty: {
+      label: "Fakultät",
+      tooltip: "Die Fakultät, die für diese Vorlesung verantwortlich ist.",
     },
-    "lectureCreatedToastMessage": "Vorlesung {lectureName} erfolgreich erstellt.",
-    "lectureUpdatedToastMessage": "Vorlesung {lectureName} aktualisiert.",
-    "validated": {
-      "label": "Verifiziert",
-      "tooltip": "Eine Vorlesung ist nur dann verifiziert, wenn sie existiert und die zugehörigen Informationen korrekt sind."
-    }
+    lectureCreatedToastMessage: "Vorlesung {lectureName} erfolgreich erstellt.",
+    lectureUpdatedToastMessage: "Vorlesung {lectureName} aktualisiert.",
+    validated: {
+      label: "Verifiziert",
+      tooltip:
+        "Eine Vorlesung ist nur dann verifiziert, wenn sie existiert und die zugehörigen Informationen korrekt sind.",
+    },
   },
-  "login": {
-    "loginPageHeading": "Bitte gib deine FSMI Anmeldedaten ein.",
-    "passwordLabel": "Passwort",
-    "submitLabel": "Anmelden",
-    "usernameLabel": "Benutzername"
+  login: {
+    loginPageHeading: "Bitte gib deine FSMI Anmeldedaten ein.",
+    passwordLabel: "Passwort",
+    submitLabel: "Anmelden",
+    usernameLabel: "Benutzername",
   },
-  "metadata": {
-    "arrangements": {
-      "description": "Beschreibe, welche Absprachen für die Prüfung getroffen wurden.",
-      "label": "Vereinbarungen",
-      "question": "Fanden vor der Prüfung Absprachen zu Form oder Inhalt statt? Wurden sie eingehalten?"
+  metadata: {
+    arrangements: {
+      description:
+        "Beschreibe, welche Absprachen für die Prüfung getroffen wurden.",
+      label: "Vereinbarungen",
+      question:
+        "Fanden vor der Prüfung Absprachen zu Form oder Inhalt statt? Wurden sie eingehalten?",
     },
-    "assessor": {
-      "description": "Nenne deine beisitzende Person, falls du den Namen kennst.",
-      "label": "Beisitzer",
-      "question": "Wer war die beisitzende Person?"
+    assessor: {
+      description: "Nenne deine beisitzende Person, falls du den Namen kennst.",
+      label: "Beisitzer",
+      question: "Wer war die beisitzende Person?",
     },
-    "course_list": {
-      "_fields": {
-        "attendance": {
-          "description": "Gib bitte an, ob du die Veranstaltung regelmäßig besucht hast.",
-          "label": "Anwesenheit",
-          "question": "Hast du die Veranstaltung regelmäßig besucht?",
-          "values": {
-            "always": "Immer (>75%)",
-            "never": "Nie (<25%)",
-            "often": "Häufig (50% - 75%)",
-            "sometimes": "Manchmal (25% - 49%)"
-          }
+    course_list: {
+      _fields: {
+        attendance: {
+          description:
+            "Gib bitte an, ob du die Veranstaltung regelmäßig besucht hast.",
+          label: "Anwesenheit",
+          question: "Hast du die Veranstaltung regelmäßig besucht?",
+          values: {
+            always: "Immer (>75%)",
+            never: "Nie (<25%)",
+            often: "Häufig (50% - 75%)",
+            sometimes: "Manchmal (25% - 49%)",
+          },
         },
-        "courses": {
-          "description": "Gib bitte den Namen der Veranstaltung an.",
-          "label": "Veranstaltung",
-          "question": "Welche Veranstaltung hast du besucht?"
+        courses: {
+          description: "Gib bitte den Namen der Veranstaltung an.",
+          label: "Veranstaltung",
+          question: "Welche Veranstaltung hast du besucht?",
         },
-        "instructors": {
-          "description": "Gib bitte den Dozenten der Veranstaltung an.",
-          "label": "Dozent",
-          "question": "Wer hat die Veranstaltung gelesen?"
+        instructors: {
+          description: "Gib bitte den Dozenten der Veranstaltung an.",
+          label: "Dozent",
+          question: "Wer hat die Veranstaltung gelesen?",
         },
-        "year": {
-          "description": "Gib bitte an, wann du die Veranstaltung besucht hast.",
-          "label": "Jahr",
-          "question": "Wann hast du die Veranstaltung besucht?"
-        }
+        year: {
+          description: "Gib bitte an, wann du die Veranstaltung besucht hast.",
+          label: "Jahr",
+          question: "Wann hast du die Veranstaltung besucht?",
+        },
       },
-      "add": "Eintrag hinzufügen",
-      "description": "Gib bitte an, welche Veranstaltungen (1. Feld) du bei welchen Dozierenden (2. Feld) in welchem Jahr (3. Feld) besucht hast und ob du diese regelmäßig besucht hast (4. Feld). Du kannst mehrere Veranstaltungen so beschreiben.",
-      "label": "Besuchte Veranstaltung",
-      "question": "Welche Veranstaltungen hast du bei welchen Dozierenden im welchen Jahr besucht, um dich auf diese Prüfung vorzubereiten? Hast du sie regelmäßig besucht?"
+      add: "Eintrag hinzufügen",
+      description:
+        "Gib bitte an, welche Veranstaltungen (1. Feld) du bei welchen Dozierenden (2. Feld) in welchem Jahr (3. Feld) besucht hast und ob du diese regelmäßig besucht hast (4. Feld). Du kannst mehrere Veranstaltungen so beschreiben.",
+      label: "Besuchte Veranstaltung",
+      question:
+        "Welche Veranstaltungen hast du bei welchen Dozierenden im welchen Jahr besucht, um dich auf diese Prüfung vorzubereiten? Hast du sie regelmäßig besucht?",
     },
-    "degree": {
-      "description": "Gib bitte deinen aktuellen Studiengang an.",
-      "label": "Studiengang",
-      "question": "Was ist dein Studiengang?"
+    degree: {
+      description: "Gib bitte deinen aktuellen Studiengang an.",
+      label: "Studiengang",
+      question: "Was ist dein Studiengang?",
     },
-    "duration_minutes": {
-      "description": "Gib bitte die (geschätzte) Prüfungsdauer in Minuten an.",
-      "label": "Prüfungsdauer",
-      "question": "Wie lange hat die Prüfung in Minuten gedauert?"
+    duration_minutes: {
+      description: "Gib bitte die (geschätzte) Prüfungsdauer in Minuten an.",
+      label: "Prüfungsdauer",
+      question: "Wie lange hat die Prüfung in Minuten gedauert?",
     },
-    "exam_kind": {
-      "description": "Nenne die Umstände deiner Prüfung, also z.B.: Bachelorprüfung, Masterprüfung, Staatsexamensprüfung.",
-      "label": "Prüfungsart",
-      "question": "War deine Prüfung eine Bachelorprüfung/Masterprüfung/Staatsexamenprüfung/Sonstige Prüfung?",
-      "values": {
-        "bachelor": "Bachelorprüfung",
-        "master": "Masterprüfung",
-        "state": "Staatsexamen"
-      }
+    exam_kind: {
+      description:
+        "Nenne die Umstände deiner Prüfung, also z.B.: Bachelorprüfung, Masterprüfung, Staatsexamensprüfung.",
+      label: "Prüfungsart",
+      question:
+        "War deine Prüfung eine Bachelorprüfung/Masterprüfung/Staatsexamenprüfung/Sonstige Prüfung?",
+      values: {
+        bachelor: "Bachelorprüfung",
+        master: "Masterprüfung",
+        state: "Staatsexamen",
+      },
     },
-    "examination_style": {
-      "description": "Beschreibe möglichst genau die Art, wie die prüfenden Person die Prüfung abgehalten hat.",
-      "label": "Prüfungsstil",
-      "question": "Wie war der Prüfungstil der prüfenden Person?"
+    examination_style: {
+      description:
+        "Beschreibe möglichst genau die Art, wie die prüfenden Person die Prüfung abgehalten hat.",
+      label: "Prüfungsstil",
+      question: "Wie war der Prüfungstil der prüfenden Person?",
     },
-    "grade": {
-      "description": "Gib bitte deine Note an.",
-      "label": "Note",
-      "question": "Was ist deine Note?"
+    grade: {
+      description: "Gib bitte deine Note an.",
+      label: "Note",
+      question: "Was ist deine Note?",
     },
-    "hints_behavior": {
-      "description": "Falls du irgendwelche Tipps für das Verhalten in der Prüfung geben kannst, dann gib diese bitte hier an.",
-      "label": "Hinweis Prüfungsverhalten",
-      "question": "Hast du Tipps für das Verhalten in der Prüfung?"
+    hints_behavior: {
+      description:
+        "Falls du irgendwelche Tipps für das Verhalten in der Prüfung geben kannst, dann gib diese bitte hier an.",
+      label: "Hinweis Prüfungsverhalten",
+      question: "Hast du Tipps für das Verhalten in der Prüfung?",
     },
-    "hints_preparation": {
-      "description": "Falls du irgendwelche Tipps für die erleichterung der Prüfungsvorbereitung geben kannst, dann gib diese bitte hier an.",
-      "label": "Hinweis Prüfungsvorbereitung",
-      "question": "Welche Tipps zur Vorbereitung kannst du geben?"
+    hints_preparation: {
+      description:
+        "Falls du irgendwelche Tipps für die erleichterung der Prüfungsvorbereitung geben kannst, dann gib diese bitte hier an.",
+      label: "Hinweis Prüfungsvorbereitung",
+      question: "Welche Tipps zur Vorbereitung kannst du geben?",
     },
-    "materials_preparation": {
-      "description": "Gib bitte die Materialien die du zur Prüfungsvorbereitung genutzt hast an.",
-      "label": "Vorbereitungsmaterialien",
-      "question": "Welche Materialien hast du zur Vorbereitung genutzt? Welche davon waren am hilfreichsten?"
+    materials_preparation: {
+      description:
+        "Gib bitte die Materialien die du zur Prüfungsvorbereitung genutzt hast an.",
+      label: "Vorbereitungsmaterialien",
+      question:
+        "Welche Materialien hast du zur Vorbereitung genutzt? Welche davon waren am hilfreichsten?",
     },
-    "participation": {
-      "description": "Gib bitte an, ob die Teilnahme an der Veranstaltung für dich nützlich war.",
-      "label": "Veranstaltungsbesuch",
-      "question": "Hat sich der Besuch der Veranstaltung für dich gelohnt?"
+    participation: {
+      description:
+        "Gib bitte an, ob die Teilnahme an der Veranstaltung für dich nützlich war.",
+      label: "Veranstaltungsbesuch",
+      question: "Hat sich der Besuch der Veranstaltung für dich gelohnt?",
     },
-    "passed": {
-      "description": "Gib bitte an, ob du bestanden hast.",
-      "label": "Bestanden",
-      "question": "Hast du bestanden?"
+    passed: {
+      description: "Gib bitte an, ob du bestanden hast.",
+      label: "Bestanden",
+      question: "Hast du bestanden?",
     },
-    "preparation": {
-      "description": "Gib bitte an, wie du dich auf die Prüfung vorbereitet hast.",
-      "label": "Prüfungsvorbereitung",
-      "question": "Wie lange und wie hast du dich alleine oder mit anderen auf die Prüfung vorbereitet?"
+    preparation: {
+      description:
+        "Gib bitte an, wie du dich auf die Prüfung vorbereitet hast.",
+      label: "Prüfungsvorbereitung",
+      question:
+        "Wie lange und wie hast du dich alleine oder mit anderen auf die Prüfung vorbereitet?",
     },
-    "recommendation": {
-      "description": "Gib bitte an, ob du die Veranstaltung empfehlen kannst.",
-      "label": "Veranstaltungsempfehlung",
-      "question": "Kannst du die Veranstaltung weiterempfehlen?"
+    recommendation: {
+      description: "Gib bitte an, ob du die Veranstaltung empfehlen kannst.",
+      label: "Veranstaltungsempfehlung",
+      question: "Kannst du die Veranstaltung weiterempfehlen?",
     },
-    "recommendation_examiner": {
-      "description": "Gib bitte an, ob du die prüfende Person weiterempfehlen kannst.",
-      "label": "Prüfungsempfehlung",
-      "question": "Kannst du eine Prüfung bei deiner prüfenden Person anderen empfehlen?"
+    recommendation_examiner: {
+      description:
+        "Gib bitte an, ob du die prüfende Person weiterempfehlen kannst.",
+      label: "Prüfungsempfehlung",
+      question:
+        "Kannst du eine Prüfung bei deiner prüfenden Person anderen empfehlen?",
     },
-    "result_appropriate": {
-      "description": "Gib bitte an, ob du das Ergebnis der Prüfung angemessen findest.",
-      "label": "Ergebnis angemessen",
-      "question": "Empfindest du das Ergebnis als angemessen?"
-    }
+    result_appropriate: {
+      description:
+        "Gib bitte an, ob du das Ergebnis der Prüfung angemessen findest.",
+      label: "Ergebnis angemessen",
+      question: "Empfindest du das Ergebnis als angemessen?",
+    },
   },
-  "metadataFilter": {
-    "common": "Allgemein",
-    "operator": {
-      "eq": "Gleich",
-      "gt": "Größer gleich",
-      "has": "Hat",
-      "lt": "Kleiner gleich",
-      "misses": "Hat nicht",
-      "none": "-"
-    }
-  },
-  "navbar": {
-    "administration": "Administration",
-    "examSelectionLink": "Prüfungsauswahl",
-    "languageSelectorLabel": "Sprachauswahl",
-    "loginBtn": "Anmelden",
-    "logoutBtn": "Abmelden",
-    "preorderLink": "Vorauswahl",
-    "protocolReturnLink": "Protokollrückgabe",
-    "title": "Klausurenverkauf",
-    "uploadLink": "Protokoll hochladen"
-  },
-  "orders": {
-    "deleteOrderDialog": {
-      "abort": "Abbrchen",
-      "confirm": "Löschen",
-      "message": "Soll die Vorbestellung '{orderTag}' gelöscht werden?"
+  metadataFilter: {
+    common: "Allgemein",
+    operator: {
+      eq: "Gleich",
+      gt: "Größer gleich",
+      has: "Hat",
+      lt: "Kleiner gleich",
+      misses: "Hat nicht",
+      none: "-",
     },
-    "deletedOrderToastMessage": "Bestellung '{tag}' gelöscht",
-    "filterLabel": "Vorauswahlfilter",
-    "ordersTable": {
-      "createDateColumnLabel": "Erstellt",
-      "lecturesColumnLabel": "Vorlesung(en)",
-      "tagColumnLabel": "Bezeicher"
-    }
   },
-  "page": {
-    "loginFlow": {
-      "loginSuccessfulMessage": "Angemeldet",
-      "logoutSuccessfulMessage": "Abgemeldet",
-      "serverUnreachableMessage": "Der Server konnte nicht erreicht werden"
+  navbar: {
+    administration: "Administration",
+    examSelectionLink: "Prüfungsauswahl",
+    languageSelectorLabel: "Sprachauswahl",
+    loginBtn: "Anmelden",
+    logoutBtn: "Abmelden",
+    preorderLink: "Vorauswahl",
+    protocolReturnLink: "Protokollrückgabe",
+    title: "Klausurenverkauf",
+    uploadLink: "Protokoll hochladen",
+  },
+  orders: {
+    deleteOrderDialog: {
+      abort: "Abbrchen",
+      confirm: "Löschen",
+      message: "Soll die Vorbestellung '{orderTag}' gelöscht werden?",
     },
-    "title": "Squeak",
-    "toast": {
-      "defaultMessage": ""
-    }
+    deletedOrderToastMessage: "Bestellung '{tag}' gelöscht",
+    filterLabel: "Vorauswahlfilter",
+    ordersTable: {
+      createDateColumnLabel: "Erstellt",
+      lecturesColumnLabel: "Vorlesung(en)",
+      tagColumnLabel: "Bezeicher",
+    },
   },
-  "paginatedList": {
-    "entries": "Einträge",
-    "noDataLabel": "Keine Einträge gefunden.",
-    "notReadyLabel": "Die Bedingungen sind nicht erfüllt."
+  page: {
+    loginFlow: {
+      loginSuccessfulMessage: "Angemeldet",
+      logoutSuccessfulMessage: "Abgemeldet",
+      serverUnreachableMessage: "Der Server konnte nicht erreicht werden",
+    },
+    title: "Squeak",
+    toast: {
+      defaultMessage: "",
+    },
   },
-  "preferences": {
-    "_title": "Einstellungen",
-    "cart": {
-      "_title": "Warenkorb",
-      "billing": {
-        "strategy": {
-          "_title": "Abrechnungsprozess",
-          "strategies": {
-            "classic": {
-              "description": "Die klassische Art abzurechnen. Berechne selbst das Rückgeld und die Spende aus und gib den Spendebetrag händisch ein."
+  paginatedList: {
+    entries: "Einträge",
+    noDataLabel: "Keine Einträge gefunden.",
+    notReadyLabel: "Die Bedingungen sind nicht erfüllt.",
+  },
+  preferences: {
+    _title: "Einstellungen",
+    cart: {
+      _title: "Warenkorb",
+      billing: {
+        strategy: {
+          _title: "Abrechnungsprozess",
+          strategies: {
+            classic: {
+              description:
+                "Die klassische Art abzurechnen. Berechne selbst das Rückgeld und die Spende aus und gib den Spendebetrag händisch ein.",
             },
-            "register": {
-              "description": "Eine Registrierkasse berechnet dir alles, so auch dieser Abrechnungsprozess. Gib an wie viel Geld gegeben wurde und wie viel Rückgeld du herausgegeben hast. Die Spende wird automatisch berechnet."
+            register: {
+              description:
+                "Eine Registrierkasse berechnet dir alles, so auch dieser Abrechnungsprozess. Gib an wie viel Geld gegeben wurde und wie viel Rückgeld du herausgegeben hast. Die Spende wird automatisch berechnet.",
             },
-            "total": {
-              "description": "Der schnellste Weg um aufgerundete Beträge abzurechnen. Gib einfach den entgültigen Betrag mit Spende an und gib selber Rückgeld heraus. Die Spende wird autmatisch berechnet."
-            }
-          }
-        }
-      }
-    },
-    "depositReturn": {
-      "_title": "Pfandrückgabe",
-      "linkSearchBoxes": {
-        "_description": "Verknüpfe die Suche für Protokolle und Pfandeinträge. Aktiviere diese Einstellung, wenn du standardmäßig beide Listen gleichzeitig durchsuchen möchtest. Das ist zum Beispiel nützlich, wenn die meisten Studis den selben Präfix für Pfandeintrag und Protokoll angeben.",
-        "_title": "Suchverknüpfung"
-      }
-    },
-    "logging": {
-      "_title": "Logging",
-      "logLevel": {
-        "_description": "Gibt an, wie detailreich die Logeinträge sind. Achtung: Die Reaktionszeit der Webseite kann durch ein geringeres Log-Level beeinflusst werden.",
-        "_title": "Log-Level"
-      },
-      "numberOfEntries": {
-        "_description": "Bestimme wie viele Einträge im Log gespeichert werden sollen. Mehr Einträge können beim Finden und Beheben von Fehlern helfen, aber auch die Reaktionszeit der Webseite verschlechtern.",
-        "_title": "Loggröße"
-      },
-      "stacktrace": {
-        "_title": "Stacktrace",
-        "all": {
-          "_description": "Aktiviert das Sammeln von Stacktraces für alle Einträge. Warnung: Dadurch werden sehr viele Daten gesammelt und die Webseite kann sehr träge werden.",
-          "_title": "Stacktraces für alle Logeinträge"
+            total: {
+              description:
+                "Der schnellste Weg um aufgerundete Beträge abzurechnen. Gib einfach den entgültigen Betrag mit Spende an und gib selber Rückgeld heraus. Die Spende wird autmatisch berechnet.",
+            },
+          },
         },
-        "collect": {
-          "_description": "Stacktraces helfen bei der Fehlersuche immens, vergrößern aber die Log-Speichergröße immens. Stacktraces werden nur bei Fehlern gespeichert.",
-          "_title": "Stacktraces"
-        }
-      }
-    },
-    "quickfilter": {
-      "_title": "Schnellfilter",
-      "enabled": {
-        "_description": "Mit den Schnellfilter kannst du direkt in der Suche nach anderen Attributen wie z.B. die Note suchen.",
-        "_title": "Aktiviere Schnellfilter"
       },
-      "shorted": {
-        "_description": "Verkürze die Schnellfilter so weit wie möglich",
-        "_title": "Kürzere Schnellfilter"
-      }
-    }
-  },
-  "preview": "Vorschau",
-  "protocolAdministration": {
-    "protocolOverview": {
-      "examDateLabel": "Datum",
-      "examTypeLabel": "Art der Prüfung",
-      "examinerLabel": "Prüfer",
-      "internalCommentLabel": "Interner Kommentar",
-      "lecturesLabel": "Vorlesung(en)",
-      "pageCountLabel": "Seiten",
-      "protocolSearchPlaceHolder": "Fakultäten, Vorlesungen und Prüfende suchen",
-      "publicCommentLabel": "Öffentlicher Kommentar",
-      "ratingLabel": "Bewertung",
-      "semesterLabel": "Semester",
-      "uploadUpdatedToastMessage": "Upload {uploadTag} gespeichert"
     },
-    "stateChange": {
-      "acceptAndDontPublish": "Akzeptieren und nicht veröffentlichen",
-      "acceptAndPublish": "Akzeptieren und veröffentlichen",
-      "declineButtonLabel": "Ablehnen",
-      "resetState": "Zurücksetzen"
-    }
-  },
-  "protocolUpload": {
-    "nextStep": "Weiter",
-    "previousStep": "Zurück",
-    "steps": {
-      "courseInformationOralExam": "Kurse",
-      "courseInformationOralReExam": "Kurse",
-      "examInformationOralExam": "Prüfungsablauf",
-      "examInformationOralReExam": "Prüfungsablauf",
-      "examType": "Art der Prüfung",
-      "landingPage": "Start",
-      "metadata": "Allgemein",
-      "personalOralExam": "Studiengang",
-      "personalOralReExam": "Studiengang",
-      "preparationOralExam": "Vorbereitung",
-      "preparationOralReExam": "Vorbereitung",
-      "upload": "Hochladen",
-      "validateProtocol": "Überprüfen"
-    },
-    "submit": "Einreichen"
-  },
-  "rating": {
-    "typeLabels": {
-      "Excellent": "Ausgezeichnet",
-      "NeedsImprovement": "Verbesserungswürdig",
-      "Neutral": "Neutral"
-    }
-  },
-  "requestState": {
-    "done": "Erledigt",
-    "new": "Neu",
-    "rejected": "Abgelehnt",
-    "requested": "Angefragt",
-    "todo": "In Bearbeitung"
-  },
-  "settings": {
-    "examinerPageLink": "Prüfer",
-    "examiners": {
-      "createExaminerLabel": "Neuer Prüfer hinzufügen",
-      "deleteExaminerDialog": {
-        "abort": "Abbrechen",
-        "confirm": "Löschen",
-        "message": "Soll der Prüfer '{examinerName}' gelöscht werden"
+    depositReturn: {
+      _title: "Pfandrückgabe",
+      linkSearchBoxes: {
+        _description:
+          "Verknüpfe die Suche für Protokolle und Pfandeinträge. Aktiviere diese Einstellung, wenn du standardmäßig beide Listen gleichzeitig durchsuchen möchtest. Das ist zum Beispiel nützlich, wenn die meisten Studis den selben Präfix für Pfandeintrag und Protokoll angeben.",
+        _title: "Suchverknüpfung",
       },
-      "examinerCreatedToastMessage": "Prüfer {examinerName} erstellt",
-      "examinerDeletedToastMessage": "Prüfer {examinerName} gelöscht",
-      "examinerTable": {
-        "displayNameColumnLabel": "Angezeigter Name",
-        "firstNameColumnLabel": "Vorname",
-        "instituteColumnLabel": "Institut",
-        "lastNameColumnLabel": "Nachname",
-        "verifiedColumnLabel": "Verifiziert"
+    },
+    logging: {
+      _title: "Logging",
+      logLevel: {
+        _description:
+          "Gibt an, wie detailreich die Logeinträge sind. Achtung: Die Reaktionszeit der Webseite kann durch ein geringeres Log-Level beeinflusst werden.",
+        _title: "Log-Level",
       },
-      "examinerUpdateToastMessage": "Prüfer {examinerName} gespeichert",
-      "examinerValidatedToastMessage": "Prüfer {examinerName} verifiziert",
-      "filterLabel": "Prüfer filtern",
-      "validateExaminerDialog": {
-        "abort": "Abbrechen",
-        "confirm": "Validieren",
-        "message": "Soll der Prüfer '{examinerName}' validiert werden"
-      }
-    },
-    "examsPageLink": "Klausuren",
-    "lecturePageLink": "Vorlesungen",
-    "lectures": {
-      "createLectureLabel": "Neue Vorlesung hinzufügen",
-      "deleteLectureDialog": {
-        "abort": "Abbrechen",
-        "confirm": "Löschen",
-        "message": "Soll die Vorlesung '{lectureName}' gelöscht werden"
+      numberOfEntries: {
+        _description:
+          "Bestimme wie viele Einträge im Log gespeichert werden sollen. Mehr Einträge können beim Finden und Beheben von Fehlern helfen, aber auch die Reaktionszeit der Webseite verschlechtern.",
+        _title: "Loggröße",
       },
-      "filterLabel": "Vorlesungen filtern",
-      "lectureCreatedToastMessage": "Vorlesung {lectureName} erstellt",
-      "lectureDeletedToastMessage": "Vorlesung {lectureName} gelöscht",
-      "lectureTable": {
-        "aliasesColumnLabel": "Aliase",
-        "commentColumnLabel": "Kommentar",
-        "displayNameColumnLabel": "Angezeigter Name",
-        "facultyColumnLabel": "Fakultät",
-        "verifiedColumnLabel": "Verifiziert"
+      stacktrace: {
+        _title: "Stacktrace",
+        all: {
+          _description:
+            "Aktiviert das Sammeln von Stacktraces für alle Einträge. Warnung: Dadurch werden sehr viele Daten gesammelt und die Webseite kann sehr träge werden.",
+          _title: "Stacktraces für alle Logeinträge",
+        },
+        collect: {
+          _description:
+            "Stacktraces helfen bei der Fehlersuche immens, vergrößern aber die Log-Speichergröße immens. Stacktraces werden nur bei Fehlern gespeichert.",
+          _title: "Stacktraces",
+        },
       },
-      "lectureUpdateToastMessage": "Vorlesung {lectureName} gespeichert",
-      "lectureValidatedToastMessage": "Vorlesung {lectureName} verifiziert",
-      "noFacultyErrorToast": "Gib eine Fakultät an",
-      "noNameErrorToast": "Gib einen Namen an",
-      "validateLectureDialog": {
-        "abort": "Abbrechen",
-        "confirm": "Validieren",
-        "message": "Soll die Vorlesung '{lectureName}' validiert werden'"
-      }
     },
-    "protocolPageLink": "Protokolle",
-    "protocols": {
-      "protocolTable": {
-        "dateColumnLabel": "Datum",
-        "examinersColumnLabel": "Prüfer",
-        "lecturesColumnLabel": "Vorlesung(en)",
-        "stateColumnLabel": "Status",
-        "tagColumnLabel": "Bezeichner"
-      }
+    quickfilter: {
+      _title: "Schnellfilter",
+      enabled: {
+        _description:
+          "Mit den Schnellfilter kannst du direkt in der Suche nach anderen Attributen wie z.B. die Note suchen.",
+        _title: "Aktiviere Schnellfilter",
+      },
+      shorted: {
+        _description: "Verkürze die Schnellfilter so weit wie möglich",
+        _title: "Kürzere Schnellfilter",
+      },
     },
-    "writtenExamsPageLink": "Klausuren"
   },
-  "solutions": {
-    "typeLabels": {
-      "none": "Keine Lösung",
-      "official": "Offizielle Lösung",
-      "unofficial": "Inoffizielle Lösung"
-    }
-  },
-  "transactions": {
-    "chip": {
-      "lecturesLabel": "Vorlesugnen",
-      "tagLabel": "Bezeichner",
-      "timestampLabel": "Zeitpunkt",
-      "undoButtonLabel": "Rückgängig machen",
-      "valueLabel": "Betrag"
+  preview: "Vorschau",
+  protocolAdministration: {
+    protocolOverview: {
+      examDateLabel: "Datum",
+      examTypeLabel: "Art der Prüfung",
+      examinerLabel: "Prüfer",
+      internalCommentLabel: "Interner Kommentar",
+      lecturesLabel: "Vorlesung(en)",
+      pageCountLabel: "Seiten",
+      protocolSearchPlaceHolder: "Fakultäten, Vorlesungen und Prüfende suchen",
+      publicCommentLabel: "Öffentlicher Kommentar",
+      ratingLabel: "Bewertung",
+      semesterLabel: "Semester",
+      uploadUpdatedToastMessage: "Upload {uploadTag} gespeichert",
     },
-    "label": "Transaktionen & Abrechnung",
-    "noTransactionAvailable": "Du hast bisher keine Transaktion getätigt.",
-    "transactionUndoneToastMessage": "{transactionType} Transaktion rückgängig gemacht",
-    "typeLabels": {
-      "AccountingCorrection": "Abrechnungskorrektur",
-      "DepositReturned": "Pfandrückgabe",
-      "DepositTaken": "Pfandeinnahme",
-      "Donation": "Spende",
-      "ExamPrinted": "Druck",
-      "Reward": "Erstprotokollentlohnung"
-    }
-  },
-  "uploadPage": {
-    "fileUploadArea": {
-      "label": "Ziehe deine Datei hierher"
+    stateChange: {
+      acceptAndDontPublish: "Akzeptieren und nicht veröffentlichen",
+      acceptAndPublish: "Akzeptieren und veröffentlichen",
+      declineButtonLabel: "Ablehnen",
+      resetState: "Zurücksetzen",
     },
-    "landing": {
-      "generateIntroduction": "Dafür musst du nur zwei Schritte machen:",
-      "generateTitlePageDesc": "Früher musstest du das Titelblatt selbstständig ausfüllen. Das machst du nun hier digital, indem du ein paar Fragen beantwortest. \n Nicht alle Fragen sind verpflichtend, aber alle notwendigen sind mit einem (*) markiert. \n Durch die digitale Angabe der Prüfungsinformationen können wir zukünftig eine bessere Filterung von Protokollen ermöglichen. ",
-      "generateTitlePageTitle": "Generiere das Titelblatt",
-      "greeting": "Vielen Dank dafür, dass du ein Protokoll zu deiner mündlichen Prüfung hochladen möchtest! \n Damit ermöglichst du anderen Studierenden eine bessere und angenehmere Vorbereitung auf mündliche Prüfungen. \n \n Aber sicherlich stellst du dir diese frage: ",
-      "hi": "Hey du!",
-      "howToGenerateProtocolTitle": "Wie erstelle ich mein Protokoll?",
-      "templateButtonLabel": "Vorlagen",
-      "useTemplates": "Damit du keine eigene Vorlage schreiben musst, haben wir verschiedene Vorlagen für dich vorbereitet.",
-      "writeProtocol": "Bitte schreibe mit diesen Vorlagen deine Prüfung. Halte dich am Besten an ein Frage-Antwort Schema, damit Andere möglichst gut mit deinem Protokoll lernen können. Füge gerne Bilder, Beispiele, hilfreiche Kontexte, Vermerke auf Vorlesungsskripte, ... usw ein. \n Füge auch gerne Verweise an, wo man die entsprechenden Materialien bekommen kann, z.B. Ilias-Kurs aus 2025, einen Link zum Skript, ... Je genauer du bist und desto mehr du auf die entsprechenden Stellen verweist, umso besser kann dein Protokoll anderen Studierenden beim Lernen helfen.",
-      "writeProtocolTitle": "Schreibe deinen Prüfungsablauf nieder"
-    },
-    "previewText": "Dein Protokoll wird nun generiert und anschließend eine Vorschau gezeigt. Bitte überprüfe dein Protokoll auf gute Lesbarkeit und auf Korrektheit. Anschließend kannst du dein Protokoll einreichen.",
-    "tag": {
-      "label": "Bezeichner",
-      "tooltip": "Gib hier bitte deinen Bezeichner an, denn du zum Drucken der Protokolle angegeben hast. Solltest du diesen nicht angeben können, dann gib nun bitte einen Bezeichner an, denn du vor Ort nenen kannst."
-    }
   },
-  "uploads": {
-    "stateLabels": {
-      "Approved": "Upload akzeptiert",
-      "Pending": "Überprüfung steht aus",
-      "Rejected": "Upload nicht akzeptiert"
-    }
-  }
-}
+  protocolUpload: {
+    nextStep: "Weiter",
+    previousStep: "Zurück",
+    steps: {
+      courseInformationOralExam: "Kurse",
+      courseInformationOralReExam: "Kurse",
+      examInformationOralExam: "Prüfungsablauf",
+      examInformationOralReExam: "Prüfungsablauf",
+      examType: "Art der Prüfung",
+      landingPage: "Start",
+      metadata: "Allgemein",
+      personalOralExam: "Studiengang",
+      personalOralReExam: "Studiengang",
+      preparationOralExam: "Vorbereitung",
+      preparationOralReExam: "Vorbereitung",
+      upload: "Hochladen",
+      validateProtocol: "Überprüfen",
+    },
+    submit: "Einreichen",
+  },
+  rating: {
+    typeLabels: {
+      Excellent: "Ausgezeichnet",
+      NeedsImprovement: "Verbesserungswürdig",
+      Neutral: "Neutral",
+    },
+  },
+  requestState: {
+    done: "Erledigt",
+    new: "Neu",
+    rejected: "Abgelehnt",
+    requested: "Angefragt",
+    todo: "In Bearbeitung",
+  },
+  settings: {
+    examinerPageLink: "Prüfer",
+    examiners: {
+      createExaminerLabel: "Neuer Prüfer hinzufügen",
+      deleteExaminerDialog: {
+        abort: "Abbrechen",
+        confirm: "Löschen",
+        message: "Soll der Prüfer '{examinerName}' gelöscht werden",
+      },
+      examinerCreatedToastMessage: "Prüfer {examinerName} erstellt",
+      examinerDeletedToastMessage: "Prüfer {examinerName} gelöscht",
+      examinerTable: {
+        displayNameColumnLabel: "Angezeigter Name",
+        firstNameColumnLabel: "Vorname",
+        instituteColumnLabel: "Institut",
+        lastNameColumnLabel: "Nachname",
+        verifiedColumnLabel: "Verifiziert",
+      },
+      examinerUpdateToastMessage: "Prüfer {examinerName} gespeichert",
+      examinerValidatedToastMessage: "Prüfer {examinerName} verifiziert",
+      filterLabel: "Prüfer filtern",
+      validateExaminerDialog: {
+        abort: "Abbrechen",
+        confirm: "Validieren",
+        message: "Soll der Prüfer '{examinerName}' validiert werden",
+      },
+    },
+    examsPageLink: "Klausuren",
+    lecturePageLink: "Vorlesungen",
+    lectures: {
+      createLectureLabel: "Neue Vorlesung hinzufügen",
+      deleteLectureDialog: {
+        abort: "Abbrechen",
+        confirm: "Löschen",
+        message: "Soll die Vorlesung '{lectureName}' gelöscht werden",
+      },
+      filterLabel: "Vorlesungen filtern",
+      lectureCreatedToastMessage: "Vorlesung {lectureName} erstellt",
+      lectureDeletedToastMessage: "Vorlesung {lectureName} gelöscht",
+      lectureTable: {
+        aliasesColumnLabel: "Aliase",
+        commentColumnLabel: "Kommentar",
+        displayNameColumnLabel: "Angezeigter Name",
+        facultyColumnLabel: "Fakultät",
+        verifiedColumnLabel: "Verifiziert",
+      },
+      lectureUpdateToastMessage: "Vorlesung {lectureName} gespeichert",
+      lectureValidatedToastMessage: "Vorlesung {lectureName} verifiziert",
+      noFacultyErrorToast: "Gib eine Fakultät an",
+      noNameErrorToast: "Gib einen Namen an",
+      validateLectureDialog: {
+        abort: "Abbrechen",
+        confirm: "Validieren",
+        message: "Soll die Vorlesung '{lectureName}' validiert werden'",
+      },
+    },
+    protocolPageLink: "Protokolle",
+    protocols: {
+      protocolTable: {
+        dateColumnLabel: "Datum",
+        examinersColumnLabel: "Prüfer",
+        lecturesColumnLabel: "Vorlesung(en)",
+        stateColumnLabel: "Status",
+        tagColumnLabel: "Bezeichner",
+      },
+    },
+    writtenExamsPageLink: "Klausuren",
+  },
+  solutions: {
+    typeLabels: {
+      none: "Keine Lösung",
+      official: "Offizielle Lösung",
+      unofficial: "Inoffizielle Lösung",
+    },
+  },
+  transactions: {
+    chip: {
+      lecturesLabel: "Vorlesugnen",
+      tagLabel: "Bezeichner",
+      timestampLabel: "Zeitpunkt",
+      undoButtonLabel: "Rückgängig machen",
+      valueLabel: "Betrag",
+    },
+    label: "Transaktionen & Abrechnung",
+    noTransactionAvailable: "Du hast bisher keine Transaktion getätigt.",
+    transactionUndoneToastMessage:
+      "{transactionType} Transaktion rückgängig gemacht",
+    typeLabels: {
+      AccountingCorrection: "Abrechnungskorrektur",
+      DepositReturned: "Pfandrückgabe",
+      DepositTaken: "Pfandeinnahme",
+      Donation: "Spende",
+      ExamPrinted: "Druck",
+      Reward: "Erstprotokollentlohnung",
+    },
+  },
+  uploadPage: {
+    fileUploadArea: {
+      label: "Ziehe deine Datei hierher",
+    },
+    landing: {
+      generateIntroduction: "Dafür musst du nur zwei Schritte machen:",
+      generateTitlePageDesc:
+        "Früher musstest du das Titelblatt selbstständig ausfüllen. Das machst du nun hier digital, indem du ein paar Fragen beantwortest. \n Nicht alle Fragen sind verpflichtend, aber alle notwendigen sind mit einem (*) markiert. \n Durch die digitale Angabe der Prüfungsinformationen können wir zukünftig eine bessere Filterung von Protokollen ermöglichen. ",
+      generateTitlePageTitle: "Generiere das Titelblatt",
+      greeting:
+        "Vielen Dank dafür, dass du ein Protokoll zu deiner mündlichen Prüfung hochladen möchtest! \n Damit ermöglichst du anderen Studierenden eine bessere und angenehmere Vorbereitung auf mündliche Prüfungen. \n \n Aber sicherlich stellst du dir diese frage: ",
+      hi: "Hey du!",
+      howToGenerateProtocolTitle: "Wie erstelle ich mein Protokoll?",
+      templateButtonLabel: "Vorlagen",
+      useTemplates:
+        "Damit du keine eigene Vorlage schreiben musst, haben wir verschiedene Vorlagen für dich vorbereitet.",
+      writeProtocol:
+        "Bitte schreibe mit diesen Vorlagen deine Prüfung. Halte dich am Besten an ein Frage-Antwort Schema, damit Andere möglichst gut mit deinem Protokoll lernen können. Füge gerne Bilder, Beispiele, hilfreiche Kontexte, Vermerke auf Vorlesungsskripte, ... usw ein. \n Füge auch gerne Verweise an, wo man die entsprechenden Materialien bekommen kann, z.B. Ilias-Kurs aus 2025, einen Link zum Skript, ... Je genauer du bist und desto mehr du auf die entsprechenden Stellen verweist, umso besser kann dein Protokoll anderen Studierenden beim Lernen helfen.",
+      writeProtocolTitle: "Schreibe deinen Prüfungsablauf nieder",
+    },
+    previewText:
+      "Dein Protokoll wird nun generiert und anschließend eine Vorschau gezeigt. Bitte überprüfe dein Protokoll auf gute Lesbarkeit und auf Korrektheit. Anschließend kannst du dein Protokoll einreichen.",
+    tag: {
+      label: "Bezeichner",
+      tooltip:
+        "Gib hier bitte deinen Bezeichner an, denn du zum Drucken der Protokolle angegeben hast. Solltest du diesen nicht angeben können, dann gib nun bitte einen Bezeichner an, denn du vor Ort nenen kannst.",
+    },
+  },
+  uploads: {
+    stateLabels: {
+      Approved: "Upload akzeptiert",
+      Pending: "Überprüfung steht aus",
+      Rejected: "Upload nicht akzeptiert",
+    },
+  },
+};
