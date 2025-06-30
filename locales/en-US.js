@@ -1,4 +1,7 @@
-{
+import { en } from "vuetify/locale";
+
+export default {
+  $vuetify: en,
   "_": {
     "maybe": "Maybe",
     "no": "No",

@@ -4,17 +4,23 @@ import router from "./router";
 
 // i18n
 import { $i18n } from "@/i18n";
+import { useI18n } from "vue-i18n";
 
 // Vuetify
 import LuxonAdapter from "@date-io/luxon";
 import { createVuetify } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
+import { createVueI18nAdapter } from "vuetify/locale/adapters/vue-i18n";
 import "vuetify/styles";
 
 const luxon = new LuxonAdapter();
 
 export type vuetifyColors = "error" | "info" | "success" | "warning";
 const vuetify = createVuetify({
+  locale: {
+    // @ts-ignore
+    adapter: createVueI18nAdapter({ i18n: $i18n, useI18n }),
+  },
   icons: {
     defaultSet: "mdi",
     aliases,

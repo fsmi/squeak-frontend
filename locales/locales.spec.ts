@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import translationsDE from "./de-DE.json";
-import translationsEN from "./en-US.json";
+import translationsDE from "./de-DE.js";
+import translationsEN from "./en-US.js";
 
 type translation = { [key: string]: translation | string };
 
@@ -43,7 +43,7 @@ describe("locales", () => {
 
   it("has sorted ids", () => {
     const checkIfSorted = (translation: translation) => {
-      const keys = Object.keys(translation);
+      const keys = Object.keys(translation).filter((key) => key !== "$vuetify");
       expect(keys).toStrictEqual([...keys].sort());
       for (const key of keys) {
         const next = translation[key];
