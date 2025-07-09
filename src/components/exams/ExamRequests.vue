@@ -66,13 +66,13 @@
           <template #header.data-table-expand="{}">
             <div class="d-flex">
               <CreateExamRequestDialog>
-                <template #activator="{ props }">
-                  <v-btn v-bind="props" variant="flat" :icon="mdiPlus" />
+                <template #activator="{ props: _props }">
+                  <v-btn v-bind="_props" variant="flat" :icon="mdiPlus" />
                 </template>
               </CreateExamRequestDialog>
               <v-menu :close-on-content-click="false">
-                <template #activator="{ props }">
-                  <v-btn v-bind="props" :icon="mdiFilter" variant="flat" />
+                <template #activator="{ props: _props }">
+                  <v-btn v-bind="_props" :icon="mdiFilter" variant="flat" />
                 </template>
                 <v-card min-width="300">
                   <v-list>
@@ -135,8 +135,8 @@
               :lecture-ids="getCombinedIds(colProps.item.document.lectures)"
               :type="colProps.item.document.type"
             >
-              <template #activator="{ props }">
-                <v-btn v-bind="props" :icon="mdiPlus" variant="flat" />
+              <template #activator="{ props: _props }">
+                <v-btn v-bind="_props" :icon="mdiPlus" variant="flat" />
               </template>
             </CreateExamRequestDialog>
             <v-btn

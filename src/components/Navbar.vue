@@ -257,7 +257,7 @@ import {
   mdiUploadOutline,
 } from "@mdi/js";
 import LanguageSelector from "./LanguageSelector.vue";
-import { computed, ref } from "vue";
+import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/stores/auth";
 import { storeToRefs } from "pinia";

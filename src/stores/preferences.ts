@@ -3,7 +3,6 @@ import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { computed, type Ref } from "vue";
 import type { LogLevel } from "./logging";
-import type { Faculty, Lecture } from "@/model/generated/graphql";
 
 const defaultPreferences = {
   cart: {

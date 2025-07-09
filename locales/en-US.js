@@ -300,6 +300,13 @@ export default {
     requestUpdatedToastMessage: "Exam successfully updated.",
     requestUploadedDocumentToastMessage: "Exam successfully uploaded.",
   },
+  examRequest: {
+    kanban: {
+      navigation: {
+        title: "Semester",
+      },
+    },
+  },
   examinerAdministration: {
     _headings: {
       displayName: "Displayed name",
@@ -329,13 +336,6 @@ export default {
       label: "Verified",
       tooltip:
         "A lecture is verified iff it exists and the given information is checked.",
-    },
-  },
-  examRequest: {
-    kanban: {
-      navigation: {
-        title: "Semester",
-      },
     },
   },
   footer: {

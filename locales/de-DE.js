@@ -308,6 +308,13 @@ export default {
     requestUpdatedToastMessage: "Klausur erfolgreich geändert.",
     requestUploadedDocumentToastMessage: "Dokument erfolgreich hochgeladen.",
   },
+  examRequest: {
+    kanban: {
+      navigation: {
+        title: "Semester",
+      },
+    },
+  },
   examinerAdministration: {
     _headings: {
       displayName: "Angezeigter Name",
@@ -336,13 +343,6 @@ export default {
       label: "Verifiziert",
       tooltip:
         "Eine Vorlesung ist nur dann verifiziert, wenn sie existiert und die zugehörigen Informationen korrekt sind.",
-    },
-  },
-  examRequest: {
-    kanban: {
-      navigation: {
-        title: "Semester",
-      },
     },
   },
   footer: {
