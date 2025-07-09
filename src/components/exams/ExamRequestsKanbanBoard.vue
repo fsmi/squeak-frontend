@@ -32,8 +32,9 @@
               :state="state"
               :move="onMove"
               @start="
-                ({ oldIndex }) =>
-                  (draggedRequest = examRequests[state][oldIndex])
+                (event: unknown) =>
+                  // @ts-ignore doc explains the shape of the event
+                  (draggedRequest = examRequests[state][event.oldIndex])
               "
               @end="() => (draggedRequest = undefined)"
               @change="onStateChanged"
@@ -76,23 +77,40 @@ import { graphql } from "@/model/generated";
 import {
   RequestState,
   type ExamRequestFilter,
+  type Faculty,
 } from "@/model/generated/graphql";
 import type { GraphqlResponseType } from "@/utils/Apollo";
 import { RequestStateToLocalizationId } from "@/utils/RequestState";
 import { useQueryResult } from "@/utils/ResultWrapper";
 import { useQuery } from "@vue/apollo-composable";
-import { ref, watchEffect } from "vue";
+import { computed, ref, watchEffect } from "vue";
 import { VueDraggableNext } from "vue-draggable-next";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { isValidNextRequestState } from "@/utils/ExamRequest";
 import { useExamRequests } from "@/stores/examRequests";
 import { mdiPencil } from "@mdi/js";
+import { currentSemester, type Semester } from "@/utils/Semester";
 
 const TAG = "ExamRequestKanbanBoard";
 
+const { semester = currentSemester(), faculty = undefined } = defineProps<{
+  semester?: Semester;
+  faculty?: Faculty["id"];
+}>();
+
 const $examRequests = useExamRequests();
 
-const filters = ref<ExamRequestFilter[]>([]);
+const filters = ref<ExamRequestFilter[]>(
+  semester !== undefined
+    ? [
+        { document: { semesterBefore: semester } },
+        { document: { semesterAfter: semester } },
+      ]
+    : [],
+);
+const filtersWithFaculty = computed(() =>
+  faculty ? [...filters.value, { document: { faculty } }] : filters.value,
+);
 const count = ref<number>(100);
 const states = [
   RequestState.New,
@@ -151,22 +169,26 @@ const query = useQuery(
       }
     }
   `),
-  { filters: filters.value, count: count.value },
+  { filters: filtersWithFaculty.value, count: count.value },
 );
-useQueryResult(query, (result) => {
-  if (result.examRequests) {
-    info(TAG, `Successfully fetched exam requests for overview`, {
-      filters,
-      count,
-    }).then(() => debug(TAG, "Results", result));
-    states.forEach((state) => (examRequests.value[state] = []));
-    result.examRequests.results.forEach((request) =>
-      examRequests.value[request.state].push(request),
-    );
-  }
-});
+useQueryResult(
+  query,
+  (result) => {
+    if (result.examRequests) {
+      info(TAG, `Successfully fetched exam requests for overview`, {
+        filters,
+        count,
+      }).then(() => debug(TAG, "Results", result));
+      states.forEach((state) => (examRequests.value[state] = []));
+      result.examRequests.results.forEach((request) =>
+        examRequests.value[request.state].push(request),
+      );
+    }
+  },
+  false,
+);
 watchEffect(() => {
-  query.refetch({ filters: filters.value, count: count.value });
+  query.refetch({ filters: filtersWithFaculty.value, count: count.value });
 });
 
 const draggedRequest = ref<KanbanItemData>();

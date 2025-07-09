@@ -19,10 +19,25 @@ export const useFaculties = defineStore("faculties", () => {
       }
     `),
   );
+
+  let finish: (() => void) | undefined = undefined;
+  let _error: (() => void) | undefined = undefined;
+  const finished = new Promise<Faculty[]>((resolve, reject) => {
+    finish = () => resolve(data.value);
+    _error = () => reject();
+    return undefined;
+  })
   useQueryResult(query, (result) => {
-    debug("FacultyStore", "Succesfully fetched faculties", result);
-    data.value = [...result.faculties];
+    if (result.faculties) {
+      debug("FacultyStore", "Succesfully fetched faculties", result);
+      data.value = [...result.faculties];
+      finish!();
+    } else {
+      error("FacultyStore", "Failed while fetching faculties", result);
+      _error!();
+    }
   });
   query.start();
-  return { data, refetch: query.refetch };
+  
+  return { data, refetch: query.refetch, finished };
 });

@@ -50,3 +50,15 @@ export const validSemesters = (start?: Semester, end?: Semester) =>
 export function isSemester(value: string): value is Semester {
   return /(?:W|S)S \d{4}/.exec(value)?.[0] !== undefined;
 }
+
+export function isSemesterWithoutSpace(value: string): boolean {
+  return /(?:W|S)S\d{4}/.exec(value)?.[0] !== undefined;
+}
+
+export function trimSpaceSemester(value: string): Semester | undefined {
+  if (isSemesterWithoutSpace(value)) {
+    return `${value.substring(0,2)} ${value.substring(2)}` as Semester
+  }  else {
+    return undefined
+  }
+}
