@@ -1,0 +1,88 @@
+<template>
+  <div>
+    <v-tooltip
+      activator="parent"
+      :text="tooltip"
+      location="end"
+      :disabled="!tooltip"
+    />
+    <v-autocomplete
+      v-model="model"
+      :label="label ?? $t('form.assignableUser')"
+      :items="items"
+      item-title="displayName"
+      item-value="username"
+      :filter-keys="['raw.displayName', 'raw.username']"
+      :variant="variant"
+      :prepend-inner-icon="model ? mdiPencil : mdiPlus"
+      return-object
+      :clearable="clearable"
+      v-bind="$attrs"
+      @update:model-value="emit('update:user', $event)"
+      @click:clear="emit('clear')"
+    >
+      <template #item="{ item, props: _props }">
+        <v-list-item
+          v-bind="_props"
+          :title="item.raw.displayName"
+          :subtitle="item.raw.username"
+        />
+      </template>
+    </v-autocomplete>
+  </div>
+</template>
+<script setup lang="ts">
+import { mdiPencil, mdiPlus } from "@mdi/js";
+import type { User } from "@/model/generated/graphql";
+import { ref, watchEffect } from "vue";
+import { useQuery } from "@vue/apollo-composable";
+import { graphql } from "@/model/generated";
+import { useQueryResult } from "@/utils/ResultWrapper";
+
+const TAG = "AssignableUser";
+
+const model = ref<Pick<User, "displayName" | "username"> | undefined>();
+const props = defineProps<{
+  modelValue?: User["username"];
+  tooltip?: string;
+  label?: string;
+  clearable?: boolean;
+  variant?: "outlined" | "filled" | "solo" | "plain";
+}>();
+const emit = defineEmits<{
+  (e: "update:user", user: Pick<User, "username" | "displayName">): void;
+  (e: "clear"): void;
+}>();
+
+const items = ref<Pick<User, "displayName" | "username">[]>([]);
+const query = useQuery(
+  graphql(`
+    query getAssignableUser($filters: [UserFilter!]!) {
+      users(filters: $filters) {
+        username
+        displayName
+      }
+    }
+  `),
+  { filters: [] },
+);
+useQueryResult(query, (result) => {
+  if (result.users) {
+    debug(TAG, `Successfully fetched assignable users`, {
+      users: result.users,
+    });
+    console.log("setting items");
+    items.value = result.users;
+  } else {
+    debug(TAG, `Failed to fetch assignable users`, result);
+  }
+});
+
+watchEffect(() => {
+  if (props.modelValue) {
+    model.value = items.value.find(
+      (user) => user.username === props.modelValue,
+    );
+  }
+});
+</script>

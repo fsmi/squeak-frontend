@@ -42,6 +42,13 @@
               value: (item: ExamRequestPart) =>
                 $t(RequestStateToLocalizationId[item.state]),
             },
+            {
+              title: $t('examAdministration._headings.assignedUser'),
+              key: 'assignedUser',
+              sortable: false,
+              value: (item: ExamRequestPart) =>
+                item.assignedUser?.displayName ?? ' &mdash; ',
+            },
           ]"
           @update:expanded="
             (event: string[]) => {

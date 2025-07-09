@@ -258,6 +258,7 @@ export default {
     },
     _headings: {
       "#": "#",
+      assignedUser: "Bearbeitet durch",
       examiners: "Prüfende",
       lectures: "Vorlesungen",
       semester: "Semester",
@@ -343,6 +344,7 @@ export default {
     privacyLink: "Datenschutz",
   },
   form: {
+    assignableUser: "Benutzer",
     createUnvalidatedExaminer: {
       create: "Erstellen",
       institute: "Institut",

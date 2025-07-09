@@ -55,6 +55,13 @@
                     hide-details
                   />
                 </v-col>
+                <v-col cols="12">
+                  <AssignableUser
+                    v-model:user="model.assignedUser"
+                    variant="outlined"
+                    hide-details
+                  />
+                </v-col>
                 <template
                   v-if="
                     [RequestState.Todo, RequestState.Done].includes(model.state)
@@ -151,6 +158,15 @@
                     if (!!request && !!model.file) {
                       $requests.uploadDocument(request, model.file);
                     }
+                    return request;
+                  })
+                  .then((request) => {
+                    if (!!request && !!model.assignedUser) {
+                      $requests.assignUser(
+                        request?.id,
+                        model.assignedUser.username,
+                      );
+                    }
                   });
                 isActive.value = false;
               }
@@ -169,6 +185,7 @@ import {
   DocumentType,
   SolutionType,
   RequestState,
+  type ExamRequest,
 } from "@/model/generated/graphql";
 import LectureSelection from "@/components/form/LectureSelection.vue";
 import { ref } from "vue";
@@ -187,6 +204,7 @@ import { useExaminers } from "@/stores/examiners";
 import FileUpload from "@/components/form/FileUpload.vue";
 import CommentForm from "@/components/form/CommentForm.vue";
 import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
+import AssignableUser from "@/components/form/AssignableUser.vue";
 
 const props = defineProps<Partial<DocumentInput>>();
 const model = ref({
@@ -205,6 +223,7 @@ const model = ref({
     solutionType: props.writtenExamData?.solutionType ?? SolutionType.None,
   },
   state: RequestState.New,
+  assignedUser: undefined as ExamRequest["assignedUser"],
 });
 
 const $examiners = useExaminers();

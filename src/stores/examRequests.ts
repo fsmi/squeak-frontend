@@ -26,6 +26,8 @@ export type ExamRequestPart = DeepPick<
   | "created"
   | "state"
   | "id"
+  | "assignedUser.username"
+  | "assignedUser.displayName"
   | "document.__typename"
   | "document.id"
   | "document.semester"
@@ -56,6 +58,10 @@ const queryRequests = graphql(`
       cursor
       totalAvailable
       results {
+        assignedUser {
+          username
+          displayName
+        }
         id
         state
         created
@@ -211,6 +217,34 @@ const updateStateMutation = useMutation(
     }
   `),
 );
+
+const assignUserMutation = useMutation(
+  graphql(`
+    mutation assignUser($requestId: RequestId!, $username: String) {
+      assignUserToExamRequest(requestId: $requestId, username: $username) {
+        __typename
+        ...on ExamRequest {
+          assignedUser {
+            username
+            displayName
+          }
+        }
+        ...on InvalidIdError {
+          errorCode
+          msg
+        }
+        ... on GeneralError {
+          errorCode
+          msg
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+    }
+`)
+)
 
 const updateDocumentDataMutation = getUpdateDocumentDataMutation();
 const updateDocumentFileMutation = getUpdateDocumentFileMutation();
@@ -457,6 +491,45 @@ export const useExamRequests = defineStore("examRequests", () => {
     }
   });
 
+  // assign user mutation
+  const assignUserData = ref<
+    typeof assignUserMutation extends UseMutationReturn<
+      infer _T,
+      infer V
+    >
+      ? V
+      : never
+  >();
+  watch(assignUserData, async () => {
+    if (assignUserData.value !== undefined) {
+      await debug(TAG, `Attempting to assign user to exam request`, assignUserData.value);
+      await assignUserMutation.mutate(assignUserData.value);
+      assignUserData.value = undefined;
+    }
+  });
+  useMutationResult(assignUserMutation, (result) => {
+    const resultData = result.assignUserToExamRequest;
+    const { requestId, username } = assignUserData.value!;
+    if (resultData.__typename === "ExamRequest") {
+      const index = data.value.findIndex((s) => s.id === requestId);
+      if (index === -1) {
+        refetch();
+      } else {
+        data.value[index] = { ...data.value[index], assignedUser: resultData.assignedUser };
+      }
+
+      debug(TAG, `Successfully assigned user ${username} to exam request ${requestId}`, {
+        state,
+      });
+      useToasts().success($t("examAdministration.requestUpdatedToastMessage"));
+    } else {
+      error(TAG, `Failed to assign user ${username} to  exam request ${requestId}`, {
+        resultData,
+      });
+      useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
+    }
+  });
+
   // ------- actions -----------
   function refetch(options?: {
     filters?: ExamRequestFilter[];
@@ -516,12 +589,18 @@ export const useExamRequests = defineStore("examRequests", () => {
     return updateStateMutation.loading;
   }
 
+  async function assignUser(id: ExamRequest['id'], username: NonNullable<ExamRequest['assignedUser']>['username'] | undefined) {
+    assignUserData.value = { requestId: id, username: username };
+    return assignUserMutation.loading
+  }
+
   const actions = {
     refetch,
     create,
     updateDocument,
     uploadDocument,
     updateState: _updateState,
+    assignUser,
   };
 
   return { ...state, ...actions };

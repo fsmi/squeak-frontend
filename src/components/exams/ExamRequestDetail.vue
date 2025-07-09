@@ -154,56 +154,73 @@
     </v-row>
   </v-container>
   <v-container>
-    <v-btn-group style="min-width: max-content">
-      <v-btn
-        style="min-width: max-content"
-        color="primary"
-        :text="$t(primaryOptionRequestTextId)"
-        @click="
-          () => {
-            const state = primaryOptionRequestState;
-            updateRequestState(state);
-            if (state !== RequestState.Done && model.document.public) {
-              updateDocumentData({ public: false });
-              docPublic = false;
-              model.state = state;
-            }
-          }
-        "
-      >
-        {{ $t(RequestStateToLocalizationId[primaryOptionRequestState]) }}
-      </v-btn>
-      <v-btn color="primary" variant="tonal" style="min-width: max-content">
-        <v-icon :icon="mdiChevronDown" />
+    <v-row>
+      <v-col>
+        <v-btn-group style="min-width: max-content">
+          <v-btn
+            style="min-width: max-content"
+            color="primary"
+            :text="$t(primaryOptionRequestTextId)"
+            @click="
+              () => {
+                const state = primaryOptionRequestState;
+                updateRequestState(state);
+                if (state !== RequestState.Done && model.document.public) {
+                  updateDocumentData({ public: false });
+                  docPublic = false;
+                  model.state = state;
+                }
+              }
+            "
+          >
+            {{ $t(RequestStateToLocalizationId[primaryOptionRequestState]) }}
+          </v-btn>
+          <v-btn color="primary" variant="tonal" style="min-width: max-content">
+            <v-icon :icon="mdiChevronDown" />
 
-        <v-menu activator="parent">
-          <v-list>
-            <template
-              v-for="state in Object.values(RequestState).filter(
-                (s) => s !== RequestState.New,
-              )"
-              :key="state"
-            >
-              <v-list-item
-                v-if="validOtherOptionRequestState(model.state, state)"
-                @click="
-                  () => {
-                    updateRequestState(state);
-                    if (state !== RequestState.Done && docPublic) {
-                      updateDocumentData({ public: false });
-                      docPublic = false;
-                      model.state = state;
-                    }
-                  }
-                "
-              >
-                {{ $t(RequestStateToLocalizationId[state]) }}
-              </v-list-item>
-            </template>
-          </v-list>
-        </v-menu>
-      </v-btn>
-    </v-btn-group>
+            <v-menu activator="parent">
+              <v-list>
+                <template
+                  v-for="state in Object.values(RequestState).filter(
+                    (s) => s !== RequestState.New,
+                  )"
+                  :key="state"
+                >
+                  <v-list-item
+                    v-if="validOtherOptionRequestState(model.state, state)"
+                    @click="
+                      () => {
+                        updateRequestState(state);
+                        if (state !== RequestState.Done && docPublic) {
+                          updateDocumentData({ public: false });
+                          docPublic = false;
+                          model.state = state;
+                        }
+                      }
+                    "
+                  >
+                    {{ $t(RequestStateToLocalizationId[state]) }}
+                  </v-list-item>
+                </template>
+              </v-list>
+            </v-menu>
+          </v-btn>
+        </v-btn-group>
+      </v-col>
+      <v-col>
+        <AssignableUser
+          :model-value="model.assignedUser?.username"
+          hide-details="auto"
+          variant="outlined"
+          :disabled="
+            !$auth.hasPermission(Permission.AssignUsers) ||
+            model.state === RequestState.Done
+          "
+          @update:user="updateAssignedUser($event.username)"
+          @clear="updateAssignedUser(undefined)"
+        />
+      </v-col>
+    </v-row>
   </v-container>
 </template>
 <script setup lang="ts">
@@ -217,6 +234,8 @@ import {
   Rating,
   SolutionType,
   type WrittenExam,
+  type User,
+  Permission,
 } from "@/model/generated/graphql";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
 import LectureSelection from "@/components/form/LectureSelection.vue";
@@ -236,6 +255,8 @@ import { computed } from "vue";
 import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
 import { RequestStateToLocalizationId } from "@/utils/RequestState";
 import { getCombinedIds } from "@/utils/DataParsingService";
+import AssignableUser from "../form/AssignableUser.vue";
+import { useAuth } from "@/stores/auth";
 
 const props = defineProps<{
   request: ExamRequestPart;
@@ -260,6 +281,7 @@ const docSolution = ref<SolutionType>(
 const $examRequests = useExamRequests();
 const $examiners = useExaminers();
 const $lectures = useLectures();
+const $auth = useAuth();
 
 const examinerIds = ref(getCombinedIds(model.value.document.examiners));
 const lectureIds = ref(getCombinedIds(model.value.document.lectures));
@@ -314,5 +336,9 @@ const updateDocumentData = (documentData: DocumentUpdateInput) => {
 
 const updateRequestState = (state: RequestState) => {
   $examRequests.updateState(model.value.id, state);
+};
+
+const updateAssignedUser = (user: User["username"] | undefined) => {
+  $examRequests.assignUser(model.value.id, user);
 };
 </script>
