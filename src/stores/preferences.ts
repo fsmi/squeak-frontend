@@ -1,3 +1,4 @@
+import type { Faculty } from "@/model/generated/graphql";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { computed, type Ref } from "vue";
@@ -24,10 +25,19 @@ const defaultPreferences = {
       all: false,
     },
   },
+  examRequest: {
+    defaultFaculty: undefined as Faculty["displayName"] | undefined,
+  },
 };
 
 const preferenceMetadata: PreferenceMetadata = {
-  __ordering: ["cart", "depositReturn", "quickfilter", "logging"],
+  __ordering: [
+    "cart",
+    "depositReturn",
+    "quickfilter",
+    "examRequest",
+    "logging",
+  ],
   logging: {
     __ordering: ["logLevel", "numberOfEntries", "stacktrace"],
     stacktrace: {
@@ -109,6 +119,16 @@ export type PrefixPreferences =
   | {
       [key in Exclude<keyof Preferences, symbol>]: Pick<Preferences, key>;
     }[Exclude<keyof Preferences, symbol>];
+export type KeysOfType<
+  T,
+  K extends PreferenceKeys = PreferenceKeys,
+> = K extends infer U
+  ? U extends PreferenceKeys
+    ? Get<Preferences, U> extends T
+      ? U
+      : never
+    : never
+  : never;
 
 type PreferenceOrderingPair<K1 extends string, K2 extends string> =
   K1 extends Head<K2> ? [K1, HeadRest<K2>[]] : never;

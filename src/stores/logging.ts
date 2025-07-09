@@ -1,6 +1,5 @@
 import { useSessionStorage } from "@vueuse/core";
 import { DateTime } from "luxon";
-import { defineStore } from "pinia";
 import StackTraceGPS from "stacktrace-gps";
 import StackTrace from "stacktrace-js";
 import { usePreferences } from "./preferences";
@@ -69,11 +68,23 @@ export async function getTrace(stackLevel = 3): Promise<Trace | undefined> {
     });
 }
 
+const preferences = () => {
+  const pref = usePreferences();
+  if (pref?.get === undefined) {
+    return undefined;
+  } else {
+    return pref;
+  }
+};
+
 function shouldLog(level: LogLevel): boolean {
-  const requestedLevel: LogLevel = usePreferences().get(
-    "logging.logLevel",
-    import.meta.env.VITE_LOG_LEVEL ?? "info",
-  );
+  const $preferences = preferences();
+  const requestedLevel: LogLevel =
+    ($preferences
+      ? $preferences.getUnchecked("logging.logLevel")
+      : undefined) ??
+    import.meta.env.VITE_LOG_LEVEL ??
+    "info";
   return (
     level === "error" ||
     requestedLevel === "debug" ||
@@ -90,93 +101,81 @@ function shouldGetStacktrace(level: LogLevel): boolean {
   );
 }
 
-export const useLog = defineStore({
-  id: "log",
-  state: () => useSessionStorage("log", { log: [] as LogEntry[] }),
-  actions: {
-    async addLogEntry(log: Omit<LogEntry, "timestamp">) {
-      if (shouldLog(log.level)) {
-        const entry = Object.assign(log, { timestamp: DateTime.now() });
-        if (shouldGetStacktrace(entry.level)) {
-          const trace = await getTrace(4);
-          if (trace) {
-            entry.source = trace.source;
-            entry.stacktrace = trace.stacktrace;
-          }
-        }
-        const maxLogSize = usePreferences().get("logging.numberOfEntries", 200);
-        if (this.log.length > maxLogSize) {
-          this.log.splice(0, maxLogSize * 0.25);
-        }
-        this.log.push(entry);
-        console[entry.level](
-          `[${entry.level.toUpperCase()}]: ${entry.timestamp.toISO()}`,
-          entry.message,
-          entry,
-        );
-        if (entry.error) {
-          console[entry.level](entry.error);
+export const logger = {
+  logs: useSessionStorage("log", [] as LogEntry[]),
+  async addLogEntry(log: Omit<LogEntry, "timestamp">) {
+    if (shouldLog(log.level)) {
+      const entry = Object.assign(log, { timestamp: DateTime.now() });
+      if (shouldGetStacktrace(entry.level)) {
+        const trace = await getTrace(4);
+        if (trace) {
+          entry.source = trace.source;
+          entry.stacktrace = trace.stacktrace;
         }
       }
-    },
-    info(
-      tag: string,
-      message: string,
-      trace: Trace | undefined,
-      other?: object,
-    ) {
-      this.addLogEntry({
-        level: "info",
-        tag,
-        source: trace?.source,
-        message,
-        other,
-      });
-    },
-    error(
-      tag: string,
-      message: string,
-      trace: Trace | undefined,
-      { error, ...other }: { error?: Error; [key: string]: unknown } = {},
-    ) {
-      this.addLogEntry({
-        level: "error",
-        tag,
-        source: trace?.source,
-        stacktrace: trace?.stacktrace,
-        message,
-        other,
-        error: error ?? new Error(),
-      });
-    },
-    warn(
-      tag: string,
-      message: string,
-      trace: Trace | undefined,
-      other?: object,
-    ) {
-      this.addLogEntry({
-        level: "warn",
-        tag,
-        source: trace?.source,
-        message,
-        other,
-      });
-    },
-    debug(
-      tag: string,
-      message: string,
-      trace: Trace | undefined,
-      { error, ...other }: { error?: Error; [key: string]: unknown } = {},
-    ) {
-      this.addLogEntry({
-        level: "debug",
-        tag,
-        source: trace?.source,
-        message,
-        other,
-        error: error,
-      });
-    },
+      const maxLogSize =
+        usePreferences()["logging.numberOfEntries.value"] ?? 200;
+      if (this.logs.value.length > maxLogSize) {
+        this.logs.value.splice(0, maxLogSize * 0.25);
+      }
+      this.logs.value.push(entry);
+      console[entry.level](
+        `[${entry.level.toUpperCase()}]: ${entry.timestamp.toISO()}`,
+        entry.message,
+        entry,
+      );
+      if (entry.error) {
+        console[entry.level](entry.error);
+      }
+    }
   },
-});
+  info(tag: string, message: string, trace: Trace | undefined, other?: object) {
+    this.addLogEntry({
+      level: "info",
+      tag,
+      source: trace?.source,
+      message,
+      other,
+    });
+  },
+  error(
+    tag: string,
+    message: string,
+    trace: Trace | undefined,
+    { error, ...other }: { error?: Error; [key: string]: unknown } = {},
+  ) {
+    this.addLogEntry({
+      level: "error",
+      tag,
+      source: trace?.source,
+      stacktrace: trace?.stacktrace,
+      message,
+      other,
+      error: error ?? new Error(),
+    });
+  },
+  warn(tag: string, message: string, trace: Trace | undefined, other?: object) {
+    this.addLogEntry({
+      level: "warn",
+      tag,
+      source: trace?.source,
+      message,
+      other,
+    });
+  },
+  debug(
+    tag: string,
+    message: string,
+    trace: Trace | undefined,
+    { error, ...other }: { error?: Error; [key: string]: unknown } = {},
+  ) {
+    this.addLogEntry({
+      level: "debug",
+      tag,
+      source: trace?.source,
+      message,
+      other,
+      error: error,
+    });
+  },
+};

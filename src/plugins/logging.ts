@@ -1,39 +1,37 @@
-import { useLog, type Trace } from "@/stores/logging";
+import { logger, type Trace } from "@/stores/logging";
 import type { App } from "vue";
 
 declare module "@vue/runtime-core" {
   interface ComponentCustomProperties {
-    $log: ReturnType<typeof useLog>;
+    $log: typeof logger;
   }
 }
 
 export function registerLogger(app: App) {
-  const $log = useLog();
-
   globalThis.info = async (
     tag: string,
     message: string,
     other?: object,
     trace?: Trace,
-  ) => $log.info(tag, message, trace, other);
+  ) => logger.info(tag, message, trace, other);
   globalThis.warn = async (
     tag: string,
     message: string,
     other?: object,
     trace?: Trace,
-  ) => $log.warn(tag, message, trace, other);
+  ) => logger.warn(tag, message, trace, other);
   globalThis.error = async (
     tag: string,
     message: string,
     other?: { error?: Error; [key: string]: unknown },
     trace?: Trace,
-  ) => $log.error(tag, message, trace, other);
+  ) => logger.error(tag, message, trace, other);
   globalThis.debug = async (
     tag: string,
     message: string,
     other?: { error?: Error; [key: string]: unknown },
     trace?: Trace,
-  ) => $log.debug(tag, message, trace, other);
+  ) => logger.debug(tag, message, trace, other);
 
   app.mixin({
     beforeCreate() {

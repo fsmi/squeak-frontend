@@ -30,13 +30,13 @@
 </template>
 
 <script setup lang="ts">
-import { useLog } from "@/stores/logging";
+import { logger } from "@/stores/logging";
 import { DateTime } from "luxon";
 import { useI18n } from "vue-i18n";
 const $t = useI18n().t;
 
 const downloadReport = () => {
-  const blob = new Blob([JSON.stringify(useLog().log, null, 2)], {
+  const blob = new Blob([JSON.stringify(logger.logs.value, null, 2)], {
     type: "text/json",
   });
 
