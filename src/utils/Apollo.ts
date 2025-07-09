@@ -41,3 +41,22 @@ export const useQueryV: <
 ) => UseQueryReturn<TResult, TVariables> = (document, variables) => {
   return provideApolloClient(apolloClient)(() => uQ(document, variables));
 };
+
+export type GraphqlResponseType<D> = D extends UseMutationReturn<
+  infer T,
+  infer _V
+>
+  ? T
+  : D extends UseQueryReturn<
+      infer T,
+      infer _V
+    >
+    ? T
+    : never;
+
+export type GraphqlVariables<D> = D extends TypedDocumentNode<
+  infer _T,
+  infer V
+>
+  ? V
+  : never;

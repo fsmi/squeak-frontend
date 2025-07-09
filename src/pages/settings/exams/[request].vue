@@ -1,0 +1,83 @@
+<template>
+  <FilePreviewLayout>
+    <ExamRequestDetail v-if="request" :request="request" />
+  </FilePreviewLayout>
+</template>
+
+<script setup lang="ts">
+import { definePage } from "vue-router/auto";
+import FilePreviewLayout from "@/layouts/FilePreviewLayout.vue";
+import ExamRequestDetail from "@/components/exams/ExamRequestDetail.vue";
+import { useQuery } from "@vue/apollo-composable";
+import { graphql } from "@/model/generated";
+import { ref } from "vue";
+import { useQueryResult } from "@/utils/ResultWrapper";
+import type { ExamRequestPart } from "@/stores/examRequests";
+import { useRoute } from "vue-router";
+import { useFilePreview } from "@/stores/filePreview";
+
+const $route = useRoute();
+const $file = useFilePreview();
+const request = ref<ExamRequestPart>();
+const query = useQuery(
+  graphql(`
+    query singleExamRequest($request: RequestId!) {
+      examRequestsById(ids: [$request]) {
+        assignedUser {
+          username
+          displayName
+        }
+        id
+        state
+        created
+        document {
+          id
+          semester
+          downloadable
+          date
+          type
+          faculty {
+            id
+            displayName
+          }
+          lectures {
+            id
+            displayName
+          }
+          examiners {
+            id
+            displayName
+          }
+          file
+          originalFile
+          public
+          publicComment
+          internalComment
+          ... on WrittenExam {
+            solution
+          }
+        }
+      }
+    }
+  `),
+  { request: ($route.params as { request: ExamRequestPart["id"] }).request },
+);
+useQueryResult(query, (result) => {
+  if (result.examRequestsById) {
+    request.value = result.examRequestsById[0] ?? undefined;
+    $file.preview(request.value?.id);
+  }
+});
+
+definePage({
+  meta: {
+    access: async () => {
+      // This is currently a restriction of the unplug-vue-router package
+      // This will be resolved as stated in https://github.com/posva/unplugin-vue-router/issues/231
+      const permissions = (await import("@/model/generated/graphql"))
+        .Permission;
+      return [permissions.UpdateExamRequests];
+    },
+  },
+});
+</script>

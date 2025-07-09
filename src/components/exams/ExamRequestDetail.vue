@@ -257,6 +257,7 @@ import { RequestStateToLocalizationId } from "@/utils/RequestState";
 import { getCombinedIds } from "@/utils/DataParsingService";
 import AssignableUser from "../form/AssignableUser.vue";
 import { useAuth } from "@/stores/auth";
+import { validOtherOptionRequestState } from "@/utils/ExamRequest";
 
 const props = defineProps<{
   request: ExamRequestPart;
@@ -311,24 +312,6 @@ watch(props, () => {
       primaryOptionRequestState.value = RequestState.Todo;
   }
 });
-
-const validOtherOptionRequestState = (
-  current: RequestState,
-  next: RequestState,
-) => {
-  switch (current) {
-    case RequestState.New:
-      return true;
-    case RequestState.Requested:
-      return [RequestState.Rejected, RequestState.Done].includes(next);
-    case RequestState.Todo:
-      return [RequestState.Requested, RequestState.Rejected].includes(next);
-    case RequestState.Rejected:
-      return [RequestState.Requested].includes(next);
-    case RequestState.Done:
-      return [RequestState.Requested].includes(next);
-  }
-};
 
 const updateDocumentData = (documentData: DocumentUpdateInput) => {
   $examRequests.updateDocument(model.value.document.id, documentData);
