@@ -96,8 +96,8 @@ function shouldLog(level: LogLevel): boolean {
 function shouldGetStacktrace(level: LogLevel): boolean {
   return (
     level === "error" ||
-    usePreferences().get("logging.stacktrace.collect", false) ||
-    usePreferences().get("logging.stacktrace.all", false)
+    (usePreferences()["logging.stacktrace.collect.value"] ?? false) ||
+    (usePreferences()["logging.stacktrace.all.value"] ?? false)
   );
 }
 

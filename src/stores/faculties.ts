@@ -26,7 +26,7 @@ export const useFaculties = defineStore("faculties", () => {
     finish = () => resolve(data.value);
     _error = () => reject();
     return undefined;
-  })
+  });
   useQueryResult(query, (result) => {
     if (result.faculties) {
       debug("FacultyStore", "Succesfully fetched faculties", result);
@@ -38,6 +38,6 @@ export const useFaculties = defineStore("faculties", () => {
     }
   });
   query.start();
-  
+
   return { data, refetch: query.refetch, finished };
 });

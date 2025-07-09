@@ -1,6 +1,14 @@
 <template>
   <FilePreviewLayout>
-    <ExamRequests />
+    <RouteProvideFaculty
+      preference-key="examRequest.defaultFaculty"
+      redirect-on-error
+      select-on-undefined
+    >
+      <template #default="{ faculty }">
+        <ExamRequests :faculty="faculty" />
+      </template>
+    </RouteProvideFaculty>
   </FilePreviewLayout>
 </template>
 
@@ -8,6 +16,7 @@
 import { definePage } from "vue-router/auto";
 import ExamRequests from "@/components/exams/ExamRequests.vue";
 import FilePreviewLayout from "@/layouts/FilePreviewLayout.vue";
+import RouteProvideFaculty from "@/composable/RouteProvideFaculty.vue";
 
 definePage({
   meta: {

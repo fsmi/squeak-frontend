@@ -49,7 +49,7 @@ declare module 'vue-router/auto/routes' {
     '/settings/documents': RouteRecordInfo<'/settings/documents', '/settings/documents', Record<never, never>, Record<never, never>>,
     '/settings/examiner': RouteRecordInfo<'/settings/examiner', '/settings/examiner', Record<never, never>, Record<never, never>>,
     '/settings/exams/[[faculty]]/': RouteRecordInfo<'/settings/exams/[[faculty]]/', '/settings/exams/:faculty?', { faculty?: ParamValueZeroOrOne<true> }, { faculty?: ParamValueZeroOrOne<false> }>,
-    '/settings/exams/[[faculty]]/[request]': RouteRecordInfo<'/settings/exams/[[faculty]]/[request]', '/settings/exams/:faculty?/:request', { faculty?: ParamValueZeroOrOne<true>, request: ParamValue<true> }, { faculty?: ParamValueZeroOrOne<false>, request: ParamValue<false> }>,
+    '/settings/exams/[[faculty]]/edit/[request]': RouteRecordInfo<'/settings/exams/[[faculty]]/edit/[request]', '/settings/exams/:faculty?/edit/:request', { faculty?: ParamValueZeroOrOne<true>, request: ParamValue<true> }, { faculty?: ParamValueZeroOrOne<false>, request: ParamValue<false> }>,
     '/settings/exams/[[faculty]]/overview/[[semester]]': RouteRecordInfo<'/settings/exams/[[faculty]]/overview/[[semester]]', '/settings/exams/:faculty?/overview/:semester?', { faculty?: ParamValueZeroOrOne<true>, semester?: ParamValueZeroOrOne<true> }, { faculty?: ParamValueZeroOrOne<false>, semester?: ParamValueZeroOrOne<false> }>,
     '/settings/lectures': RouteRecordInfo<'/settings/lectures', '/settings/lectures', Record<never, never>, Record<never, never>>,
     '/settings/protocols': RouteRecordInfo<'/settings/protocols', '/settings/protocols', Record<never, never>, Record<never, never>>,

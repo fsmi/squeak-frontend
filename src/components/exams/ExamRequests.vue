@@ -182,6 +182,7 @@ import {
   RequestState,
   type ExamRequestFilter,
   type Examiner,
+  type Faculty,
   type Lecture,
 } from "@/model/generated/graphql";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
@@ -194,6 +195,8 @@ import CreateExamRequestDialog from "@/components/exams/CreateExamRequestDialog.
 import { RequestStateToLocalizationId } from "@/utils/RequestState";
 import { useRoute } from "vue-router";
 import { watch } from "vue";
+
+const props = defineProps<{ faculty?: Faculty["id"] }>();
 
 const itemsPerPage = ref(10);
 watch(itemsPerPage, () => refetch());
@@ -228,6 +231,9 @@ const collectFilters = () => {
   }
   if (lectureIds.value.length > 0) {
     filters.push({ document: { lectureIds: lectureIds.value } });
+  }
+  if (props.faculty) {
+    filters.push({ document: { faculty: props.faculty } });
   }
   return filters;
 };

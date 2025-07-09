@@ -1,26 +1,18 @@
 <template v-if="!isAwaiting">
   <DefaultLayout>
-    <v-chip-group
-      v-if="faculty === undefined || faculty === ''"
-      v-model="selectedFaculty"
-      color="primary"
+    <RouteProvideFaculty
+      preference-key="examRequest.defaultFaculty"
+      redirect-on-error
+      select-on-undefined
     >
-      <v-chip
-        v-for="{ id, displayName } in useFaculties().data"
-        :key="id"
-        :text="displayName"
-        :value="id"
-      />
-    </v-chip-group>
-    <ExamRequestsKanbanBoard
-      v-if="semester === ''"
-      :faculty="selectedFaculty"
-    />
-    <ExamRequestsKanbanBoard
-      v-else-if="isSemesterWithoutSpace(semester)"
-      :semester="trimSpaceSemester(semester)"
-      :faculty="selectedFaculty"
-    />
+      <template #default="{ faculty }">
+        <RouteProvideSemester redirect-on-error :required="false">
+          <template #default="{ semester }">
+            <ExamRequestsKanbanBoard :semester="semester" :faculty="faculty" />
+          </template>
+        </RouteProvideSemester>
+      </template>
+    </RouteProvideFaculty>
   </DefaultLayout>
   <v-navigation-drawer
     class="pt-8"
@@ -30,7 +22,7 @@
   >
     <template #prepend>
       <v-list-item class="text-h6">
-        {{ $t("preferences._title") }}
+        {{ $t("examRequest.kanban.navigation.title") }}
       </v-list-item>
     </template>
     <v-list>
@@ -38,10 +30,12 @@
         v-for="sem in validSemesters().reverse()"
         :key="sem"
         link
-        :to="`/settings/exams/overview/${sem}`"
+        :to="{
+          path: `/settings/exams/overview/edit/${trimSpaceSemester(sem)}`,
+        }"
         :title="sem"
         color="primary"
-        :active="trimSpaceSemester(semester) === sem"
+        :active="addSpaceToSemester(params.semester) === sem"
       />
     </v-list>
   </v-navigation-drawer>
@@ -51,47 +45,26 @@
 import { definePage } from "vue-router/auto";
 import DefaultLayout from "@/layouts/DefaultLayout.vue";
 import ExamRequestsKanbanBoard from "@/components/exams/ExamRequestsKanbanBoard.vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute } from "vue-router";
 import {
-  isSemesterWithoutSpace,
   trimSpaceSemester,
+  addSpaceToSemester,
   validSemesters,
 } from "@/utils/Semester";
-import { onMounted, ref } from "vue";
+import { computed } from "vue";
 import { useDisplay } from "vuetify/lib/composables/display";
-import { useFaculties } from "@/stores/faculties";
-import type { Faculty } from "@/model/generated/graphql";
+import RouteProvideFaculty from "@/composable/RouteProvideFaculty.vue";
+import RouteProvideSemester from "@/composable/RouteProvideSemester.vue";
 
-const { semester, faculty } = useRoute().params as {
-  semester: string;
-  faculty: string;
-};
+const $route = useRoute();
+const params = computed(
+  () =>
+    $route.params as {
+      semester: string;
+      faculty: string;
+    },
+);
 const { mobile } = useDisplay();
-const $router = useRouter();
-
-const isAwaiting = ref(true);
-const selectedFaculty = ref<Faculty["id"]>();
-
-onMounted(async () => {
-  const match = await useFaculties()
-    .finished.then(
-      (faculties) =>
-        faculty === "" ||
-        faculty === undefined ||
-        faculties.length === 0 ||
-        faculties.find(
-          ({ displayName }) =>
-            displayName.toLocaleLowerCase() === faculty.toLocaleLowerCase(),
-        ),
-    )
-    .catch(() => undefined);
-  isAwaiting.value = false;
-  if ((semester && !isSemesterWithoutSpace(semester)) || match === undefined) {
-    $router.push("/error");
-  }
-  selectedFaculty.value =
-    faculty === "" || match === true ? undefined : match?.id;
-});
 
 definePage({
   meta: {

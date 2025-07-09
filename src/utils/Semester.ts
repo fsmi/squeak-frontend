@@ -55,10 +55,14 @@ export function isSemesterWithoutSpace(value: string): boolean {
   return /(?:W|S)S\d{4}/.exec(value)?.[0] !== undefined;
 }
 
-export function trimSpaceSemester(value: string): Semester | undefined {
+export function trimSpaceSemester(value: Semester): string {
+  return `${value.substring(0, 2)}${value.substring(3)}`;
+}
+
+export function addSpaceToSemester(value: string): Semester | undefined {
   if (isSemesterWithoutSpace(value)) {
-    return `${value.substring(0,2)} ${value.substring(2)}` as Semester
-  }  else {
-    return undefined
+    return `${value.substring(0, 2)} ${value.substring(2)}` as Semester;
+  } else {
+    return undefined;
   }
 }

@@ -338,6 +338,13 @@ export default {
         "Eine Vorlesung ist nur dann verifiziert, wenn sie existiert und die zugehörigen Informationen korrekt sind.",
     },
   },
+  examRequest: {
+    kanban: {
+      navigation: {
+        title: "Semester",
+      },
+    },
+  },
   footer: {
     copyrightText: "Fachschaft Mathematik/Informatik am KIT",
     imprintLink: "Impressum",

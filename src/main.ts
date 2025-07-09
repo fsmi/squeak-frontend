@@ -90,10 +90,10 @@ const app = createApp({
   render: () => h(App),
 });
 
+app.use(createPinia());
 app.use(router);
 app.use(vuetify);
 app.use(apolloProvider);
-app.use(createPinia());
 app.use($i18n);
 registerLogger(app);
 

@@ -18,7 +18,10 @@ export const validOtherOptionRequestState = (
   }
 };
 
-export const isValidNextRequestState = (current: RequestState, next: RequestState) => {
+export const isValidNextRequestState = (
+  current: RequestState,
+  next: RequestState,
+) => {
   if (current === next) {
     return true;
   } else {
@@ -26,7 +29,11 @@ export const isValidNextRequestState = (current: RequestState, next: RequestStat
       case RequestState.New:
         return true;
       case RequestState.Requested:
-        return [RequestState.Rejected, RequestState.Done, RequestState.Todo].includes(next);
+        return [
+          RequestState.Rejected,
+          RequestState.Done,
+          RequestState.Todo,
+        ].includes(next);
       case RequestState.Todo:
         return [RequestState.Done, RequestState.Rejected].includes(next);
       case RequestState.Rejected:
@@ -35,4 +42,4 @@ export const isValidNextRequestState = (current: RequestState, next: RequestStat
         return [RequestState.Todo].includes(next);
     }
   }
-}
+};

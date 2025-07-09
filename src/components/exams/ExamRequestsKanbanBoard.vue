@@ -58,9 +58,7 @@
                     <v-spacer />
                     <v-btn
                       :icon="mdiPencil"
-                      :to="{
-                        path: `/settings/exams/${request.id}`,
-                      }"
+                      :to="`/settings/exams/${request.id}`"
                     />
                   </v-card-actions>
                 </v-card>
@@ -83,7 +81,7 @@ import type { GraphqlResponseType } from "@/utils/Apollo";
 import { RequestStateToLocalizationId } from "@/utils/RequestState";
 import { useQueryResult } from "@/utils/ResultWrapper";
 import { useQuery } from "@vue/apollo-composable";
-import { computed, ref, watchEffect } from "vue";
+import { ref, watchEffect } from "vue";
 import { VueDraggableNext } from "vue-draggable-next";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { isValidNextRequestState } from "@/utils/ExamRequest";
@@ -100,17 +98,6 @@ const { semester = currentSemester(), faculty = undefined } = defineProps<{
 
 const $examRequests = useExamRequests();
 
-const filters = ref<ExamRequestFilter[]>(
-  semester !== undefined
-    ? [
-        { document: { semesterBefore: semester } },
-        { document: { semesterAfter: semester } },
-      ]
-    : [],
-);
-const filtersWithFaculty = computed(() =>
-  faculty ? [...filters.value, { document: { faculty } }] : filters.value,
-);
 const count = ref<number>(100);
 const states = [
   RequestState.New,
@@ -138,6 +125,20 @@ const examRequests = ref<StateGroupedExamRequests>(
     ]),
   ) as StateGroupedExamRequests,
 );
+
+const getFilters: () => ExamRequestFilter[] = () => {
+  const filters = [] as ExamRequestFilter[];
+  if (semester) {
+    filters.push(
+      { document: { semesterAfter: semester } },
+      { document: { semesterBefore: semester } },
+    );
+  }
+  if (faculty) {
+    filters.push({ document: { faculty: faculty } });
+  }
+  return filters;
+};
 
 const query = useQuery(
   graphql(`
@@ -169,14 +170,14 @@ const query = useQuery(
       }
     }
   `),
-  { filters: filtersWithFaculty.value, count: count.value },
+  { filters: getFilters(), count: count.value },
 );
 useQueryResult(
   query,
   (result) => {
     if (result.examRequests) {
       info(TAG, `Successfully fetched exam requests for overview`, {
-        filters,
+        filters: getFilters(),
         count,
       }).then(() => debug(TAG, "Results", result));
       states.forEach((state) => (examRequests.value[state] = []));
@@ -188,7 +189,7 @@ useQueryResult(
   false,
 );
 watchEffect(() => {
-  query.refetch({ filters: filtersWithFaculty.value, count: count.value });
+  query.refetch({ filters: getFilters(), count: count.value });
 });
 
 const draggedRequest = ref<KanbanItemData>();
