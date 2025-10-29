@@ -56,7 +56,7 @@ jobs:
         run: |
           echo "${{ secrets.SSH_TEST_DEPLOY_KEY }}" | base64 -d > id_ed25519-upload
           chmod g-rwx,o-rwx id_ed25519-upload
-          rsync -a -e "ssh -l squeak-frontend -o GlobalKnownHostsFile=known_hosts.txt -i id_ed25519-upload" --delete dist/ fsmi-www-test.fsmi.uni-karlsruhe.de:/var/www/squeak-test.fsmi.uni-karlsruhe.de/webroot/
+          rsync -a -e "ssh -l squeak-frontend -o GlobalKnownHostsFile=known_hosts.txt -i id_ed25519-upload" --delete dist/ fsmi-www-test.fsmi.org:/var/www/test.squeak.fsmi.uni-karlsruhe.de/webroot/
 
       - name: Deploy new version to production-webserver
         if: github.ref == 'refs/heads/release'
@@ -64,4 +64,4 @@ jobs:
           echo "Not yet implemented on the server!"
           # echo "${{ secrets.SSH_DEPLOY_KEY }}" | base64 -d > id_ed25519-upload
           # chmod g-rwx,o-rwx id_ed25519-upload
-          # rsync -a -e "ssh -l squeak-frontend -o GlobalKnownHostsFile=known_hosts.txt -i id_ed25519-upload" --delete dist/ fsmi-www.fsmi.uni-karlsruhe.de:/var/www/squeak-test.fsmi.uni-karlsruhe.de/webroot/
+          # rsync -a -e "ssh -l squeak-frontend -o GlobalKnownHostsFile=known_hosts.txt -i id_ed25519-upload" --delete dist/ www-test1:/var/www/squeak.fsmi.org/webroot/
