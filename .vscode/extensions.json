@@ -1,0 +1,10 @@
+{
+    "recommendations": [
+        "vue.volar",
+        "think2011.vue-i18n",
+        "graphql.vscode-graphql",
+        "graphql.vscode-graphql-syntax",
+        "esbenp.prettier-vscode",
+        "rvest.vs-code-prettier-eslint"
+    ]
+}
