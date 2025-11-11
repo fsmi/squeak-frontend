@@ -248,7 +248,10 @@ function isPreferenceOf<G extends PreferenceGroup, Key extends NestedKeys<G>>(
   key: Key | keyof G,
   entry: PreferenceGroup | Preference,
 ): entry is NonNullable<ResolvePreference<G, Key>> {
-  if (group[key] !== undefined && typeof entry !== "object") {
+  if (
+    (group[key] !== undefined && typeof entry !== "object") ||
+    (group[key] === undefined && entry === undefined)
+  ) {
     return true;
   } else {
     const index = (key as string).indexOf(".");
