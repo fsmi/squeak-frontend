@@ -111,7 +111,7 @@
               multiple
               filter
               selected-class="text-primary"
-              class="d-inline"
+              class="d-inline wrap-chips"
               @update:model-value="
                 (event: TagSearchOption[]) => {
                   selectedTags = selectedTags.filter(
@@ -146,7 +146,7 @@
               multiple
               filter
               selected-class="text-primary"
-              class="d-inline"
+              class="d-inline wrap-chips"
               @update:model-value="emitFilterValues()"
             >
               <v-chip
@@ -214,7 +214,7 @@
               multiple
               filter
               selected-class="text-primary"
-              class="d-inline"
+              class="d-inline wrap-chips"
               @update:model-value="emitFilterValues()"
             >
               <v-chip
@@ -482,3 +482,10 @@ export type DocumentFilterByType = {
   filters: DocumentFilter[];
 };
 </script>
+
+<style>
+.wrap-chips .v-slide-group__content {
+    flex-flow: wrap;
+    flex: 1 0;
+}
+</style>
