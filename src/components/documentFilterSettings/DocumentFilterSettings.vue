@@ -485,7 +485,7 @@ export type DocumentFilterByType = {
 
 <style>
 .wrap-chips .v-slide-group__content {
-    flex-flow: wrap;
-    flex: 1 0;
+  flex-flow: wrap;
+  flex: 1 0;
 }
 </style>
