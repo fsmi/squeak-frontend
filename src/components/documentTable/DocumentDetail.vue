@@ -136,7 +136,10 @@
               "
               hide-details="auto"
               @update:upload="
-                (file) => uploadDocumentMutation.mutate({ documentId, file: file })
+                (file) => {
+                  uploadDocumentMutation.mutate({ documentId, file: file });
+                  // TODO model.file updaten oder so
+                }
               "
             />
           </v-col>
