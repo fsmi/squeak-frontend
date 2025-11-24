@@ -14,12 +14,13 @@
       :tooltip="$t('examAdministration.fileUpload.tooltip')"
       v-bind="$attrs"
       @update:model-value="
-        if (Array.isArray($event)) {
-          emit('update:upload', $event[0]);
+      (files) => {
+        if (Array.isArray(files)) {
+          emit('update:upload', files[0]);
         } else {
-          emit('update:upload', $event);
+          emit('update:upload', files);
         }
-      "
+      }"
     >
       <template v-if="download" #append-inner>
         <v-btn variant="flat" @click.stop="download()">
