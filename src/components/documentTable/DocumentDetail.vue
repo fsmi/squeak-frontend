@@ -124,6 +124,7 @@
           </v-col>
           <v-col cols="8">
             <FileUpload
+              :label="model.id ? model.id : undefined"
               :tooltip="$t(`documentDetail.fileUpload.tooltip`)"
               :download="
                 !!model.file
@@ -135,6 +136,7 @@
                   : undefined
               "
               hide-details="auto"
+              :clearable="false"
               @update:upload="
                 (file) => {
                   uploadDocumentMutation.mutate({ documentId, file: file });
@@ -340,7 +342,7 @@ useQueryResult(
       data.documentsById[0]!.id === props.documentId
     ) {
       info(TAG, `Successfully fetched document data`);
-      model.value = data.documentsById[0]! as WrittenExam;
+      model.value = {...data.documentsById[0]!} as WrittenExam;
       examinerIds.value = getCombinedIds(model.value!.examiners);
       lectureIds.value = getCombinedIds(model.value!.lectures);
     } else {
@@ -378,7 +380,6 @@ useMutationResult(updateDocumentMutation, (data) => {
     debug(TAG, `Successfully updated document ${props.documentId}`, {
       resultData,
     });
-    useToasts().success("sdsdf");
   } else {
     error(TAG, `Update document ${props.documentId} of exam request failed`, {
       resultData,
@@ -400,9 +401,9 @@ useMutationResult(uploadDocumentMutation, (result) => {
   ) {
     debug(TAG, `Successfully uploaded file for document ${props.documentId}`);
     useToasts().success(
-      "ssdfsdf",
-      // $t("documentDetail.requestUploadedDocumentToastMessage"),
+      $t("documentDetail.requestUploadedDocumentToastMessage"),
     );
+    model.value!.file = resultData.file;
   } else {
     error(TAG, `Could not upload document ${props.documentId}`, { resultData });
     useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
