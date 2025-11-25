@@ -132,9 +132,13 @@ const orders = ref<
       T["orders"]["results"]
     : never[]
 >([]);
-useQueryResult(query, (result) => {
-  orders.value = [...result.orders.results];
-});
+useQueryResult(
+  query,
+  (result) => {
+    orders.value = [...result.orders.results];
+  },
+  false,
+);
 watch(orderFilter, () => query.refetch({ tagString: orderFilter.value }));
 query.start();
 
