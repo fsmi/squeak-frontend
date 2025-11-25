@@ -181,6 +181,7 @@ export default {
       label: "Öffentlicher Kommentar",
       tooltip: "Kommentare in diesem Feld werden allen Benutzern angezeigt.",
     },
+    requestUploadedDocumentToastMessage: "Dokument erfolgreich hochgeladen",
   },
   documentSelection: {
     documentDetail: {
