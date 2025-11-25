@@ -20,7 +20,7 @@
           </v-row>
           <v-row v-if="toast.color === 'error'">
             <v-col class="d-flex align-end flex-column">
-              <v-btn text="Report" color="primary" to="report" />
+              <v-btn text="Report" color="primary" to="/report" />
             </v-col>
           </v-row>
         </v-container>
