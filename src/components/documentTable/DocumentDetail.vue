@@ -137,12 +137,7 @@
               "
               hide-details="auto"
               :clearable="false"
-              @update:upload="
-                (file) => {
-                  uploadDocumentMutation.mutate({ documentId, file: file });
-                  // TODO model.file updaten oder so
-                }
-              "
+              @update:upload="uploadDocumentMutation.mutate({ documentId, file: $event })"
             />
           </v-col>
           <v-col cols="6">
