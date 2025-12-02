@@ -101,6 +101,7 @@
                   <v-col sm="6" cols="12">
                     <FileUpload
                       hide-details
+                      :accepted-mimes="['application/pdf']"
                       @update:upload="model.file = $event"
                     />
                   </v-col>

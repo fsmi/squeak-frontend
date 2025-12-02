@@ -105,6 +105,7 @@
                   )
               : undefined
           "
+          :accepted-mimes="['application/pdf']"
           hide-details="auto"
           @update:upload="$examRequests.uploadDocument(model, $event)"
         />

@@ -281,6 +281,7 @@ export default {
     fileUpload: {
       label: "Upload Exam",
       tooltip: "Upload a file here to modify the attached exam.",
+      invalidMime: "Wrong filetype.",
     },
     internalComment: {
       label: "Internal Comment",

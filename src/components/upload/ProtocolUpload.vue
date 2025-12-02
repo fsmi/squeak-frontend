@@ -86,6 +86,7 @@
                 />
                 <FileUploadArea
                   :rules="[(_file: File | undefined) => !!_file]"
+                  :accepted-mimes="['application/pdf']"
                   @update:upload="file = $event"
                 />
               </v-stepper-window-item>

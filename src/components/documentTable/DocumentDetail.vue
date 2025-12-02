@@ -137,6 +137,7 @@
               "
               hide-details="auto"
               :clearable="false"
+              :accepted-mimes="['application/pdf']"
               @update:upload="uploadDocumentMutation.mutate({ documentId, file: $event })"
             />
           </v-col>
