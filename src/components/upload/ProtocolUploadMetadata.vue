@@ -19,7 +19,7 @@
               return true;
             },
           ]"
-          @update:input="
+          @update:change="
             inputs.set(key, $event);
             emit('update:model-value', inputs);
           "
