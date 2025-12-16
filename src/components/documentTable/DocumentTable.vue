@@ -89,7 +89,7 @@
     </template>
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.icons="{ value }">
-      <v-row>
+      <v-row class="h-100 align-center">
         <DocumentTypeIcon :document-type="value.type" />
         <LanguageIcon
           v-if="value.language in Language"
@@ -99,9 +99,7 @@
           v-if="value.rating !== Rating.Neutral"
           :rating="value.rating"
         />
-      </v-row>
-      <v-row v-if="value.solution">
-        <SolutionTypeIcon :solution="value.solution" />
+        <SolutionTypeIcon v-if="value.solution" :solution="value.solution" class="mx-2"/>
       </v-row>
       <v-row> </v-row>
     </template>
