@@ -1,5 +1,5 @@
 <template>
-  <DefaultLayout>
+  <FilePreviewLayout>
     <div id="protocol-filters">
       <DocumentFilterSettings
         @filter-options="filterData = $event"
@@ -63,7 +63,7 @@
         </tr>
       </template>
     </v-data-table>
-  </DefaultLayout>
+  </FilePreviewLayout>
 </template>
 
 <script setup lang="ts">
@@ -79,6 +79,8 @@ import DocumentFilterSettings from "@/components/documentFilterSettings/Document
 import { useQueryResult } from "@/utils/ResultWrapper";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
+import ExamRequestDetail from "@/components/exams/ExamRequestDetail.vue";
+import FilePreviewLayout from "@/layouts/FilePreviewLayout.vue";
 
 const TAG = "DocumentAdministration";
 
