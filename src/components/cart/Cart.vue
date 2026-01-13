@@ -373,12 +373,11 @@
               {{ $t("cart.protocolPayoutLabel") }}:
               {{ moneyValueToString(protocolPayouts) }}
             </v-col>
-            <v-col align-self="end">
+            <v-col>
               <v-btn
                 :prepend-icon="mdiCashRefund"
                 color="primary"
                 @click="$cart.payoutReturnDeposits()"
-                class="float-end"
               >
                 {{ $t("cart.payoutReturnDeposits") }}
               </v-btn>
