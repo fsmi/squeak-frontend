@@ -331,7 +331,7 @@
             </v-col>
             <v-col
               v-if="$hasPermission(Permission.PrintDocuments)"
-              class=" v-col-auto"
+              class="v-col-auto"
             >
               <v-btn-group density="comfortable">
                 <v-btn
@@ -374,14 +374,14 @@
               {{ moneyValueToString(protocolPayouts) }}
             </v-col>
             <v-col align-self="end">
-            <v-btn
-              :prepend-icon="mdiCashRefund"
-              color="primary"
-              @click="$cart.payoutReturnDeposits()"
-              class="float-end"
-            >
-              {{ $t("cart.payoutReturnDeposits") }}
-            </v-btn>
+              <v-btn
+                :prepend-icon="mdiCashRefund"
+                color="primary"
+                @click="$cart.payoutReturnDeposits()"
+                class="float-end"
+              >
+                {{ $t("cart.payoutReturnDeposits") }}
+              </v-btn>
             </v-col>
           </v-row>
         </v-container>
