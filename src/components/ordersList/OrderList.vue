@@ -7,7 +7,7 @@
   />
   <v-list>
     <v-list-item
-      v-for="order in orders"
+      v-for="order in $orders.data"
       :key="order.id"
       :variant="
         $cart?.hasDocument(...order.documents.map((doc) => doc.id))
@@ -78,6 +78,7 @@ import { useToasts } from "@/stores/toasts";
 import { useDialog } from "@/stores/dialog";
 import { useCart } from "@/stores/cart";
 import { useAuth } from "@/stores/auth";
+import { useOrders } from "@/stores/orders";
 
 const TAG = "OrderList";
 
@@ -88,97 +89,16 @@ const $toast = useToasts();
 const { t } = useI18n();
 const orderFilter = ref<string>("");
 
-const query = useQuery(
-  graphql(`
-    query orders($tagString: String) {
-      orders(filters: [{ tag: $tagString }]) {
-        results {
-          id
-          tag
-          state
-          created
-          numPages
-          documents {
-            id
-            public
-            rating
-            downloadable
-            file
-            type
-            semester
-            numPages
-            examiners {
-              displayName
-            }
-            lectures {
-              id
-              displayName
-            }
-          }
-          lectures {
-            id
-            displayName
-          }
-        }
-      }
-    }
-  `),
-  { tagString: orderFilter.value },
-);
+const $orders = useOrders();
 
-const orders = ref<
-  typeof query extends UseQueryReturn<infer T, infer _U>
-    ? // @ts-ignore
-      T["orders"]["results"]
-    : never[]
->([]);
-useQueryResult(
-  query,
-  (result) => {
-    orders.value = [...result.orders.results];
-  },
-  false,
-);
-watch(orderFilter, () => query.refetch({ tagString: orderFilter.value }));
-query.start();
+watch(orderFilter, () => $orders.refetch(orderFilter.value));
 
 const addOrderToCart = (orderId: string) => {
-  const order = orders.value.find((order) => order.id == orderId);
+  const order = $orders.data.find((order) => order.id == orderId);
   if (order) {
     $cart.addDocument(...order.documents);
   }
 };
-
-const mutateDeleteOrder = useMutation(
-  graphql(`
-    mutation deleteOrder($orderId: OrderId!) {
-      deleteOrder(orderId: $orderId) {
-        __typename
-        ... on Order {
-          id
-          tag
-        }
-        ... on Error {
-          msg
-          errorCode
-        }
-      }
-    }
-  `),
-);
-useMutationResult(mutateDeleteOrder, (data) => {
-  const deleteData = data.deleteOrder;
-  if (deleteData.__typename === "Order") {
-    query.refetch({ tagString: orderFilter.value });
-    info(TAG, `Sucessfully deleted order ${deleteData.tag ?? deleteData.id}`);
-    $toast.success(
-      t("orders.deletedOrderToastMessage", { tag: deleteData.tag }),
-    );
-    return;
-  }
-  error(TAG, `Failed deleting order`, deleteData);
-  $toast.error(`${deleteData.errorCode} - ${deleteData.msg}`);
-});
 
 const deleteConfirmOrder = (order: Pick<Order, "tag" | "id">) => {
   $dialog.show({
@@ -187,7 +107,7 @@ const deleteConfirmOrder = (order: Pick<Order, "tag" | "id">) => {
     confirmLabel: t("orders.deleteOrderDialog.confirm"),
     callbackFn: () => {
       info(TAG, `Attempting to delete order ${order.tag ?? order.id}`);
-      mutateDeleteOrder.mutate({ orderId: order.id });
+      $orders.deleteOrder(order.id);
     },
   });
 };

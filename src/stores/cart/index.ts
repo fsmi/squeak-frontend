@@ -12,8 +12,8 @@ import type { DeepPick } from "@/utils/DeepPick";
 import type { ApolloError } from "@apollo/client";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
+import { useOrders } from "../orders";
 import { useToasts } from "../toasts";
-import { createOrder } from "./createOrderMutation";
 import { fetchPrices } from "./getPriceQuery";
 import { groupDocuments } from "./groupDocuments";
 import { printCartWithTag } from "./printCartMutation";
@@ -275,11 +275,12 @@ export const useCart = defineStore({
 
     async saveCart(tag: string) {
       const $toast = useToasts();
+      const $orders = useOrders();
       if (tag === "") {
         $toast.error($t("cart.noEmptyTagToastMessage"));
         return false;
       }
-      return createOrder(Object.keys(this.cart.documents), tag);
+      return $orders.createOrder(Object.keys(this.cart.documents), tag);
     },
   },
   getters: {
