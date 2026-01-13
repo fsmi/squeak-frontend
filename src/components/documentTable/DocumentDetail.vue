@@ -124,7 +124,7 @@
           </v-col>
           <v-col cols="8">
             <FileUpload
-              :label="model.id ? model.id : undefined"
+              :label="model.file ? model.id : undefined"
               :tooltip="$t(`documentDetail.fileUpload.tooltip`)"
               :download="
                 !!model.file
@@ -138,7 +138,9 @@
               hide-details="auto"
               :clearable="false"
               :accepted-mimes="['application/pdf']"
-              @update:upload="uploadDocumentMutation.mutate({ documentId, file: $event })"
+              @update:upload="
+                uploadDocumentMutation.mutate({ documentId, file: $event })
+              "
             />
           </v-col>
           <v-col cols="6">
@@ -267,6 +269,7 @@ import { useExaminers } from "@/stores/examiners";
 import { useLectures } from "@/stores/lectures";
 import { getCombinedIds } from "@/utils/DataParsingService";
 import { useAuth } from "@/stores/auth";
+import { useFilePreview } from "@/stores/filePreview";
 
 const TAG = "DocumentDetail";
 
@@ -274,6 +277,7 @@ const $metadata = storeToRefs(useMetadata());
 const $examiners = useExaminers();
 const $lectures = useLectures();
 const $auth = useAuth();
+const $file = useFilePreview();
 
 const props = defineProps<{
   documentId: string;
@@ -338,9 +342,10 @@ useQueryResult(
       data.documentsById[0]!.id === props.documentId
     ) {
       info(TAG, `Successfully fetched document data`);
-      model.value = {...data.documentsById[0]!} as WrittenExam;
+      model.value = { ...data.documentsById[0]! } as WrittenExam;
       examinerIds.value = getCombinedIds(model.value!.examiners);
       lectureIds.value = getCombinedIds(model.value!.lectures);
+      $file.preview(model.value!.file);
     } else {
       error(TAG, `failed to fetch document data`, { err: data });
       useToasts().error(`Failed to fetch document`);

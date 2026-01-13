@@ -288,7 +288,7 @@ export default {
       label: "Klausur hochladen",
       tooltip:
         "Lade hier eine Datei hoch, um die hinterlegte Klausur zu verändern.",
-      invalidMime: "Falscher Dateityp."
+      invalidMime: "Falscher Dateityp.",
     },
     internalComment: {
       label: "Interner Kommentar",

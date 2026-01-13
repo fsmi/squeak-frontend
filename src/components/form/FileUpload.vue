@@ -16,18 +16,19 @@
       :tooltip="$t('examAdministration.fileUpload.tooltip')"
       v-bind="$attrs"
       @update:model-value="
-      (files) => {
-        if (Array.isArray(files)) {
-          files = files[0];
-        }
+        (files) => {
+          if (Array.isArray(files)) {
+            files = files[0];
+          }
 
-        if (!acceptedMimes || acceptedMimes.includes(files.type)) {
-          emit('update:upload', files);
-        } else {
-          useToasts().error($t('examAdministration.fileUpload.invalidMime'));
-          filesRef = [];
+          if (!acceptedMimes || acceptedMimes.includes(files.type)) {
+            emit('update:upload', files);
+          } else {
+            useToasts().error($t('examAdministration.fileUpload.invalidMime'));
+            filesRef = [];
+          }
         }
-      }"
+      "
     >
       <template v-if="download" #append-inner>
         <v-btn variant="flat" @click.stop="download()">

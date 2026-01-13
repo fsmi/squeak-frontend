@@ -71,15 +71,12 @@ import { useQuery, type UseQueryReturn } from "@vue/apollo-composable";
 import { watchEffect } from "vue";
 import { graphql } from "@/model/generated/gql";
 import { DocumentType, type DocumentFilter } from "@/model/generated/graphql";
-
 import { definePage } from "vue-router/auto";
 import { ref } from "vue";
-import DefaultLayout from "@/layouts/DefaultLayout.vue";
 import DocumentFilterSettings from "@/components/documentFilterSettings/DocumentFilterSettings.vue";
 import { useQueryResult } from "@/utils/ResultWrapper";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
-import ExamRequestDetail from "@/components/exams/ExamRequestDetail.vue";
 import FilePreviewLayout from "@/layouts/FilePreviewLayout.vue";
 
 const TAG = "DocumentAdministration";
