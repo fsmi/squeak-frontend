@@ -319,7 +319,7 @@
             </v-col>
           </v-row>
           <v-row>
-            <v-col cols="12" :sm="8" :md="9">
+            <v-col>
               <v-text-field
                 v-model="tagString"
                 :label="$t('cart.tagInputLabel')"
@@ -331,10 +331,7 @@
             </v-col>
             <v-col
               v-if="$hasPermission(Permission.PrintDocuments)"
-              class="d-flex justify-center align-center"
-              cols="12"
-              :sm="4"
-              :md="3"
+              class=" v-col-auto"
             >
               <v-btn-group density="comfortable">
                 <v-btn
@@ -345,17 +342,18 @@
                   {{ $t("cart.printButton") }}
                 </v-btn>
                 <v-btn
-                  :icon="mdiFloppy"
+                  :prepend-icon="mdiFloppy"
                   variant="tonal"
                   color="primary"
                   @click="$cart.saveCart(tagString)"
                 >
+                  {{ $t("cart.saveButton") }}
                 </v-btn>
               </v-btn-group>
             </v-col>
             <v-col
               v-else
-              class="d-flex justify-center align-center"
+              class="d-flex justify-center align-center float-end"
               cols="12"
               :sm="4"
               :md="3"
@@ -371,17 +369,20 @@
             </v-col>
           </v-row>
           <v-row v-if="$hasPermission(Permission.ReturnDeposits)">
-            <v-col>
+            <v-col class="align-center d-flex">
               {{ $t("cart.protocolPayoutLabel") }}:
               {{ moneyValueToString(protocolPayouts) }}
             </v-col>
+            <v-col align-self="end">
             <v-btn
               :prepend-icon="mdiCashRefund"
               color="primary"
               @click="$cart.payoutReturnDeposits()"
+              class="float-end"
             >
               {{ $t("cart.payoutReturnDeposits") }}
             </v-btn>
+            </v-col>
           </v-row>
         </v-container>
       </v-item-group>
