@@ -5,6 +5,12 @@ export type PerDocument<T> = {
   [key in DocumentType]: T;
 };
 
+export const defaultPerDocument = <T>(def: T) => ({
+  [DocumentType.WrittenExam]: def,
+  [DocumentType.WrittenMock]: def,
+  [DocumentType.OralExam]: def,
+  [DocumentType.OralReexam]: def,
+});
 export const DocumentTypeToIcon: { [key in DocumentType]: string } = {
   [DocumentType.WrittenExam]: mdiPencil,
   [DocumentType.WrittenMock]: mdiPencilPlus,

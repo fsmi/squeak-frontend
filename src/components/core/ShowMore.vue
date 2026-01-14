@@ -6,7 +6,6 @@
         class="d-flex flex-column pa-2 align-center"
         style="gap: 5px"
       >
-        <span>{{ title }}</span>
         <v-expand-transition>
           <v-card v-if="isExpanded" elevation="0" class="w-100">
             <slot />
@@ -18,6 +17,7 @@
             density="comfortable"
             variant="flat"
           >
+            <span class="me-4">{{ title }}</span>
             <v-icon :icon="isExpanded ? mdiChevronUp : mdiChevronDown" />
           </v-btn>
         </div>

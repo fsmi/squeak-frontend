@@ -6,14 +6,22 @@
           :is="metadataFormComponents[key]"
           :metadata="filterValues[key]"
           tooltip="question"
+          clearable
+          @update:clear="
+            delete filters[key];
+            $metadataFilter.remove(documentType, key);
+          "
           @update:metadata="
             ($event: WithValue<Metadata>) => {
               if ($event.value) {
-                $metadataFilter.set(documentType, key, {
-                  operation: operation,
-                  metadata: $event,
-                });
+                filters[key] = { operation, metadata: $event };
+                $metadataFilter.set(
+                  documentType,
+                  key,
+                  filters[key] as FilterValue<Metadata>,
+                );
               } else {
+                delete filters[key];
                 $metadataFilter.remove(documentType, key);
               }
             }
@@ -25,23 +33,30 @@
 </template>
 <script setup lang="ts">
 import { DocumentType } from "@/model/generated/graphql";
-import type { Metadata, WithValue } from "@/utils/MetadataOperation";
+import type {
+  FilterValue,
+  Metadata,
+  WithValue,
+} from "@/utils/MetadataOperation";
 import type { ExplicitMetadataDisplay } from "@/utils/MetadataExplicit";
-import { computed } from "vue";
+import { computed, watch, type Ref } from "vue";
 import { useMetadataFilter } from "@/stores/metadataFilter";
 import { metadataFormComponents } from "@/utils/MetadataFormComponents";
 
+const $metadataFilter = useMetadataFilter();
 const props = defineProps<{
-  metadata: Metadata[];
   data: ExplicitMetadataDisplay[];
   documentType: DocumentType;
 }>();
 
-const $metadataFilter = useMetadataFilter();
+const filters = defineModel<{ [key: string]: FilterValue<Metadata, true> }>(
+  "filters",
+  { default: {}, required: true },
+);
 
 const filterValues = computed(() => {
   const existingValues: Array<[string, WithValue<Metadata>]> = Object.entries(
-    $metadataFilter.get(props.documentType),
+    filters.value,
   )
     .filter(([k, v]) =>
       props.data.find(
@@ -49,7 +64,11 @@ const filterValues = computed(() => {
           key == k && v.operation.display == operation.display,
       ),
     )
-    .map(([k, { metadata }]) => [k, metadata]);
+    .filter(
+      ([, { metadata }]) =>
+        metadata !== undefined && metadata.value !== undefined,
+    )
+    .map(([k, { metadata }]) => [k, metadata as WithValue<Metadata>]);
   return Object.fromEntries(existingValues);
 });
 </script>

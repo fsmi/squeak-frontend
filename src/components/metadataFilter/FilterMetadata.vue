@@ -12,12 +12,14 @@
     </v-card-title>
     <v-card-item class="py-0">
       <ExplicitMetadataFilter
+        v-model:filters="filters[documentType]"
         :metadata="metadata[documentType]!!"
         :data="examFilters[documentType]"
         :document-type="documentType"
       />
-      <ShowMore title="Advanced Filters">
+      <ShowMore :title="$t('metadataFilter.advanced.title')">
         <AdvancedFilterMetadata
+          v-model:filters="filters[documentType]"
           :metadata="metadata[documentType]!!"
           :document-type="documentType"
         />
@@ -36,13 +38,17 @@ import type { FilterValue, Metadata } from "@/utils/MetadataOperation";
 
 import AdvancedFilterMetadata from "./AdvancedFilterMetadata.vue";
 import ExplicitMetadataFilter from "./ExplicitMetadataFilter.vue";
-import { DocumentTypeToLocalizationIdPlural } from "@/utils/DocumentType";
+import {
+  defaultPerDocument,
+  DocumentTypeToLocalizationIdPlural,
+  type PerDocument,
+} from "@/utils/DocumentType";
 import { examFilters } from "@/utils/MetadataExplicit";
-import { type Ref } from "vue";
+import { ref, watch, type Ref } from "vue";
 import ShowMore from "../core/ShowMore.vue";
 
-defineProps<{
-  metadata: { [key in DocumentType]?: Metadata[] };
+const props = defineProps<{
+  metadata: { [key in DocumentType]?: Ref<Metadata[]> };
 }>();
 
 const emit = defineEmits<{
@@ -53,6 +59,10 @@ const $metadataFilter = useMetadataFilter();
 $metadataFilter.$subscribe((_, { filters }) => {
   emit("update:metadata", filters);
 });
+
+const filters = ref<
+  PerDocument<{ [key: string]: FilterValue<Metadata, true> }>
+>(defaultPerDocument({}));
 </script>
 
 <script lang="ts">

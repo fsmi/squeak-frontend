@@ -1,99 +1,82 @@
 <template>
-  <v-expansion-panels variant="accordion">
-    <v-expansion-panel
-      v-for="[key, filter] in Object.entries(
-        $metadataFilter.get(props.documentType),
-      )"
-      :key="key"
-    >
-      <v-expansion-panel-title>
-        <template #actions="{ expanded }">
-          <v-btn
-            :icon="mdiDelete"
-            variant="text"
-            @click.stop="
-              () => {
-                $metadataFilter.remove(documentType, filter.metadata!!.key);
-              }
-            "
-          />
-          <v-btn
-            class="animate"
-            :icon="mdiChevronDown"
-            :class="expanded ? 'rotate' : ''"
-            variant="text"
-          />
-        </template>
-        {{
-          $t(`metadataFilter.operator.${filter.operation.display}`) +
-          " " +
-          `${key}`
-        }}
-      </v-expansion-panel-title>
-      <v-expansion-panel-text>
-        <FilterMetadataEntry
-          :metadatas="metadata"
-          :filter="filter"
-          @update:filter="
-            $metadataFilter.set(documentType, $event.metadata.key, $event)
-          "
-        />
-      </v-expansion-panel-text>
-    </v-expansion-panel>
-  </v-expansion-panels>
   <v-container>
+    <template v-for="[key, filter] in Object.entries(filters)" :key="key">
+      <v-hover>
+        <template #default="{ isHovering, props: hover }">
+          <v-row v-bind="hover" class="ma-0 pa-0">
+            <v-col class="ma-0 pa-0" :cols="15">
+              <FilterMetadataEntry
+                :metadata="metadata"
+                :filter="filter"
+                :metadata-key="key"
+                @update:filter="
+                  delete filters[key];
+                  filters[$event.metadata.key] = $event;
+                  $metadataFilter.remove(documentType, key);
+                  $metadataFilter.set(documentType, key, $event);
+                "
+              />
+            </v-col>
+            <v-col :cols="1">
+              <v-fade-transition>
+                <v-icon
+                  v-if="isHovering"
+                  transition="fade-transition"
+                  :icon="mdiCloseCircle"
+                  @click="
+                    delete filters[key];
+                    $metadataFilter.remove(documentType, key);
+                  "
+                />
+              </v-fade-transition>
+            </v-col>
+          </v-row>
+        </template>
+      </v-hover>
+    </template>
     <v-row>
       <v-col>
         <FilterMetadataEntry
-          :metadatas="metadata"
-          @update:filter="newFilter = $event"
-        />
-      </v-col>
-      <v-col cols="1">
-        <v-btn
-          :icon="mdiPlus"
-          variant="text"
-          style="float: right"
-          @click="
-            $metadataFilter.set(
-              documentType,
-              newFilter!!.metadata!!.key,
-              newFilter!!,
-            )
+          :metadata="metadata"
+          select-key-only
+          @update:key-chosen="
+            filters[$event] = {
+              operation: NoFilterOperation,
+              metadata: metadata.value.find(
+                ({ key }) => key === $event,
+              )!! as WithValue<Metadata>,
+            }
           "
         />
       </v-col>
     </v-row>
   </v-container>
-  <!-- <div
-    v-for="([type, mdata], index) in Object.entries(props.metadata) as [
-      DocumentType,
-      Metadata[],
-    ][]"
-    :key="index"
-  >
-    <v-card class="mt-4">
-      <v-card-title>
-        {{ $t(DocumentTypeToLocalizationId[type]) }}
-      </v-card-title>
-      
-    </v-card>
-  </div> -->
 </template>
 
 <script setup lang="ts">
-import { mdiChevronDown, mdiDelete, mdiPlus } from "@mdi/js";
 import { DocumentType } from "@/model/generated/graphql";
 import FilterMetadataEntry from "./FilterMetadataEntry.vue";
-import { type FilterValue, type Metadata } from "@/utils/MetadataOperation";
+import {
+  NoFilterOperation,
+  type FilterValue,
+  type Metadata,
+  type WithValue,
+} from "@/utils/MetadataOperation";
 import { useMetadataFilter } from "@/stores/metadataFilter";
-import { ref } from "vue";
+import { ref, type Ref } from "vue";
+import { mdiCloseCircle } from "@mdi/js";
 
 const props = defineProps<{
-  metadata: Metadata[];
+  metadata: Ref<Metadata[]>;
   documentType: DocumentType;
 }>();
 
+const filters = defineModel<{ [key: string]: FilterValue<Metadata, true> }>(
+  "filters",
+  { default: {}, required: false },
+);
 const $metadataFilter = useMetadataFilter();
-const newFilter = ref<FilterValue<Metadata>>();
+const newFilter = ref<FilterValue<Metadata, true>>({
+  operation: NoFilterOperation,
+});
 </script>

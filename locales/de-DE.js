@@ -560,6 +560,10 @@ export default {
       misses: "Hat nicht",
       none: "-",
     },
+    advanced: {
+      selectKey: "Wähle einen Filter",
+      title: "Erweiterte Filter",
+    }
   },
   navbar: {
     administration: "Administration",

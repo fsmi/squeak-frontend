@@ -435,12 +435,15 @@ useMetadataFilter().$subscribe((_, { filters }) => {
 });
 
 const selectedDocTypeMetadata = computed(() =>
-  selectedDocTypes.value.reduce((acc, documentType) => {
-    return {
-      ...acc,
-      [documentType]: metadatas.value[documentType],
-    };
-  }, {}),
+  selectedDocTypes.value.reduce(
+    (acc, documentType) => {
+      return {
+        ...acc,
+        [documentType]: metadatas.value[documentType],
+      };
+    },
+    {} as PerDocument<Ref<Metadata[]>>,
+  ),
 );
 
 const metadataToDocumentFilter: (
