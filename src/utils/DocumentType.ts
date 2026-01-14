@@ -1,15 +1,16 @@
 import { DocumentType } from "@/model/generated/graphql";
 import { mdiMessage, mdiMessagePlus, mdiPencil, mdiPencilPlus } from "@mdi/js";
+import clone from "nanoclone"
 
 export type PerDocument<T> = {
   [key in DocumentType]: T;
 };
 
 export const defaultPerDocument = <T>(def: T) => ({
-  [DocumentType.WrittenExam]: def,
-  [DocumentType.WrittenMock]: def,
-  [DocumentType.OralExam]: def,
-  [DocumentType.OralReexam]: def,
+  [DocumentType.WrittenExam]: clone(def),
+  [DocumentType.WrittenMock]: clone(def),
+  [DocumentType.OralExam]: clone(def),
+  [DocumentType.OralReexam]: clone(def),
 });
 export const DocumentTypeToIcon: { [key in DocumentType]: string } = {
   [DocumentType.WrittenExam]: mdiPencil,
