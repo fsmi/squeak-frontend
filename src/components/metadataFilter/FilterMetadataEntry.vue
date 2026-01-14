@@ -96,7 +96,6 @@ import {
   ExtendedFilterOperation,
   NoFilterOperation,
   NormalFilterOperation,
-  isValidFilterValue,
   type FilterOperation,
   type FilterValue,
   type Metadata,
@@ -119,12 +118,4 @@ const emit = defineEmits<{
 const filterOperation: Ref<FilterValue<Metadata, true>> = ref(
   props.filter ?? { operation: NoFilterOperation },
 );
-const updateEvent = () => {
-  if (
-    isValidFilterValue(filterOperation.value) &&
-    filterOperation.value.operation !== NoFilterOperation
-  ) {
-    emit("update:filter", filterOperation.value);
-  }
-};
 </script>

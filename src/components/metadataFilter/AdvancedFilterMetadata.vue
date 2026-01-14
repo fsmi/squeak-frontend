@@ -67,7 +67,7 @@ import { useMetadataFilter } from "@/stores/metadataFilter";
 import { type Ref } from "vue";
 import { mdiCloseCircle } from "@mdi/js";
 
-const props = defineProps<{
+defineProps<{
   metadata: Ref<Metadata[]>;
   documentType: DocumentType;
 }>();

@@ -41,7 +41,7 @@ import type {
   WithValue,
 } from "@/utils/MetadataOperation";
 import type { ExplicitMetadataDisplay } from "@/utils/MetadataExplicit";
-import { computed, watch, type Ref } from "vue";
+import { computed } from "vue";
 import { useMetadataFilter } from "@/stores/metadataFilter";
 import { metadataFormComponents } from "@/utils/MetadataFormComponents";
 
