@@ -271,7 +271,6 @@ import {
   DocumentTypeToLocalizationId,
   type PerDocument,
 } from "@/utils/DocumentType";
-import { getDocumentMetadata } from "@/utils/Metadata";
 import {
   useMetadataFilter,
   type DocumentMetadataFilter,
@@ -290,6 +289,7 @@ import {
   SolutionTypeToIcon,
   SolutionTypeToLocalizationId,
 } from "@/utils/SolutionType";
+import { useMetadata } from "@/stores/metadata";
 
 const $auth = useAuth();
 
@@ -380,16 +380,10 @@ const emitFilterValues = () => {
   emit("manualFiltered", lectureIds.length > 0);
 };
 
-const metadataQueries = Object.values(DocumentType).map((documentType) => {
-  return {
-    documentType,
-    ...getDocumentMetadata(documentType),
-  };
-});
 const metadatas: ComputedRef<Partial<PerDocument<Metadata[]>>> = computed(
   () => {
-    return metadataQueries.reduce(
-      (acc, { documentType, metadata, loading }) => {
+    return Object.entries(useMetadata().metadatas).reduce(
+      (acc, [documentType, metadata]) => {
         return {
           ...acc,
           [documentType]: metadata,
