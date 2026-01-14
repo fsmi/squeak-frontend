@@ -26,6 +26,11 @@
       :readonly="readonly"
       :hide-details="hideDetails"
       :density="density"
+      :clearable="clearable"
+      @click:clear="
+        model.value = undefined;
+        emit('update:metadata', model);
+      "
       @update:model-value="
         model.value = $event;
         emit('update:metadata', model);
@@ -42,7 +47,9 @@ import { useI18n } from "vue-i18n";
 import YesNoForm from "../form/YesNoForm.vue";
 
 const $i18n = useI18n();
-const model = defineModel<WithValue<MetadataBool>>({ required: true });
+const model = defineModel<
+  Omit<WithValue<MetadataBool>, "value"> & { value: boolean | undefined }
+>({ required: true });
 const props = defineProps<Omit<CommonMetadataDiplay<T>, "labels">>();
 const texts = computed(() => {
   return props.label

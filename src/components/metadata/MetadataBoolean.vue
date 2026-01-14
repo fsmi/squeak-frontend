@@ -16,6 +16,8 @@
       :disabled="displayOnly || disabled"
       :readonly="readonly"
       :hide-details="hideDetails"
+      :clearable="clearable"
+      @click:clear="emit('update:metadata', model)"
       @update:model-value="
         model.value = !!$event;
         emit('update:metadata', model);
@@ -32,6 +34,8 @@
       :disabled="displayOnly || disabled"
       :readonly="readonly"
       :hide-details="hideDetails"
+      :clearable="clearable"
+      @click:clear="emit('update:metadata', model)"
       @update:model-value="
         model.value = !!$event;
         emit('update:metadata', model);

@@ -16,6 +16,7 @@
         :disabled="displayOnly"
         :readonly="readonly"
         :hide-details="hideDetails"
+        :clearable="clearable"
         @update:metadata="
           update();
           emit('update:metadata', metadata);

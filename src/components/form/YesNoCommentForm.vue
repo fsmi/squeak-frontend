@@ -7,17 +7,36 @@
         :text="tooltip"
         location="end"
       />
-      <v-radio-group
-        v-model="selection"
-        variant="outlined"
-        inline
-        v-bind="$attrs"
-        @update:model-value="emitUpdate()"
-      >
-        <v-radio :value="$t('_.yes')" :label="$t('_.yes')" />
-        <v-radio :value="$t('_.no')" :label="$t('_.no')" />
-        <v-radio :value="$t('_.maybe')" :label="$t('_.maybe')" />
-      </v-radio-group>
+      <v-hover>
+        <template #default="{ isHovering, props: hover }">
+          <div v-bind="hover">
+            <v-radio-group
+              v-model="selection"
+              variant="outlined"
+              inline
+              v-bind="{ ...$attrs }"
+              @update:model-value="emitUpdate()"
+            >
+              <template #append="{ reset }">
+                <v-fade-transition>
+                  <v-icon
+                    v-if="clearable && isHovering"
+                    transition="fade-transition"
+                    :icon="mdiCloseCircle"
+                    @click="
+                      reset();
+                      emit('click:clear');
+                    "
+                  />
+                </v-fade-transition>
+              </template>
+              <v-radio :value="$t('_.yes')" :label="$t('_.yes')" />
+              <v-radio :value="$t('_.no')" :label="$t('_.no')" />
+              <v-radio :value="$t('_.maybe')" :label="$t('_.maybe')" />
+            </v-radio-group>
+          </div>
+        </template>
+      </v-hover>
     </div>
     <CommentForm
       v-if="selection"
@@ -33,6 +52,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import { mdiCloseCircle } from "@mdi/js";
 import CommentForm from "./CommentForm.vue";
 import { ref } from "vue";
 
@@ -41,12 +61,14 @@ const props = defineProps<{
   comment?: string | null;
   tooltip?: string;
   applyCommentRules?: boolean;
+  clearable?: boolean;
 }>();
 const selection = ref(null);
 const comment = ref(props.comment);
 
 const emit = defineEmits<{
   (e: "update:model-value", v: string): void;
+  (e: "click:clear"): void;
 }>();
 
 const emitUpdate = () => {

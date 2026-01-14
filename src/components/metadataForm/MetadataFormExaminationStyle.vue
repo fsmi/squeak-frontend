@@ -15,6 +15,7 @@
         :disabled="displayOnly"
         :readonly="readonly"
         :hide-details="hideDetails"
+        :clearable="clearable"
         area
         @update:metadata="
           update();

@@ -25,6 +25,11 @@
       :readonly="readonly"
       :hide-details="hideDetails"
       :apply-comment-rules="applyCommentRules"
+      :clearable="clearable"
+      @click:clear="
+        model.value = '';
+        emit('update:metadata', model);
+      "
       @update:model-value="
         model.value = $event;
         emit('update:metadata', model);

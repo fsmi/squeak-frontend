@@ -17,6 +17,7 @@
       :disabled="displayOnly || disabled"
       :readonly="readonly"
       :hide-details="hideDetails"
+      :clearable="clearable"
       @update:model-value="
         model.value = Number($event);
         emit('update:metadata', model);
@@ -34,6 +35,8 @@
       :density="density"
       :disabled="displayOnly || disabled"
       :readonly="readonly"
+      :clearable="clearable"
+      @click:clear="emit('update:metadata', model)"
       @update:model-value="
         model.value = Number($event);
         emit('update:metadata', model);
