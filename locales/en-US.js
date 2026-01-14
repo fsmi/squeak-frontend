@@ -539,6 +539,10 @@ export default {
     },
   },
   metadataFilter: {
+    advanced: {
+      selectKey: "Select a Filter",
+      title: "Advanced Filter",
+    },
     common: "Common",
     operator: {
       eq: "equal",
@@ -548,10 +552,6 @@ export default {
       misses: "misses",
       none: "-",
     },
-    advanced: {
-      selectKey: "Select a Filter",
-      title: "Advanced Filter",
-    }
   },
   navbar: {
     administration: "Administration",

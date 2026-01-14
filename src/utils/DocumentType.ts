@@ -1,6 +1,6 @@
 import { DocumentType } from "@/model/generated/graphql";
 import { mdiMessage, mdiMessagePlus, mdiPencil, mdiPencilPlus } from "@mdi/js";
-import clone from "nanoclone"
+import clone from "nanoclone";
 
 export type PerDocument<T> = {
   [key in DocumentType]: T;
