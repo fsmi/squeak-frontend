@@ -172,6 +172,7 @@ const props = defineProps<
 const emit = defineEmits<{
   (e: "update:input", v: MetadataInput): void;
   (e: "update:metadata", v: WithValue<MList & MetadataInfo>): void;
+  (e: "update:clear"): void;
 }>();
 
 const def = () => {

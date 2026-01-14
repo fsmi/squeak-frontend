@@ -7,6 +7,12 @@
   <slot
     :model="model"
     :texts="texts"
+    :clear="
+      () => {
+        model.value = undefined;
+        emit('update:clear');
+      }
+    "
     :update="
       (value: boolean | undefined) => {
         model.value = value ?? false;
@@ -29,11 +35,11 @@
       :clearable="clearable"
       @click:clear="
         model.value = undefined;
-        emit('update:metadata', model);
+        emit('update:clear');
       "
       @update:model-value="
         model.value = $event;
-        emit('update:metadata', model);
+        emit('update:clear');
       "
     />
   </slot>
@@ -63,5 +69,6 @@ const texts = computed(() => {
 
 const emit = defineEmits<{
   (event: "update:metadata", data: typeof model.value): void;
+  (event: "update:clear"): void;
 }>();
 </script>

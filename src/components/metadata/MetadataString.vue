@@ -8,6 +8,7 @@
     <slot
       :model="model"
       :texts="texts"
+      :clear="() => emit('update:clear')"
       :update="
         (value: string | undefined) => {
           model.value = value ?? '';
@@ -28,7 +29,7 @@
         :readonly="readonly"
         :hide-details="hideDetails"
         :clearable="clearable"
-        @click:clear="emit('update:metadata', model)"
+        @click:clear="emit('update:clear')"
         @update:model-value="
           model.value = $event;
           emit('update:metadata', model);
@@ -46,7 +47,7 @@
         :readonly="readonly"
         :hide-details="hideDetails"
         :clearable="clearable"
-        @click:clear="emit('update:metadata', model)"
+        @click:clear="emit('update:clear')"
         @update:model-value="
           model.value = $event;
           emit('update:metadata', model);
@@ -65,7 +66,7 @@
         :readonly="readonly"
         :hide-details="hideDetails"
         :clearable="clearable"
-        @click:clear="emit('update:metadata', model)"
+        @click:clear="emit('update:clear')"
         @update:model-value="
           model.value = $event;
           emit('update:metadata', model);
@@ -85,7 +86,7 @@
           :readonly="readonly"
           :hide-details="hideDetails"
           :clearable="clearable"
-          @click:clear="emit('update:metadata', model)"
+          @click:clear="emit('update:clear')"
           @update:model-value="
             if ($event) {
               model.value = $event;
@@ -106,12 +107,14 @@
 <script setup lang="ts" generic="T extends string">
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
 import type { MetadataString, WithValue } from "@/utils/MetadataOperation";
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import InlineEdit from "../core/inlineEdit.vue";
 
 const $i18n = useI18n();
-const model = defineModel<WithValue<MetadataString>>({ required: true });
+const model = defineModel<WithValue<MetadataString>>({
+  required: true,
+});
 const props = defineProps<
   Omit<CommonMetadataDiplay<T>, "labels"> & { custom?: boolean; area?: boolean }
 >();
@@ -127,5 +130,6 @@ const texts = computed(() => {
 
 const emit = defineEmits<{
   (event: "update:metadata", data: typeof model.value): void;
+  (event: "update:clear"): void;
 }>();
 </script>

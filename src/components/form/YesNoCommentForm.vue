@@ -15,7 +15,10 @@
               variant="outlined"
               inline
               v-bind="{ ...$attrs }"
-              @update:model-value="emitUpdate()"
+              @update:model-value="
+                selection = $event;
+                emitUpdate($event);
+              "
             >
               <template #append="{ reset }">
                 <v-fade-transition>
@@ -63,7 +66,10 @@ const props = defineProps<{
   applyCommentRules?: boolean;
   clearable?: boolean;
 }>();
-const selection = ref(null);
+const selection = defineModel<string | null>("selection", {
+  default: null,
+  required: false,
+});
 const comment = ref(props.comment);
 
 const emit = defineEmits<{
@@ -71,9 +77,12 @@ const emit = defineEmits<{
   (e: "click:clear"): void;
 }>();
 
-const emitUpdate = () => {
-  if (selection.value) {
-    emit("update:model-value", `${selection.value}. \n ${comment.value ?? ""}`);
+const emitUpdate = (value?: string | null) => {
+  if (value ?? selection.value) {
+    emit(
+      "update:model-value",
+      `${value ?? selection.value}. \n ${comment.value ?? ""}`,
+    );
   }
 };
 </script>

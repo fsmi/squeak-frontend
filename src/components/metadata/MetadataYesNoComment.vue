@@ -16,6 +16,7 @@
     :props="props"
   >
     <YesNoCommentForm
+      v-model:selection="selection"
       :label="texts?.label"
       :tooltip="tooltip === 'description' ? texts?.desc : texts?.question"
       variant="outlined"
@@ -27,8 +28,9 @@
       :apply-comment-rules="applyCommentRules"
       :clearable="clearable"
       @click:clear="
+        selection = null;
         model.value = '';
-        emit('update:metadata', model);
+        emit('update:clear');
       "
       @update:model-value="
         model.value = $event;
@@ -50,6 +52,10 @@ const model = defineModel<WithValue<MetadataString>>({ required: true });
 const props = defineProps<
   Omit<CommonMetadataDiplay<T>, "labels"> & { applyCommentRules?: boolean }
 >();
+const selection = defineModel<string | null>("selection", {
+  default: null,
+  required: false,
+});
 const texts = computed(() => {
   return props.label
     ? {
@@ -62,5 +68,6 @@ const texts = computed(() => {
 
 const emit = defineEmits<{
   (event: "update:metadata", data: typeof model.value): void;
+  (event: "update:clear"): void;
 }>();
 </script>

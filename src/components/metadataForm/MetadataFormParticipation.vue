@@ -8,6 +8,7 @@
       <MetadataYesNoComment
         v-if="!simple"
         v-model="metadata"
+        v-model:selection="selection"
         :label="metadata.key"
         :tooltip="tooltip"
         :rules="rules"
@@ -17,6 +18,7 @@
         :readonly="readonly"
         :hide-details="hideDetails"
         :clearable="clearable"
+        @update:clear="emit('update:clear')"
         @update:metadata="
           update();
           emit('update:metadata', metadata);
@@ -39,6 +41,7 @@
         :readonly="readonly"
         :hide-details="hideDetails"
         :clearable="clearable"
+        @update:clear="emit('update:clear')"
         @update:metadata="
           update();
           emit('update:metadata', metadata);
@@ -83,7 +86,9 @@ const props = defineProps<
 const emit = defineEmits<{
   (e: "update:input", v: MetadataInput): void;
   (e: "update:metadata", v: WithValue<MetadataString & MetadataInfo>): void;
+  (e: "update:clear"): void;
 }>();
+const selection = ref(null);
 
 const metadata = ref<WithValue<MetadataString> & MetadataInfo>(
   props.metadata ?? {
@@ -98,7 +103,8 @@ watch(props, () => {
   if (props.metadata) {
     metadata.value = props.metadata;
   } else {
-    metadata.value.value = props.value ?? metadata.value.value;
+    selection.value = null;
+    metadata.value.value = props.value as typeof metadata.value.value;
   }
 });
 </script>

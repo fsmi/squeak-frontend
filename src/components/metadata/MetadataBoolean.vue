@@ -17,7 +17,7 @@
       :readonly="readonly"
       :hide-details="hideDetails"
       :clearable="clearable"
-      @click:clear="emit('update:metadata', model)"
+      @click:clear="emit('update:clear')"
       @update:model-value="
         model.value = !!$event;
         emit('update:metadata', model);
@@ -35,7 +35,7 @@
       :readonly="readonly"
       :hide-details="hideDetails"
       :clearable="clearable"
-      @click:clear="emit('update:metadata', model)"
+      @click:clear="emit('update:clear')"
       @update:model-value="
         model.value = !!$event;
         emit('update:metadata', model);
@@ -75,5 +75,6 @@ const texts = computed(() => {
 
 const emit = defineEmits<{
   (event: "update:metadata", data: typeof model.value): void;
+  (event: "update:clear"): void;
 }>();
 </script>

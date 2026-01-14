@@ -12,6 +12,7 @@
         :readonly="readonly"
         :hide-details="hideDetails"
         :clearable="clearable"
+        @update:clear="emit('update:clear')"
         @update:metadata="
           update();
           emit('update:metadata', model);
@@ -55,6 +56,7 @@ const props = defineProps<
 const emit = defineEmits<{
   (e: "update:input", v: MetadataInput): void;
   (e: "update:metadata", v: WithValue<Metadata>): void;
+  (e: "update:clear"): void;
 }>();
 
 const model = ref(withDefaultValue(props.metadata) as WithValue<Metadata>);
@@ -62,7 +64,7 @@ watch(props, () => {
   if (props.metadata) {
     model.value = props.metadata as WithValue<Metadata>;
   } else {
-    model.value.value = props.value ?? model.value.value;
+    model.value.value = props.value as typeof model.value.value;
   }
 });
 </script>

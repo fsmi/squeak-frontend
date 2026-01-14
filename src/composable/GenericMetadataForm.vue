@@ -36,10 +36,12 @@ function update() {
       (m) => m.key === props.metadata.key,
     ) !== undefined
   ) {
-    useMetadataFilter().set(props.filtering.type, props.metadata.key, {
-      operation: props.filtering.operation,
-      metadata: props.metadata,
-    });
+    if (props.metadata.value !== undefined) {
+      useMetadataFilter().set(props.filtering.type, props.metadata.key, {
+        operation: props.filtering.operation,
+        metadata: props.metadata as WithValue<Metadata>,
+      });
+    }
   }
 }
 </script>
