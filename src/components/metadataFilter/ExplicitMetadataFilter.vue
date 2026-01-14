@@ -1,5 +1,5 @@
 <template>
-  <v-container>
+  <v-container class="pa-2">
     <v-row>
       <v-col v-for="{ key, operation } in data" :key="key">
         <component
@@ -7,6 +7,8 @@
           :metadata="filterValues[key]"
           tooltip="question"
           clearable
+          hide-details="auto"
+          density="compact"
           @update:clear="
             delete filters[key];
             $metadataFilter.remove(documentType, key);

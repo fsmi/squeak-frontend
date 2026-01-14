@@ -1,9 +1,9 @@
 <template>
-  <v-container>
+  <v-container class="pa-0 ma-0">
     <v-row>
       <v-col
         hide-actions
-        class="d-flex flex-column pa-2 align-center"
+        class="d-flex flex-column align-center"
         style="gap: 5px"
       >
         <v-expand-transition>

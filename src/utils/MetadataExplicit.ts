@@ -27,7 +27,6 @@ export const examFilters: PerDocument<ExplicitMetadataDisplay[]> = {
       operation: EqualFilterOperation,
     },
     { key: "passed", operation: EqualFilterOperation },
-    { key: "preparation", operation: EqualFilterOperation },
     { key: "degree", operation: EqualFilterOperation },
   ],
   [DocumentType.WrittenExam]: [],

@@ -1,10 +1,10 @@
 <template>
-  <v-container>
+  <v-container class="ma-2 pa-0">
     <template v-for="[key, filter] in Object.entries(filters)" :key="key">
       <v-hover>
         <template #default="{ isHovering, props: hover }">
           <v-row v-bind="hover" class="ma-0 pa-0">
-            <v-col class="ma-0 pa-0" :cols="15">
+            <v-col class="ps-0 py-2" :cols="15">
               <FilterMetadataEntry
                 :metadata="metadata"
                 :filter="filter"
@@ -17,11 +17,12 @@
                 "
               />
             </v-col>
-            <v-col :cols="1">
+            <v-col class="d-flex pe-0 py-2" :cols="1">
               <v-fade-transition>
                 <v-icon
                   v-if="isHovering"
                   transition="fade-transition"
+                  class="align-self-center"
                   :icon="mdiCloseCircle"
                   @click="
                     delete filters[key];
@@ -63,7 +64,7 @@ import {
   type WithValue,
 } from "@/utils/MetadataOperation";
 import { useMetadataFilter } from "@/stores/metadataFilter";
-import { ref, type Ref } from "vue";
+import { type Ref } from "vue";
 import { mdiCloseCircle } from "@mdi/js";
 
 const props = defineProps<{
@@ -76,7 +77,4 @@ const filters = defineModel<{ [key: string]: FilterValue<Metadata, true> }>(
   { default: {}, required: false },
 );
 const $metadataFilter = useMetadataFilter();
-const newFilter = ref<FilterValue<Metadata, true>>({
-  operation: NoFilterOperation,
-});
 </script>
