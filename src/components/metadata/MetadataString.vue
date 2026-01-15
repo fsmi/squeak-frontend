@@ -29,6 +29,7 @@
         :readonly="readonly"
         :hide-details="hideDetails"
         :clearable="clearable"
+        v-bind="$attrs"
         @click:clear="emit('update:clear')"
         @update:model-value="
           model.value = $event;
@@ -47,6 +48,7 @@
         :readonly="readonly"
         :hide-details="hideDetails"
         :clearable="clearable"
+        v-bind="$attrs"
         @click:clear="emit('update:clear')"
         @update:model-value="
           model.value = $event;
@@ -66,6 +68,7 @@
         :readonly="readonly"
         :hide-details="hideDetails"
         :clearable="clearable"
+        v-bind="$attrs"
         @click:clear="emit('update:clear')"
         @update:model-value="
           model.value = $event;
@@ -86,6 +89,7 @@
           :readonly="readonly"
           :hide-details="hideDetails"
           :clearable="clearable"
+          v-bind="$attrs"
           @click:clear="emit('update:clear')"
           @update:model-value="
             if ($event) {

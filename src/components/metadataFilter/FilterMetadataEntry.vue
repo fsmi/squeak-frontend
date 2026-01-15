@@ -2,17 +2,17 @@
 <template>
   <v-container class="ma-0 pa-0">
     <v-row>
-      <v-col :cols="12" :sm="3" :lg="2" class="pe-2">
+      <v-col :cols="12" :sm="6" :md="2" class="pe-2">
         <v-select
-          v-model="filterOperation"
+          :model-value="{}"
           density="compact"
           variant="outlined"
           hide-details="auto"
           :items="undefined"
         >
           <template #selection>
-            <template v-if="filterOperation.metadata">
-              {{ $t(`metadata.${filterOperation.metadata.key}.label`) }}
+            <template v-if="filter.metadata">
+              {{ $t(`metadata.${filter.metadata.key}.label`) }}
             </template>
             <template v-else>
               {{ $t("metadataFilter.advanced.selectKey") }}
@@ -44,8 +44,7 @@
                           @click="
                             () => {
                               if (!selectKeyOnly) {
-                                filterOperation!!.metadata =
-                                  data as WithValue<Metadata>;
+                                filter!!.metadata = data as WithValue<Metadata>;
                               }
                               emit('update:key-chosen', data.key);
                             }
@@ -62,11 +61,12 @@
           </template>
         </v-select>
       </v-col>
-      <v-col :cols="12" :sm="3" :md="2" class="px-2">
+      <v-col :cols="12" :sm="6" :md="2" class="px-2">
         <v-select
-          v-if="filterOperation.metadata !== undefined"
+          v-if="filter.metadata !== undefined"
+          v-model="filter.operation"
           :items="
-            (filterOperation.metadata.supportsComparison ?? false)
+            (filter.metadata.supportsComparison ?? false)
               ? ExtendedFilterOperation
               : NormalFilterOperation
           "
@@ -74,30 +74,39 @@
             (item: FilterOperation) =>
               $t(`metadataFilter.operator.${item.display}`)
           "
-          :model-value="filterOperation.operation"
           return-object
           density="compact"
           hide-details="auto"
-          @update:model-value="filterOperation.operation = $event"
+          variant="outlined"
+          class="h-100"
+          @update:model-value.self="update()"
         />
       </v-col>
-      <v-col :cols="12" :sm="6" :md="7" :lg="8" class="ps-2">
-        <MetadataAny
-          v-if="
-            !!filterOperation.metadata && filterOperation.operation.needsData
-          "
-          v-model="filterOperation.metadata"
+      <v-col
+        v-if="!!filter.metadata && filter.operation.needsData"
+        :cols="12"
+        :md="8"
+        class="ps-2"
+      >
+        <component
+          :is="metadataFormComponents[filter.metadata.key]"
+          class="ma-0 h-100"
+          :metadata="clone(filter.metadata)"
           density="compact"
           hide-details="auto"
+          tooltip="description"
+          :sizes="{ sm: 12, cols: 12 }"
+          :multiple="false"
           @update:metadata="
-            (data) => {
-              if (!!filterOperation.metadata && !!data.value) {
-                filterOperation.metadata.value =
-                  data.value as typeof filterOperation.metadata.value;
-              }
+            if (!!filter.metadata && !!$event.value) {
+              filter.metadata.value =
+                $event.value as typeof filter.metadata.value;
+              update();
             }
           "
-        />
+        >
+          <template #title />
+        </component>
       </v-col>
     </v-row>
   </v-container>
@@ -113,11 +122,11 @@ import {
   type Metadata,
   type WithValue,
 } from "@/utils/MetadataOperation";
-import type { Ref } from "vue";
 import { computed, ref } from "vue";
-import MetadataAny from "../metadata/MetadataAny.vue";
 import { metadataGroupedOrder } from "@/config/constants";
 import type { DocumentType } from "@/model/generated/graphql";
+import { metadataFormComponents } from "@/utils/MetadataFormComponents";
+import clone from "nanoclone";
 
 const props = defineProps<{
   metadata: Metadata[];
@@ -158,7 +167,20 @@ const emit = defineEmits<{
   (event: "update:filter", data: FilterValue<Metadata>): void;
   (event: "update:key-chosen", key: Metadata["key"]): void;
 }>();
-const filterOperation: Ref<FilterValue<Metadata, true>> = ref(
+const filter = ref<FilterValue<Metadata, true>>(
   props.filter ?? { operation: NoFilterOperation },
 );
+// const filterOperation: Ref<> = ref(
+//   props.filter ?? { operation: NoFilterOperation },
+// );
+
+const update = () => {
+  console.log(filter.value);
+  if (
+    !filter.value.operation.needsData ||
+    filter.value.metadata?.value !== undefined
+  ) {
+    emit("update:filter", filter.value as FilterValue<Metadata>);
+  }
+};
 </script>

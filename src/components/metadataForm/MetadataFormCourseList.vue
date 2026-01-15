@@ -73,7 +73,7 @@
             :validate-on="validateOn"
           />
         </v-col>
-        <v-col :cols="12">
+        <v-col v-if="multiple" :cols="12">
           <v-btn
             variant="flat"
             color="secondary"
@@ -88,7 +88,7 @@
           </v-btn>
         </v-col>
       </v-row>
-      <v-list v-if="courseList.value.length > 0" variant="outlined">
+      <v-list v-if="multiple && courseList.value.length > 0" variant="outlined">
         <v-list-item
           v-for="(course, index) in courseList.value"
           :key="`${course.value[0].value};${course.value[2].value}`"
@@ -151,7 +151,7 @@ import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
 import MetadataStringVue from "../metadata/MetadataString.vue";
 import MetadataNumberVue from "../metadata/MetadataNumber.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import LectureSelection from "../form/LectureSelection.vue";
 import ExaminerSelection from "../form/ExaminerSelection.vue";
 import { mdiClose } from "@mdi/js";
@@ -222,6 +222,33 @@ const courseList = ref<CourseList>(
         supportsComparison: false,
         optional: false,
       },
+);
+
+watch(
+  newCourse,
+  () => {
+    if (
+      !props.multiple &&
+      newCourse.value.attendance.value !== undefined &&
+      newCourse.value.course.model !== undefined &&
+      newCourse.value.instructor.model !== undefined &&
+      newCourse.value.year.value !== undefined
+    ) {
+      courseList.value.value = [
+        {
+          type: "Tuple",
+          value: [
+            newCourse.value.course,
+            newCourse.value.instructor,
+            newCourse.value.year,
+            newCourse.value.attendance,
+          ],
+        },
+      ];
+      emit("update:metadata", courseList.value);
+    }
+  },
+  { deep: true },
 );
 
 // Remove all invalid entries

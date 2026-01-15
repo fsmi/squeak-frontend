@@ -1,40 +1,27 @@
 <template>
   <v-container class="ma-2 pa-0">
-    <template v-for="[key, filter] in Object.entries(filters)" :key="key">
-      <v-hover>
-        <template #default="{ isHovering, props: hover }">
-          <v-row v-bind="hover" class="ma-0 pa-0">
-            <v-col class="ps-0 py-2" :cols="15">
-              <FilterMetadataEntry
-                :document-type="documentType"
-                :metadata="metadata"
-                :filter="filter"
-                :metadata-key="key"
-                @update:filter="
-                  delete filters[key];
-                  filters[$event.metadata.key] = $event;
-                  $metadataFilter.remove(documentType, key);
-                  $metadataFilter.set(documentType, key, $event);
-                "
-              />
-            </v-col>
-            <v-col class="d-flex pe-0 py-2" :cols="1">
-              <v-fade-transition>
-                <v-icon
-                  v-if="isHovering"
-                  transition="fade-transition"
-                  class="align-self-center"
-                  :icon="mdiCloseCircle"
-                  @click="
-                    delete filters[key];
-                    $metadataFilter.remove(documentType, key);
-                  "
-                />
-              </v-fade-transition>
-            </v-col>
-          </v-row>
-        </template>
-      </v-hover>
+    <template v-for="[key] in Object.entries(filters)" :key="key">
+      <v-row class="ma-0 pa-0">
+        <v-col class="ps-0 py-2" :cols="15">
+          <FilterMetadataEntry
+            v-model:filter="filters[key]"
+            :document-type="documentType"
+            :metadata="metadata"
+            :metadata-key="key"
+          />
+        </v-col>
+        <v-col class="d-flex pe-0 py-2" :cols="1">
+          <v-icon
+            transition="fade-transition"
+            class="align-self-center"
+            :icon="mdiCloseCircle"
+            @click="
+              delete filters[key];
+              $metadataFilter.remove(documentType, key);
+            "
+          />
+        </v-col>
+      </v-row>
     </template>
     <v-row>
       <v-col>
@@ -75,7 +62,7 @@ defineProps<{
 
 const filters = defineModel<{ [key: string]: FilterValue<Metadata, true> }>(
   "filters",
-  { default: {}, required: false },
+  { required: true },
 );
 const $metadataFilter = useMetadataFilter();
 </script>

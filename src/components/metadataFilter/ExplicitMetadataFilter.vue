@@ -4,7 +4,7 @@
       <v-col v-for="{ key, operation } in data" :key="key">
         <component
           :is="metadataFormComponents[key]"
-          :metadata="filterValues[key]"
+          v-model:metadata="metadataByKey[key]"
           tooltip="question"
           clearable
           hide-details="auto"
@@ -15,6 +15,7 @@
           "
           @update:metadata="
             ($event: WithValue<Metadata>) => {
+              console.log('update', $event);
               if ($event.value) {
                 filters[key] = { operation, metadata: $event };
                 $metadataFilter.set(
@@ -47,30 +48,20 @@ import { metadataFormComponents } from "@/utils/MetadataFormComponents";
 
 const $metadataFilter = useMetadataFilter();
 const props = defineProps<{
+  metadata: Metadata[];
   data: ExplicitMetadataDisplay[];
   documentType: DocumentType;
 }>();
 
 const filters = defineModel<{ [key: string]: FilterValue<Metadata, true> }>(
   "filters",
-  { default: {}, required: true },
+  { required: true },
 );
-
-const filterValues = computed(() => {
-  const existingValues: Array<[string, WithValue<Metadata>]> = Object.entries(
-    filters.value,
-  )
-    .filter(([k, v]) =>
-      props.data.find(
-        ({ key, operation }) =>
-          key == k && v.operation.display == operation.display,
-      ),
-    )
-    .filter(
-      ([, { metadata }]) =>
-        metadata !== undefined && metadata.value !== undefined,
-    )
-    .map(([k, { metadata }]) => [k, metadata as WithValue<Metadata>]);
-  return Object.fromEntries(existingValues);
+const metadataByKey = computed<{ [key: string]: Metadata }>(() => {
+  const entries = props.data.map(({ key }) => [
+    key,
+    props.metadata.find((m) => m.key === key),
+  ]);
+  return Object.fromEntries(entries);
 });
 </script>
