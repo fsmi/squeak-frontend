@@ -437,7 +437,7 @@ const selectedDocTypeMetadata = computed(() =>
         [documentType]: metadatas.value[documentType],
       };
     },
-    {} as PerDocument<Ref<Metadata[]>>,
+    {} as PerDocument<Metadata[]>,
   ),
 );
 

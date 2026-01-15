@@ -66,6 +66,7 @@ import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import OtherMetadataForm from "../metadataForm/OtherMetadataForm.vue";
 import { ref } from "vue";
+import { metadataGroupedOrder } from "@/config/constants";
 
 // Load all MetadataForm* components into modules
 const modules: Record<string, () => Promise<Component>> =
@@ -96,43 +97,7 @@ const components: Record<string, () => Promise<Component>> = Object.fromEntries(
     return [];
   }),
 );
-const order: Partial<PerDocument<[string, string[]][]>> = {
-  [DocumentType.OralExam]: [
-    ["personalOralExam", ["degree", "exam_kind"]],
-    [
-      "courseInformationOralExam",
-      ["recommendation", "participation", "course_list"],
-    ],
-    ["preparationOralExam", ["preparation", "hints_preparation"]],
-    [
-      "examInformationOralExam",
-      [
-        "duration_minutes",
-        "examination_style",
-        "recommendation_examiner",
-        "assessor",
-        "grade",
-        "result_appropriate",
-        "hints_behavior",
-      ],
-    ],
-  ],
-  [DocumentType.OralReexam]: [
-    ["personalOralReExam", ["degree", "exam_kind"]],
-    [
-      "courseInformationOralReExam",
-      ["course_list", "arrangements", "examination_style", "hints_behavior"],
-    ],
-    [
-      "preparationOralReExam",
-      ["preparation", "materials_preparation", "hints_preparation"],
-    ],
-    [
-      "examInformationOralReExam",
-      ["assessor", "duration_minutes", "passed", "result_appropriate"],
-    ],
-  ],
-};
+const order = metadataGroupedOrder;
 
 const implementedKeys: Partial<PerDocument<string[]>> = Object.fromEntries(
   Object.values(DocumentType).map((type) => [

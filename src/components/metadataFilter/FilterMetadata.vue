@@ -48,7 +48,7 @@ import { ref, type Ref } from "vue";
 import ShowMore from "../core/ShowMore.vue";
 
 defineProps<{
-  metadata: { [key in DocumentType]?: Ref<Metadata[]> };
+  metadata: { [key in DocumentType]?: Metadata[] };
 }>();
 
 const emit = defineEmits<{

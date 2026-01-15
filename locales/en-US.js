@@ -540,6 +540,22 @@ export default {
   },
   metadataFilter: {
     advanced: {
+      groupHeaders: {
+        courseInformationOralExam: "Courses",
+        courseInformationOralReExam: "Courses",
+        examInformationOralExam: "Examination",
+        examInformationOralReExam: "Examination",
+        examType: "Type of Exam",
+        landingPage: "Start",
+        metadata: "General",
+        other: "Other",
+        personalOralExam: "Field of study",
+        personalOralReExam: "Field of study",
+        preparationOralExam: "Preparation",
+        preparationOralReExam: "Preparation",
+        upload: "Upload",
+        validateProtocol: "Validate",
+      },
       selectKey: "Select a Filter",
       title: "Advanced Filter",
     },

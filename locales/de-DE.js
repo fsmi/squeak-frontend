@@ -552,6 +552,22 @@ export default {
   },
   metadataFilter: {
     advanced: {
+      groupHeaders: {
+        courseInformationOralExam: "Kurse",
+        courseInformationOralReExam: "Kurse",
+        examInformationOralExam: "Prüfungsablauf",
+        examInformationOralReExam: "Prüfungsablauf",
+        examType: "Art der Prüfung",
+        landingPage: "Start",
+        metadata: "Allgemein",
+        other: "Sonstiges",
+        personalOralExam: "Studiengang",
+        personalOralReExam: "Studiengang",
+        preparationOralExam: "Vorbereitung",
+        preparationOralReExam: "Vorbereitung",
+        upload: "Hochladen",
+        validateProtocol: "Überprüfen",
+      },
       selectKey: "Wähle einen Filter",
       title: "Erweiterte Filter",
     },

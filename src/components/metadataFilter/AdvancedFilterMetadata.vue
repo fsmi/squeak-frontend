@@ -6,6 +6,7 @@
           <v-row v-bind="hover" class="ma-0 pa-0">
             <v-col class="ps-0 py-2" :cols="15">
               <FilterMetadataEntry
+                :document-type="documentType"
                 :metadata="metadata"
                 :filter="filter"
                 :metadata-key="key"
@@ -39,11 +40,12 @@
       <v-col>
         <FilterMetadataEntry
           :metadata="metadata"
+          :document-type="documentType"
           select-key-only
           @update:key-chosen="
             filters[$event] = {
               operation: NoFilterOperation,
-              metadata: metadata.value.find(
+              metadata: metadata.find(
                 ({ key }) => key === $event,
               )!! as WithValue<Metadata>,
             }
@@ -68,7 +70,7 @@ import { type Ref } from "vue";
 import { mdiCloseCircle } from "@mdi/js";
 
 defineProps<{
-  metadata: Ref<Metadata[]>;
+  metadata: Metadata[];
   documentType: DocumentType;
 }>();
 

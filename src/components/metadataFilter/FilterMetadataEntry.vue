@@ -20,32 +20,44 @@
           </template>
           <template #no-data>
             <v-sheet>
-              <v-container>
-                <v-row>
-                  <v-col
-                    v-for="(data, index) in metadata.value"
-                    :key="index"
-                    class="ma-0 pa-2"
-                    :cols="4"
-                  >
-                    <v-btn
-                      variant="flat"
-                      class="w-100 pa-0 ma-0"
-                      @click="
-                        () => {
-                          if (!selectKeyOnly) {
-                            filterOperation!!.metadata =
-                              data as WithValue<Metadata>;
-                          }
-                          emit('update:key-chosen', data.key);
-                        }
-                      "
-                    >
-                      {{ $t(`metadata.${data.key}.label`) }}
-                    </v-btn>
-                  </v-col>
-                </v-row>
-              </v-container>
+              <v-list>
+                <v-list-item
+                  v-for="{ name, entries } in metadataGroup"
+                  :key="name"
+                >
+                  <v-list-item-title>
+                    <span class="font-weight-bold">
+                      {{ $t(`metadataFilter.advanced.groupHeaders.${name}`) }}
+                    </span>
+                  </v-list-item-title>
+                  <v-container class="">
+                    <v-row>
+                      <v-col
+                        v-for="(data, index) in entries"
+                        :key="index"
+                        class="ma-0 pa-2"
+                        :cols="4"
+                      >
+                        <v-btn
+                          variant="flat"
+                          class="w-100 pa-0 ma-0"
+                          @click="
+                            () => {
+                              if (!selectKeyOnly) {
+                                filterOperation!!.metadata =
+                                  data as WithValue<Metadata>;
+                              }
+                              emit('update:key-chosen', data.key);
+                            }
+                          "
+                        >
+                          {{ $t(`metadata.${data.key}.label`) }}
+                        </v-btn>
+                      </v-col>
+                    </v-row>
+                  </v-container>
+                </v-list-item>
+              </v-list>
             </v-sheet>
           </template>
         </v-select>
@@ -102,14 +114,45 @@ import {
   type WithValue,
 } from "@/utils/MetadataOperation";
 import type { Ref } from "vue";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import MetadataAny from "../metadata/MetadataAny.vue";
+import { metadataGroupedOrder } from "@/config/constants";
+import type { DocumentType } from "@/model/generated/graphql";
 
 const props = defineProps<{
-  metadata: Ref<Metadata[]>;
+  metadata: Metadata[];
   selectKeyOnly?: boolean;
   filter?: FilterValue<Metadata, true>;
+  documentType: DocumentType;
 }>();
+
+const metadataGroup = computed(() => {
+  if (metadataGroupedOrder[props.documentType] === undefined) {
+    return undefined;
+  }
+  const groups = metadataGroupedOrder[props.documentType]!.map(
+    ([name, keys]) => {
+      console.log(name, props.metadata);
+      const values = props.metadata.filter(({ key }) => keys.includes(key));
+      return {
+        name,
+        entries: values,
+      };
+    },
+  );
+
+  const specifiedMetadata = groups
+    .flatMap(({ entries }) => entries)
+    .map(({ key }) => key);
+  const others = props.metadata.filter(
+    ({ key }) => !specifiedMetadata.includes(key),
+  );
+  if (others.length > 0) {
+    groups.push({ name: "other", entries: others });
+  }
+
+  return groups;
+});
 
 const emit = defineEmits<{
   (event: "update:filter", data: FilterValue<Metadata>): void;
