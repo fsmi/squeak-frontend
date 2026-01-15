@@ -1,8 +1,8 @@
 {}
 <template>
   <v-container class="ma-0 pa-0">
-    <div class="d-flex flex-row">
-      <v-col :cols="2" class="ma-0 pa-0 pe-2">
+    <v-row>
+      <v-col :cols="12" :sm="3" :lg="2" class="pe-2">
         <v-select
           v-model="filterOperation"
           density="compact"
@@ -62,7 +62,7 @@
           </template>
         </v-select>
       </v-col>
-      <v-col :cols="2" class="ma-0 pa-0 px-2">
+      <v-col :cols="12" :sm="3" :md="2" class="px-2">
         <v-select
           v-if="filterOperation.metadata !== undefined"
           :items="
@@ -81,7 +81,7 @@
           @update:model-value="filterOperation.operation = $event"
         />
       </v-col>
-      <v-col class="ma-0 pa-0 ps-2">
+      <v-col :cols="12" :sm="6" :md="7" :lg="8" class="ps-2">
         <MetadataAny
           v-if="
             !!filterOperation.metadata && filterOperation.operation.needsData
@@ -99,7 +99,7 @@
           "
         />
       </v-col>
-    </div>
+    </v-row>
   </v-container>
 </template>
 

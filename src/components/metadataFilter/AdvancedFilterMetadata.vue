@@ -66,7 +66,6 @@ import {
   type WithValue,
 } from "@/utils/MetadataOperation";
 import { useMetadataFilter } from "@/stores/metadataFilter";
-import { type Ref } from "vue";
 import { mdiCloseCircle } from "@mdi/js";
 
 defineProps<{

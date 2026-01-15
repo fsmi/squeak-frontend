@@ -48,40 +48,41 @@ export const documentDetailMetadataOrder: PerDocument<
   WRITTEN_MOCK: [],
 };
 
-export const metadataGroupedOrder: Partial<PerDocument<[string, string[]][]>> = {
-  [DocumentType.OralExam]: [
-    ["personalOralExam", ["degree", "exam_kind"]],
-    [
-      "courseInformationOralExam",
-      ["recommendation", "participation", "course_list"],
-    ],
-    ["preparationOralExam", ["preparation", "hints_preparation"]],
-    [
-      "examInformationOralExam",
+export const metadataGroupedOrder: Partial<PerDocument<[string, string[]][]>> =
+  {
+    [DocumentType.OralExam]: [
+      ["personalOralExam", ["degree", "exam_kind"]],
       [
-        "duration_minutes",
-        "examination_style",
-        "recommendation_examiner",
-        "assessor",
-        "grade",
-        "result_appropriate",
-        "hints_behavior",
+        "courseInformationOralExam",
+        ["recommendation", "participation", "course_list"],
+      ],
+      ["preparationOralExam", ["preparation", "hints_preparation"]],
+      [
+        "examInformationOralExam",
+        [
+          "duration_minutes",
+          "examination_style",
+          "recommendation_examiner",
+          "assessor",
+          "grade",
+          "result_appropriate",
+          "hints_behavior",
+        ],
       ],
     ],
-  ],
-  [DocumentType.OralReexam]: [
-    ["personalOralReExam", ["degree", "exam_kind"]],
-    [
-      "courseInformationOralReExam",
-      ["course_list", "arrangements", "examination_style", "hints_behavior"],
+    [DocumentType.OralReexam]: [
+      ["personalOralReExam", ["degree", "exam_kind"]],
+      [
+        "courseInformationOralReExam",
+        ["course_list", "arrangements", "examination_style", "hints_behavior"],
+      ],
+      [
+        "preparationOralReExam",
+        ["preparation", "materials_preparation", "hints_preparation"],
+      ],
+      [
+        "examInformationOralReExam",
+        ["assessor", "duration_minutes", "passed", "result_appropriate"],
+      ],
     ],
-    [
-      "preparationOralReExam",
-      ["preparation", "materials_preparation", "hints_preparation"],
-    ],
-    [
-      "examInformationOralReExam",
-      ["assessor", "duration_minutes", "passed", "result_appropriate"],
-    ],
-  ],
-};
+  };
