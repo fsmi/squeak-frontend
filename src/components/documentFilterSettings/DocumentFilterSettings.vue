@@ -48,6 +48,7 @@
           v-else
           :key="filterResult.display.filter"
           @click="
+            console.table(filterResult);
             handleMetadataQuickFilter(filterResult);
             // @ts-ignore
             $refs.TagFilter.focus();

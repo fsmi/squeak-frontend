@@ -335,6 +335,7 @@ describe("MetadataQuickFilter", () => {
     {
       title: "Matching Metadata supporting comparison",
       filter: ":o:degree",
+      ignoreData: true,
       expected: MetadataMatchingSupportsComparison,
     },
     {
@@ -350,6 +351,7 @@ describe("MetadataQuickFilter", () => {
     {
       title: "Matching Metadata not supporting comparison",
       filter: ":o:recommendation_examiner",
+      ignoreData: true,
       expected: MetadataMatchingNotSupportingComparison,
     },
     {
@@ -362,8 +364,13 @@ describe("MetadataQuickFilter", () => {
       filter: ":o:recommendation_examiner:has:a",
       expected: MatchesOperationNotNeedingData,
     },
-  ])("$title", ({ filter, expected }) => {
-    const suggestions = metadataQuickFilter(filter, world);
+  ])("$title", ({ filter, expected, ignoreData }) => {
+    const suggestions = metadataQuickFilter(filter, world).map((s) => {
+      if (ignoreData) {
+        delete s.data;
+      }
+      return s;
+    });
     expect(suggestions).toStrictEqual(expect.arrayContaining(expected));
     expect(expected).toStrictEqual(expect.arrayContaining(suggestions));
   });

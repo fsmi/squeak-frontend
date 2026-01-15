@@ -153,8 +153,9 @@ export class QFStageResult<W, M> {
       return {
         remainder: "",
         process: () =>
-          result.map(({ key, state, desc }) => {
+          result.map(({ key, state, desc, data }) => {
             return {
+              data: state === "fulfilled" ? (data as O) : undefined,
               key,
               state,
               desc,

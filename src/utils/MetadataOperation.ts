@@ -143,12 +143,12 @@ export function withSuppliedValue(
     return {
       ...m,
 
-      value: value as boolean,
+      value: value === "true",
     };
   } else if (m.type === "Float" || m.type === "Int") {
     return {
       ...m,
-      value: value as number,
+      value: Number(value) as number,
     };
   } else if (m.type === "String") {
     return {
@@ -158,7 +158,7 @@ export function withSuppliedValue(
   } else if (m.type === "Date") {
     return {
       ...m,
-      value: value as Date,
+      value: new Date(String(value)) as Date,
     };
   } else if (m.type === "List" || m.type === "Tuple") {
     return {
