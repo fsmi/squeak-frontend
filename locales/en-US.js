@@ -279,9 +279,9 @@ export default {
       tooltip: "When was the exam taken?",
     },
     fileUpload: {
+      invalidMime: "Wrong filetype.",
       label: "Upload Exam",
       tooltip: "Upload a file here to modify the attached exam.",
-      invalidMime: "Wrong filetype.",
     },
     internalComment: {
       label: "Internal Comment",
