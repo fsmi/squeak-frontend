@@ -1,6 +1,10 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import { type CreateOrderMutationVariables, type DeleteOrderMutationVariables, type Order } from "@/model/generated/graphql";
+import {
+  type CreateOrderMutationVariables,
+  type DeleteOrderMutationVariables,
+  type Order,
+} from "@/model/generated/graphql";
 import { useMutation, useQueryV } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { toastError, useQueryResult } from "@/utils/ResultWrapper";
@@ -127,10 +131,14 @@ export const useOrders = defineStore("orders", () => {
   const query = useQueryV(gqlQuery, {
     tagString: queryFilter.value,
   });
-  useQueryResult(query, (_data) => {
-    info(TAG, "Successfully fetched orders");
-    data.value = [..._data.orders.results];
-  }, false);
+  useQueryResult(
+    query,
+    (_data) => {
+      info(TAG, "Successfully fetched orders");
+      data.value = [..._data.orders.results];
+    },
+    false,
+  );
   query.start();
   useAuth().$subscribe(() => query.refetch());
 
@@ -148,7 +156,9 @@ export const useOrders = defineStore("orders", () => {
     if (!createData) return false;
 
     if (createData.createOrder.__typename !== "Order") {
-      $toast.error(`${createData.createOrder.errorCode} - ${createData.createOrder.msg}`);
+      $toast.error(
+        `${createData.createOrder.errorCode} - ${createData.createOrder.msg}`,
+      );
       return false;
     }
     $toast.success(
@@ -162,27 +172,36 @@ export const useOrders = defineStore("orders", () => {
   };
 
   const deleteOrder = async (
-    orderId: DeleteOrderMutationVariables["orderId"]
+    orderId: DeleteOrderMutationVariables["orderId"],
   ) => {
     const $toast = useToasts();
 
     const result = await mutateDeleteOrder.mutate({
-      orderId
+      orderId,
     });
     const deleteData = toastError(result);
     if (!deleteData) return false;
 
     if (deleteData.deleteOrder.__typename !== "Order") {
       error(TAG, `Failed deleting order`, deleteData);
-      $toast.error(`${deleteData.deleteOrder.errorCode} - ${deleteData.deleteOrder.msg}`);
+      $toast.error(
+        `${deleteData.deleteOrder.errorCode} - ${deleteData.deleteOrder.msg}`,
+      );
       return false;
     }
     // due to the if condition above, deleteData.deleteOrder is an Order.
     // somehow typescript is not able to infer that
-    data.value = data.value.filter((order) => order.id !== (deleteData.deleteOrder as Pick<Order, "id">).id);
-    info(TAG, `Sucessfully deleted order ${deleteData.deleteOrder.tag ?? deleteData.deleteOrder.id}`);
+    data.value = data.value.filter(
+      (order) => order.id !== (deleteData.deleteOrder as Pick<Order, "id">).id,
+    );
+    info(
+      TAG,
+      `Sucessfully deleted order ${deleteData.deleteOrder.tag ?? deleteData.deleteOrder.id}`,
+    );
     $toast.success(
-      $t("orders.deletedOrderToastMessage", { tag: deleteData.deleteOrder.tag }),
+      $t("orders.deletedOrderToastMessage", {
+        tag: deleteData.deleteOrder.tag,
+      }),
     );
     return true;
   };
