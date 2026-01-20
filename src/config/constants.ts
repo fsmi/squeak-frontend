@@ -46,6 +46,7 @@ export const documentDetailMetadataOrder: PerDocument<
   ],
   WRITTEN_EXAM: [],
   WRITTEN_MOCK: [],
+  WRITTEN_TRANSCRIPT: [],
 };
 
 export const metadataGroupedOrder: Partial<PerDocument<[string, string[]][]>> =

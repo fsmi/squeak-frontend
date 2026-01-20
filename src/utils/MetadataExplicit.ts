@@ -31,4 +31,5 @@ export const examFilters: PerDocument<ExplicitMetadataDisplay[]> = {
   ],
   [DocumentType.WrittenExam]: [],
   [DocumentType.WrittenMock]: [],
+  [DocumentType.WrittenTranscript]: [],
 };

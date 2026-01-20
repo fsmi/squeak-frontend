@@ -9,7 +9,7 @@
           <v-form>
             <v-container>
               <v-row>
-                <v-col sm="6" md="4" cols="12">
+                <v-col sm="6" cols="12">
                   <DateForm
                     :date="model.date"
                     :label="date"
@@ -18,7 +18,7 @@
                     hide-details
                   />
                 </v-col>
-                <v-col sm="6" md="4" cols="12">
+                <v-col sm="6" cols="12">
                   <SemesterForm
                     :semester="model.semester"
                     variant="outlined"
@@ -26,9 +26,16 @@
                     @update:model-value="model.semester = $event"
                   />
                 </v-col>
-                <v-col sm="12" md="4" cols="12">
+                <v-col sm="12" md="6" cols="12">
                   <DocumentTypeSelect
                     v-model="model.type"
+                    variant="outlined"
+                    hide-details
+                  />
+                </v-col>
+                <v-col sm="12" md="6" cols="12">
+                  <LanguageForm
+                    v-model:language="model.language"
                     variant="outlined"
                     hide-details
                   />
@@ -149,6 +156,7 @@
                     rating: model.rating,
                     semester: model.semester,
                     type: model.type,
+                    language: model.language,
                     writtenExamData:
                       model.type !== DocumentType.WrittenExam
                         ? undefined
@@ -206,6 +214,8 @@ import FileUpload from "@/components/form/FileUpload.vue";
 import CommentForm from "@/components/form/CommentForm.vue";
 import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
 import AssignableUser from "@/components/form/AssignableUser.vue";
+import { useI18n } from "vue-i18n";
+import LanguageForm from "../form/LanguageForm.vue";
 
 const props = defineProps<Partial<DocumentInput>>();
 const model = ref({
@@ -220,6 +230,7 @@ const model = ref({
   rating: props.rating ?? Rating.Neutral,
   semester: (props.semester as Semester) ?? currentSemester(),
   type: props.type ?? DocumentType.WrittenExam,
+  language: props.language ?? useI18n().locale.value,
   writtenExamData: {
     solutionType: props.writtenExamData?.solutionType ?? SolutionType.None,
   },

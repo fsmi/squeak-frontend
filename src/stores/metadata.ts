@@ -17,6 +17,9 @@ export const useMetadata = defineStore({
         .metadata,
       [DocumentType.WrittenMock]: getDocumentMetadata(DocumentType.WrittenMock)
         .metadata,
+      [DocumentType.WrittenTranscript]: getDocumentMetadata(
+        DocumentType.WrittenTranscript,
+      ).metadata,
     } as PerDocument<Ref<Metadata[]>>,
   }),
   actions: {

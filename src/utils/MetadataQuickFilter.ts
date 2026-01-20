@@ -39,6 +39,7 @@ const DocumentQuickFilterMapping: PerDocument<string> = {
   [DocumentType.WrittenMock]: "m",
   [DocumentType.OralExam]: "o",
   [DocumentType.OralReexam]: "r",
+  [DocumentType.WrittenTranscript]: "t",
 };
 
 const documentQuickFilterStage: QuickFilterStage<object, void, DocumentType> = (

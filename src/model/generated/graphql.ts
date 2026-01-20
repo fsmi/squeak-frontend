@@ -32,6 +32,8 @@ export type Scalars = {
   ExaminerId: { input: string; output: string; }
   /** format: opaque string representation */
   FacultyId: { input: string; output: string; }
+  /** format: normalized language tag */
+  Language: { input: string; output: string; }
   /** format: opaque string representation */
   LectureId: { input: string; output: string; }
   /**
@@ -52,6 +54,7 @@ export type Scalars = {
   /** format: opaque string representation */
   TransactionId: { input: string; output: string; }
   UUID: { input: string; output: string; }
+  /** Represents a file upload. */
   Upload: { input: unknown; output: unknown; }
   /** format: opaque string representation */
   UploadId: { input: string; output: string; }
@@ -248,6 +251,7 @@ export type Document = {
   file?: Maybe<Scalars['Url']['output']>;
   id: Scalars['DocumentId']['output'];
   internalComment?: Maybe<Scalars['String']['output']>;
+  language: Scalars['Language']['output'];
   /**
    * Timestamp of last change to the associated file
    * (or the creation of the document, if no file exists).
@@ -313,6 +317,7 @@ export type DocumentFilter = {
   examinerIds?: InputMaybe<Array<Scalars['ExaminerId']['input']>>;
   faculty?: InputMaybe<Scalars['FacultyId']['input']>;
   id?: InputMaybe<Scalars['DocumentId']['input']>;
+  language?: InputMaybe<Array<Scalars['Language']['input']>>;
   /** Any document where one of its lectures is in this list. */
   lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
   /**
@@ -367,6 +372,7 @@ export type DocumentInput = {
   downloadable: Scalars['Boolean']['input'];
   examinerIds: Array<Scalars['ExaminerId']['input']>;
   internalComment?: InputMaybe<Scalars['String']['input']>;
+  language: Scalars['Language']['input'];
   lectureIds: Array<Scalars['LectureId']['input']>;
   metadata?: InputMaybe<Array<MetadataInputPair>>;
   public: Scalars['Boolean']['input'];
@@ -382,7 +388,8 @@ export enum DocumentType {
   OralExam = 'ORAL_EXAM',
   OralReexam = 'ORAL_REEXAM',
   WrittenExam = 'WRITTEN_EXAM',
-  WrittenMock = 'WRITTEN_MOCK'
+  WrittenMock = 'WRITTEN_MOCK',
+  WrittenTranscript = 'WRITTEN_TRANSCRIPT'
 }
 
 /**
@@ -400,6 +407,7 @@ export type DocumentUpdateInput = {
   downloadable?: InputMaybe<Scalars['Boolean']['input']>;
   examinerIds?: InputMaybe<Array<Scalars['ExaminerId']['input']>>;
   internalComment?: InputMaybe<StringUpdateInput>;
+  language?: InputMaybe<Scalars['Language']['input']>;
   lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
   metadata?: InputMaybe<Array<MetadataInputPair>>;
   public?: InputMaybe<Scalars['Boolean']['input']>;
@@ -439,6 +447,7 @@ export type DocumentUpload = Task & {
   isFinished: Scalars['Boolean']['output'];
   /** True if a reward may be paid out for this upload. */
   rewardAvailable: Scalars['Boolean']['output'];
+  rewardValue: Scalars['Money']['output'];
   state: UploadState;
   /**
    * The identifier that is entered by the user,
@@ -452,6 +461,8 @@ export type DocumentsConfig = {
   __typename?: 'DocumentsConfig';
   /** Document types that are allowed for exam requests. */
   allowedExamRequestTypes: Array<DocumentType>;
+  /** Languages that are allowed for documents. */
+  allowedLanguages: Array<Scalars['Language']['output']>;
   /** Document types that are allowed for uploads. */
   allowedUploadTypes: Array<DocumentType>;
   /**
@@ -636,7 +647,7 @@ export type Lecture = {
    * Returns all document types for which a reward is currently available
    * for this lecture.
    */
-  availableRewards: Array<DocumentType>;
+  availableRewards: Array<RewardCategory>;
   comment?: Maybe<Scalars['String']['output']>;
   displayName: Scalars['String']['output'];
   faculty: Faculty;
@@ -660,6 +671,10 @@ export type LectureUpdateInput = {
 };
 
 export type LoginResult = Credentials | GeneralError;
+
+export type MergeExaminersResult = Examiner | GeneralError | InvalidIdError;
+
+export type MergeLecturesResult = GeneralError | InvalidIdError | Lecture;
 
 /** Metadata is defined as pairs of keys and associated metadata values. */
 export type MetaDefinition = {
@@ -771,6 +786,7 @@ export type MetadataList = Metadata & {
 export type MetadataPair = {
   __typename?: 'MetadataPair';
   key: Scalars['String']['output'];
+  type: Scalars['String']['output'];
   value: Metadata;
 };
 
@@ -850,7 +866,7 @@ export type Mutation = {
    *
    * Possible errors:
    *   EMPTY_TAG, NO_LECTURE_PROVIDED, INVALID_ID, DUPLICATE_ID, STRING_TOO_LARGE,
-   *   PAYMENT_METHOD_NOT_AVAILABLE
+   *   PAYMENT_METHOD_NOT_AVAILABLE, CASH_REGISTER_UNAVAILABLE
    */
   createDeposit: CreateDepositResult;
   /**
@@ -865,8 +881,9 @@ export type Mutation = {
    * Possible errors:
    *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, LECTURE_NOT_VALIDATED,
    *   EXAMINER_NOT_VALIDATED, DUPLICATE_ID, FILE_TOO_LARGE, PDF_PROCESSING,
-   *   INVALID_DOCUMENT_DATA, NO_FILE_AVAILABLE, METADATA_MISSING_KEY,
-   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
+   *   INVALID_DOCUMENT_DATA, INVALID_LANGUAGE, NO_FILE_AVAILABLE,
+   *   METADATA_MISSING_KEY, METADATA_INVALID_KEY, METADATA_TYPE_ERROR,
+   *   METADATA_TOO_LARGE
    */
   createDocument: CreateDocumentResult;
   /**
@@ -883,8 +900,8 @@ export type Mutation = {
    *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, LECTURE_NOT_VALIDATED,
    *   EXAMINER_NOT_VALIDATED, DUPLICATE_ID, FILE_TOO_LARGE, PDF_PROCESSING,
    *   INVALID_DOCUMENT_DATA, NO_FILE_AVAILABLE, INVALID_TYPE_FOR_EXAM_REQUEST,
-   *   METADATA_MISSING_KEY, METADATA_INVALID_KEY, METADATA_TYPE_ERROR,
-   *   METADATA_TOO_LARGE
+   *   INVALID_LANGUAGE, METADATA_MISSING_KEY, METADATA_INVALID_KEY,
+   *   METADATA_TYPE_ERROR, METADATA_TOO_LARGE
    */
   createExamRequest: CreateExamRequestResult;
   /**
@@ -929,8 +946,8 @@ export type Mutation = {
    *
    * Possible errors:
    *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, DUPLICATE_ID,
-   *   FILE_TOO_LARGE, PDF_PROCESSING, METADATA_MISSING_KEY, METADATA_INVALID_KEY,
-   *   METADATA_TYPE_ERROR
+   *   FILE_TOO_LARGE, PDF_PROCESSING, INVALID_LANGUAGE, METADATA_MISSING_KEY,
+   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR
    */
   createPreview: CreatePreviewResult;
   /**
@@ -979,8 +996,9 @@ export type Mutation = {
    * Possible errors:
    *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, DUPLICATE_ID,
    *   FILE_TOO_LARGE, PDF_PROCESSING, INVALID_TYPE_FOR_UPLOAD,
-   *   INVALID_DOCUMENT_DATA, DEPOSIT_ALREADY_REFERENCED, METADATA_MISSING_KEY,
-   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
+   *   INVALID_DOCUMENT_DATA, INVALID_LANGUAGE, DEPOSIT_ALREADY_REFERENCED,
+   *   METADATA_MISSING_KEY, METADATA_INVALID_KEY, METADATA_TYPE_ERROR,
+   *   METADATA_TOO_LARGE
    */
   createUploadForDeposit: UploadResult;
   /**
@@ -1002,8 +1020,9 @@ export type Mutation = {
    * Possible errors:
    *   EMPTY_TAG, NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID,
    *   DUPLICATE_ID, STRING_TOO_LARGE, FILE_TOO_LARGE, PDF_PROCESSING,
-   *   INVALID_TYPE_FOR_UPLOAD, INVALID_DOCUMENT_DATA, METADATA_MISSING_KEY,
-   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
+   *   INVALID_TYPE_FOR_UPLOAD, INVALID_DOCUMENT_DATA, INVALID_LANGUAGE,
+   *   METADATA_MISSING_KEY, METADATA_INVALID_KEY, METADATA_TYPE_ERROR,
+   *   METADATA_TOO_LARGE
    */
   createUploadForTag: UploadWithTagResult;
   /**
@@ -1091,6 +1110,37 @@ export type Mutation = {
    */
   login: LoginResult;
   /**
+   * Merges two existing examiners with the specified ids. This deletes the
+   * secondary examiner and adds all related documents to the primary
+   * examiner.
+   *
+   * Returns REVERSED_MERGE_PREFERABLE if merging in reverse direction
+   * seems clearly preferable (if only the primary examiner is validated,
+   * or if the primary examiner has additional data such as a prename).
+   * The `force` option  can be used to ignore this.
+   *
+   * Returns the merged examiner or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID, REVERSED_MERGE_PREFERABLE, EXAMINER_NOT_VALIDATED
+   */
+  mergeExaminers: MergeExaminersResult;
+  /**
+   * Merges two existing lectures with the specified ids (including
+   * aliases). This deletes the secondary lecture and adds all related
+   * aliases, documents and deposits to the primary lecture.
+   *
+   * Returns REVERSED_MERGE_PREFERABLE if merging in reverse direction
+   * seems clearly preferable, as only the primary lecture is validated.
+   * The `force` option  can be used to ignore this.
+   *
+   * Returns the merged lecture or an according error.
+   *
+   * Possible errors:
+   *   INVALID_ID, REVERSED_MERGE_PREFERABLE, LECTURE_NOT_VALIDATED
+   */
+  mergeLectures: MergeLecturesResult;
+  /**
    * Payout of a reward. A reward is always tied to an upload and available
    * only once for each upload (and only if permitted by the reward policy
    * of the server). Also creates an according transaction.
@@ -1103,17 +1153,21 @@ export type Mutation = {
    * Returns the created transaction or an according error.
    *
    * Possible errors:
-   *   INVALID_ID, REWARD_INVALID, PAYMENT_METHOD_NOT_AVAILABLE
+   *   INVALID_ID, REWARD_INVALID, PAYMENT_METHOD_NOT_AVAILABLE,
+   *   CASH_REGISTER_UNAVAILABLE
    */
   payoutReward: ReturnDepositResult;
   /**
    * Prints the given list of documents. In addition, the endpoint allows to
-   * specify deposits that are created (via the lectures of each deposit)
-   * as well as a (positive) donation. To ensure that the price displayed by
-   * the client is correct, the total price must be specified
-   * (i.e., printing + deposits + donation) and an error is returned if the
-   * price is incorrect. Clients can either calculate the price themselves
-   * with the values in config.price or use the "price" endpoint.
+   * specify deposits that are created (via the lectures of each deposit),
+   * deposits that are returned, rewards that are paid, and a (positive)
+   * donation. To ensure that the price displayed by the client is correct,
+   * the total price must be specified (i.e., printing + deposits + donation
+   * - returned deposits - rewards) and an error is returned if the price is
+   * incorrect. Clients can either calculate the price themselves with the
+   * values in config.price or use the "price" endpoint. Note that even when
+   * using the "price" endpoint, returned deposits and rewards need to be
+   * subtracted manually.
    *
    * Depending on the configuration, the server per default prints a
    * frontpage before the documents are printed. The client can explicitly
@@ -1128,14 +1182,15 @@ export type Mutation = {
    * each of the documents.
    *
    * One transaction is created for the printing, one for each of the
-   * deposits and one for the donation (if not zero). Returns a list of the
-   * created transactions or an according error.
+   * deposits/rewards and one for the donation (if not zero). Returns a
+   * list of the created transactions or an according error.
    *
    * Possible errors:
-   *   EMPTY_TAG, NO_DOCUMENT_PROVIDED, NO_LECTURE_PROVIDED, INVALID_ID,
-   *   DUPLICATE_ID, STRING_TOO_LARGE, ACCOUNTING_POSITION_NOT_AVAILABLE,
+   *   EMPTY_TAG, NO_LECTURE_PROVIDED, INVALID_ID, DUPLICATE_ID, REWARD_INVALID,
+   *   DEPOSIT_RETURN_INVALID, UPLOAD_DEPOSIT_MISMATCH, INVALID_MONETARY_VALUE,
+   *   STRING_TOO_LARGE, ACCOUNTING_POSITION_NOT_AVAILABLE,
    *   PAYMENT_METHOD_NOT_AVAILABLE, INCORRECT_PRICE, FILE_DOES_NOT_EXIST,
-   *   PRINTER_UNAVAILABLE
+   *   PRINTER_UNAVAILABLE, CASH_REGISTER_UNAVAILABLE
    */
   printDocuments: PrintResult;
   /**
@@ -1148,7 +1203,8 @@ export type Mutation = {
    * Returns the new transaction or an according error.
    *
    * Possible errors:
-   *   INVALID_MONETARY_VALUE, PAYMENT_METHOD_NOT_AVAILABLE
+   *   INVALID_MONETARY_VALUE, PAYMENT_METHOD_NOT_AVAILABLE,
+   *   CASH_REGISTER_UNAVAILABLE
    */
   recordAccountingCorrection: TransactionResult;
   /**
@@ -1158,7 +1214,8 @@ export type Mutation = {
    * Returns the new transaction or an according error.
    *
    * Possible errors:
-   *   INVALID_MONETARY_VALUE, PAYMENT_METHOD_NOT_AVAILABLE
+   *   INVALID_MONETARY_VALUE, PAYMENT_METHOD_NOT_AVAILABLE,
+   *   CASH_REGISTER_UNAVAILABLE
    */
   recordDonation: TransactionResult;
   /**
@@ -1183,7 +1240,7 @@ export type Mutation = {
    *
    * Possible errors:
    *   INVALID_ID, DEPOSIT_RETURN_INVALID, UPLOAD_DEPOSIT_MISMATCH,
-   *   PAYMENT_METHOD_NOT_AVAILABLE
+   *   PAYMENT_METHOD_NOT_AVAILABLE, CASH_REGISTER_UNAVAILABLE
    */
   returnDeposit: ReturnDepositResult;
   /**
@@ -1203,7 +1260,7 @@ export type Mutation = {
    * Returns the new transaction or an according error.
    *
    * Possible errors:
-   *   DOUBLE_UNDO, UNDO_TRANSACTION_FAILED
+   *   DOUBLE_UNDO, UNDO_TRANSACTION_FAILED, CASH_REGISTER_UNAVAILABLE
    */
   undoTransaction: TransactionResult;
   /**
@@ -1232,9 +1289,9 @@ export type Mutation = {
    *
    * Possible errors:
    *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, DUPLICATE_ID,
-   *   INVALID_DOCUMENT_DATA, NO_FILE_AVAILABLE, LECTURE_NOT_VALIDATED,
-   *   EXAMINER_NOT_VALIDATED, METADATA_MISSING_KEY, METADATA_INVALID_KEY,
-   *   METADATA_TYPE_ERROR, METADATA_TOO_LARGE
+   *   INVALID_DOCUMENT_DATA, INVALID_LANGUAGE, NO_FILE_AVAILABLE,
+   *   LECTURE_NOT_VALIDATED, EXAMINER_NOT_VALIDATED, METADATA_MISSING_KEY,
+   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
    */
   updateDocumentData: UpdateDocumentDataResult;
   /**
@@ -1320,8 +1377,9 @@ export type Mutation = {
    * Possible errors:
    *   NO_LECTURE_PROVIDED, NO_EXAMINER_PROVIDED, INVALID_ID, DUPLICATE_ID,
    *   FILE_TOO_LARGE, PDF_PROCESSING, INVALID_TYPE_FOR_UPLOAD,
-   *   INVALID_DOCUMENT_DATA, UPLOAD_ALREADY_PUBLISHED, METADATA_MISSING_KEY,
-   *   METADATA_INVALID_KEY, METADATA_TYPE_ERROR, METADATA_TOO_LARGE
+   *   INVALID_DOCUMENT_DATA, INVALID_LANGUAGE, UPLOAD_ALREADY_PUBLISHED,
+   *   METADATA_MISSING_KEY, METADATA_INVALID_KEY, METADATA_TYPE_ERROR,
+   *   METADATA_TOO_LARGE
    */
   updateUploadData: UploadResult;
   /**
@@ -1533,6 +1591,20 @@ export type MutationLoginArgs = {
 };
 
 
+export type MutationMergeExaminersArgs = {
+  force?: Scalars['Boolean']['input'];
+  primaryExaminerId: Scalars['ExaminerId']['input'];
+  secondaryExaminerId: Scalars['ExaminerId']['input'];
+};
+
+
+export type MutationMergeLecturesArgs = {
+  force?: Scalars['Boolean']['input'];
+  primaryLectureId: Scalars['LectureId']['input'];
+  secondaryLectureId: Scalars['LectureId']['input'];
+};
+
+
 export type MutationPayoutRewardArgs = {
   accountingPositionId: Scalars['AccountingPositionId']['input'];
   force?: Scalars['Boolean']['input'];
@@ -1546,9 +1618,12 @@ export type MutationPrintDocumentsArgs = {
   deposits: Array<Array<Scalars['LectureId']['input']>>;
   documentIds: Array<Scalars['DocumentId']['input']>;
   donation?: Scalars['Money']['input'];
+  forceDepositsAndRewards?: Scalars['Boolean']['input'];
   paymentMethodId: Scalars['PaymentMethodId']['input'];
   printFrontpage?: Scalars['Boolean']['input'];
   printerId: Scalars['PrinterId']['input'];
+  returnedDeposits?: Array<ReturnDepositInput>;
+  rewards?: Array<Scalars['UploadId']['input']>;
   tag: Scalars['String']['input'];
   totalPrice: Scalars['Money']['input'];
 };
@@ -1697,6 +1772,7 @@ export type OralExam = Document & {
   file?: Maybe<Scalars['Url']['output']>;
   id: Scalars['DocumentId']['output'];
   internalComment?: Maybe<Scalars['String']['output']>;
+  language: Scalars['Language']['output'];
   /**
    * Timestamp of last change to the associated file
    * (or the creation of the document, if no file exists).
@@ -2255,6 +2331,7 @@ export enum RequestState {
 export type RestrictedDocumentInput = {
   date: Scalars['Date']['input'];
   examinerIds: Array<Scalars['ExaminerId']['input']>;
+  language: Scalars['Language']['input'];
   lectureIds: Array<Scalars['LectureId']['input']>;
   metadata?: InputMaybe<Array<MetadataInputPair>>;
   semester: Scalars['Semester']['input'];
@@ -2275,6 +2352,7 @@ export type RestrictedDocumentUpdateInput = {
    */
   deleteOldMetadata?: InputMaybe<Scalars['Boolean']['input']>;
   examinerIds?: InputMaybe<Array<Scalars['ExaminerId']['input']>>;
+  language?: InputMaybe<Scalars['Language']['input']>;
   lectureIds?: InputMaybe<Array<Scalars['LectureId']['input']>>;
   metadata?: InputMaybe<Array<MetadataInputPair>>;
   semester?: InputMaybe<Scalars['Semester']['input']>;
@@ -2282,7 +2360,22 @@ export type RestrictedDocumentUpdateInput = {
   writtenExamData?: InputMaybe<WrittenExamData>;
 };
 
+export type ReturnDepositInput = {
+  depositId: Scalars['DepositId']['input'];
+  uploadId?: InputMaybe<Scalars['UploadId']['input']>;
+};
+
 export type ReturnDepositResult = GeneralError | InvalidIdError | Transaction;
+
+/**
+ * Specifies a category of exams (for a specific lecture)
+ * where rewards for uploads are available.
+ */
+export type RewardCategory = {
+  __typename?: 'RewardCategory';
+  documentType?: Maybe<DocumentType>;
+  language?: Maybe<Scalars['Language']['output']>;
+};
 
 /**
  * Available Rounding Modes.
@@ -2559,11 +2652,6 @@ export enum UploadState {
  */
 export type UploadStateInput = {
   depositAvailable?: InputMaybe<Scalars['Boolean']['input']>;
-  /**
-   * Warning: Setting rewardAvailable to true might be ignored (i.e., the
-   * reward might still not be available) depending on the reward policy of
-   * the server.
-   */
   rewardAvailable?: InputMaybe<Scalars['Boolean']['input']>;
   state?: InputMaybe<UploadState>;
 };
@@ -2649,6 +2737,7 @@ export type WrittenExam = Document & {
   file?: Maybe<Scalars['Url']['output']>;
   id: Scalars['DocumentId']['output'];
   internalComment?: Maybe<Scalars['String']['output']>;
+  language: Scalars['Language']['output'];
   /**
    * Timestamp of last change to the associated file
    * (or the creation of the document, if no file exists).
@@ -2701,7 +2790,8 @@ export type WrittenExamData = {
 
 export enum WrittenExamType {
   Exam = 'EXAM',
-  Mock = 'MOCK'
+  Mock = 'MOCK',
+  Transcript = 'TRANSCRIPT'
 }
 
 export type AccountingCorrectionMutationVariables = Exact<{

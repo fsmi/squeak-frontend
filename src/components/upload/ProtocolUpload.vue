@@ -159,7 +159,11 @@
 </template>
 <script setup lang="ts">
 import { graphql } from "@/model/generated";
-import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
+import {
+  DocumentType,
+  type MetadataInput,
+  type Scalars,
+} from "@/model/generated/graphql";
 import { currentSemester } from "@/utils/Semester";
 import { useMutation } from "@vue/apollo-composable";
 import { DateTime } from "luxon";
@@ -197,13 +201,14 @@ interface FormStep {
 }
 
 const { mobile } = useDisplay();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const tag = ref();
 const date = ref<DateTime<boolean>>(DateTime.now());
 const examinerIds = ref([]);
 const lectureIds = ref([]);
 const semester = ref(currentSemester());
 const type = ref<DocumentType>(DocumentType.OralExam);
+const language = ref<Scalars["Language"]["input"]>(locale.value);
 const file = ref<File>();
 
 const isValid = ref(false);
@@ -333,6 +338,7 @@ const submit = () => {
       lectureIds: lectureIds.value,
       semester: semester.value,
       type: type.value,
+      language: language.value,
       metadata: Array.from(metadataInputs.value?.entries() ?? []).map(
         ([key, value]) => ({ key, value }),
       ),
@@ -398,6 +404,7 @@ watch(currentStep, async () => {
         lectureIds: lectureIds.value,
         semester: semester.value,
         type: type.value,
+        language: language.value,
         metadata: Array.from(metadataInputs.value?.entries() ?? []).map(
           ([key, value]) => ({ key, value }),
         ),

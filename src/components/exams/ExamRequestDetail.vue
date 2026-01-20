@@ -63,7 +63,7 @@
           @update:model-value="updateDocumentData({ downloadable: $event })"
         />
       </v-col>
-      <v-col cols="8">
+      <v-col cols="4">
         <DocumentTypeSelect
           v-model="docType"
           :items="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
@@ -75,6 +75,13 @@
               writtenExamData: { solutionType: docSolution },
             })
           "
+        />
+      </v-col>
+      <v-col cols="4">
+        <LanguageForm
+          v-model:language="language"
+          variant="outlined"
+          hide-details
         />
       </v-col>
       <v-col cols="4">
@@ -259,6 +266,8 @@ import { getCombinedIds } from "@/utils/DataParsingService";
 import AssignableUser from "../form/AssignableUser.vue";
 import { useAuth } from "@/stores/auth";
 import { validOtherOptionRequestState } from "@/utils/ExamRequest";
+import LanguageForm from "../form/LanguageForm.vue";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps<{
   request: ExamRequestPart;
@@ -287,6 +296,7 @@ const $auth = useAuth();
 
 const examinerIds = ref(getCombinedIds(model.value.document.examiners));
 const lectureIds = ref(getCombinedIds(model.value.document.lectures));
+const language = ref(useI18n().locale.value);
 
 const primaryOptionRequestState = ref(props.request.state);
 const primaryOptionRequestTextId = computed(
