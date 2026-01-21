@@ -369,6 +369,7 @@ export default {
     },
     documentType: "Prüfungsart",
     examiners: "Prüfende",
+    language: "Sprache",
     lectures: "Vorlesungen",
     semester: "Semester",
     solution: "Lösungsart",

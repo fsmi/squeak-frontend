@@ -55,24 +55,31 @@
                     @update="date = $event"
                   />
                 </v-row>
-                <v-row justify="space-between" class="ma-0 ga-2">
-                  <DocumentTypeSelect
-                    v-model="type"
-                    :items="[DocumentType.OralExam, DocumentType.OralReexam]"
-                    @update="type = $event"
-                  />
-                  <v-text-field
-                    v-model="tag"
-                    variant="outlined"
-                    :label="$t('uploadPage.tag.label')"
-                    :rules="[(_tag: string | undefined) => !!_tag]"
-                  >
-                    <v-tooltip
-                      :text="$t('uploadPage.tag.tooltip')"
-                      location="top"
-                      activator="parent"
+                <v-row class="ma-0" justify="space-between">
+                  <v-col class="ma-0 pa-0" :cols="12" :sm="6" :md="2">
+                    <DocumentTypeSelect
+                      v-model="type"
+                      :items="[DocumentType.OralExam, DocumentType.OralReexam]"
+                      @update="type = $event"
                     />
-                  </v-text-field>
+                  </v-col>
+                  <v-col class="ma-0 pa-0" :cols="12" :sm="6" :md="2">
+                    <LanguageForm v-model:language="language" />
+                  </v-col>
+                  <v-col class="ma-0 pa-0" :cols="12" :md="7">
+                    <v-text-field
+                      v-model="tag"
+                      variant="outlined"
+                      :label="$t('uploadPage.tag.label')"
+                      :rules="[(_tag: string | undefined) => !!_tag]"
+                    >
+                      <v-tooltip
+                        :text="$t('uploadPage.tag.tooltip')"
+                        location="top"
+                        activator="parent"
+                      />
+                    </v-text-field>
+                  </v-col>
                 </v-row>
                 <LectureSelection
                   v-model="lectureIds"
@@ -192,6 +199,7 @@ import { useDisplay } from "vuetify";
 import { watch } from "vue";
 import FilePreview from "../FilePreview.vue";
 import ProtocolUploadLanding from "./ProtocolUploadLanding.vue";
+import LanguageForm from "../form/LanguageForm.vue";
 
 const TAG = "ProtocolUpload";
 

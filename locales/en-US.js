@@ -362,6 +362,7 @@ export default {
     },
     documentType: "Exam Type",
     examiners: "Examiners",
+    language: "Language",
     lectures: "Lectures",
     semester: "Semester",
     solution: "Solution Kind",

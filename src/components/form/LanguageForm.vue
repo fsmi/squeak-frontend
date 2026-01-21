@@ -28,6 +28,11 @@
           :title="`${item.raw.icon} ${item.raw.translation}`"
         />
       </template>
+      <template #selection="{ item }">
+        <template v-if="item.raw.icon !== undefined">
+          {{ `${item.raw.icon} ${item.raw.translation}` }}
+        </template>
+      </template>
     </v-select>
   </div>
 </template>
