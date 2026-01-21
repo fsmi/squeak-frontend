@@ -5,8 +5,7 @@
     :filtering="filtering"
   >
     <template #default="{ update }">
-      <MetadataStringYesNoComment
-        v-if="!simple"
+      <MetadataYesNo
         v-model="metadata"
         v-model:selection="selection"
         :label="metadata.key"
@@ -28,30 +27,7 @@
         <template #title="_props">
           <slot name="title" v-bind="_props" />
         </template>
-      </MetadataStringYesNoComment>
-      <MetadataStringComp
-        v-else
-        v-model="metadata"
-        :label="metadata.key"
-        :tooltip="tooltip"
-        :rules="rules"
-        :validate-on="validateOn"
-        :density="density"
-        :disabled="displayOnly"
-        :readonly="readonly"
-        :hide-details="hideDetails"
-        :clearable="clearable"
-        @update:clear="emit('update:clear')"
-        @update:metadata="
-          update();
-          emit('update:metadata', metadata);
-          emit('update:input', metadataToInput(metadata));
-        "
-      >
-        <template #title="_props">
-          <slot name="title" v-bind="_props" />
-        </template>
-      </MetadataStringComp>
+      </MetadataYesNo>
     </template>
   </GenericMetadataForm>
 </template>
@@ -63,39 +39,41 @@ import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
 import {
   metadataToInput,
   type FilterOperation,
+  type MetadataBool,
   type MetadataInfo,
-  type MetadataString,
   type WithValue,
 } from "@/utils/MetadataOperation";
-import MetadataStringYesNoComment from "../metadata/MetadataYesNoComment.vue";
-import MetadataStringComp from "../metadata/MetadataString.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 import { ref } from "vue";
 import { watch } from "vue";
+import MetadataYesNo from "../metadata/MetadataYesNo.vue";
 
 const props = defineProps<
   {
-    metadata?: WithValue<MetadataString> & MetadataInfo;
-    value?: string;
+    metadata?: WithValue<MetadataBool> & MetadataInfo;
+    value?: boolean;
     filtering?: {
       operation: FilterOperation;
       type: DocumentType;
     };
-  } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
+  } & Omit<
+    CommonMetadataDiplay<boolean>,
+    "labels" | "label" | "items" | "simple"
+  >
 >();
 const emit = defineEmits<{
   (e: "update:input", v: MetadataInput): void;
-  (e: "update:metadata", v: WithValue<MetadataString & MetadataInfo>): void;
+  (e: "update:metadata", v: WithValue<MetadataBool & MetadataInfo>): void;
   (e: "update:clear"): void;
 }>();
 
 const selection = ref(null);
 
-const metadata = ref<WithValue<MetadataString> & MetadataInfo>(
+const metadata = ref<WithValue<MetadataBool> & MetadataInfo>(
   props.metadata ?? {
-    type: "String",
-    key: "recommendation",
-    value: props.value ?? "",
+    type: "Boolean",
+    key: "recommendation_lecture",
+    value: props.value,
     supportsComparison: false,
     optional: false,
   },

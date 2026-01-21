@@ -53,10 +53,7 @@ export const metadataGroupedOrder: Partial<PerDocument<[string, string[]][]>> =
   {
     [DocumentType.OralExam]: [
       ["personalOralExam", ["degree", "exam_kind"]],
-      [
-        "courseInformationOralExam",
-        ["recommendation", "participation", "course_list"],
-      ],
+      ["courseInformationOralExam", ["participation", "course_list"]],
       ["preparationOralExam", ["preparation", "hints_preparation"]],
       [
         "examInformationOralExam",
@@ -64,9 +61,12 @@ export const metadataGroupedOrder: Partial<PerDocument<[string, string[]][]>> =
           "duration_minutes",
           "examination_style",
           "recommendation_examiner",
+          "recommendation_lecture",
+          "recommendation_reason",
           "assessor",
           "grade",
           "result_appropriate",
+          "result_appropriate_reason",
           "hints_behavior",
         ],
       ],
@@ -83,7 +83,13 @@ export const metadataGroupedOrder: Partial<PerDocument<[string, string[]][]>> =
       ],
       [
         "examInformationOralReExam",
-        ["assessor", "duration_minutes", "passed", "result_appropriate"],
+        [
+          "assessor",
+          "duration_minutes",
+          "passed",
+          "result_appropriate",
+          "result_appropriate_reason",
+        ],
       ],
     ],
   };

@@ -534,11 +534,6 @@ export default {
       question:
         "Wie lange und wie hast du dich alleine oder mit anderen auf die Prüfung vorbereitet?",
     },
-    recommendation: {
-      description: "Gib bitte an, ob du die Veranstaltung empfehlen kannst.",
-      label: "Veranstaltungsempfehlung",
-      question: "Kannst du die Veranstaltung weiterempfehlen?",
-    },
     recommendation_examiner: {
       description:
         "Gib bitte an, ob du die prüfende Person weiterempfehlen kannst.",
@@ -546,11 +541,31 @@ export default {
       question:
         "Kannst du eine Prüfung bei deiner prüfenden Person anderen empfehlen?",
     },
+    recommendation_lecture: {
+      description:
+        "Gib bitte an, ob du die besuchte Vorlesung weiterempfehlen kannst.",
+      label: "Veranstaltungsempfehlung",
+      question:
+        "Kannst du die von dir besuchte, zugehörige Veranstaltung anderen empfehlen?",
+    },
+    recommendation_reason: {
+      description:
+        "Gib bitte an, warum du die Vorlesung oder die prüfende Person empfehlen bzw. nicht empfehlen kannst.",
+      label: "Begründung",
+      question:
+        "Wieso kannst du die Vorlesung oder die prüfende Person empfehlen bzw. nicht empfehlen?",
+    },
     result_appropriate: {
       description:
         "Gib bitte an, ob du das Ergebnis der Prüfung angemessen findest.",
       label: "Ergebnis angemessen",
       question: "Empfindest du das Ergebnis als angemessen?",
+    },
+    result_appropriate_reason: {
+      description:
+        "Gib bitte an, warum du das Ergebnis der Prüfung angemessen findest.",
+      label: "Begründung",
+      question: "Wieso empfandes du das Ergebnis der Prüfung als angemessen?",
     },
   },
   metadataFilter: {

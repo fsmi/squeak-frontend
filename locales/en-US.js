@@ -525,20 +525,33 @@ export default {
       question:
         "How long and how did you prepare for the exam, alone or with others?",
     },
-    recommendation: {
-      description: "Indicate whether you would recommend the course.",
-      label: "Course Recommendation",
-      question: "Can you recommend the course to others?",
-    },
     recommendation_examiner: {
       description: "Indicate whether you would recommend the examiner.",
       label: "Examiner Recommendation",
       question: "Can you recommend an exam with your examiner to others?",
     },
+    recommendation_lecture: {
+      description:
+        "Indicate whether you would recommend the course you attended.",
+      label: "Course Recommendation",
+      question: "Can you recommend the course you attended to others?",
+    },
+    recommendation_reason: {
+      description:
+        "Please explain why you can or cannot recommend the course or the examiner.",
+      label: "Reasoning",
+      question: "Why can or can't you recommend the course or the examiner?",
+    },
     result_appropriate: {
       description: "Please state whether you find the exam result appropriate.",
       label: "Result Appropriateness",
       question: "Do you consider the result as appropriate?",
+    },
+    result_appropriate_reason: {
+      description:
+        "Please explain why you consider the exam result appropriate.",
+      label: "Reasoning",
+      question: "Why did you consider the exam result to be appropriate?",
     },
   },
   metadataFilter: {
