@@ -143,6 +143,30 @@
               />
             </v-chip-group>
             <v-chip-group
+              v-model="selectedLanguage"
+              multiple
+              filter
+              selected-class="text-primary"
+              class="d-inline wrap-chips"
+              @update:model-value="emitFilterValues()"
+            >
+              <v-chip
+                v-for="[key, language] in Object.entries(Language)"
+                :key="key"
+                class="ps-2"
+                hide-details
+                :text="language.translation"
+                :value="key"
+                @click.stop
+              >
+                <template #prepend>
+                  <span class="me-2 ms-0" style="padding-left: -4px">{{
+                    language.icon
+                  }}</span>
+                </template>
+              </v-chip>
+            </v-chip-group>
+            <v-chip-group
               v-model="selectedDocTypes"
               multiple
               filter
@@ -291,6 +315,7 @@ import {
   SolutionTypeToLocalizationId,
 } from "@/utils/SolutionType";
 import { useMetadata } from "@/stores/metadata";
+import { Language } from "@/utils/Locale";
 
 const $auth = useAuth();
 
@@ -351,6 +376,9 @@ const emitFilterValues = () => {
   if (examinerIds.length !== 0) {
     result.push({ examinerIds: examinerIds });
   }
+  if (selectedLanguage.value.length !== 0) {
+    result.push({ language: selectedLanguage.value });
+  }
   if (selectedDocTypes.value.length !== 0) {
     result.push({ documentType: selectedDocTypes.value });
   }
@@ -408,6 +436,7 @@ const tags: ComputedRef<MetadataTagSearchOption[]> = computed(() =>
 );
 const selectedDocTypes: Ref<DocumentType[]> = ref([]);
 const selectedSolutionFilters = ref<SolutionType[]>([]);
+const selectedLanguage: Ref<string[]> = ref([]);
 
 type MetadataTagSearchOption =
   | {
