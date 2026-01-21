@@ -201,6 +201,16 @@ const onlyPrefix: QFSuggestion<FilterValue<MetadataPrimitiveInfo>>[] = [
     },
     state: "incomplete",
   },
+  {
+    display: {
+      desc: {
+        label: DocumentType.WrittenTranscript,
+        type: "literal",
+      },
+      filter: ":t:",
+    },
+    state: "incomplete",
+  },
 ];
 const DocumentNotMatching: QFSuggestion<FilterValue<MetadataPrimitiveInfo>>[] =
   [];
