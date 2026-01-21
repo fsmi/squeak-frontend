@@ -39,6 +39,7 @@
           rating: doc.rating,
           type: doc.type,
           solution: (doc as WrittenExam)?.solution,
+          language: doc.language,
         }),
       },
       {
@@ -90,6 +91,10 @@
     <template #item.icons="{ value }">
       <v-row>
         <DocumentTypeIcon :document-type="value.type" />
+        <LanguageIcon
+          v-if="value.language in Language"
+          :language="Language[value.language]"
+        />
         <RatingIcon
           v-if="value.rating !== Rating.Neutral"
           :rating="value.rating"
@@ -98,6 +103,7 @@
       <v-row v-if="value.solution">
         <SolutionTypeIcon :solution="value.solution" />
       </v-row>
+      <v-row> </v-row>
     </template>
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.cartButton="{ value }">
@@ -173,6 +179,8 @@ import { useCart } from "@/stores/cart";
 import { useViewDocument } from "@/utils/ViewDocument";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
 import { useAuth } from "@/stores/auth";
+import { Language } from "@/utils/Locale";
+import LanguageIcon from "../iconsWithTooltip/LanguageIcon.vue";
 
 const { t: $t } = useI18n();
 const $cart = useCart();
@@ -243,6 +251,7 @@ const query = useQuery(
           examiners {
             displayName
           }
+          language
           numPages
           semester
           rating

@@ -222,6 +222,7 @@ export default {
         OralReexam: "Nachprüfungen",
         WrittenExam: "Schriftliche Prüfungen",
         WrittenMock: "Probeklausuren",
+        WrittenTranscript: "Gedächtnisprotokolle",
       },
       singular: {
         OralExam: "Mündliche Prüfung",
@@ -232,6 +233,7 @@ export default {
           "Nach zwei Fehlversuchen fand eine mündliche Nachprüfung statt.",
         WrittenExam: "Klausur",
         WrittenMock: "Probeklausur",
+        WrittenTranscript: "Gedächtnisprotokoll",
       },
     },
   },

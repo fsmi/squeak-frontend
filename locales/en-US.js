@@ -217,6 +217,7 @@ export default {
         OralReexam: "Oral re-exams",
         WrittenExam: "Written exams",
         WrittenMock: "Mock exams",
+        WrittenTranscript: "Written transcripts",
       },
       singular: {
         OralExam: "Oral exam",
@@ -226,6 +227,7 @@ export default {
           "The exam was taken orally after two previous failed attempts.",
         WrittenExam: "Written exam",
         WrittenMock: "Mock exam",
+        WrittenTranscript: "Written transcript",
       },
     },
   },
