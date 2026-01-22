@@ -2,7 +2,6 @@
   <FilePreviewLayout>
     <div id="protocol-filters">
       <DocumentFilterSettings
-        :document-types="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
         :selected-other-filters="[OtherFilters.ShowHidden]"
         @filter-options="filterData = $event"
         @manual-filtered="manuallyFiltered = $event"
@@ -32,6 +31,17 @@
           value: (doc: DocumentQueryResults) => doc.id,
         },
         {
+          title: '',
+          key: 'icons',
+          sortable: false,
+          value: (doc: DocumentQueryResults) => ({
+            rating: doc.rating,
+            type: doc.type,
+            solution: (doc as WrittenExam)?.solution,
+            language: doc.language,
+          }),
+        },
+        {
           title: $t('documentAdministration._headings.semester'),
           key: 'semester',
           sortable: false,
@@ -56,6 +66,24 @@
       <template #item.index="{ index }">
         {{ index + 1 }}
       </template>
+      <!-- eslint-disable-next-line vue/valid-v-slot -->
+      <template #item.icons="{ value }">
+        <v-row>
+          <DocumentTypeIcon :document-type="value.type" />
+          <LanguageIcon
+            v-if="value.language in Language"
+            :language="Language[value.language]"
+          />
+          <RatingIcon
+            v-if="value.rating !== Rating.Neutral"
+            :rating="value.rating"
+          />
+        </v-row>
+        <v-row v-if="value.solution">
+          <SolutionTypeIcon :solution="value.solution" />
+        </v-row>
+        <v-row> </v-row>
+      </template>
       <template #expanded-row="{ columns, item }">
         <tr>
           <td :colspan="columns.length">
@@ -72,7 +100,11 @@
 import { useQuery, type UseQueryReturn } from "@vue/apollo-composable";
 import { watchEffect } from "vue";
 import { graphql } from "@/model/generated/gql";
-import { DocumentType, type DocumentFilter } from "@/model/generated/graphql";
+import {
+  Rating,
+  type DocumentFilter,
+  type WrittenExam,
+} from "@/model/generated/graphql";
 import { definePage } from "vue-router/auto";
 import { ref } from "vue";
 import DocumentFilterSettings, {
@@ -82,12 +114,15 @@ import { useQueryResult } from "@/utils/ResultWrapper";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
 import FilePreviewLayout from "@/layouts/FilePreviewLayout.vue";
+import { Language } from "@/utils/Locale";
+import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue";
+import LanguageIcon from "@/components/iconsWithTooltip/LanguageIcon.vue";
+import RatingIcon from "@/components/iconsWithTooltip/RatingIcon.vue";
+import SolutionTypeIcon from "@/components/iconsWithTooltip/SolutionTypeIcon.vue";
 
 const TAG = "DocumentAdministration";
 
-const filterData = ref<DocumentFilter[]>([
-  { documentType: [DocumentType.WrittenExam, DocumentType.WrittenMock] },
-]);
+const filterData = ref<DocumentFilter[]>([]);
 const manuallyFiltered = ref(false);
 const itemsPerPage = ref<number>(10);
 
@@ -108,6 +143,11 @@ const query = useQuery(
             displayName
           }
           semester
+          language
+          rating
+          ... on WrittenExam {
+            solution
+          }
         }
       }
     }
