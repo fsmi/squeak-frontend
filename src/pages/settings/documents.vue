@@ -2,6 +2,8 @@
   <FilePreviewLayout>
     <div id="protocol-filters">
       <DocumentFilterSettings
+        :document-types="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
+        :selected-other-filters="[OtherFilters.ShowHidden]"
         @filter-options="filterData = $event"
         @manual-filtered="manuallyFiltered = $event"
       />
@@ -73,7 +75,9 @@ import { graphql } from "@/model/generated/gql";
 import { DocumentType, type DocumentFilter } from "@/model/generated/graphql";
 import { definePage } from "vue-router/auto";
 import { ref } from "vue";
-import DocumentFilterSettings from "@/components/documentFilterSettings/DocumentFilterSettings.vue";
+import DocumentFilterSettings, {
+  OtherFilters,
+} from "@/components/documentFilterSettings/DocumentFilterSettings.vue";
 import { useQueryResult } from "@/utils/ResultWrapper";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
