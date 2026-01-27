@@ -255,6 +255,15 @@
                 @click.stop
               />
             </v-chip-group>
+            <slot
+              name="append-chip-filters"
+              :update="
+                (filters: DocumentFilter[]) => {
+                  selectedAdditionalFilters = filters;
+                  emitFilterValues();
+                }
+              "
+            />
           </div>
         </v-expansion-panel-title>
         <v-expansion-panel-text v-if="selectedDocTypes.length > 0">
@@ -275,7 +284,7 @@ import {
   mdiSeal,
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
-import { computed, effect, ref, type Ref } from "vue";
+import { computed, effect, ref, watch, type Ref } from "vue";
 import { graphql } from "@/model/generated";
 import {
   DocumentType,
@@ -404,6 +413,9 @@ const emitFilterValues = () => {
   if (metaQuickFilter.length > 0) {
     result.push(...metaQuickFilter);
   }
+  if (selectedAdditionalFilters.value.length !== 0) {
+    result.push(...selectedAdditionalFilters.value);
+  }
   emit("filterOptions", result);
   emit("manualFiltered", lectureIds.length > 0);
 };
@@ -436,11 +448,9 @@ const tags: ComputedRef<MetadataTagSearchOption[]> = computed(() =>
 const selectedDocTypes = defineModel<DocumentType[]>("selectedDocTypes", {
   default: [],
 });
-effect(() => {
-  if (props.documentTypes !== undefined) {
-    selectedDocTypes.value = props.documentTypes;
-  }
-});
+if (props.documentTypes !== undefined) {
+  selectedDocTypes.value = props.documentTypes;
+}
 const selectedSolutionFilters = defineModel<SolutionType[]>(
   "selectedSolutionTypes",
   { default: [] },
@@ -448,6 +458,7 @@ const selectedSolutionFilters = defineModel<SolutionType[]>(
 const selectedLanguage = defineModel<string[]>("selectedLanguages", {
   default: [],
 });
+const selectedAdditionalFilters = ref<DocumentFilter[]>([]);
 
 type MetadataTagSearchOption =
   | {
