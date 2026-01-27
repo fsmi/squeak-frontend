@@ -73,7 +73,7 @@
       </div>
     </template>
     <!-- eslint-disable-next-line vue/valid-v-slot -->
-    <template #item.validated="{ value }">
+    <template #item.validated="{ item, value }">
       <v-checkbox-btn
         :model-value="value"
         variant="text"
@@ -82,7 +82,7 @@
         style="width: fit-content"
         hide-details
         :disabled="value || !hasPermission(Permission.ValidateData)"
-        @click="validateConfirmExaminer(value)"
+        @click="validateConfirmExaminer(item)"
       />
     </template>
 
