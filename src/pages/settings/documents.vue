@@ -72,7 +72,7 @@
           <DocumentTypeIcon :document-type="value.type" />
           <LanguageIcon
             v-if="value.language in Language"
-            :language="Language[value.language]"
+            :language="Language[value.language as LanguageKeys]"
           />
           <RatingIcon
             v-if="value.rating !== Rating.Neutral"
@@ -114,7 +114,7 @@ import { useQueryResult } from "@/utils/ResultWrapper";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
 import FilePreviewLayout from "@/layouts/FilePreviewLayout.vue";
-import { Language } from "@/utils/Locale";
+import { Language, type LanguageKeys } from "@/utils/Locale";
 import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue";
 import LanguageIcon from "@/components/iconsWithTooltip/LanguageIcon.vue";
 import RatingIcon from "@/components/iconsWithTooltip/RatingIcon.vue";

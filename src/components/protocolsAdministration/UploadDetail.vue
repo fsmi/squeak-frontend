@@ -1,202 +1,316 @@
 <template>
-  <div v-if="!loading">
-    <div class="d-flex flex-column">
-      <v-container class="w-100 d-block">
-        <v-row class="d-flex flex-column flex-sm-row attributes">
-          <v-col
-            v-for="(a, index) in data"
-            :key="index"
-            :sm="a.sm ?? 12"
-            :md="a.md ?? 4"
-          >
-            <inline-edit
-              v-if="a.display.type === 'edit'"
-              :label="$t(a.labelId)"
-              variant="outlined"
-              :type="a.display.format"
-              :density="undefined"
-              :model-value="a.get(uploadData)"
-              @update:model-value="a.display.update"
-            />
-            <inline-select
-              v-else-if="a.display.type === 'select'"
-              :label="$t(a.labelId)"
-              :items="a.display.items"
-              :model-value="a.get(uploadData)"
-              variant="outlined"
-              @update:model-value="a.display.update"
-            />
-            <inline-autocomplete
-              v-else-if="a.display.type === 'autocomplete'"
-              :label="$t(a.labelId)"
-              :model-value="a.get(uploadData)"
-              :items="a.display.items"
-              item-title="name"
-              item-value="id"
-              :filter-keys="[
-                'raw.name',
-                'raw.aliases',
-                'value.name',
-                'value.aliases',
-              ]"
-              return-object
-              @update:model-value="a.display.update"
+  <v-container>
+    <v-row>
+      <v-col md="4" sm="6" cols="12">
+        <DateForm
+          :date="DateTime.fromISO(model!.created)"
+          :label="$t(`examAdministration.created.label`)"
+          :tooltip="$t(`examAdministration.created.tooltip`)"
+          hide-details="auto"
+          type="datetime"
+          variant="outlined"
+        />
+      </v-col>
+      <v-col md="4" sm="6" cols="12">
+        <DateForm
+          :date="DateTime.fromISO(model!.document.date)"
+          :label="$t(`examAdministration.examDate.label`)"
+          :tooltip="$t(`examAdministration.examDate.tooltip`)"
+          hide-details="auto"
+          @update:iso="updateDocumentData({ date: $event })"
+        />
+      </v-col>
+      <v-col md="4" sm="12" cols="12">
+        <SemesterForm
+          v-if="isSemester(model!.document.semester)"
+          :semester="model!.document.semester"
+          variant="outlined"
+          hide-details="auto"
+          @update:model-value="updateDocumentData({ semester: $event })"
+        />
+      </v-col>
+      <v-col md="6" cols="12">
+        <ExaminerSelection
+          v-model="examinerIds"
+          variant="outlined"
+          hide-details="auto"
+          @update:examiners="
+            updateDocumentData({
+              examinerIds: ($event ?? []).map(({ id }) => id),
+            })
+          "
+        />
+      </v-col>
+      <v-col md="6" cols="12">
+        <LectureSelection
+          v-model="lectureIds"
+          variant="outlined"
+          create-unvalidated
+          hide-details="auto"
+          @update:lectures="
+            updateDocumentData({
+              lectureIds: ($event ?? []).map(({ id }) => id),
+            })
+          "
+        />
+      </v-col>
+      <v-col cols="4">
+        <CheckboxForm
+          v-model="docDownloadable"
+          :label="$t(`examAdministration.downloadable.label`)"
+          :tooltip="$t(`examAdministration.downloadable.tooltip`)"
+          hide-details="auto"
+          @update:model-value="updateDocumentData({ downloadable: $event })"
+        />
+      </v-col>
+      <v-col cols="4">
+        <DocumentTypeSelect
+          v-if="docType"
+          v-model="docType"
+          :items="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
+          hide-details="auto"
+          @update="
+            updateDocumentData({
+              type: $event,
+              // Adding the solutionType allows to correctly change the documentType and solutionType
+              writtenExamData: { solutionType: docSolution },
+            })
+          "
+        />
+      </v-col>
+      <v-col cols="4">
+        <LanguageForm
+          :language="fromAPILanguageCode(language)"
+          variant="outlined"
+          hide-details
+          @update:lang-code-only="updateDocumentData({ language: $event })"
+        />
+      </v-col>
+      <v-col cols="4">
+        <CheckboxForm
+          v-model="docPublic"
+          :label="$t(`examAdministration.public.label`)"
+          :tooltip="
+            $t(
+              docPublicDisabled
+                ? `examAdministration.public.disabled`
+                : `examAdministration.public.tooltip`,
+            )
+          "
+          :disabled="docPublicDisabled"
+          hide-details="auto"
+          @update:model-value="updateDocumentData({ public: $event })"
+        />
+      </v-col>
+      <v-col cols="8">
+        <FileUpload
+          :tooltip="$t(`examAdministration.fileUpload.tooltip`)"
+          :download="
+            !!model!.document.file
+              ? () =>
+                  downloadDocument(
+                    model!.document.file!!,
+                    `squeak_exam_${model!.document.id}`,
+                  )
+              : undefined
+          "
+          :accepted-mimes="['application/pdf']"
+          hide-details="auto"
+          @update:upload="
+            uploadFileMutation.mutate({ documentId: model!.id, file: $event })
+          "
+        />
+      </v-col>
+      <v-col cols="6">
+        <v-spacer />
+      </v-col>
+      <v-col cols="6">
+        <DocumentRatingSelect
+          :rating="Rating.Neutral"
+          hide-details="auto"
+          @update:model-value="updateDocumentData({ rating: $event })"
+        />
+      </v-col>
+      <v-col cols="12">
+        <CommentForm
+          :label="$t(`examAdministration.internalComment.label`)"
+          :tooltip="$t(`examAdministration.internalComment.tooltip`)"
+          :comment="model!.document.internalComment"
+          hide-details="auto"
+          @update:model-value="
+            updateDocumentData({ internalComment: { value: $event } })
+          "
+        />
+      </v-col>
+      <v-col cols="12">
+        <CommentForm
+          :label="$t(`examAdministration.publicComment.label`)"
+          :tooltip="$t(`examAdministration.publicComment.tooltip`)"
+          :comment="model!.document.publicComment"
+          hide-details="auto"
+          @update:model-value="
+            updateDocumentData({ publicComment: { value: $event } })
+          "
+        />
+      </v-col>
+    </v-row>
+  </v-container>
+  <v-container v-if="model !== undefined">
+    <v-row>
+      <v-col>
+        <v-container
+          class="actions w-100 d-flex flex-column align-self-center"
+          style="min-width: max-content"
+        >
+          <v-btn-group style="min-width: max-content">
+            <v-btn
+              v-if="
+                model!.state === UploadState.Approved &&
+                model!.document.public === true
+              "
+              style="min-width: max-content"
+              color="primary"
+              @click="() => updateUploadState(UploadState.Approved, false)"
             >
-              <template #chip="{ props: chipProps, item }">
-                <v-chip
-                  v-bind="chipProps"
-                  :color="getColorForTag(item.raw)"
-                  style="min-width: max-content"
-                >
-                  <v-icon :icon="getIconForTag(item.raw)" />
-                  {{ item.raw.name }}
-                </v-chip>
-              </template>
-            </inline-autocomplete>
-          </v-col>
-        </v-row>
-      </v-container>
-      <v-container
-        class="actions w-100 d-flex flex-column align-self-center"
-        style="min-width: max-content"
-      >
-        <v-btn-group style="min-width: max-content">
-          <v-btn
-            v-if="
-              uploadData.state === UploadState.Approved &&
-              uploadData.document.public === true
-            "
-            style="min-width: max-content"
-            color="primary"
-            @click="() => updateUploadState(UploadState.Approved, false)"
-          >
-            {{ $t("protocolAdministration.stateChange.acceptAndDontPublish") }}
-          </v-btn>
-          <v-btn
-            v-else
-            style="min-width: max-content"
-            color="primary"
-            @click="() => updateUploadState(UploadState.Approved, true)"
-          >
-            {{ $t("protocolAdministration.stateChange.acceptAndPublish") }}
-          </v-btn>
-          <v-btn color="primary" variant="tonal" style="min-width: max-content">
-            <v-icon :icon="mdiChevronDown"></v-icon>
+              {{
+                $t("protocolAdministration.stateChange.acceptAndDontPublish")
+              }}
+            </v-btn>
+            <v-btn
+              v-else
+              style="min-width: max-content"
+              color="primary"
+              @click="() => updateUploadState(UploadState.Approved, true)"
+            >
+              {{ $t("protocolAdministration.stateChange.acceptAndPublish") }}
+            </v-btn>
+            <v-btn
+              color="primary"
+              variant="tonal"
+              style="min-width: max-content"
+            >
+              <v-icon :icon="mdiChevronDown"></v-icon>
 
-            <v-menu activator="parent">
-              <v-list>
-                <v-list-item
-                  v-if="uploadData.state !== UploadState.Approved"
-                  @click="() => updateUploadState(UploadState.Approved, false)"
-                >
-                  {{
-                    $t(
-                      "protocolAdministration.stateChange.acceptAndDontPublish",
-                    )
-                  }}
-                </v-list-item>
-                <v-list-item
-                  v-if="uploadData.state !== UploadState.Pending"
-                  @click="() => updateUploadState(UploadState.Pending, false)"
-                >
-                  {{ $t("protocolAdministration.stateChange.resetState") }}
-                </v-list-item>
+              <v-menu activator="parent">
+                <v-list>
+                  <v-list-item
+                    v-if="model!.state !== UploadState.Approved"
+                    @click="
+                      () => updateUploadState(UploadState.Approved, false)
+                    "
+                  >
+                    {{
+                      $t(
+                        "protocolAdministration.stateChange.acceptAndDontPublish",
+                      )
+                    }}
+                  </v-list-item>
+                  <v-list-item
+                    v-if="model!.state !== UploadState.Pending"
+                    @click="() => updateUploadState(UploadState.Pending, false)"
+                  >
+                    {{ $t("protocolAdministration.stateChange.resetState") }}
+                  </v-list-item>
 
-                <v-list-item
-                  v-if="uploadData.state !== UploadState.Rejected"
-                  @click="() => updateUploadState(UploadState.Rejected, false)"
-                >
-                  {{
-                    $t("protocolAdministration.stateChange.declineButtonLabel")
-                  }}
-                </v-list-item>
-              </v-list>
-            </v-menu>
-          </v-btn>
-        </v-btn-group>
-      </v-container>
-    </div>
-  </div>
+                  <v-list-item
+                    v-if="model!.state !== UploadState.Rejected"
+                    @click="
+                      () => updateUploadState(UploadState.Rejected, false)
+                    "
+                  >
+                    {{
+                      $t(
+                        "protocolAdministration.stateChange.declineButtonLabel",
+                      )
+                    }}
+                  </v-list-item>
+                </v-list>
+              </v-menu>
+            </v-btn>
+          </v-btn-group>
+        </v-container>
+      </v-col>
+      <v-col>
+        <AssignableUser
+          :model-value="model!.assignedUser?.username"
+          hide-details="auto"
+          variant="outlined"
+          :disabled="
+            !$auth.hasPermission(Permission.AssignUsers) ||
+            model!.state !== UploadState.Pending
+          "
+          @update:user="updateAssignedUser($event.username)"
+          @clear="updateAssignedUser(undefined)"
+        />
+      </v-col>
+    </v-row>
+  </v-container>
 </template>
-
 <script setup lang="ts">
+import { effect, ref, watch } from "vue";
+import { type ExamRequestPart, useExamRequests } from "@/stores/examRequests";
 import { mdiChevronDown } from "@mdi/js";
-import { useMutation, useQuery } from "@vue/apollo-composable";
-import { computed } from "vue";
-import { useI18n } from "vue-i18n";
-import InlineAutocomplete from "@/components/core/inlineAutocomplete.vue";
-import InlineEdit from "@/components/core/inlineEdit.vue";
-import InlineSelect from "@/components/core/inlineSelect.vue";
-import { useMutationResult } from "@/utils/ResultWrapper";
-import { graphql } from "@/model/generated/gql";
 import {
-  DocumentType,
-  Rating,
   UploadState,
   type DocumentUpdateInput,
+  DocumentType,
+  Rating,
+  SolutionType,
+  type WrittenExam,
+  type User,
+  Permission,
   type DocumentUpload,
+  type UploadResult,
 } from "@/model/generated/graphql";
-import {
-  getColorForTag,
-  getIconForTag,
-  type TagSearchOption,
-} from "@/services/tagService";
-import { DocumentTypeToLocalizationId } from "@/utils/DocumentType";
+import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
+import LectureSelection from "@/components/form/LectureSelection.vue";
+import DocumentTypeSelect from "@/components/form/DocumentTypeSelect.vue";
+import SolutionTypeSelect from "@/components/form/SolutionTypeSelect.vue";
+import DateForm from "@/components/form/DateForm.vue";
+import { DateTime } from "luxon";
+import SemesterForm from "@/components/form/SemesterForm.vue";
+import { isSemester } from "@/utils/Semester";
+import { downloadDocument } from "@/utils/ViewDocument";
+import { useLectures } from "@/stores/lectures";
+import { useExaminers } from "@/stores/examiners";
+import CommentForm from "@/components/form/CommentForm.vue";
+import FileUpload from "@/components/form/FileUpload.vue";
+import CheckboxForm from "@/components/form/CheckboxForm.vue";
+import { computed } from "vue";
+import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
+import { UploadStateToLocalizationId } from "@/utils/UploadState";
+import { getCombinedIds } from "@/utils/DataParsingService";
+import AssignableUser from "../form/AssignableUser.vue";
+import { useAuth } from "@/stores/auth";
+import LanguageForm from "../form/LanguageForm.vue";
+import { useI18n } from "vue-i18n";
 import { useToasts } from "@/stores/toasts";
-import { RatingToLocalizationId } from "@/utils/Rating";
-import { updateDocumentDataMutation } from "@/utils/DocumentData";
+import { useMutation, useQuery } from "@vue/apollo-composable";
+import { graphql } from "@/model/generated";
+import {
+  updateDocumentDataMutation,
+  updateDocumentFileMutation,
+} from "@/utils/DocumentData";
+import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
+import { useFilePreview } from "@/stores/filePreview";
+import type { GraphqlResponseType } from "@/utils/Apollo";
+import type { UploadDetailData } from "@/pages/settings/protocols.vue";
+import { fromAPILanguageCode, type LanguageCodes } from "@/utils/Locale";
 
 const TAG = "UploadDetail";
 
-const props = defineProps({
-  uploadId: { type: String, required: true },
-  lectureTags: { type: Object as () => TagSearchOption[], required: true },
-  examinerTags: { type: Object as () => TagSearchOption[], required: true },
-});
+const props = defineProps<{
+  upload: UploadDetailData;
+}>();
+
 const $toast = useToasts();
 const { t } = useI18n();
 
-const { result, loading, refetch } = useQuery(
-  graphql(`
-    query getUploadDetailBaseData($uploadId: UploadId!) {
-      uploadsById(ids: [$uploadId]) {
-        tag
-        id
-        state
-        created
-        depositAvailable
-        rewardAvailable
-        deposit {
-          id
-        }
-        document {
-          id
-          date
-          numPages
-          type
-          public
-          publicComment
-          rating
-          internalComment
-          semester
-          examiners {
-            displayName
-            id
-          }
-          lectures {
-            displayName
-            id
-          }
-        }
-      }
-    }
-  `),
-  { uploadId: props.uploadId },
-);
-const uploadData = computed(
-  () => result.value?.uploadsById[0] ?? ({} as DocumentUpload),
-);
+// const uploadData = computed(
+//   () => result.value?.uploadsById[0] ?? ({} as DocumentUpload),
+// );
 const emits = defineEmits(["update:stateChange"]);
+const model = ref(props.upload);
 
 const _updateDocumentDataMutation = updateDocumentDataMutation();
 useMutationResult(_updateDocumentDataMutation, (data) => {
@@ -206,13 +320,13 @@ useMutationResult(_updateDocumentDataMutation, (data) => {
     resultData.__typename === "OralExam" ||
     resultData.__typename === "WrittenExam"
   ) {
-    refetch();
+    // query.refetch();
     info(TAG, `Sucessfully updated document data`).then(() =>
       debug(TAG, `Mutation result`, resultData),
     );
     $toast.success(
       t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
-        uploadTag: uploadData.value?.tag,
+        uploadTag: model.value!.tag,
       }),
     );
   } else {
@@ -224,7 +338,7 @@ useMutationResult(_updateDocumentDataMutation, (data) => {
 const updateDocumentData = async (update: DocumentUpdateInput) => {
   info(TAG, `Attempting to update document data`, update);
   _updateDocumentDataMutation.mutate({
-    documentId: uploadData.value.document.id,
+    documentId: model.value!.document.id,
     documentData: update,
   });
 };
@@ -258,17 +372,16 @@ useMutationResult(updateUploadMutation, (data) => {
 
   if (resultData.__typename === "DocumentUpload") {
     emits("update:stateChange");
-    refetch();
-    info(TAG, `Sucessfully uploaded document for ${props.uploadId}`).then(() =>
+    info(TAG, `Sucessfully uploaded document for ${model.value.id}`).then(() =>
       debug(TAG, `Mutation result`, resultData),
     );
     $toast.success(
       t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
-        uploadTag: uploadData.value?.tag,
+        uploadTag: model.value!.tag,
       }),
     );
   } else {
-    error(TAG, `Failed uploading document for ${props.uploadId}`, resultData);
+    error(TAG, `Failed uploading document for ${model.value.id}`, resultData);
     $toast.error(resultData.errorCode + " - " + resultData.msg);
   }
 });
@@ -276,135 +389,108 @@ const updateUploadState = async (
   state: UploadState,
   isPublic: boolean = false,
 ) => {
-  info(TAG, `Attempting to upload document for ${props.uploadId}`, {
+  info(TAG, `Attempting to upload document for ${model.value.id}`, {
     state,
     isPublic,
   });
   updateUploadMutation.mutate({
-    uploadId: uploadData.value.id,
+    uploadId: model.value!.id,
     public: isPublic,
     state: { state },
   });
 };
 
-type DisplaySelect = {
-  type: "select";
-  items: { value: string; title: string }[];
-  update: (value: string) => void;
-};
-type DisplayAutocomplete = {
-  type: "autocomplete";
-  items: TagSearchOption[];
-  update: (value: TagSearchOption[]) => void;
-};
-type DisplayEdit = {
-  type: "edit";
-  format?: string;
-  update: (value: string) => void;
-};
-type DisplayStyle = DisplayAutocomplete | DisplaySelect | DisplayEdit;
-type DisplayAttribute = {
-  labelId: string;
-  display: DisplayStyle;
-  sm?: number;
-  md?: number;
-  get: (value: (typeof uploadData)["value"]) => unknown;
-};
-const data: DisplayAttribute[] = [
-  {
-    labelId: "protocolAdministration.protocolOverview.lecturesLabel",
-    get: (value) =>
-      value.document.lectures.map((lec) =>
-        props.lectureTags.find((tag) => tag.id === lec.id),
-      ),
-    md: 12,
-    display: {
-      type: "autocomplete",
-      items: props.lectureTags,
-      update: (value: TagSearchOption[]) =>
-        updateDocumentData({ lectureIds: value.map((tag) => tag.id) }),
-    },
-  },
-  {
-    labelId: "protocolAdministration.protocolOverview.examinerLabel",
-    get: (value) =>
-      value.document.examiners.map((ex) =>
-        props.examinerTags.find((tag) => tag.id === ex.id),
-      ),
-    md: 12,
-    display: {
-      type: "autocomplete",
-      items: props.examinerTags,
-      update: (value: TagSearchOption[]) =>
-        updateDocumentData({ examinerIds: value.map((tag) => tag.id) }),
-    },
-  },
-  {
-    labelId: "protocolAdministration.protocolOverview.examTypeLabel",
-    get: (value) => value.document.type,
-    display: {
-      type: "select",
-      items: Object.values(DocumentType).map((type) => {
-        return {
-          value: type,
-          title: t(DocumentTypeToLocalizationId[type]),
-        };
+const uploadFileMutation = updateDocumentFileMutation();
+useMutationResult(uploadFileMutation, (data) => {
+  const resultData = data.updateDocumentFile;
+
+  if (
+    resultData.__typename === "OralExam" ||
+    resultData.__typename === "WrittenExam"
+  ) {
+    emits("update:stateChange");
+    // query.refetch();
+    info(TAG, `Sucessfully uploaded document for ${model.value.id}`).then(() =>
+      debug(TAG, `Mutation result`, resultData),
+    );
+    $toast.success(
+      t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
+        uploadTag: model.value!.tag,
       }),
-      update: (value: string) =>
-        updateDocumentData({ type: value as DocumentType }),
-    },
-  },
-  {
-    labelId: "protocolAdministration.protocolOverview.examDateLabel",
-    get: (value) => value.document.date,
-    display: {
-      type: "edit",
-      format: "date",
-      update: (value: string) => updateDocumentData({ date: value }),
-    },
-  },
-  {
-    labelId: "protocolAdministration.protocolOverview.semesterLabel",
-    get: (value) => value.document.semester,
-    display: {
-      type: "edit",
-      update: (value: string) => updateDocumentData({ semester: value }),
-    },
-  },
-  {
-    labelId: "protocolAdministration.protocolOverview.ratingLabel",
-    get: (value) => value.document.rating,
-    display: {
-      type: "select",
-      items: Object.values(Rating).map((type) => {
-        return {
-          value: type,
-          title: t(RatingToLocalizationId[type]),
-        };
-      }),
-      update: (value: string) =>
-        updateDocumentData({ rating: value as Rating }),
-    },
-  },
-  {
-    labelId: "protocolAdministration.protocolOverview.publicCommentLabel",
-    get: (value) => value.document.publicComment,
-    md: 12,
-    display: {
-      type: "edit",
-      update: (value: string) =>
-        updateDocumentData({ publicComment: { value } }),
-    },
-  },
-  {
-    labelId: "protocolAdministration.protocolOverview.internalCommentLabel",
-    get: (value) => value.document.internalComment,
-    md: 12,
-    display: {
-      type: "edit",
-      update: (value: string) =>
-        updateDocumentData({ internalComment: { value } }),
-    },
-  },
-];
+    );
+  } else {
+    error(TAG, `Failed uploading document for ${model.value.id}`, resultData);
+    $toast.error(resultData.errorCode + " - " + resultData.msg);
+  }
+});
+
+const docPublic = ref(model.value.document.public);
+const docDownloadable = ref(model.value.document.downloadable);
+const docPublicDisabled = computed(
+  () =>
+    model.value!.state !== UploadState.Approved ||
+    !model.value!.document.file ||
+    !$examiners.allValidated(model.value!.document.examiners) ||
+    !$lectures.allValidated(model.value!.document.lectures),
+);
+const docType = ref<DocumentType>(model.value.document.type);
+const docSolution = ref<SolutionType>(
+  (model.value.document as WrittenExam).solution ?? SolutionType.None,
+);
+
+const $examiners = useExaminers();
+const $lectures = useLectures();
+const $auth = useAuth();
+
+const examinerIds = ref<string[]>(
+  getCombinedIds(model.value.document.examiners),
+);
+const lectureIds = ref<string[]>(getCombinedIds(model.value.document.lectures));
+const language = ref<LanguageCodes>(
+  model.value.document.language as LanguageCodes,
+);
+
+const assignUserMutation = useMutation(
+  graphql(`
+    mutation assignUser($requestId: RequestId!, $username: String) {
+      assignUserToExamRequest(requestId: $requestId, username: $username) {
+        __typename
+        ... on ExamRequest {
+          assignedUser {
+            username
+            displayName
+          }
+        }
+        ... on InvalidIdError {
+          errorCode
+          msg
+        }
+        ... on GeneralError {
+          errorCode
+          msg
+        }
+        ... on Error {
+          errorCode
+          msg
+        }
+      }
+    }
+  `),
+);
+
+const updateAssignedUser = (user: User["username"] | undefined) => {
+  assignUserMutation.mutate({ requestId: model.value!.id, username: user });
+};
+
+// const updateDocumentData = (documentData: DocumentUpdateInput) => {
+//   $examRequests.updateDocument(model.value.document.id, documentData);
+// };
+
+// const updateUploadState = (state: UploadState) => {
+//   $examRequests.updateState(model.value.id, state);
+// };
+
+// const updateAssignedUser = (user: User["username"] | undefined) => {
+//   $examRequests.assignUser(model.value.id, user);
+// };
 </script>
