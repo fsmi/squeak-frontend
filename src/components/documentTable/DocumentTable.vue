@@ -99,7 +99,11 @@
           v-if="value.rating !== Rating.Neutral"
           :rating="value.rating"
         />
-        <SolutionTypeIcon v-if="value.solution" :solution="value.solution" class="mx-2"/>
+        <SolutionTypeIcon
+          v-if="value.solution"
+          :solution="value.solution"
+          class="mx-2"
+        />
       </v-row>
       <v-row> </v-row>
     </template>

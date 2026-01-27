@@ -3,7 +3,7 @@
     <template #activator="{ props }">
       <v-chip
         :prepend-icon="SolutionTypeToIcon[solution]"
-        v-bind="{...props, ...$attrs}"
+        v-bind="{ ...props, ...$attrs }"
         size="small"
         density="comfortable"
       >
