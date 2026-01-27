@@ -92,8 +92,8 @@
       <v-row>
         <DocumentTypeIcon :document-type="value.type" />
         <LanguageIcon
-          v-if="value.language in Language"
-          :language="Language[value.language]"
+          v-if="fromAPILanguageCode(value.language) in Language"
+          :language="Language[fromAPILanguageCode(value.language)]"
         />
         <RatingIcon
           v-if="value.rating !== Rating.Neutral"
@@ -179,7 +179,11 @@ import { useCart } from "@/stores/cart";
 import { useViewDocument } from "@/utils/ViewDocument";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
 import { useAuth } from "@/stores/auth";
-import { Language } from "@/utils/Locale";
+import {
+  fromAPILanguageCode,
+  Language,
+  type LanguageKeys,
+} from "@/utils/Locale";
 import LanguageIcon from "../iconsWithTooltip/LanguageIcon.vue";
 
 const { t: $t } = useI18n();

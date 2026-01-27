@@ -12,6 +12,7 @@
       :label="label ?? $t(`form.language`)"
       variant="outlined"
       :density="undefined"
+      item-value="lang"
       :items="
         Object.entries(Language).map(([lang, { icon, translation }]) => ({
           lang,
@@ -20,7 +21,13 @@
         }))
       "
       v-bind="$attrs"
-      @update:model-value="emit('update:model-value', $event)"
+      @update:model-value="
+        emit('update:lang', $event as LanguageKeys);
+        emit(
+          'update:lang-code-only',
+          toAPILanguageCode($event as LanguageKeys),
+        );
+      "
     >
       <template #item="{ item, props: _props }">
         <v-list-item
@@ -37,16 +44,28 @@
   </div>
 </template>
 <script setup lang="ts">
-import { Language } from "@/utils/Locale";
+import {
+  fromAPILanguageCode,
+  Language,
+  toAPILanguageCode,
+  type LanguageCodes,
+  type LanguageKeys,
+} from "@/utils/Locale";
+import { ref } from "vue";
 
-defineProps<{
+const props = defineProps<{
+  language?: LanguageKeys;
+  langcode?: LanguageCodes;
   label?: string;
   tooltip?: string;
   hideDetails?: boolean | "auto";
 }>();
-const model = defineModel<string>("language", { required: true });
 
+const model = ref<LanguageKeys>(
+  props.language ?? fromAPILanguageCode(props.langcode!),
+);
 const emit = defineEmits<{
-  (e: "update:model-value", v: string): void;
+  (e: "update:lang", v: LanguageKeys): void;
+  (e: "update:lang-code-only", v: LanguageCodes): void;
 }>();
 </script>

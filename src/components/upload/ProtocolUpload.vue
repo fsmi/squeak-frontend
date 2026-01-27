@@ -64,7 +64,7 @@
                     />
                   </v-col>
                   <v-col class="ma-0 pa-0" :cols="12" :sm="6" :md="2">
-                    <LanguageForm v-model:language="language" />
+                    <LanguageForm v-model:language="language as LanguageKeys" />
                   </v-col>
                   <v-col class="ma-0 pa-0" :cols="12" :md="7">
                     <v-text-field
@@ -200,6 +200,7 @@ import { watch } from "vue";
 import FilePreview from "../FilePreview.vue";
 import ProtocolUploadLanding from "./ProtocolUploadLanding.vue";
 import LanguageForm from "../form/LanguageForm.vue";
+import type { LanguageKeys } from "@/utils/Locale";
 
 const TAG = "ProtocolUpload";
 

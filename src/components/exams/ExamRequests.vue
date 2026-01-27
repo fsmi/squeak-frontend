@@ -32,7 +32,7 @@
             {
               title: $t('examAdministration._headings.semester'),
               key: 'semester',
-              sortable: false,
+              sortable: true,
               value: 'document.semester',
             },
             {

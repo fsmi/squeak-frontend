@@ -79,7 +79,7 @@
       </v-col>
       <v-col cols="4">
         <LanguageForm
-          v-model:language="language"
+          v-model:language="language as LanguageKeys"
           variant="outlined"
           hide-details
         />
@@ -268,6 +268,7 @@ import { useAuth } from "@/stores/auth";
 import { validOtherOptionRequestState } from "@/utils/ExamRequest";
 import LanguageForm from "../form/LanguageForm.vue";
 import { useI18n } from "vue-i18n";
+import type { LanguageKeys } from "@/utils/Locale";
 
 const props = defineProps<{
   request: ExamRequestPart;
