@@ -17,10 +17,10 @@ export default {
       comment: {
         label: "Correction Comment",
         tooltip:
-          "Describe with great accuracy why this correction takes place.",
+          "Describe precisely how it came to the correction being necessary.",
       },
       describtion:
-        "Please note: An accounting correction should only be used as a last resort to rectify the cash register after an error. Whenever possible, utilize other, more automated and informative methods to correct the cash register, such as reversing a transaction or entering donations through the shopping cart, to save unnecessary work for the finance team.",
+        "Please note: An accounting correction should only be used as a last resort to rectify the cash register after an error. Whenever possible, use other, more automated and informative methods to correct the cash register, such as reverting a transaction or entering donations through the shopping cart, to save unnecessary work for the finance team.",
       isNecessaryLabel:
         "This accounting correction is necessary. There is no other way to make this correction, such as reversing another transaction.",
       submitLabel: "Submit Correction",
