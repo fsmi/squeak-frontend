@@ -9,6 +9,7 @@ const defaultPreferences = {
     billing: {
       strategy: "total",
     },
+    forceSelection: true
   },
   quickfilter: {
     enabled: true,

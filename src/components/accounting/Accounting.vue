@@ -46,21 +46,21 @@
         variant="tonal"
         color="primary"
         item-title="name"
-        return-object
         @update:model-value="
           ($event) => {
             if (sync) {
-              $accounting.selected.paymentMethod = $event!;
+              $accounting.selected.paymentMethod =
+                $accounting.paymentObjectByID[$event!];
             }
             selectedPaymentMethod = $event!;
           }
         "
       >
         <v-btn
-          v-for="paymentMethod in $accounting.paymentMethods"
-          :key="paymentMethod.id"
-          :value="paymentMethod.id"
-          :text="paymentMethod.name"
+          v-for="method in $accounting.paymentMethods"
+          :key="method.id"
+          :value="method.id"
+          :text="method.name"
         />
       </v-btn-toggle>
     </v-card-text>
@@ -68,7 +68,11 @@
 </template>
 
 <script setup lang="ts">
-import type { AccountingPosition } from "@/model/generated/graphql";
+import type {
+  AccountingPosition,
+  PaymentMethod,
+  Printer,
+} from "@/model/generated/graphql";
 import { useAccounting } from "@/stores/accounting";
 import { ref, watchEffect } from "vue";
 
@@ -76,31 +80,58 @@ const $accounting = useAccounting();
 
 const props = defineProps<{
   sync?: boolean;
-  accounting?: AccountingPosition | null;
+  forceSelection?: boolean;
+  accounting?: Pick<AccountingPosition, "id" | "name">;
+  paymentMethod?: PaymentMethod;
+  printer?: Printer;
   selectPrinter?: boolean;
   selectPaymentMethod?: boolean;
 }>();
 
-const selectedPaymentMethod = ref($accounting.defaultPaymentMethod);
-const selectedAccountingPosition = ref(
-  props.accounting === null ? null : $accounting.selected.accounting,
-);
-const selectedPrinter = ref($accounting.selected.printer);
+const selectedPaymentMethod = ref();
+const selectedAccountingPosition =
+  ref<Pick<AccountingPosition, "id" | "name">>();
+// props.accounting ? null : $accounting.selected.accounting,
+const selectedPrinter = ref();
 
-if (!props.sync) {
-  watchEffect(() => {
-    selectedPaymentMethod.value = $accounting.defaultPaymentMethod;
-  });
-} else {
-  watchEffect(() => {
-    selectedPaymentMethod.value =
-      $accounting.selected.paymentMethod ?? $accounting.defaultPaymentMethod;
-    if (selectedAccountingPosition.value !== null) {
-      selectedAccountingPosition.value = $accounting.selected.accounting;
+watchEffect(() => {
+  if (!props.forceSelection) {
+    selectedAccountingPosition.value = props.accounting;
+    selectedPaymentMethod.value = props.paymentMethod?.id;
+    selectedPrinter.value = props.printer;
+    if (props.sync) {
+      selectedAccountingPosition.value =
+        selectedAccountingPosition.value ?? $accounting.selected.accounting;
+      selectedPaymentMethod.value =
+        selectedPaymentMethod.value ?? $accounting.selected.paymentMethod?.id;
+      selectedPrinter.value =
+        selectedPrinter.value ?? $accounting.selected.printer;
     }
+  }
+  if (props.sync) {
+    $accounting.selected.accounting = selectedAccountingPosition.value;
+    $accounting.selected.paymentMethod =
+      $accounting.paymentObjectByID[selectedPaymentMethod.value];
+    $accounting.selected.printer = selectedPrinter.value;
+  }
+});
+
+watchEffect(() => {
+  if (
+    !!selectedAccountingPosition.value &&
+    $accounting.compatiblePrinters(selectedAccountingPosition.value!.id)
+      .length === 1
+  ) {
+    selectedPrinter.value = $accounting.compatiblePrinters(
+      selectedAccountingPosition.value!.id,
+    )[0];
+  } else {
     selectedPrinter.value = $accounting.selected.printer;
-  });
-}
+  }
+  if (props.sync) {
+    $accounting.selected.printer = selectedPrinter.value;
+  }
+});
 
 const emit = defineEmits<{
   (e: "update", data: typeof $accounting.selected): void;
@@ -109,7 +140,7 @@ const emit = defineEmits<{
 const update = () => {
   emit("update", {
     accounting: selectedAccountingPosition.value ?? undefined,
-    paymentMethod: selectedPaymentMethod.value,
+    paymentMethod: $accounting.paymentObjectByID[selectedPaymentMethod.value!],
     printer: selectedPrinter.value,
   });
 };

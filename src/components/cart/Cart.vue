@@ -311,11 +311,13 @@
           <v-row v-if="$hasPermission(Permission.PrintDocuments)">
             <v-col>
               <accounting
+                v-if="$preferences.get('cart.forceSelection', true)"
                 sync
                 select-payment-method
                 select-printer
-                :accounting="null"
+                force-selection
               />
+              <accounting v-else sync select-payment-method select-printer />
             </v-col>
           </v-row>
           <v-row>
@@ -433,11 +435,13 @@ import LectureSelection from "../form/LectureSelection.vue";
 import { storeToRefs } from "pinia";
 import { useLectures } from "@/stores/lectures";
 import DocumentDetail from "../documentTable/DocumentDetail.vue";
+import { usePreferences } from "@/stores/preferences";
 
 const $cart = useCart();
 const $cartRef = storeToRefs($cart);
 const $lectures = useLectures();
 const { hasPermission: $hasPermission } = useAuth();
+const $preferences = usePreferences();
 
 const groupedDocuments = computed(() => $cart.groupedDocumentsByExamType);
 

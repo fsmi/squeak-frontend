@@ -158,5 +158,9 @@ export const useAccounting = defineStore({
       Object.fromEntries(
         paymentMethods.map((method) => [method.id, method.name]),
       ),
+    paymentObjectByID: ({ paymentMethods }) =>
+      Object.fromEntries(
+        paymentMethods.map((method) => [method.id, method]),
+      ),
   },
 });
