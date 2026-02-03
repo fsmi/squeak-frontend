@@ -92,7 +92,7 @@
               @update:model-value="updateDocumentData({ downloadable: $event })"
             />
           </v-col>
-          <v-col cols="8">
+          <v-col cols="4">
             <DocumentTypeSelect
               v-model="model.type"
               :items="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
@@ -103,6 +103,14 @@
                   // Adding the solutionType allows to correctly change the documentType and solutionType
                   writtenExamData: { solutionType: model.solution },
                 })
+              "
+            />
+          </v-col>
+          <v-col cols="4">
+            <LanguageForm
+              v-model:language="model.language as LanguageKeys"
+              @update:model-value="
+                updateDocumentData({ language: toAPILanguageCode($event) })
               "
             />
           </v-col>
@@ -270,6 +278,9 @@ import { useLectures } from "@/stores/lectures";
 import { getCombinedIds } from "@/utils/DataParsingService";
 import { useAuth } from "@/stores/auth";
 import { useFilePreview } from "@/stores/filePreview";
+import LanguageSelector from "@/components/LanguageSelector.vue";
+import LanguageForm from "@/components/form/LanguageForm.vue";
+import { type LanguageKeys, toAPILanguageCode } from "@/utils/Locale";
 
 const TAG = "DocumentDetail";
 
