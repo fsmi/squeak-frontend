@@ -30,8 +30,8 @@ export default {
     },
     noAccountingPositionSelectedMessage:
       "Es ist kein Abrechnungsposten ausgewählt.",
-    noPrinterSelectedMessage: "Es ist kein Drucker ausgewählt.",
     noPaymentMethodSelectedMessage: "Es ist keine Zahlungsmethode ausgewählt.",
+    noPrinterSelectedMessage: "Es ist kein Drucker ausgewählt.",
     selection: {
       accountingLabel: "Abrechnungsposten",
       paymentMethodLabel: "Bezahlmethode",

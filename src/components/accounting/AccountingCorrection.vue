@@ -24,7 +24,7 @@
           <v-col>
             <Accounting
               hide-details
-              :accounting="null"
+              :accounting="undefined"
               variant="filled"
               select-payment-method
               @update="
