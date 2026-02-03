@@ -1,6 +1,9 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import type { PrintDocumentsMutationVariables, ReturnDepositInput } from "@/model/generated/graphql";
+import type {
+  PrintDocumentsMutationVariables,
+  ReturnDepositInput,
+} from "@/model/generated/graphql";
 import { useMutation } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { toastError } from "@/utils/ResultWrapper";
@@ -16,7 +19,6 @@ export const printCartWithTag = async (
   totalPrice: number,
   forceDepositsAndRewards: boolean,
   returnedDeposits: ReturnDepositInput[],
-
 ) => {
   const printCartMutation = useMutation(
     graphql(`
@@ -83,19 +85,17 @@ export const printCartWithTag = async (
   const $toast = useToasts();
   const { accounting, printer, paymentMethod } = useAccounting().selected!;
 
-  if (
-    accounting === undefined
-  ) {
+  if (accounting === undefined) {
     $toast.error($t("accounting.noAccountingPositionSelectedMessage"));
     return false;
   }
   if (printer === undefined) {
-      $toast.error($t("accounting.noPrinterSelectedMessage"));
-      return false;
-    }
+    $toast.error($t("accounting.noPrinterSelectedMessage"));
+    return false;
+  }
   if (paymentMethod === undefined) {
     $toast.error($t("accounting.noPaymentMethodSelectedMessage"));
-      return false;
+    return false;
   }
   const result = await printCartMutation.mutate({
     paymentMethodId: paymentMethod.id,
@@ -107,7 +107,7 @@ export const printCartWithTag = async (
     documentIds,
     totalPrice,
     returnedDeposits,
-    forceDepositsAndRewards
+    forceDepositsAndRewards,
   });
 
   const data = toastError(result);

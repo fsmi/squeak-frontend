@@ -242,12 +242,16 @@ export const useCart = defineStore({
         this.cart.deposits.map((dep) => Object.keys(dep)),
         this.cart.donation,
         Object.keys(this.cart.documents),
-        price.total - this.cart.returnDeposits.reduce((x,deposit) => x + deposit.deposit.value, 0),
+        price.total -
+          this.cart.returnDeposits.reduce(
+            (x, deposit) => x + deposit.deposit.value,
+            0,
+          ),
         false,
         this.cart.returnDeposits.map((deposit) => ({
           depositId: deposit.deposit.id,
-          uploadId: deposit.upload?.id
-        }))
+          uploadId: deposit.upload?.id,
+        })),
       );
     },
 
