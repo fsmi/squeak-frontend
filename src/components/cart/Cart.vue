@@ -370,21 +370,6 @@
               </v-btn>
             </v-col>
           </v-row>
-          <v-row v-if="$hasPermission(Permission.ReturnDeposits)">
-            <v-col class="align-center d-flex">
-              {{ $t("cart.protocolPayoutLabel") }}:
-              {{ moneyValueToString(protocolPayouts) }}
-            </v-col>
-            <v-col>
-              <v-btn
-                :prepend-icon="mdiCashRefund"
-                color="primary"
-                @click="$cart.payoutReturnDeposits()"
-              >
-                {{ $t("cart.payoutReturnDeposits") }}
-              </v-btn>
-            </v-col>
-          </v-row>
         </v-container>
       </v-item-group>
     </v-card>

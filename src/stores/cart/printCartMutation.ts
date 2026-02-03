@@ -1,6 +1,6 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import type { PrintDocumentsMutationVariables } from "@/model/generated/graphql";
+import type { PrintDocumentsMutationVariables, ReturnDepositInput } from "@/model/generated/graphql";
 import { useMutation } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { toastError } from "@/utils/ResultWrapper";
@@ -14,6 +14,9 @@ export const printCartWithTag = async (
   donation: number,
   documentIds: PrintDocumentsMutationVariables["documentIds"],
   totalPrice: number,
+  forceDepositsAndRewards: boolean,
+  returnedDeposits: ReturnDepositInput[],
+
 ) => {
   const printCartMutation = useMutation(
     graphql(`
@@ -26,6 +29,8 @@ export const printCartWithTag = async (
         $tag: String!
         $donation: Money!
         $totalPrice: Money!
+        $forceDepositsAndRewards: Boolean!
+        $returnedDeposits: [ReturnDepositInput!]!
       ) {
         printDocuments(
           paymentMethodId: $paymentMethodId
@@ -36,6 +41,8 @@ export const printCartWithTag = async (
           printerId: $printerId
           tag: $tag
           totalPrice: $totalPrice
+          forceDepositsAndRewards: $forceDepositsAndRewards
+          returnedDeposits: $returnedDeposits
         ) {
           __typename
           ... on Error {
@@ -77,12 +84,18 @@ export const printCartWithTag = async (
   const { accounting, printer, paymentMethod } = useAccounting().selected!;
 
   if (
-    accounting === undefined ||
-    printer === undefined ||
-    paymentMethod === undefined
+    accounting === undefined
   ) {
     $toast.error($t("accounting.noAccountingPositionSelectedMessage"));
     return false;
+  }
+  if (printer === undefined) {
+      $toast.error($t("accounting.noPrinterSelectedMessage"));
+      return false;
+    }
+  if (paymentMethod === undefined) {
+    $toast.error($t("accounting.noPaymentMethodSelectedMessage"));
+      return false;
   }
   const result = await printCartMutation.mutate({
     paymentMethodId: paymentMethod.id,
@@ -93,6 +106,8 @@ export const printCartWithTag = async (
     donation,
     documentIds,
     totalPrice,
+    returnedDeposits,
+    forceDepositsAndRewards
   });
 
   const data = toastError(result);

@@ -29,6 +29,10 @@ export default {
         "Successfully corrected accounting {accountingName} by {amount}€",
     },
     noAccountingPositionSelectedMessage: "No accounting position is selected.",
+    noPrinterSelectedMessage:
+      "No printer is selected.",
+    noPaymentMethodSelectedMessage:
+      "No payment method is selected.",
     selection: {
       accountingLabel: "Accounting position",
       paymentMethodLabel: "Payment method",
