@@ -288,41 +288,78 @@ const model = ref<WrittenExam>();
 const examinerIds = ref<string[]>([]);
 const lectureIds = ref<string[]>([]);
 
-const query = useQuery(
-  graphql(`
-    query fetchDocumentDetailData($documentId: DocumentId!) {
-      documentsById(ids: [$documentId]) {
+const documentDetails = graphql(`
+  query fetchDocumentDetailData($documentId: DocumentId!) {
+    documentsById(ids: [$documentId]) {
+      id
+      date
+      semester
+      publicComment
+      publishedOn
+      downloadable
+      type
+      faculty {
         id
-        date
-        semester
-        publicComment
-        publishedOn
-        downloadable
-        type
-        faculty {
-          id
-        }
-        lectures {
-          id
-        }
-        examiners {
-          id
-        }
-        internalComment
-        file
-        public
-        metadata {
-          key
-          value {
-            json
-          }
-        }
-        ... on WrittenExam {
-          solution
+      }
+      lectures {
+        id
+      }
+      examiners {
+        id
+      }
+      public
+      metadata {
+        key
+        value {
+          json
         }
       }
+      ... on WrittenExam {
+        solution
+      }
     }
-  `),
+  }
+`);
+
+const internalDocumentDetails = graphql(`
+  query fetchInternalDocumentDetailData($documentId: DocumentId!) {
+    documentsById(ids: [$documentId]) {
+      id
+      date
+      semester
+      publicComment
+      publishedOn
+      downloadable
+      type
+      faculty {
+        id
+      }
+      lectures {
+        id
+      }
+      examiners {
+        id
+      }
+      internalComment
+      file
+      public
+      metadata {
+        key
+        value {
+          json
+        }
+      }
+      ... on WrittenExam {
+        solution
+      }
+    }
+  }
+`);
+
+const query = useQuery(
+  $auth.hasPermission(Permission.AccessInternalDocumentData)
+    ? internalDocumentDetails
+    : documentDetails,
   {
     documentId: props.documentId,
   },
@@ -345,7 +382,7 @@ useQueryResult(
       model.value = { ...data.documentsById[0]! } as WrittenExam;
       examinerIds.value = getCombinedIds(model.value!.examiners);
       lectureIds.value = getCombinedIds(model.value!.lectures);
-      $file.preview(model.value!.file);
+      if (model.value!.file !== undefined) $file.preview(model.value!.file);
     } else {
       error(TAG, `failed to fetch document data`, { err: data });
       useToasts().error(`Failed to fetch document`);
