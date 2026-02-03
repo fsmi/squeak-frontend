@@ -70,19 +70,19 @@
           </v-list-item-title>
         </v-list-item>
       </template>
-      <template #item="{ props, item }">
+      <template #item="{ props: _props, item }">
         <v-list-item
           v-if="item.raw.type === 'tag'"
-          v-bind="props"
+          v-bind="_props"
           :prepend-icon="getIconForTag(item.raw.value)"
           :title="item.raw.value.name"
           :subtitle="item.raw.value.aliases?.join(', ')"
         />
       </template>
-      <template #chip="{ props, item }">
+      <template #chip="{ props: _props, item }">
         <v-chip
           v-if="item.raw.type === 'tag'"
-          v-bind="props"
+          v-bind="_props"
           :color="getColorForTag(item.raw.value)"
           style="min-width: max-content"
         >
@@ -175,7 +175,7 @@
               @update:model-value="emitFilterValues()"
             >
               <v-chip
-                v-for="docType in Object.values(DocumentType)"
+                v-for="docType in documentTypes ?? Object.values(DocumentType)"
                 :key="docType"
                 hide-details
                 :text="$t(DocumentTypeToLocalizationId[docType])"
@@ -275,7 +275,7 @@ import {
   mdiSeal,
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
-import { computed, ref, type Ref } from "vue";
+import { computed, effect, ref, type Ref } from "vue";
 import { graphql } from "@/model/generated";
 import {
   DocumentType,
@@ -319,11 +319,10 @@ import { Language } from "@/utils/Locale";
 
 const $auth = useAuth();
 
-enum OtherFilters {
-  OnlyDownloadable = "OnlyDownloadable",
-  OnlyExcellent = "OnlyExcellent",
-  ShowHidden = "ShowHidden",
-}
+const props = defineProps<{
+  documentTypes?: DocumentType[];
+}>();
+
 const search = ref("");
 //TODO The typing should be derived from gql when the backend names are updated
 const emit = defineEmits<{
@@ -434,9 +433,21 @@ const tags: ComputedRef<MetadataTagSearchOption[]> = computed(() =>
       })
     : [],
 );
-const selectedDocTypes: Ref<DocumentType[]> = ref([]);
-const selectedSolutionFilters = ref<SolutionType[]>([]);
-const selectedLanguage: Ref<string[]> = ref([]);
+const selectedDocTypes = defineModel<DocumentType[]>("selectedDocTypes", {
+  default: [],
+});
+effect(() => {
+  if (props.documentTypes !== undefined) {
+    selectedDocTypes.value = props.documentTypes;
+  }
+});
+const selectedSolutionFilters = defineModel<SolutionType[]>(
+  "selectedSolutionTypes",
+  { default: [] },
+);
+const selectedLanguage = defineModel<string[]>("selectedLanguages", {
+  default: [],
+});
 
 type MetadataTagSearchOption =
   | {
@@ -450,7 +461,10 @@ type MetadataTagSearchOption =
     };
 const selectedTags: Ref<MetadataTagSearchOption[]> = ref([]);
 
-const selectedOtherFilters: Ref<OtherFilters[]> = ref([]);
+const selectedOtherFilters = defineModel<OtherFilters[]>(
+  "selectedOtherFilters",
+  { default: [] },
+);
 
 const selectedMetadataFilter = ref(useMetadataFilter().filters);
 useMetadataFilter().$subscribe((_, { filters }) => {
@@ -508,6 +522,11 @@ export type DocumentFilterByType = {
   type: DocumentType;
   filters: DocumentFilter[];
 };
+export enum OtherFilters {
+  OnlyDownloadable = "OnlyDownloadable",
+  OnlyExcellent = "OnlyExcellent",
+  ShowHidden = "ShowHidden",
+}
 </script>
 
 <style>
