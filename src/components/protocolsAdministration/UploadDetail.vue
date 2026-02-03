@@ -165,8 +165,19 @@
           <v-btn-group style="min-width: max-content">
             <v-btn
               v-if="
-                model!.state === UploadState.Approved &&
-                model!.document.public === true
+                model!.state === UploadState.Pending &&
+                model!.document.public == true
+              "
+              style="min-width: max-content"
+              color="primary"
+              @click="() => updateUploadState(UploadState.Approved, true)"
+            >
+              {{ $t("protocolAdministration.stateChange.acceptAndPublish") }}
+            </v-btn>
+            <v-btn
+              v-else-if="
+                model!.state === UploadState.Pending &&
+                model!.document.public === false
               "
               style="min-width: max-content"
               color="primary"
@@ -180,9 +191,9 @@
               v-else
               style="min-width: max-content"
               color="primary"
-              @click="() => updateUploadState(UploadState.Approved, true)"
+              @click="() => updateUploadState(UploadState.Pending, false)"
             >
-              {{ $t("protocolAdministration.stateChange.acceptAndPublish") }}
+              {{ $t("protocolAdministration.stateChange.resetState") }}
             </v-btn>
             <v-btn
               color="primary"
@@ -247,8 +258,7 @@
   </v-container>
 </template>
 <script setup lang="ts">
-import { effect, ref, watch } from "vue";
-import { type ExamRequestPart, useExamRequests } from "@/stores/examRequests";
+import { ref, watch } from "vue";
 import { mdiChevronDown } from "@mdi/js";
 import {
   UploadState,
@@ -259,13 +269,10 @@ import {
   type WrittenExam,
   type User,
   Permission,
-  type DocumentUpload,
-  type UploadResult,
 } from "@/model/generated/graphql";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
 import LectureSelection from "@/components/form/LectureSelection.vue";
 import DocumentTypeSelect from "@/components/form/DocumentTypeSelect.vue";
-import SolutionTypeSelect from "@/components/form/SolutionTypeSelect.vue";
 import DateForm from "@/components/form/DateForm.vue";
 import { DateTime } from "luxon";
 import SemesterForm from "@/components/form/SemesterForm.vue";
@@ -278,39 +285,61 @@ import FileUpload from "@/components/form/FileUpload.vue";
 import CheckboxForm from "@/components/form/CheckboxForm.vue";
 import { computed } from "vue";
 import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
-import { UploadStateToLocalizationId } from "@/utils/UploadState";
 import { getCombinedIds } from "@/utils/DataParsingService";
 import AssignableUser from "../form/AssignableUser.vue";
 import { useAuth } from "@/stores/auth";
 import LanguageForm from "../form/LanguageForm.vue";
 import { useI18n } from "vue-i18n";
 import { useToasts } from "@/stores/toasts";
-import { useMutation, useQuery } from "@vue/apollo-composable";
-import { graphql } from "@/model/generated";
 import {
   updateDocumentDataMutation,
   updateDocumentFileMutation,
 } from "@/utils/DocumentData";
-import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
-import { useFilePreview } from "@/stores/filePreview";
-import type { GraphqlResponseType } from "@/utils/Apollo";
-import type { UploadDetailData } from "@/pages/settings/protocols.vue";
+import { useMutationResult } from "@/utils/ResultWrapper";
 import { fromAPILanguageCode, type LanguageCodes } from "@/utils/Locale";
+import {
+  useUploads,
+  type UploadAdministrationDetailData,
+} from "@/stores/uploads";
+import { useFilePreview } from "@/stores/filePreview";
 
 const TAG = "UploadDetail";
 
 const props = defineProps<{
-  upload: UploadDetailData;
+  upload?: UploadAdministrationDetailData;
+  uploadId?: UploadAdministrationDetailData["id"];
 }>();
 
 const $toast = useToasts();
 const { t } = useI18n();
+const $uploads = useUploads();
+const $file = useFilePreview();
 
-// const uploadData = computed(
-//   () => result.value?.uploadsById[0] ?? ({} as DocumentUpload),
-// );
-const emits = defineEmits(["update:stateChange"]);
-const model = ref(props.upload);
+const emits = defineEmits<{
+  "update:stateChange": [];
+  update: [];
+}>();
+const model = ref<UploadAdministrationDetailData>(
+  props.upload ??
+    (await $uploads.fetchDocumentDetailData(props.uploadId!).then((data) => {
+      $file.preview(data!.document.file);
+      return data!;
+    })),
+);
+watch(props, () => {
+  if (props.upload) {
+    model.value = props.upload;
+  } else if (props.uploadId) {
+    $uploads.fetchDocumentDetailData(props.uploadId).then((data) => {
+      if (data) {
+        model.value = data;
+        $file.preview(data.document.file);
+      }
+    });
+  } else {
+    $file.preview(undefined);
+  }
+});
 
 const _updateDocumentDataMutation = updateDocumentDataMutation();
 useMutationResult(_updateDocumentDataMutation, (data) => {
@@ -320,7 +349,6 @@ useMutationResult(_updateDocumentDataMutation, (data) => {
     resultData.__typename === "OralExam" ||
     resultData.__typename === "WrittenExam"
   ) {
-    // query.refetch();
     info(TAG, `Sucessfully updated document data`).then(() =>
       debug(TAG, `Mutation result`, resultData),
     );
@@ -337,54 +365,9 @@ useMutationResult(_updateDocumentDataMutation, (data) => {
 
 const updateDocumentData = async (update: DocumentUpdateInput) => {
   info(TAG, `Attempting to update document data`, update);
-  _updateDocumentDataMutation.mutate({
-    documentId: model.value!.document.id,
-    documentData: update,
-  });
+  $uploads.updateDocument(model.value!.document.id, update);
 };
 
-const updateUploadMutation = useMutation(
-  graphql(`
-    mutation updateUploadState(
-      $uploadId: UploadId!
-      $public: Boolean!
-      $state: UploadStateInput!
-    ) {
-      updateUploadState(
-        public: $public
-        uploadId: $uploadId
-        uploadInput: $state
-      ) {
-        __typename
-        ... on DocumentUpload {
-          tag
-        }
-        ... on Error {
-          errorCode
-          msg
-        }
-      }
-    }
-  `),
-);
-useMutationResult(updateUploadMutation, (data) => {
-  const resultData = data.updateUploadState;
-
-  if (resultData.__typename === "DocumentUpload") {
-    emits("update:stateChange");
-    info(TAG, `Sucessfully uploaded document for ${model.value.id}`).then(() =>
-      debug(TAG, `Mutation result`, resultData),
-    );
-    $toast.success(
-      t("protocolAdministration.protocolOverview.uploadUpdatedToastMessage", {
-        uploadTag: model.value!.tag,
-      }),
-    );
-  } else {
-    error(TAG, `Failed uploading document for ${model.value.id}`, resultData);
-    $toast.error(resultData.errorCode + " - " + resultData.msg);
-  }
-});
 const updateUploadState = async (
   state: UploadState,
   isPublic: boolean = false,
@@ -393,11 +376,8 @@ const updateUploadState = async (
     state,
     isPublic,
   });
-  updateUploadMutation.mutate({
-    uploadId: model.value!.id,
-    public: isPublic,
-    state: { state },
-  });
+  $uploads.updateState(model.value!.id, { state });
+  emits("update:stateChange");
 };
 
 const uploadFileMutation = updateDocumentFileMutation();
@@ -409,7 +389,6 @@ useMutationResult(uploadFileMutation, (data) => {
     resultData.__typename === "WrittenExam"
   ) {
     emits("update:stateChange");
-    // query.refetch();
     info(TAG, `Sucessfully uploaded document for ${model.value.id}`).then(() =>
       debug(TAG, `Mutation result`, resultData),
     );
@@ -450,47 +429,7 @@ const language = ref<LanguageCodes>(
   model.value.document.language as LanguageCodes,
 );
 
-const assignUserMutation = useMutation(
-  graphql(`
-    mutation assignUser($requestId: RequestId!, $username: String) {
-      assignUserToExamRequest(requestId: $requestId, username: $username) {
-        __typename
-        ... on ExamRequest {
-          assignedUser {
-            username
-            displayName
-          }
-        }
-        ... on InvalidIdError {
-          errorCode
-          msg
-        }
-        ... on GeneralError {
-          errorCode
-          msg
-        }
-        ... on Error {
-          errorCode
-          msg
-        }
-      }
-    }
-  `),
-);
-
 const updateAssignedUser = (user: User["username"] | undefined) => {
-  assignUserMutation.mutate({ requestId: model.value!.id, username: user });
+  $uploads.assignUser(model.value!.id, user);
 };
-
-// const updateDocumentData = (documentData: DocumentUpdateInput) => {
-//   $examRequests.updateDocument(model.value.document.id, documentData);
-// };
-
-// const updateUploadState = (state: UploadState) => {
-//   $examRequests.updateState(model.value.id, state);
-// };
-
-// const updateAssignedUser = (user: User["username"] | undefined) => {
-//   $examRequests.assignUser(model.value.id, user);
-// };
 </script>

@@ -12,33 +12,37 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
   onResult: (data: T, context: OnResultContext) => R,
   stop: boolean = true,
 ) => {
-  const { off: queryOff } = query.onResult((param, context) => {
-    const $toast = useToasts();
+  return new Promise<R>((resolve, reject) => {
+    const { off: queryOff } = query.onResult((param, context) => {
+      const $toast = useToasts();
 
-    if (param.errors) {
-      param.errors.forEach((e) => {
-        error("QueryResultWrapper", "GraphQL Query returned error", {
-          errors: param.errors,
+      if (param.errors) {
+        param.errors.forEach((e) => {
+          error("QueryResultWrapper", "GraphQL Query returned error", {
+            errors: param.errors,
+          });
+          $toast.error(e.name + ": " + e.message);
+          reject();
         });
-        $toast.error(e.name + ": " + e.message);
-      });
-    } else {
-      if (param.data) {
-        onResult(param.data, context);
-        if (stop) {
-          queryOff();
+      } else {
+        if (param.data) {
+          if (stop) {
+            queryOff();
+          }
+          resolve(onResult(param.data, context));
         }
       }
-    }
-  });
-  const { off: errorOff } = query.onError((err) => {
-    const $toast = useToasts();
-    $toast.error("Error: API request failed");
-    error("QueryResultWrapper", "API request failed", { error: err });
-    console.error(error);
-    if (stop) {
-      errorOff();
-    }
+    });
+    const { off: errorOff } = query.onError((err) => {
+      const $toast = useToasts();
+      $toast.error("Error: API request failed");
+      error("QueryResultWrapper", "API request failed", { error: err });
+      console.error(error);
+      if (stop) {
+        errorOff();
+      }
+      reject();
+    });
   });
 };
 

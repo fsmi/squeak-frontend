@@ -1,7 +1,9 @@
 import { $t } from "@/i18n";
 
-export type LanguageKeys = "de-DE" | "en-US"
-export type LanguageCodes = LanguageKeys extends `${infer T}-${infer U}` ? T : never
+export type LanguageKeys = "de-DE" | "en-US";
+export type LanguageCodes = LanguageKeys extends `${infer T}-${infer U}`
+  ? T
+  : never;
 export type LanguageData = {
   icon: string;
   translation: string;
@@ -17,8 +19,13 @@ export const Language: { [Key in LanguageKeys]: LanguageData } = {
   },
 };
 
-export const toAPILanguageCode: (code: LanguageKeys) => LanguageCodes = (code) => code.substring(0, 2) as LanguageCodes
-export const fromAPILanguageCode: (code: LanguageCodes) => LanguageKeys = (code) => Object.keys(Language).find((lang) => lang.startsWith(code))! as LanguageKeys
+export const toAPILanguageCode: (code: LanguageKeys) => LanguageCodes = (
+  code,
+) => code.substring(0, 2) as LanguageCodes;
+export const fromAPILanguageCode: (code: LanguageCodes) => LanguageKeys = (
+  code,
+) =>
+  Object.keys(Language).find((lang) => lang.startsWith(code))! as LanguageKeys;
 
 /**
  * Returns the given Date formatted using toLocaleDateString()
