@@ -68,7 +68,7 @@
           v-model="docType"
           :items="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
           hide-details="auto"
-          @update="
+          @update:model-value="
             updateDocumentData({
               type: $event,
               // Adding the solutionType allows to correctly change the documentType and solutionType

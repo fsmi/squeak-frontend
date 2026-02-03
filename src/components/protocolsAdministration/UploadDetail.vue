@@ -67,9 +67,13 @@
         <DocumentTypeSelect
           v-if="docType"
           v-model="docType"
-          :items="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
+          :items="[
+            DocumentType.OralExam,
+            DocumentType.OralReexam,
+            DocumentType.WrittenTranscript,
+          ]"
           hide-details="auto"
-          @update="
+          @update:model-value="
             updateDocumentData({
               type: $event,
               // Adding the solutionType allows to correctly change the documentType and solutionType
