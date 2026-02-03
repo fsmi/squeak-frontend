@@ -819,7 +819,8 @@ export default {
         tagColumnLabel: "Tag",
       },
     },
-    writtenExamsPageLink: "Exams",
+    // TODO: Fix this key
+    writtenExamsPageLink: "Documents",
   },
   solutions: {
     typeLabels: {

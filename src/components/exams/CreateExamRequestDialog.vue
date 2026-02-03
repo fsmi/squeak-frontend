@@ -35,7 +35,7 @@
                 </v-col>
                 <v-col sm="12" md="6" cols="12">
                   <LanguageForm
-                    v-model:language="model.language"
+                    v-model:language="model.language as LanguageKeys"
                     variant="outlined"
                     hide-details
                   />
@@ -216,6 +216,7 @@ import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
 import AssignableUser from "@/components/form/AssignableUser.vue";
 import { useI18n } from "vue-i18n";
 import LanguageForm from "../form/LanguageForm.vue";
+import type { LanguageKeys } from "@/utils/Locale";
 
 const props = defineProps<Partial<DocumentInput>>();
 const model = ref({

@@ -2,7 +2,7 @@
   <v-menu>
     <template #activator="{ props, isActive }">
       <v-btn v-bind="props" :aria-label="$t('navbar.languageSelectorLabel')">
-        <span>{{ Language[language].icon }}</span>
+        <span>{{ Language[language as LanguageKeys].icon }}</span>
         <v-icon
           end
           :icon="mdiChevronDown"
@@ -31,7 +31,7 @@
 <script lang="ts" setup>
 import { mdiChevronDown } from "@mdi/js";
 import { useI18n } from "vue-i18n";
-import { Language } from "@/utils/Locale";
+import { Language, type LanguageKeys } from "@/utils/Locale";
 const { locale: defaultLocale } = useI18n();
 
 const language = defaultLocale;

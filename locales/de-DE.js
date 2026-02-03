@@ -833,7 +833,8 @@ export default {
         tagColumnLabel: "Bezeichner",
       },
     },
-    writtenExamsPageLink: "Klausuren",
+    // TODO: Fix this key
+    writtenExamsPageLink: "Documente",
   },
   solutions: {
     typeLabels: {
