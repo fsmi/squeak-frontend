@@ -1,7 +1,7 @@
 <template>
   <v-container class="pa-2">
     <v-row>
-      <v-col v-for="{ key, operation } in data" :key="key">
+      <v-col v-for="{ key, operation } in data" :key="key" :cols="12" :lg="3">
         <component
           :is="metadataFormComponents[key]"
           v-model:metadata="metadataByKey[key]"
