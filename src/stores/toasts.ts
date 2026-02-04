@@ -6,6 +6,7 @@ type vuetifyColors = "error" | "info" | "success" | "warning";
 export interface ToastProps {
   message: string;
   color: vuetifyColors;
+  report?: boolean;
   icon: string;
   timer?: number;
 }
@@ -28,7 +29,7 @@ export const useToasts = defineStore({
       });
       setTimeout(() => {
         this.toasts = this.toasts.filter(
-          (toasta) => toasta.deleteAt >= Date.now(),
+          (toast) => toast.deleteAt >= Date.now(),
         );
       }, visibleTime + 100);
     },
@@ -40,6 +41,14 @@ export const useToasts = defineStore({
       });
     },
     error(message: string) {
+      this.show({
+        message,
+        color: "error",
+        report: true,
+        icon: mdiAlertCircle,
+      });
+    },
+    userError(message: string) {
       this.show({
         message,
         color: "error",
