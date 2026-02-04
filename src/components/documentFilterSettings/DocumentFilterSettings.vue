@@ -100,7 +100,7 @@
         <v-expansion-panel-title>
           <template #actions="{ expanded }">
             <v-icon
-              v-if="selectedDocTypes.length > 0"
+              v-if="metadataFilterAvailable.length > 0"
               class="animate"
               :icon="mdiChevronDown"
               :class="expanded ? 'rotate' : ''"
@@ -266,7 +266,7 @@
             />
           </div>
         </v-expansion-panel-title>
-        <v-expansion-panel-text v-if="selectedDocTypes.length > 0">
+        <v-expansion-panel-text v-if="metadataFilterAvailable">
           <FilterMetadata :metadata="selectedDocTypeMetadata" />
         </v-expansion-panel-text>
       </v-expansion-panel>
@@ -451,6 +451,12 @@ const selectedDocTypes = defineModel<DocumentType[]>("selectedDocTypes", {
 if (props.documentTypes !== undefined) {
   selectedDocTypes.value = props.documentTypes;
 }
+const metadataFilterAvailable = computed(() =>
+  selectedDocTypes.value.filter(
+    (type) => (metadatas.value[type]?.length ?? 0) > 0,
+  ),
+);
+
 const selectedSolutionFilters = defineModel<SolutionType[]>(
   "selectedSolutionTypes",
   { default: [] },
@@ -484,7 +490,7 @@ useMetadataFilter().$subscribe((_, { filters }) => {
 });
 
 const selectedDocTypeMetadata = computed(() =>
-  selectedDocTypes.value.reduce(
+  metadataFilterAvailable.value.reduce(
     (acc, documentType) => {
       return {
         ...acc,
