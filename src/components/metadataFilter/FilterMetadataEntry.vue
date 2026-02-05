@@ -36,7 +36,8 @@
                         v-for="(data, index) in entries"
                         :key="index"
                         class="ma-0 pa-2"
-                        :cols="4"
+                        :cols="12"
+                        :md="4"
                       >
                         <v-btn
                           variant="flat"
