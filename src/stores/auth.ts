@@ -1,15 +1,15 @@
 import { $t } from "@/i18n";
-import type {
-  Credentials,
-  MutationLoginArgs,
+import {
   Permission,
+  type Credentials,
+  type MutationLoginArgs,
 } from "@/model/generated/graphql";
 import router from "@/router";
 import { fetchCurrentActor, login } from "@/services/AuthService";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { useToasts } from "./toasts";
-import { computed, ref } from "vue";
+import { computed, ref, type ComputedRef } from "vue";
 
 const TAG = "AuthStore";
 
@@ -47,7 +47,6 @@ export const useAuth = defineStore("auth", () => {
   }
   async function _fetchCurrentActor() {
     const { user, permissions } = await fetchCurrentActor();
-    console.log("token", state, user)
     state.actor.value = user ?? undefined;
     state.permissions.value = permissions;
     debug(TAG, `Fetched current user ${user?.displayName}`, {
@@ -76,7 +75,7 @@ export const useAuth = defineStore("auth", () => {
     if (state.permissions.value.length === 0) {
       await fetchCurrentActor();
     }
-    return state.permissions;
+    return state.permissions.value;
   }
   function hasPermission(permission: Permission) {
     const permit = state.permissions.value?.includes(permission) ?? false;
@@ -115,11 +114,20 @@ export const useAuth = defineStore("auth", () => {
   const permissions = computed(() => state.permissions.value)
   const isAuthenticated = computed(() => state.token !== undefined)
 
+  // getters for permissions
+  const permissionGetters = Object.values(Permission).map(
+    (p) => ({ permission: p, getter: computed(() => permissions.value.includes(p)) })
+  ).reduce((acc, { permission, getter }) => {
+    acc[permission] = getter;
+    return acc
+  }, {} as {[permission in Permission]: ComputedRef<boolean>})
+
   const getters = { 
     actor,
     token,
     permissions,
-    isAuthenticated
+    isAuthenticated,
+    ...permissionGetters
    }
 
   return { ...state, ...actions, ...getters };
