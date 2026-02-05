@@ -16,7 +16,7 @@
         {{ $t("navbar.examSelectionLink") }}
       </v-btn>
       <v-btn
-        v-if="$auth.hasPermission(Permission.QueryDeposits)"
+        v-if="$auth[Permission.QueryDeposits]"
         to="/orders"
         :prepend-icon="mdiBookmarkOutline"
       >
@@ -26,7 +26,7 @@
         {{ $t("navbar.uploadLink") }}
       </v-btn>
       <v-btn
-        v-if="$auth.hasPermission(Permission.CreateUploads)"
+        v-if="$auth[Permission.CreateUploads]"
         to="/deposits"
         :prepend-icon="mdiFileUploadOutline"
       >
@@ -45,31 +45,31 @@
         <v-menu activator="parent">
           <v-list>
             <v-list-item
-              v-if="$auth.hasPermission(Permission.UpdateData)"
+              v-if="$auth[Permission.UpdateData]"
               to="/settings/examiner"
             >
               {{ $t("settings.examinerPageLink") }}
             </v-list-item>
             <v-list-item
-              v-if="$auth.hasPermission(Permission.UpdateData)"
+              v-if="$auth[Permission.UpdateData]"
               to="/settings/lectures"
             >
               {{ $t("settings.lecturePageLink") }}
             </v-list-item>
             <v-list-item
-              v-if="$auth.hasPermission(Permission.UpdateUploads)"
+              v-if="$auth[Permission.UpdateUploads]"
               to="/settings/protocols"
             >
               {{ $t("settings.protocolPageLink") }}
             </v-list-item>
             <v-list-item
-              v-if="$auth.hasPermission(Permission.UpdateData)"
+              v-if="$auth[Permission.UpdateData]"
               to="/settings/documents"
             >
               {{ $t("settings.writtenExamsPageLink") }}
             </v-list-item>
             <v-list-item
-              v-if="$auth.hasPermission(Permission.UpdateExamRequests)"
+              v-if="$auth[Permission.UpdateExamRequests]"
               to="/settings/exams"
             >
               {{ $t("settings.examsPageLink") }}
@@ -128,7 +128,7 @@
         {{ $t("navbar.examSelectionLink") }}
       </v-list-item>
       <v-list-item
-        v-if="$auth.hasPermission(Permission.QueryDeposits)"
+        v-if="$auth[Permission.QueryDeposits]"
         :append-icon="mdiBookmarkOutline"
         @click="
           navigateTo('/orders');
@@ -147,7 +147,7 @@
         {{ $t("navbar.uploadLink") }}
       </v-list-item>
       <v-list-item
-        v-if="$auth.hasPermission(Permission.CreateUploads)"
+        v-if="$auth[Permission.CreateUploads]"
         :append-icon="mdiFileUploadOutline"
         to="/deposits"
         @click="
@@ -172,7 +172,7 @@
           </v-list-item>
         </template>
         <v-list-item
-          v-if="$auth.hasPermission(Permission.UpdateData)"
+          v-if="$auth[Permission.UpdateData]"
           @click="
             navigateTo('/settings/examiner');
             closeDrawer();
@@ -181,7 +181,7 @@
           {{ $t("settings.examinerPageLink") }}
         </v-list-item>
         <v-list-item
-          v-if="$auth.hasPermission(Permission.UpdateData)"
+          v-if="$auth[Permission.UpdateData]"
           @click="
             navigateTo('/settings/lectures');
             closeDrawer();
@@ -190,7 +190,7 @@
           {{ $t("settings.lecturePageLink") }}
         </v-list-item>
         <v-list-item
-          v-if="$auth.hasPermission(Permission.UpdateUploads)"
+          v-if="$auth[Permission.UpdateUploads]"
           @click="
             navigateTo('/settings/protocols');
             closeDrawer();
@@ -199,7 +199,7 @@
           {{ $t("settings.protocolPageLink") }}
         </v-list-item>
         <v-list-item
-          v-if="$auth.hasPermission(Permission.UpdateData)"
+          v-if="$auth[Permission.UpdateData]"
           @click="
             navigateTo('/settings/documents');
             closeDrawer();
@@ -208,7 +208,7 @@
           {{ $t("settings.writtenExamsPageLink") }}
         </v-list-item>
         <v-list-item
-          v-if="$auth.hasPermission(Permission.UpdateExamRequests)"
+          v-if="$auth[Permission.UpdateExamRequests]"
           @click="
             navigateTo('/settings/protocols');
             closeDrawer();

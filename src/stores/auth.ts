@@ -8,8 +8,8 @@ import router from "@/router";
 import { fetchCurrentActor, login } from "@/services/AuthService";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
-import { useToasts } from "./toasts";
 import { computed, ref, type ComputedRef } from "vue";
+import { useToasts } from "./toasts";
 
 const TAG = "AuthStore";
 
@@ -19,15 +19,17 @@ export const useAuth = defineStore("auth", () => {
       "auth",
       undefined as Credentials["token"] | undefined,
     ),
-    actor: ref(undefined as Omit<Credentials["user"], "__typename"> | undefined),
+    actor: ref(
+      undefined as Omit<Credentials["user"], "__typename"> | undefined,
+    ),
     permissions: ref([] as Credentials["permissions"]),
-  }
+  };
 
   // actions
   async function _login(data: MutationLoginArgs) {
     return await login(data).then((response) => {
       if (response.state === "Success") {
-        const result = response.result
+        const result = response.result;
         state.actor.value = result.user;
         state.token.value = result.token;
         state.permissions.value = result.permissions;
@@ -68,7 +70,7 @@ export const useAuth = defineStore("auth", () => {
       await fetchCurrentActor();
     }
     return {
-      ...state
+      ...state,
     };
   }
   async function allPermissions() {
@@ -77,6 +79,15 @@ export const useAuth = defineStore("auth", () => {
     }
     return state.permissions.value;
   }
+
+  /**
+   * Checks if the current actor has the required permission.
+   * This will log the permission check, so helpful for debugging.
+   * BUT:
+   *   Do not use this method in a v-if or any comparable situation where vue MUST poll to obtain the current value.
+   *   If you want to have a v-if permission check on a single permission, either create a ref yourself and update it accordingly
+   *   OR use the useAuth()[permission] getter.
+   */
   function hasPermission(permission: Permission) {
     const permit = state.permissions.value?.includes(permission) ?? false;
     debug(TAG, `Permission: ${permission}, granted: ${permit}`, {
@@ -105,30 +116,41 @@ export const useAuth = defineStore("auth", () => {
     user,
     allPermissions,
     hasPermission,
-    hasAnyPermission
-  }
+    hasAnyPermission,
+  };
 
   // getters
-  const actor = computed(() => state.actor.value)
-  const token = computed(() => state.token.value)
-  const permissions = computed(() => state.permissions.value)
-  const isAuthenticated = computed(() => state.token !== undefined)
+  const actor = computed(() => state.actor.value);
+  const token = computed(() => state.token.value);
+  const permissions = computed(() => state.permissions.value);
+  const isAuthenticated = computed(() => state.token.value !== undefined);
 
   // getters for permissions
-  const permissionGetters = Object.values(Permission).map(
-    (p) => ({ permission: p, getter: computed(() => permissions.value.includes(p)) })
-  ).reduce((acc, { permission, getter }) => {
-    acc[permission] = getter;
-    return acc
-  }, {} as {[permission in Permission]: ComputedRef<boolean>})
+  // These are an alternative to the hasPermission action as:
+  //   - they are computed, always up-to-date
+  //   - they are refs and not actions, therefore vue should not poll them periodically in a v-if
+  // BUT:
+  //   Any access will not be logged. If an access log is helpful for debugging, use hasPermission.
+  const permissionGetters = Object.values(Permission)
+    .map((p) => ({
+      permission: p,
+      getter: computed(() => permissions.value.includes(p)),
+    }))
+    .reduce(
+      (acc, { permission, getter }) => {
+        acc[permission] = getter;
+        return acc;
+      },
+      {} as { [permission in Permission]: ComputedRef<boolean> },
+    );
 
-  const getters = { 
+  const getters = {
     actor,
     token,
     permissions,
     isAuthenticated,
-    ...permissionGetters
-   }
+    ...permissionGetters,
+  };
 
   return { ...state, ...actions, ...getters };
-})
+});
