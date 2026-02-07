@@ -4,6 +4,7 @@
       <v-row>
         <v-col md="8" class="mx-auto">
           <template v-for="([top, item], index) in ordering" :key="top">
+            {{ console.log("key", top, item) }}
             <v-card class="py-4 px-4" elevation="0">
               <v-card-title>
                 <span :id="top" class="anchor text-h5 font-weight-bold">{{
@@ -73,6 +74,8 @@ import type { Component } from "vue";
 import { computed, defineAsyncComponent, onMounted } from "vue";
 import {
   usePreferences,
+  type FlattenedPreferenceGroup,
+  type PreferenceKeys,
   type PreferencesGroupPrefixKeys,
 } from "@/stores/preferences";
 import { useRoute } from "vue-router";
@@ -124,9 +127,20 @@ const _categories = computed(() => {
 });
 
 const ordering = computed(() => {
-  return props.prefix
+  const order = props.prefix
     ? $preferences.getPrefixFlattenedCategoriesOrdering(props.prefix)
     : $preferences.flattenedCategoriesOrdering;
+
+  const filteredOrder = order.map(([key, items]) => [
+    key,
+    items.filter(
+      (item) =>
+        $preferences[`${`${key}.${item}` as PreferenceKeys}.granted`] === true,
+    ),
+  ]);
+
+  console.log(order, filteredOrder);
+  return filteredOrder as typeof order;
 });
 
 // Import all defined custom preferences asyncly

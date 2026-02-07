@@ -208,6 +208,7 @@ type FlattenedPreferenceMetadatas = Partial<{
 type PreferenceRef<Key extends PreferenceKeys> = {
   value: Ref<Get<Preferences, Key>>;
   enabled: Ref<boolean>;
+  granted: Ref<boolean>;
 };
 export type FlattenedPreferenceRefKeys =
   `${NestedKeys<Preferences>}.${keyof PreferenceRef<PreferenceKeys>}`;
@@ -767,6 +768,10 @@ export const usePreferences = defineStore("preferences", () => {
 
   const preferenceRefs: FlattenedPreferenceRefs = keys.value.reduce(
     (acc, key) => {
+      const granted: Ref<boolean> = computed(() => {
+        const permission = flattenedMetadata.value[key]?.permission
+        return permission === undefined || $auth[permission]
+      })
       const enabled: Ref<boolean> = computed(() => {
         if (flattenedMetadata.value[key]?.depends === undefined ) {
           return true;
@@ -794,10 +799,7 @@ export const usePreferences = defineStore("preferences", () => {
       });
       const value = computed({
         get() {
-          // Check wether a permission is required and if not granted OR permission is not enabled, return default value.
-          const permission = flattenedMetadata.value[key]?.permission
-          console.log("flat", key, flattenedDefaults.value, flattenedMetadata.value, flattened.value)
-          if (permission !== undefined && !$auth[permission] || !enabled.value) {
+          if (granted.value || !enabled.value) {
             return flattenedDefaults.value[key];
           }
           return flattened.value[key];
@@ -807,7 +809,11 @@ export const usePreferences = defineStore("preferences", () => {
           set(key, value);
         },
       });
-      return { ...acc, [`${key}.value`]: value, [`${key}.enabled`]: enabled };
+      return { ...acc, 
+        [`${key}.value`]: value, 
+        [`${key}.enabled`]: enabled,
+        [`${key}.granted`]: granted,
+      };
     },
     {} as FlattenedPreferenceRefs,
   ) as FlattenedPreferenceRefs;

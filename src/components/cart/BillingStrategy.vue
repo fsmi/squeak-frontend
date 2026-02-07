@@ -52,8 +52,7 @@
     :is="
       strategies.find(
         (s) =>
-          s.title ===
-          (strategy ?? $preferences.getUnchecked('cart.billing.strategy')),
+          s.title === (strategy ?? $preferences['cart.billing.strategy.value']),
       )!!.value
     "
     v-if="useAuth().hasPermission(Permission.PrintDocuments)"
@@ -79,7 +78,7 @@ const strategies = [
   { title: "register", value: BillingStrategyRegister },
   { title: "total", value: BillingStrategyTotal },
 ];
-
+console.log("strategy", $preferences["cart.billing.strategy.value"]);
 defineProps<{
   strategy?: "classic" | "register" | "total";
   total: number;
