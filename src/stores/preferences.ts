@@ -2,8 +2,8 @@ import { Permission, type Faculty } from "@/model/generated/graphql";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { computed, type Ref } from "vue";
-import type { LogLevel } from "./logging";
 import { useAuth } from "./auth";
+import type { LogLevel } from "./logging";
 
 const defaultPreferences = {
   cart: {
@@ -43,9 +43,9 @@ const preferenceMetadata: PreferenceMetadata = {
   cart: {
     billing: {
       strategy: {
-        permission: Permission.CreateOrders
-      }
-    }
+        permission: Permission.CreateOrders,
+      },
+    },
   },
   logging: {
     __ordering: ["logLevel", "numberOfEntries", "stacktrace"],
@@ -168,7 +168,7 @@ type PreferenceDataMap<Key extends PreferenceKeys> = {
       | Get<Preferences, key>[]
       | ((value: Get<Preferences, key>) => boolean);
   }>;
-  permission?: Permission
+  permission?: Permission;
 };
 
 type PreferenceGroupDataMap<G> = {
@@ -395,7 +395,7 @@ export const usePreferences = defineStore("preferences", () => {
     def: Get<Preferences, K>,
   ): Get<Preferences, K> {
     // Check wether a permission is required and if not granted, return default.
-    const permission = flattenedMetadata.value[key]?.permission
+    const permission = flattenedMetadata.value[key]?.permission;
     if (permission !== undefined && !$auth[permission]) {
       return def;
     }
@@ -413,7 +413,7 @@ export const usePreferences = defineStore("preferences", () => {
     key: K,
   ): Get<Preferences, K> | undefined | null {
     // Check wether a permission is required and if not granted, return null.
-    const permission = flattenedMetadata.value[key]?.permission
+    const permission = flattenedMetadata.value[key]?.permission;
     if (permission !== undefined && !$auth[permission]) {
       return null;
     }
@@ -432,7 +432,7 @@ export const usePreferences = defineStore("preferences", () => {
 
   function set<K extends PreferenceKeys>(key: K, value: Get<Preferences, K>) {
     // Check wether a permission is required and if not granted, return null.
-    const permission = flattenedMetadata.value[key]?.permission
+    const permission = flattenedMetadata.value[key]?.permission;
     if (permission !== undefined && !$auth[permission]) {
       return;
     }
@@ -721,15 +721,21 @@ export const usePreferences = defineStore("preferences", () => {
         return { ...acc, [key]: entry };
       }
     }, {});
-    const flattenedEntries = Object.entries(nearFlattened)
-      .flatMap(([key, value]) => {
-        if (typeof value === 'object') {
-          return Object.entries(value as object).map(([k,v]) => [`${key}.${k}`, v])
+    const flattenedEntries = Object.entries(nearFlattened).flatMap(
+      ([key, value]) => {
+        if (typeof value === "object") {
+          return Object.entries(value as object).map(([k, v]) => [
+            `${key}.${k}`,
+            v,
+          ]);
         } else {
-          return [[key, value]]
+          return [[key, value]];
         }
-      })
-    return Object.fromEntries(flattenedEntries) as FlattenedPreferenceGroup<Preferences>
+      },
+    );
+    return Object.fromEntries(
+      flattenedEntries,
+    ) as FlattenedPreferenceGroup<Preferences>;
   });
 
   const flattenedMetadata = computed(
@@ -769,11 +775,11 @@ export const usePreferences = defineStore("preferences", () => {
   const preferenceRefs: FlattenedPreferenceRefs = keys.value.reduce(
     (acc, key) => {
       const granted: Ref<boolean> = computed(() => {
-        const permission = flattenedMetadata.value[key]?.permission
-        return permission === undefined || $auth[permission]
-      })
+        const permission = flattenedMetadata.value[key]?.permission;
+        return permission === undefined || $auth[permission];
+      });
       const enabled: Ref<boolean> = computed(() => {
-        if (flattenedMetadata.value[key]?.depends === undefined ) {
+        if (flattenedMetadata.value[key]?.depends === undefined) {
           return true;
         }
         return Object.entries(flattenedMetadata.value[key]?.depends).reduce(
@@ -809,8 +815,9 @@ export const usePreferences = defineStore("preferences", () => {
           set(key, value);
         },
       });
-      return { ...acc, 
-        [`${key}.value`]: value, 
+      return {
+        ...acc,
+        [`${key}.value`]: value,
         [`${key}.enabled`]: enabled,
         [`${key}.granted`]: granted,
       };
