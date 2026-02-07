@@ -655,7 +655,7 @@ export default {
         _description:
           "Enforce the selection of location, payment option and potentially a printer explicitly.",
         _title: "Enforce accounting selection",
-      }
+      },
     },
     depositReturn: {
       _title: "Deposit return",
@@ -668,10 +668,10 @@ export default {
     examRequest: {
       _title: "Exam Requests",
       defaultFaculty: {
-        _title: "Default faculty",
         _description:
           "Determines which faculty is set per default in the exam administration",
-      }
+        _title: "Default faculty",
+      },
     },
     logging: {
       _title: "Logging",

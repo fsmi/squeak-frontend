@@ -669,7 +669,7 @@ export default {
         _description:
           "Erzwinge eine explizite Auswahl des Ortes, dem Zahlungsmittel und ggfs. dem Drucker.",
         _title: "Erzwinge Finanzauswahl",
-      }
+      },
     },
     depositReturn: {
       _title: "Pfandrückgabe",
@@ -682,10 +682,10 @@ export default {
     examRequest: {
       _title: "Klausuranfragen",
       defaultFaculty: {
-        _title: "Standard-Fakultät",
         _description:
           "Die standardmäßig ausgewählte Fakultät für die Administration von Klausuranfragen.",
-      }
+        _title: "Standard-Fakultät",
+      },
     },
     logging: {
       _title: "Logging",
