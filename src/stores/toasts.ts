@@ -25,6 +25,7 @@ export const useToasts = defineStore({
         message: data.message || $t("page.toast.defaultMessage"),
         color: data.color || "error",
         deleteAt: visibleTime + Date.now(),
+        report: data.report,
         icon: data.icon || "mdi-check",
       });
       setTimeout(() => {
