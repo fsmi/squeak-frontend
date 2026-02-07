@@ -665,6 +665,11 @@ export default {
           },
         },
       },
+      forceSelection: {
+        _description:
+          "Erzwinge eine explizite Auswahl des Ortes, dem Zahlungsmittel und ggfs. dem Drucker.",
+        _title: "Erzwinge Finanzauswahl",
+      }
     },
     depositReturn: {
       _title: "Pfandrückgabe",
@@ -673,6 +678,14 @@ export default {
           "Verknüpfe die Suche für Protokolle und Pfandeinträge. Aktiviere diese Einstellung, wenn du standardmäßig beide Listen gleichzeitig durchsuchen möchtest. Das ist zum Beispiel nützlich, wenn die meisten Studis den selben Präfix für Pfandeintrag und Protokoll angeben.",
         _title: "Suchverknüpfung",
       },
+    },
+    examRequest: {
+      _title: "Klausuranfragen",
+      defaultFaculty: {
+        _title: "Standard-Fakultät",
+        _description:
+          "Die standardmäßig ausgewählte Fakultät für die Administration von Klausuranfragen.",
+      }
     },
     logging: {
       _title: "Logging",

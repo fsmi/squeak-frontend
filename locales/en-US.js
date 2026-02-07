@@ -651,6 +651,11 @@ export default {
           },
         },
       },
+      forceSelection: {
+        _description:
+          "Enforce the selection of location, payment option and potentially a printer explicitly.",
+        _title: "Enforce accounting selection",
+      }
     },
     depositReturn: {
       _title: "Deposit return",
@@ -659,6 +664,14 @@ export default {
           "Link the search boxes of deposits and uploads. Enable this preference if you want to search both lists per default. This is useful if most students use the same prefix for the deposit and the uploaded document.",
         _title: "Link search boxes",
       },
+    },
+    examRequest: {
+      _title: "Exam Requests",
+      defaultFaculty: {
+        _title: "Default faculty",
+        _description:
+          "Determines which faculty is set per default in the exam administration",
+      }
     },
     logging: {
       _title: "Logging",
