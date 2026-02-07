@@ -114,12 +114,14 @@
   <v-navigation-drawer
     v-model="drawer"
     class="h-auto d-lg-none"
-    location="top"
+    location="right"
     temporary
+    :scrim="!subDrawer"
+    :rail="subDrawer"
   >
     <v-list class="text-right" nav>
       <v-list-item
-        :append-icon="mdiFileDocumentOutline"
+        :prepend-icon="mdiFileDocumentOutline"
         @click="
           navigateTo('/');
           closeDrawer();
@@ -129,7 +131,7 @@
       </v-list-item>
       <v-list-item
         v-if="$auth[Permission.QueryDeposits]"
-        :append-icon="mdiBookmarkOutline"
+        :prepend-icon="mdiBookmarkOutline"
         @click="
           navigateTo('/orders');
           closeDrawer();
@@ -138,7 +140,7 @@
         {{ $t("navbar.preorderLink") }}
       </v-list-item>
       <v-list-item
-        :append-icon="mdiUploadOutline"
+        :prepend-icon="mdiUploadOutline"
         @click="
           navigateTo('/upload');
           closeDrawer();
@@ -148,7 +150,7 @@
       </v-list-item>
       <v-list-item
         v-if="$auth[Permission.CreateUploads]"
-        :append-icon="mdiFileUploadOutline"
+        :prepend-icon="mdiFileUploadOutline"
         to="/deposits"
         @click="
           navigateTo('/deposits');
@@ -157,7 +159,7 @@
       >
         {{ $t("navbar.protocolReturnLink") }}
       </v-list-item>
-      <v-list-group
+      <v-list-item
         v-if="
           $auth.hasAnyPermission(
             Permission.UpdateData,
@@ -165,81 +167,99 @@
             Permission.UpdateUploads,
           )
         "
+        :prepend-icon="mdiTools"
+        @click="subDrawer = !subDrawer"
       >
-        <template #activator="{ props }">
-          <v-list-item v-bind="props">
-            {{ $t("navbar.administration") }}
-          </v-list-item>
-        </template>
-        <v-list-item
-          v-if="$auth[Permission.UpdateData]"
-          @click="
-            navigateTo('/settings/examiner');
-            closeDrawer();
-          "
-        >
-          {{ $t("settings.examinerPageLink") }}
-        </v-list-item>
-        <v-list-item
-          v-if="$auth[Permission.UpdateData]"
-          @click="
-            navigateTo('/settings/lectures');
-            closeDrawer();
-          "
-        >
-          {{ $t("settings.lecturePageLink") }}
-        </v-list-item>
-        <v-list-item
-          v-if="$auth[Permission.UpdateUploads]"
-          @click="
-            navigateTo('/settings/protocols');
-            closeDrawer();
-          "
-        >
-          {{ $t("settings.protocolPageLink") }}
-        </v-list-item>
-        <v-list-item
-          v-if="$auth[Permission.UpdateData]"
-          @click="
-            navigateTo('/settings/documents');
-            closeDrawer();
-          "
-        >
-          {{ $t("settings.writtenExamsPageLink") }}
-        </v-list-item>
-        <v-list-item
-          v-if="$auth[Permission.UpdateExamRequests]"
-          @click="
-            navigateTo('/settings/protocols');
-            closeDrawer();
-          "
-        >
-          {{ $t("settings.examsPageLink") }}
-        </v-list-item>
-      </v-list-group>
-      <v-btn
+        {{ $t("navbar.administration") }}
+      </v-list-item>
+      <v-list-item
         v-if="!$auth.actor"
+        :title="$t('navbar.loginBtn')"
         variant="tonal"
+        :prepend-icon="mdiLogin"
         color="primary"
-        class="px-5"
-        :append-icon="mdiLogin"
+        active
         @click="
           navigateTo('/login');
           closeDrawer();
         "
-      >
-        {{ $t("navbar.loginBtn") }}
-      </v-btn>
-      <v-btn
+      />
+      <v-list-item
         v-else
+        :subtitle="$auth.actor.displayName"
+        :title="$t('navbar.logoutBtn')"
         variant="tonal"
-        :append-icon="mdiLogout"
+        :prepend-icon="mdiLogout"
         color="primary"
-        class="px-5"
+        active
         @click="$auth.logout"
+      />
+    </v-list>
+  </v-navigation-drawer>
+  <v-navigation-drawer
+    v-if="
+      $auth.hasAnyPermission(
+        Permission.UpdateData,
+        Permission.UpdateExamRequests,
+        Permission.UpdateUploads,
+      )
+    "
+    v-model="subDrawer"
+    class="h-auto d-lg-none"
+    location="right"
+    temporary
+  >
+    <v-list nav>
+      <v-list-item
+        v-if="$auth[Permission.UpdateData]"
+        :prepend-icon="getIconForTag({ type: SearchOptionType.Examiner })"
+        @click="
+          navigateTo('/settings/examiner');
+          closeDrawer();
+        "
       >
-        {{ $auth.actor.displayName }} - {{ $t("navbar.logoutBtn") }}
-      </v-btn>
+        {{ $t("settings.examinerPageLink") }}
+      </v-list-item>
+      <v-list-item
+        v-if="$auth[Permission.UpdateData]"
+        :prepend-icon="getIconForTag({ type: SearchOptionType.Lecture })"
+        @click="
+          navigateTo('/settings/lectures');
+          closeDrawer();
+        "
+      >
+        {{ $t("settings.lecturePageLink") }}
+      </v-list-item>
+      <v-list-item
+        v-if="$auth[Permission.UpdateUploads]"
+        :prepend-icon="DocumentTypeToIcon.ORAL_EXAM"
+        @click="
+          navigateTo('/settings/protocols');
+          closeDrawer();
+        "
+      >
+        {{ $t("settings.protocolPageLink") }}
+      </v-list-item>
+      <v-list-item
+        v-if="$auth[Permission.UpdateData]"
+        :prepend-icon="DocumentTypeToIcon.WRITTEN_EXAM"
+        @click="
+          navigateTo('/settings/documents');
+          closeDrawer();
+        "
+      >
+        {{ $t("settings.writtenExamsPageLink") }}
+      </v-list-item>
+      <v-list-item
+        v-if="$auth[Permission.UpdateExamRequests]"
+        :prepend-icon="DocumentTypeToIcon.WRITTEN_MOCK"
+        @click="
+          navigateTo('/settings/exams/');
+          closeDrawer();
+        "
+      >
+        {{ $t("settings.examsPageLink") }}
+      </v-list-item>
     </v-list>
   </v-navigation-drawer>
 </template>
@@ -254,23 +274,36 @@ import {
   mdiLogin,
   mdiLogout,
   mdiMenu,
+  mdiPencil,
+  mdiPencilPlus,
+  mdiTools,
   mdiUploadOutline,
 } from "@mdi/js";
 import LanguageSelector from "./LanguageSelector.vue";
-import { ref } from "vue";
+import { ref, watchEffect } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/stores/auth";
 import { storeToRefs } from "pinia";
 import { Permission } from "@/model/generated/graphql";
+import { getIconForTag, SearchOptionType } from "@/services/tagService";
+import { DocumentTypeToIcon } from "@/utils/DocumentType";
 
 const $auth = useAuth();
 const { isAuthenticated } = storeToRefs($auth);
 const navigateTo = useRouter().push;
 
 const drawer = ref(false);
+const subDrawer = ref(false);
+
+watchEffect(() => {
+  if (drawer.value === false) {
+    subDrawer.value = false;
+  }
+});
 
 function closeDrawer() {
   drawer.value = false;
+  subDrawer.value = false;
 }
 </script>
 
