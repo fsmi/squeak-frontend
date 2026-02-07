@@ -1,13 +1,14 @@
-import type { Faculty } from "@/model/generated/graphql";
+import { Permission, type Faculty } from "@/model/generated/graphql";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { computed, type Ref } from "vue";
 import type { LogLevel } from "./logging";
+import { useAuth } from "./auth";
 
 const defaultPreferences = {
   cart: {
     billing: {
-      strategy: "total",
+      strategy: "classic",
     },
     forceSelection: true,
   },
@@ -39,6 +40,13 @@ const preferenceMetadata: PreferenceMetadata = {
     "examRequest",
     "logging",
   ],
+  cart: {
+    billing: {
+      strategy: {
+        permission: Permission.CreateOrders
+      }
+    }
+  },
   logging: {
     __ordering: ["logLevel", "numberOfEntries", "stacktrace"],
     stacktrace: {
@@ -154,12 +162,13 @@ type FlattenedCategoryPreferenceGroup<G extends PreferenceGroup> = {
 };
 
 type PreferenceDataMap<Key extends PreferenceKeys> = {
-  depends: Partial<{
+  depends?: Partial<{
     [key in Exclude<PreferenceKeys, Key>]:
       | Get<Preferences, key>
       | Get<Preferences, key>[]
       | ((value: Get<Preferences, key>) => boolean);
   }>;
+  permission?: Permission
 };
 
 type PreferenceGroupDataMap<G> = {
@@ -377,12 +386,18 @@ export const usePreferences = defineStore("preferences", () => {
   });
 
   const state = { preferences };
+  const $auth = useAuth();
 
   // actions
   function get<K extends PreferenceKeys>(
     key: K,
     def: Get<Preferences, K>,
   ): Get<Preferences, K> {
+    // Check wether a permission is required and if not granted, return default.
+    const permission = flattenedMetadata.value[key]?.permission
+    if (permission !== undefined && !$auth[permission]) {
+      return def;
+    }
     const value =
       resolvePreference(key, preferences.value as Preferences)[
         extractKey(key)
@@ -396,6 +411,11 @@ export const usePreferences = defineStore("preferences", () => {
   function getUnchecked<K extends PreferenceKeys>(
     key: K,
   ): Get<Preferences, K> | undefined | null {
+    // Check wether a permission is required and if not granted, return null.
+    const permission = flattenedMetadata.value[key]?.permission
+    if (permission !== undefined && !$auth[permission]) {
+      return null;
+    }
     const value = resolvePreference(key, preferences.value as Preferences)[
       extractKey(key)
     ];
@@ -410,6 +430,11 @@ export const usePreferences = defineStore("preferences", () => {
   }
 
   function set<K extends PreferenceKeys>(key: K, value: Get<Preferences, K>) {
+    // Check wether a permission is required and if not granted, return null.
+    const permission = flattenedMetadata.value[key]?.permission
+    if (permission !== undefined && !$auth[permission]) {
+      return;
+    }
     resolvePreference(key, preferences.value as Preferences)[extractKey(key)] =
       value;
   }
@@ -677,7 +702,9 @@ export const usePreferences = defineStore("preferences", () => {
 
   const flattenedDefaults = computed(() => {
     const entries = Object.entries(defaultPreferences);
-    return entries.reduce((acc, [key, entry]) => {
+    // This is a flattened representation of the hierarchy with the exception of the last hierarchy layer
+    // TODO: This needs a valid type
+    const nearFlattened = entries.reduce((acc, [key, entry]) => {
       const _key = key as keyof Preferences;
       if (isGroupOf(flattenedCategories.value, _key, entry)) {
         return {
@@ -692,7 +719,16 @@ export const usePreferences = defineStore("preferences", () => {
       } else {
         return { ...acc, [key]: entry };
       }
-    }, {} as FlattenedPreferenceGroup<Preferences>);
+    }, {});
+    const flattenedEntries = Object.entries(nearFlattened)
+      .flatMap(([key, value]) => {
+        if (typeof value === 'object') {
+          return Object.entries(value as object).map(([k,v]) => [`${key}.${k}`, v])
+        } else {
+          return [[key, value]]
+        }
+      })
+    return Object.fromEntries(flattenedEntries) as FlattenedPreferenceGroup<Preferences>
   });
 
   const flattenedMetadata = computed(
@@ -732,7 +768,7 @@ export const usePreferences = defineStore("preferences", () => {
   const preferenceRefs: FlattenedPreferenceRefs = keys.value.reduce(
     (acc, key) => {
       const enabled: Ref<boolean> = computed(() => {
-        if (flattenedMetadata.value[key] === undefined) {
+        if (flattenedMetadata.value[key]?.depends === undefined ) {
           return true;
         }
         return Object.entries(flattenedMetadata.value[key]?.depends).reduce(
@@ -758,11 +794,16 @@ export const usePreferences = defineStore("preferences", () => {
       });
       const value = computed({
         get() {
-          return enabled.value
-            ? flattened.value[key]
-            : flattenedDefaults.value[key];
+          // Check wether a permission is required and if not granted OR permission is not enabled, return default value.
+          const permission = flattenedMetadata.value[key]?.permission
+          console.log("flat", key, flattenedDefaults.value, flattenedMetadata.value, flattened.value)
+          if (permission !== undefined && !$auth[permission] || !enabled.value) {
+            return flattenedDefaults.value[key];
+          }
+          return flattened.value[key];
         },
         set(value) {
+          // The permission check for setting the preference is happening in the set call.
           set(key, value);
         },
       });
