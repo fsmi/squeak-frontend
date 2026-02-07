@@ -4,7 +4,6 @@
       <v-row>
         <v-col md="8" class="mx-auto">
           <template v-for="([top, item], index) in ordering" :key="top">
-            {{ console.log("key", top, item) }}
             <v-card class="py-4 px-4" elevation="0">
               <v-card-title>
                 <span :id="top" class="anchor text-h5 font-weight-bold">{{
@@ -139,7 +138,6 @@ const ordering = computed(() => {
     ),
   ]);
 
-  console.log(order, filteredOrder);
   return filteredOrder as typeof order;
 });
 
