@@ -19,7 +19,7 @@ const TAG = "OwnTransactionsStore";
 
 export type StoredTransaction = Omit<
   Transaction,
-  "lectures" | "accountingPosition"
+  "lectures" | "accountingPosition" | "serialId"
 > & {
   lectures?: Maybe<Pick<Lecture, "displayName">[]>;
   accountingPosition: Pick<AccountingPosition, "id" | "name">;
@@ -34,7 +34,6 @@ const queryTransactions = graphql(`
     ownTransactions(filters: $filters, cursor: $cursor, count: $count) {
       results {
         id
-        serialId
         value
         netValue
         taxes
