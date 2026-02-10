@@ -29,7 +29,7 @@
             <v-card
               v-for="[group, keys] in groups"
               :key="group"
-              :title="group"
+              :title="$t('metadataFilter.advanced.groupHeaders.' + group)"
               :elevation="0"
             >
               <v-card-text>

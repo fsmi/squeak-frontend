@@ -105,11 +105,7 @@
               `${$t("metadata.course_list._fields.attendance.label")}: ${
                 // If we supply the values and only display the entries given by the backend, we already retrieved the attendance as string and not as key for translations
                 // TODO: This should be removed in the future iff the backend has changed the type of the metadata.
-                simple
-                  ? course.value[3].value
-                  : $t(
-                      `metadata.course_list._fields.attendance.values.${course.value[3].value}`,
-                    )
+                course.value[3].value
               }`
             }}
           </template>

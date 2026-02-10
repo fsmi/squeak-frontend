@@ -9,6 +9,10 @@ export const $i18n = createI18n({
     "en-US": translationsEn,
     "de-DE": translationsDe,
   },
+  missing: (locale, key) => {
+    console.warn(`Missing translation: ${key} for ${locale}`);
+    return key;
+  },
   datetimeFormats: {
     "de-DE": {
       short: {
