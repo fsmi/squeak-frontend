@@ -211,6 +211,7 @@ export default {
       semesterColumnLabel: "Semester",
       solutionTypeLabel: "Solution",
     },
+    totalAvailable: "Total available:",
   },
   documents: {
     typeLabels: {

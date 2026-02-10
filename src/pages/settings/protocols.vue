@@ -144,6 +144,22 @@
           </td>
         </tr>
       </template>
+      <template #bottom>
+        <v-data-table-footer>
+          <template v-if="$uploads.total" #prepend>
+            <div>
+              <span style="font-size: 1em">{{
+                $t("documentSelection.totalAvailable")
+              }}</span>
+            </div>
+            <div>
+              <span class="ps-2 pe-6" style="font-size: 1em">{{
+                $uploads.total
+              }}</span>
+            </div>
+          </template>
+        </v-data-table-footer>
+      </template>
     </v-data-table>
   </FilePreviewLayout>
 </template>

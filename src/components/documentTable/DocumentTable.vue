@@ -156,6 +156,20 @@
         </td>
       </tr>
     </template>
+    <template #bottom>
+      <v-data-table-footer>
+        <template v-if="total" #prepend>
+          <div>
+            <span style="font-size: 1em">{{
+              $t("documentSelection.totalAvailable")
+            }}</span>
+          </div>
+          <div>
+            <span class="ps-2 pe-6" style="font-size: 1em">{{ total }}</span>
+          </div>
+        </template>
+      </v-data-table-footer>
+    </template>
   </v-data-table>
 </template>
 
@@ -246,6 +260,7 @@ const query = useQuery(
   graphql(`
     query fetchDocumentData($filters: [DocumentFilter!]!, $count: Int!) {
       documents(count: $count, cursor: null, filters: $filters) {
+        totalAvailable
         results {
           id
           type
@@ -292,6 +307,7 @@ watch(
 const documents = computed<DocumentQueryResults[]>(
   () => result.value?.documents.results || [],
 );
+const total = computed(() => result.value?.documents.totalAvailable);
 </script>
 
 <style>
