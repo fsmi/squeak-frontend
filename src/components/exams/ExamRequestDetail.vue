@@ -187,6 +187,51 @@
       </v-col>
     </v-row>
   </v-container>
+  <v-container v-if="metadata.length > 0">
+    <v-row>
+      <v-col class="font-weight-bold text-h6">{{
+        $t("uploadAdministration.uploadDetail.metadataTitle")
+      }}</v-col>
+    </v-row>
+    <v-row>
+      <template
+        v-for="{ key, sm, md } in documentDetailMetadataOrder[
+          model.document.type
+        ]"
+        :key="key"
+      >
+        <v-col
+          v-if="(metadataByKey ?? {})[key]"
+          class="d-flex justify-center align-center ma-0 px-2 pt-2"
+          :sm="sm"
+          :md="md"
+        >
+          <component
+            :is="metadataFormComponents[key]"
+            v-if="(metadataByKey ?? {})[key]"
+            class="mt-2"
+            :metadata="metadataByKey[key]"
+            :sizes="{ sm: 12, cols: 12 }"
+            :multiple="key === 'course_list'"
+            density="compact"
+            clearable
+            simple
+            hide-details
+            @update:metadata="
+              () => {
+                updateDocumentData({
+                  metadata: metadata.map((m) => ({
+                    key: m.key,
+                    value: metadataToInput(m),
+                  })),
+                });
+              }
+            "
+          />
+        </v-col>
+      </template>
+    </v-row>
+  </v-container>
   <v-container>
     <v-row>
       <v-col v-if="$auth[Permission.UpdateExamRequests]">
@@ -299,11 +344,18 @@ import { useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
 import { useQueryResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
-import { metadataToInput, parseMetadataPair } from "@/utils/MetadataOperation";
+import {
+  metadataToInput,
+  parseMetadataPair,
+  type Metadata,
+  type WithValue,
+} from "@/utils/MetadataOperation";
 import type { GraphqlResponseType } from "@/utils/Apollo";
 import { storeToRefs } from "pinia";
 import { useMetadata } from "@/stores/metadata";
 import ChangeDocumentTypeDialog from "../changeDocumentTypeDialog/ChangeDocumentTypeDialog.vue";
+import { documentDetailMetadataOrder } from "@/config/constants";
+import { metadataFormComponents } from "@/utils/MetadataFormComponents";
 
 const props = defineProps<{
   request: ExamRequestPart;
@@ -426,6 +478,15 @@ const metadata = computed(() => {
       result,
       $metadata.metadatas.value[model.value.document.type],
     ),
+  );
+});
+const metadataByKey = computed(() => {
+  return metadata.value.reduce(
+    (acc, cur) => {
+      acc[cur.key] = cur;
+      return acc;
+    },
+    {} as { [key: string]: WithValue<Metadata> },
   );
 });
 </script>
