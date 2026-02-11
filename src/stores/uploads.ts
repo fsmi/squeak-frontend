@@ -1,12 +1,13 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import {
+  Permission,
   type DocumentUpdateInput,
   type DocumentUpload,
   type UploadFilter,
   type UploadStateInput,
 } from "@/model/generated/graphql";
-import { type GraphqlVariables, useMutation, useQueryV } from "@/utils/Apollo";
+import { useMutation, useQueryV, type GraphqlVariables } from "@/utils/Apollo";
 import type { DeepPick } from "@/utils/DeepPick";
 import {
   updateDocumentDataMutation as getUpdateDocumentDataMutation,
@@ -17,6 +18,7 @@ import type { TypedDocumentNode } from "@apollo/client";
 import type { UseMutationReturn } from "@vue/apollo-composable";
 import { defineStore } from "pinia";
 import { computed, ref, watch } from "vue";
+import { useAuth } from "./auth";
 import { useToasts } from "./toasts";
 
 const TAG = "UploadStore";
@@ -29,6 +31,7 @@ const queryUploadOverview = graphql(`
   query fetchProtocolDataForAdministration(
     $filters: [UploadFilter!]!
     $count: Int!
+    $canAssignUser: Boolean!
   ) {
     uploads(count: $count, cursor: null, filters: $filters) {
       totalAvailable
@@ -39,7 +42,7 @@ const queryUploadOverview = graphql(`
         state
         tag
         depositAvailable
-        assignedUser {
+        assignedUser @include(if: $canAssignUser) {
           username
           displayName
         }
@@ -185,12 +188,15 @@ export type UploadDataState =
       data: UploadAdministrationOverviewData;
     };
 
+const $auth = useAuth();
+
 export const useUploads = defineStore("uploads", () => {
   // --------------- query setup --------------------
   const query = useQueryV(queryUploadOverview, {
     filters: initialFilter.value,
     cursor: undefined as unknown,
     count: initialAmount.value,
+    canAssignUser: $auth[Permission.AssignUsers],
   });
   useQueryResult(
     query,
@@ -457,6 +463,7 @@ export const useUploads = defineStore("uploads", () => {
       filters: options?.filters ?? [],
       cursor: cursor.value,
       count: options?.count ?? 10,
+      canAssignUser: $auth[Permission.AssignUsers],
     });
   }
 
@@ -509,6 +516,13 @@ export const useUploads = defineStore("uploads", () => {
       | NonNullable<DocumentUpload["assignedUser"]>["username"]
       | undefined,
   ) {
+    if (!$auth.hasPermission(Permission.AssignUsers)) {
+      error(TAG, `Could not assign user as permission is missing`);
+      useToasts().error(
+        $t("_permissionMissing", { permission: Permission.AssignUsers }),
+      );
+      return ref(false);
+    }
     assignUserData.value = { uploadId: id, username: username };
     return assignUserMutation.loading;
   }

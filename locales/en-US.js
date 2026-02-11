@@ -7,6 +7,8 @@ export default {
     no: "No",
     yes: "Yes",
   },
+  _permissionMissing:
+    "The permission {permission} is not granted. This action should not be possible. Please file an error report.",
   accounting: {
     correction: {
       amount: {

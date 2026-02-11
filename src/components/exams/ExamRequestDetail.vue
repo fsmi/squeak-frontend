@@ -240,7 +240,7 @@
           </v-btn>
         </v-btn-group>
       </v-col>
-      <v-col>
+      <v-col v-if="$auth[Permission.AssignUsers]">
         <AssignableUser
           :model-value="model.assignedUser?.username"
           hide-details="auto"

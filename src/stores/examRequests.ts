@@ -1,6 +1,7 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import {
+  Permission,
   type DocumentInput,
   type DocumentUpdateInput,
   type ExamRequest,
@@ -8,57 +9,39 @@ import {
   type RequestState,
 } from "@/model/generated/graphql";
 import { useMutation, useQueryV } from "@/utils/Apollo";
-import type { DeepPick } from "@/utils/DeepPick";
 import {
   updateDocumentDataMutation as getUpdateDocumentDataMutation,
   updateDocumentFileMutation as getUpdateDocumentFileMutation,
 } from "@/utils/DocumentData";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
+import type { TypedDocumentNode } from "@apollo/client";
 import type { UseMutationReturn } from "@vue/apollo-composable";
 import { defineStore } from "pinia";
 import { ref, watch } from "vue";
+import { useAuth } from "./auth";
 import { useToasts } from "./toasts";
 
 const TAG = "ExamRequestsStore";
 
-export type ExamRequestPart = DeepPick<
-  ExamRequest,
-  | "created"
-  | "state"
-  | "id"
-  | "assignedUser.username"
-  | "assignedUser.displayName"
-  | "document.__typename"
-  | "document.id"
-  | "document.semester"
-  | "document.downloadable"
-  | "document.date"
-  | "document.type"
-  | "document.faculty.id"
-  | "document.faculty.displayName"
-  | "document.lectures.id"
-  | "document.lectures.displayName"
-  | "document.examiners.id"
-  | "document.examiners.displayName"
-  | "document.file"
-  | "document.originalFile"
-  | "document.public"
-  | "document.publicComment"
-  | "document.internalComment"
-  | "document.solution"
->;
+export type ExamRequestPart = (typeof queryRequests extends TypedDocumentNode<
+  infer T,
+  infer _V
+>
+  ? T
+  : never)["examRequests"]["results"][0];
 
 const queryRequests = graphql(`
   query getExamRequests(
     $filters: [ExamRequestFilter!]!
     $cursor: Cursor
     $count: Int
+    $canAssignUsers: Boolean!
   ) {
     examRequests(filters: $filters, cursor: $cursor, count: $count) {
       cursor
       totalAvailable
       results {
-        assignedUser {
+        assignedUser @include(if: $canAssignUsers) {
           username
           displayName
         }
@@ -129,6 +112,9 @@ const createMutation = useMutation(
             public
             publicComment
             internalComment
+            ... on WrittenExam {
+              solution
+            }
           }
         }
         ... on InvalidIdError {
@@ -252,12 +238,14 @@ const updateDocumentFileMutation = getUpdateDocumentFileMutation();
 export const initialFilter = ref<ExamRequestFilter[]>([]);
 export const initialAmount = ref(10);
 
+const $auth = useAuth();
 export const useExamRequests = defineStore("examRequests", () => {
   // --------------- query setup --------------------
   const query = useQueryV(queryRequests, {
     filters: initialFilter.value,
     cursor: undefined as unknown,
     count: initialAmount.value,
+    canAssignUsers: $auth[Permission.AssignUsers],
   });
   useQueryResult(query, (result) => {
     debug(TAG, "Sucessfully fetched exam requests", {
@@ -554,6 +542,7 @@ export const useExamRequests = defineStore("examRequests", () => {
       filters: options?.filters ?? [],
       cursor: cursor.value,
       count: options?.count ?? 10,
+      canAssignUsers: $auth[Permission.AssignUsers],
     });
   }
 
@@ -606,6 +595,13 @@ export const useExamRequests = defineStore("examRequests", () => {
     id: ExamRequest["id"],
     username: NonNullable<ExamRequest["assignedUser"]>["username"] | undefined,
   ) {
+    if (!$auth.hasPermission(Permission.AssignUsers)) {
+      error(TAG, `Could not assign user as permission is missing`);
+      useToasts().error(
+        $t("_permissionMissing", { permission: Permission.AssignUsers }),
+      );
+      return ref(false);
+    }
     assignUserData.value = { requestId: id, username: username };
     return assignUserMutation.loading;
   }

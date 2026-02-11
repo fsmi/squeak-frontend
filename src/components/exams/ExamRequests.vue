@@ -9,47 +9,7 @@
           show-expand
           :loading="$requests.isQuerying"
           :items="examRequests"
-          :headers="[
-            {
-              title: $t('examAdministration._headings.#'),
-              key: 'index',
-              sortable: false,
-            },
-            {
-              title: $t('examAdministration._headings.lectures'),
-              key: 'lecture',
-              sortable: false,
-              value: (item: ExamRequestPart) =>
-                getCombinedNameString(item.document.lectures),
-            },
-            {
-              title: $t('examAdministration._headings.examiners'),
-              key: 'examiner',
-              sortable: false,
-              value: (item: ExamRequestPart) =>
-                getCombinedNameString(item.document.examiners),
-            },
-            {
-              title: $t('examAdministration._headings.semester'),
-              key: 'semester',
-              sortable: true,
-              value: 'document.semester',
-            },
-            {
-              title: $t('examAdministration._headings.state'),
-              key: 'state',
-              sortable: false,
-              value: (item: ExamRequestPart) =>
-                $t(RequestStateToLocalizationId[item.state]),
-            },
-            {
-              title: $t('examAdministration._headings.assignedUser'),
-              key: 'assignedUser',
-              sortable: false,
-              value: (item: ExamRequestPart) =>
-                item.assignedUser?.displayName ?? ' &mdash; ',
-            },
-          ]"
+          :headers="headers"
           @update:expanded="
             (event: string[]) => {
               if (event.length > 1) {
@@ -182,7 +142,7 @@
   </v-container>
 </template>
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import {
   getCombinedIds,
   getCombinedNameString,
@@ -195,6 +155,7 @@ import { useExaminers } from "@/stores/examiners";
 import { useLectures } from "@/stores/lectures";
 import SemesterForm from "@/components/form/SemesterForm.vue";
 import {
+  Permission,
   RequestState,
   type ExamRequestFilter,
   type Examiner,
@@ -211,12 +172,15 @@ import CreateExamRequestDialog from "@/components/exams/CreateExamRequestDialog.
 import { RequestStateToLocalizationId } from "@/utils/RequestState";
 import { useRoute } from "vue-router";
 import { watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useAuth } from "@/stores/auth";
 
 const props = defineProps<{ faculty?: Faculty["id"] }>();
 
 const itemsPerPage = ref(10);
 watch(itemsPerPage, () => refetch());
 
+const $auth = useAuth();
 const $examiners = useExaminers();
 const $lectures = useLectures();
 const $file = useFilePreview();
@@ -265,6 +229,55 @@ const refetch = () => {
     filters: collectFilters(),
   });
 };
+
+const { t: $t } = useI18n();
+const headers = computed(() => {
+  const fields = [
+    {
+      title: $t("examAdministration._headings.#"),
+      key: "index",
+      sortable: false,
+    },
+    {
+      title: $t("examAdministration._headings.lectures"),
+      key: "lecture",
+      sortable: false,
+      value: (item: ExamRequestPart) =>
+        getCombinedNameString(item.document.lectures),
+    },
+    {
+      title: $t("examAdministration._headings.examiners"),
+      key: "examiner",
+      sortable: false,
+      value: (item: ExamRequestPart) =>
+        getCombinedNameString(item.document.examiners),
+    },
+    {
+      title: $t("examAdministration._headings.semester"),
+      key: "semester",
+      sortable: true,
+      value: "document.semester",
+    },
+    {
+      title: $t("examAdministration._headings.state"),
+      key: "state",
+      sortable: false,
+      value: (item: ExamRequestPart) =>
+        $t(RequestStateToLocalizationId[item.state]),
+    },
+  ];
+
+  if ($auth[Permission.AssignUsers]) {
+    fields.push({
+      title: $t("examAdministration._headings.assignedUser"),
+      key: "assignedUser",
+      sortable: false,
+      value: (item: ExamRequestPart) =>
+        item.assignedUser?.displayName ?? " &mdash; ",
+    });
+  }
+  return fields;
+});
 </script>
 <style lang="scss">
 /* disable advanced pagination features*/

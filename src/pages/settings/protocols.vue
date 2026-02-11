@@ -47,56 +47,7 @@
       "
       show-expand
       :items="uploads"
-      :headers="[
-        {
-          title: $t('examAdministration._headings.#'),
-          key: 'index',
-          sortable: false,
-          value: (upload: UploadAdministrationOverviewData) => upload.id,
-        },
-        {
-          title: '',
-          key: 'icons',
-          sortable: false,
-          value: (upload: UploadAdministrationOverviewData) => ({
-            rating: upload.document.rating,
-            type: upload.document.type,
-            language: upload.document.language,
-          }),
-        },
-        {
-          title: $t('examAdministration._headings.semester'),
-          key: 'semester',
-          value: (upload) => upload.document.semester,
-          sortable: false,
-        },
-        {
-          title: $t('examAdministration._headings.lectures'),
-          sortable: false,
-          key: 'lectures',
-          value: (upload: UploadAdministrationOverviewData) =>
-            getCombinedNameString(upload.document.lectures),
-        },
-        {
-          title: $t('examAdministration._headings.examiners'),
-          sortable: false,
-          key: 'examiner',
-          value: (upload: UploadAdministrationOverviewData) =>
-            getCombinedNameString(upload.document.examiners),
-        },
-        {
-          title: $t('examAdministration._headings.state'),
-          sortable: false,
-          key: 'state',
-        },
-        {
-          title: $t('examAdministration._headings.assignedUser'),
-          key: 'assignedUser',
-          sortable: false,
-          value: (item: UploadAdministrationOverviewData) =>
-            item.assignedUser?.displayName ?? ' &mdash; ',
-        },
-      ]"
+      :headers="headers"
     >
       <!-- eslint-disable-next-line vue/valid-v-slot -->
       <template #item.index="{ index }">
@@ -165,10 +116,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, type Ref, watchEffect } from "vue";
+import { computed, onMounted, type Ref, watch, watchEffect } from "vue";
 import ProtocolDetail from "@/components/protocolsAdministration/UploadDetail.vue";
 import {
   DocumentType,
+  Permission,
   Rating,
   UploadState,
   type DocumentFilter,
@@ -198,11 +150,15 @@ import {
 } from "@/stores/uploads";
 import { storeToRefs } from "pinia";
 import { useFilePreview } from "@/stores/filePreview";
+import { useI18n } from "vue-i18n";
+import { useAuth } from "@/stores/auth";
 
 const _TAG = "UploadAdministration";
 
 const $usePreview = useFilePreview();
 const $uploads = useUploads();
+const $auth = useAuth();
+
 const { administrationOverviewData: uploads } = storeToRefs($uploads);
 const documentFilterdata = ref<DocumentFilter[]>([]);
 const itemsPerPage = ref<number>(10);
@@ -228,12 +184,71 @@ const filters = computed<UploadFilter[]>(() => {
   return result;
 });
 
-watchEffect(() => {
+watch([itemsPerPage, filters], () => {
   $uploads.refetch({ count: itemsPerPage.value, filters: filters.value });
 });
 
 onMounted(() => {
   selectedUploadStates.value = [UploadState.Pending];
+});
+
+const { t: $t } = useI18n();
+const headers = computed(() => {
+  const fields = [
+    {
+      title: $t("examAdministration._headings.#"),
+      key: "index",
+      sortable: false,
+      value: (upload: UploadAdministrationOverviewData) => upload.id,
+    },
+    {
+      title: "",
+      key: "icons",
+      sortable: false,
+      value: (upload: UploadAdministrationOverviewData) => ({
+        rating: upload.document.rating,
+        type: upload.document.type,
+        language: upload.document.language,
+      }),
+    },
+    {
+      title: $t("examAdministration._headings.semester"),
+      key: "semester",
+      value: (upload: UploadAdministrationOverviewData) =>
+        upload.document.semester,
+      sortable: false,
+    },
+    {
+      title: $t("examAdministration._headings.lectures"),
+      sortable: false,
+      key: "lectures",
+      value: (upload: UploadAdministrationOverviewData) =>
+        getCombinedNameString(upload.document.lectures),
+    },
+    {
+      title: $t("examAdministration._headings.examiners"),
+      sortable: false,
+      key: "examiner",
+      value: (upload: UploadAdministrationOverviewData) =>
+        getCombinedNameString(upload.document.examiners),
+    },
+    {
+      title: $t("examAdministration._headings.state"),
+      sortable: false,
+      key: "state",
+    },
+  ];
+
+  if ($auth[Permission.AssignUsers]) {
+    fields.push({
+      title: $t("examAdministration._headings.assignedUser"),
+      key: "assignedUser",
+      sortable: false,
+      value: (item: UploadAdministrationOverviewData) =>
+        item.assignedUser?.displayName ?? " &mdash; ",
+    });
+  }
+  return fields;
 });
 
 definePage({
@@ -243,7 +258,7 @@ definePage({
       // This will be resolved as stated in https://github.com/posva/unplugin-vue-router/issues/231
       const permissions = (await import("@/model/generated/graphql"))
         .Permission;
-      return [permissions.UpdateUploads];
+      return [permissions.UpdateUploads, permissions.UpdateData];
     },
   },
 });
