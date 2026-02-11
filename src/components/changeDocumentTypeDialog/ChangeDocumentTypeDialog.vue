@@ -138,6 +138,17 @@ watchEffect(() => {
   const entries = $metadata.metadatas.value[targetDocumentType.value].map(
     (m) => [m.key, m],
   );
+
+  if (
+    entries.length === 0 &&
+    // add a safety debounce as this watchEffect could be called again
+    // due to the targetDocumentType being changed by model updates externally.
+    targetDocumentType.value !== props.fromDocumentType
+  ) {
+    emit("on:submit", targetDocumentType.value, []);
+    dialogModel.value = false;
+  }
+
   const data = Object.fromEntries(entries);
   for (const key in data) {
     const entry = props.currentMetadata.find(({ key: k }) => k === key);
