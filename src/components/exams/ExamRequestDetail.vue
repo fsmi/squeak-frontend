@@ -64,18 +64,40 @@
         />
       </v-col>
       <v-col cols="4">
-        <DocumentTypeSelect
-          v-model="docType"
-          :items="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
-          hide-details="auto"
-          @update:model-value="
-            updateDocumentData({
-              type: $event,
-              // Adding the solutionType allows to correctly change the documentType and solutionType
-              writtenExamData: { solutionType: docSolution },
-            })
+        <ChangeDocumentTypeDialog
+          :from-document-type="model.document.type"
+          :current-metadata="metadata"
+          @on:abort="docType = $event"
+          @on:submit="
+            (type, metadata) => {
+              updateDocumentData({
+                type,
+                metadata: metadata.map((m) => ({
+                  key: m.key,
+                  value: metadataToInput(m),
+                })),
+                // Adding the solutionType allows to correctly change the documentType and solutionType
+                writtenExamData: { solutionType: docSolution },
+              });
+            }
           "
-        />
+        >
+          <template #activator="{ activate }">
+            <DocumentTypeSelect
+              v-if="docType"
+              v-model="docType"
+              :items="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
+              hide-details="auto"
+              @update:model-value="
+                (type) => {
+                  if (type !== model.document.type) {
+                    activate(type);
+                  }
+                }
+              "
+            />
+          </template>
+        </ChangeDocumentTypeDialog>
       </v-col>
       <v-col cols="4">
         <LanguageForm
@@ -272,6 +294,15 @@ import { validOtherOptionRequestState } from "@/utils/ExamRequest";
 import LanguageForm from "../form/LanguageForm.vue";
 import { useI18n } from "vue-i18n";
 import { type LanguageKeys, toAPILanguageCode } from "@/utils/Locale";
+import { useQuery } from "@vue/apollo-composable";
+import { graphql } from "@/model/generated";
+import { useQueryResult } from "@/utils/ResultWrapper";
+import { useToasts } from "@/stores/toasts";
+import { metadataToInput, parseMetadataPair } from "@/utils/MetadataOperation";
+import type { GraphqlResponseType } from "@/utils/Apollo";
+import { storeToRefs } from "pinia";
+import { useMetadata } from "@/stores/metadata";
+import ChangeDocumentTypeDialog from "../changeDocumentTypeDialog/ChangeDocumentTypeDialog.vue";
 
 const props = defineProps<{
   request: ExamRequestPart;
@@ -297,6 +328,7 @@ const $examRequests = useExamRequests();
 const $examiners = useExaminers();
 const $lectures = useLectures();
 const $auth = useAuth();
+const $metadata = storeToRefs(useMetadata());
 
 const examinerIds = ref(getCombinedIds(model.value.document.examiners));
 const lectureIds = ref(getCombinedIds(model.value.document.lectures));
@@ -339,4 +371,60 @@ const updateRequestState = (state: RequestState) => {
 const updateAssignedUser = (user: User["username"] | undefined) => {
   $examRequests.assignUser(model.value.id, user);
 };
+
+type MetadataQueryResponse = GraphqlResponseType<
+  typeof metadataQuery
+>["documentsById"][0];
+type MetadataQueryResponseData = MetadataQueryResponse extends infer U
+  ? U extends null
+    ? never
+    : "metadata" extends keyof U
+      ? U["metadata"]
+      : never
+  : never;
+const metadataQueryResult = ref<MetadataQueryResponseData>();
+const metadataQuery = useQuery(
+  graphql(`
+    query getMetadataForExamRequestDetail($documentId: DocumentId!) {
+      documentsById(ids: [$documentId]) {
+        metadata {
+          key
+          value {
+            json
+          }
+          type
+        }
+      }
+    }
+  `),
+  { documentId: model.value.document.id },
+);
+
+const TAG = "ExamRequestDetail";
+useQueryResult(
+  metadataQuery,
+  (data) => {
+    if (data.documentsById.length === 1) {
+      info(TAG, `Successfully fetched metadata for upload ${model.value.id}`);
+      metadataQueryResult.value = [...data.documentsById[0]!.metadata];
+    } else {
+      error(TAG, `failed to fetch metadata for upload ${model.value.id}`, {
+        err: data,
+      });
+      useToasts().error(`Failed to fetch document`);
+    }
+  },
+  false,
+);
+const metadata = computed(() => {
+  if (metadataQueryResult.value === undefined) {
+    return [];
+  }
+  return metadataQueryResult.value!.map((result) =>
+    parseMetadataPair(
+      result,
+      $metadata.metadatas.value[model.value.document.type],
+    ),
+  );
+});
 </script>

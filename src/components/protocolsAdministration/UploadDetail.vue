@@ -64,23 +64,37 @@
         />
       </v-col>
       <v-col cols="4">
-        <DocumentTypeSelect
-          v-if="docType"
-          v-model="docType"
-          :items="[
-            DocumentType.OralExam,
-            DocumentType.OralReexam,
-            DocumentType.WrittenTranscript,
-          ]"
-          hide-details="auto"
-          @update:model-value="
-            updateDocumentData({
-              type: $event,
-              // Adding the solutionType allows to correctly change the documentType and solutionType
-              writtenExamData: { solutionType: docSolution },
-            })
+        <ChangeDocumentTypeDialog
+          :from-document-type="model.document.type"
+          :current-metadata="metadata"
+          @on:abort="docType = $event"
+          @on:submit="
+            (type, metadata) => {
+              updateDocumentData({
+                type,
+                // Adding the solutionType allows to correctly change the documentType and solutionType
+                metadata: metadata.map((m) => ({
+                  key: m.key,
+                  value: metadataToInput(m),
+                })),
+              });
+            }
           "
-        />
+        >
+          <template #activator="{ activate }">
+            <DocumentTypeSelect
+              v-if="docType"
+              v-model="docType"
+              :items="[
+                DocumentType.OralExam,
+                DocumentType.OralReexam,
+                DocumentType.WrittenTranscript,
+              ]"
+              hide-details="auto"
+              @update:model-value="activate($event)"
+            />
+          </template>
+        </ChangeDocumentTypeDialog>
       </v-col>
       <v-col cols="4">
         <LanguageForm
@@ -273,6 +287,7 @@ import {
   type WrittenExam,
   type User,
   Permission,
+  type MetadataPair,
 } from "@/model/generated/graphql";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
 import LectureSelection from "@/components/form/LectureSelection.vue";
@@ -299,13 +314,25 @@ import {
   updateDocumentDataMutation,
   updateDocumentFileMutation,
 } from "@/utils/DocumentData";
-import { useMutationResult } from "@/utils/ResultWrapper";
+import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { fromAPILanguageCode, type LanguageCodes } from "@/utils/Locale";
 import {
   useUploads,
   type UploadAdministrationDetailData,
 } from "@/stores/uploads";
 import { useFilePreview } from "@/stores/filePreview";
+import ChangeDocumentTypeDialog from "../changeDocumentTypeDialog/ChangeDocumentTypeDialog.vue";
+import {
+  metadataToInput,
+  parseMetadataPair,
+  type Metadata,
+  type WithValue,
+} from "@/utils/MetadataOperation";
+import { useQuery } from "@vue/apollo-composable";
+import { graphql } from "@/model/generated";
+import { useMetadata } from "@/stores/metadata";
+import { storeToRefs } from "pinia";
+import type { GraphqlResponseType } from "@/utils/Apollo";
 
 const TAG = "UploadDetail";
 
@@ -318,6 +345,7 @@ const $toast = useToasts();
 const { t } = useI18n();
 const $uploads = useUploads();
 const $file = useFilePreview();
+const $metadata = storeToRefs(useMetadata());
 
 const emits = defineEmits<{
   "update:stateChange": [];
@@ -436,4 +464,59 @@ const language = ref<LanguageCodes>(
 const updateAssignedUser = (user: User["username"] | undefined) => {
   $uploads.assignUser(model.value!.id, user);
 };
+
+type MetadataQueryResponse = GraphqlResponseType<
+  typeof metadataQuery
+>["documentsById"][0];
+type MetadataQueryResponseData = MetadataQueryResponse extends infer U
+  ? U extends null
+    ? never
+    : "metadata" extends keyof U
+      ? U["metadata"]
+      : never
+  : never;
+const metadataQueryResult = ref<MetadataQueryResponseData>();
+const metadataQuery = useQuery(
+  graphql(`
+    query getMetadataForUpload($documentId: DocumentId!) {
+      documentsById(ids: [$documentId]) {
+        metadata {
+          key
+          value {
+            json
+          }
+          type
+        }
+      }
+    }
+  `),
+  { documentId: model.value.document.id },
+);
+
+useQueryResult(
+  metadataQuery,
+  (data) => {
+    if (data.documentsById.length === 1) {
+      info(TAG, `Successfully fetched metadata for upload ${model.value.id}`);
+      metadataQueryResult.value = [...data.documentsById[0]!.metadata];
+    } else {
+      error(TAG, `failed to fetch metadata for upload ${model.value.id}`, {
+        err: data,
+      });
+      useToasts().error(`Failed to fetch document`);
+    }
+  },
+  false,
+);
+const metadata = computed(() => {
+  if (metadataQueryResult.value === undefined) {
+    return [];
+  }
+  return metadataQueryResult.value!.map((result) =>
+    parseMetadataPair(
+      result,
+      $metadata.metadatas.value[model.value.document.type],
+    ),
+  );
+});
 </script>
