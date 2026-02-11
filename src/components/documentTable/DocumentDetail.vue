@@ -95,15 +95,8 @@
           <v-col cols="4">
             <DocumentTypeSelect
               v-model="model.type"
-              :items="[DocumentType.WrittenExam, DocumentType.WrittenMock]"
               hide-details="auto"
-              @update="
-                updateDocumentData({
-                  type: $event,
-                  // Adding the solutionType allows to correctly change the documentType and solutionType
-                  writtenExamData: { solutionType: model.solution },
-                })
-              "
+              readonly
             />
           </v-col>
           <v-col cols="4">
