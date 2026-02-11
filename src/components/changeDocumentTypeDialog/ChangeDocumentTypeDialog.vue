@@ -109,7 +109,7 @@ import { useMetadata } from "@/stores/metadata";
 import { metadataFormComponents } from "@/utils/MetadataFormComponents";
 import type { Metadata, WithValue } from "@/utils/MetadataOperation";
 import { storeToRefs } from "pinia";
-import { ref, watchEffect } from "vue";
+import { ref, watch, watchEffect } from "vue";
 
 const props = defineProps<{
   fromDocumentType: DocumentType;
@@ -143,7 +143,8 @@ watchEffect(() => {
     entries.length === 0 &&
     // add a safety debounce as this watchEffect could be called again
     // due to the targetDocumentType being changed by model updates externally.
-    targetDocumentType.value !== props.fromDocumentType
+    targetDocumentType.value !== props.fromDocumentType &&
+    dialogModel.value
   ) {
     emit("on:submit", targetDocumentType.value, []);
     dialogModel.value = false;
