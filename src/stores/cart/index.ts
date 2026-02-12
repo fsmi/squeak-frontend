@@ -15,7 +15,7 @@ import type { DeepPick } from "@/utils/DeepPick";
 import { useQueryResult } from "@/utils/ResultWrapper";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
-import { computed, ref, watch, watchEffect } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth } from "../auth";
 import { useOrders } from "../orders";
@@ -23,11 +23,13 @@ import { useToasts } from "../toasts";
 import { groupDocuments } from "./groupDocuments";
 import { printCartWithTag } from "./printCartMutation";
 import { payoutReward, returnDeposit } from "./returnDeposit";
-import { CART_DEFAULT } from "./validateCart";
+import { CART_DEFAULT, verifyAndCompleteCartInterior } from "./validateCart";
 
-type LectureId = Scalars["LectureId"]["output"];
-// One Deposit maps LectureIds to LectureNames.
-export type Deposit = { [key: LectureId]: Lecture["displayName"] };
+export type Deposit = {
+  [lecture: Lecture["id"]]: {
+    [key: Lecture["id"] | Document["id"]]: typeof key;
+  };
+};
 export type Documents = {
   [key: Scalars["DocumentId"]["output"]]: PartialDocument;
 };
@@ -48,9 +50,10 @@ export type ReturnDeposit = {
 };
 export interface CartInterior {
   documents: Documents;
-  deposits: Deposit[];
   returnDeposits: ReturnDeposit[];
   donation: Scalars["Money"]["output"];
+  excludeDeposits: { [document: Document["id"]]: Lecture["id"][] };
+  extraDeposits: Lecture["id"][];
 }
 export type PartialDocument = DeepPick<
   Document,
@@ -67,7 +70,6 @@ export interface DocumentGroup {
   name: string;
   type: DocumentType;
   documents: PartialDocument[];
-  deposit?: Deposit;
 }
 
 const getPriceQuery = graphql(`
@@ -113,33 +115,149 @@ const $auth = useAuth();
 
 export const useCart = defineStore("cart", () => {
   const { t: $t } = useI18n();
-  const cart = useLocalStorage("cart", def());
-  const prices = ref<Omit<Prices, "_typename">>();
+  const cart = useLocalStorage<CartInterior>("cart", def(), {
+    mergeDefaults(storageValue, _) {
+      return verifyAndCompleteCartInterior(storageValue);
+    },
+  });
+
+  /**
+   * The deposits available for this cart.
+   * An available deposit is a lecture associated atleast to one oral exam or reexam, 
+   * but a document may be associated with multiple available deposits.
+   * This object associated deposits (keys) to their documents (values).
+   * 
+   * It also filters any explictly removed deposits and may add deposists not associated to any document.
+   * In the latter case, this corresponds to a deposit linked to itself ({ key: [key] })
+   */
+  const deposits = computed<Deposit>(() => {
+    const deposits = Object.entries(cart.value.documents)
+      .filter(([, { type }]) =>
+        [
+          DocumentType.OralExam,
+          DocumentType.OralReexam,
+        ].includes(type),
+      )
+      .flatMap(([id, value]) =>
+        value.lectures
+          .filter(
+            (lec) => !(cart.value.excludeDeposits[id] ?? []).includes(lec.id),
+          )
+          .map((lec) => [lec.id, id]),
+      )
+      .reduce((acc, [lec, doc]) => {
+        if (acc[lec] === undefined) {
+          acc[lec] = {};
+        }
+        acc[lec][doc] = doc;
+        return acc;
+      }, {} as Deposit);
+
+    cart.value.extraDeposits.forEach((lec) => {
+      if (deposits[lec] === undefined) {
+        deposits[lec] = {};
+      }
+      deposits[lec][lec] = lec;
+    });
+
+    return deposits;
+  });
+  /**
+   * A reverse mapping of {@link deposits }.
+   * Note, this is not just a listing of the documents to their ids as some deposits could be removed.
+   */
+  const depositsByDocument = computed<{
+    [document: Document["id"]]: Lecture["id"][];
+  }>(() => {
+    return Object.entries(deposits.value)
+      .flatMap(([lecture, documents]) =>
+        Object.keys(documents).map((doc) => [doc, lecture]),
+      )
+      .reduce(
+        (acc, [document, lecture]) => {
+          if (acc[document] === undefined) {
+            acc[document] = [];
+          }
+          acc[document].push(lecture);
+          return acc;
+        },
+        {} as { [document: Document["id"]]: Lecture["id"][] },
+      );
+  });
+  /**
+   * The actual deposits billed for this cart.
+   * These are lists of lectures grouped together as a protocol may be associated to multiple lectures.
+   * In this case, if `a` is a document for `LectureA, LectureB` and `b` is a document for `LectureB`,
+   * there will be only one deposit for `LectureA, LectureB` as those are grouped to a minimal set spanning all documents.
+   */
+  const effectiveDeposits = computed<
+    { lectures: Lecture["id"][]; documents: Document["id"][] }[]
+  >(() => {
+    const depositGroups = [] as {
+      lectures: Lecture["id"][];
+      documents: Document["id"][];
+    }[];
+    // sort entries such that documents with the most number of deposits are handled first
+    // This ensures that we do not have to check if we can expand a group to fit the deposit in
+    const sortedByPriority = Object.entries(depositsByDocument.value).sort(
+      ([, aLectures], [, bLectures]) =>
+        Object.keys(bLectures).length - Object.keys(aLectures).length,
+    );
+    sortedByPriority.forEach(([document, deposits]) => {
+      const index = depositGroups.findIndex(({ lectures }) =>
+        deposits.every((deposit) => lectures.includes(deposit)),
+      );
+      if (index >= 0) {
+        depositGroups[index].documents.push(document);
+      } else {
+        depositGroups.push({ lectures: deposits, documents: [document] });
+      }
+    });
+    return depositGroups;
+  });
+
+  const prices = ref<
+    Omit<Prices, "_typename"> & { payoutDeposit: number; payoutReward: number }
+  >();
   const refetchPrices = ref(() => {});
 
   const onPriceFetched = ref<(price: (typeof prices)["value"]) => void>();
   if ($auth[Permission.QueryPrice]) {
     const query = useQueryV(getPriceQuery, {
-      numDeposits: cart.value.deposits.length,
+      numDeposits: Object.entries(effectiveDeposits.value).length,
       documentIds: Object.keys(cart.value.documents),
       donation: cart.value.donation ?? 0,
     });
     refetchPrices.value = () => {
       query.refetch({
-        numDeposits: cart.value.deposits.length,
+        numDeposits: Object.entries(effectiveDeposits.value).length,
         documentIds: Object.keys(cart.value.documents),
         donation: cart.value.donation ?? 0,
       });
     };
-    watch(cart, () => refetchPrices.value(), { deep: true})
+    watch(cart, () => refetchPrices.value(), { deep: true });
 
     useQueryResult(
       query,
       (result) => {
         const resultData = result.price;
         if (resultData.__typename === "Prices") {
+          const payoutDeposit =
+            cart.value.returnDeposits.length *
+            result.config.price.perOralExamDeposit;
+          const payouts = cart.value.returnDeposits.filter(
+            ({ upload }) =>
+              upload !== undefined &&
+              upload.rewardAvailable &&
+              upload.payoutReward,
+          );
+          const payoutReward =
+            payouts.length * result.config.price.perOralExamDeposit;
           prices.value = {
             ...resultData,
+            payoutDeposit,
+            payoutReward,
+            total: resultData.total - payoutDeposit - payoutReward,
           };
           if (onPriceFetched.value) {
             onPriceFetched.value(prices.value);
@@ -198,34 +316,10 @@ export const useCart = defineStore("cart", () => {
    * @param documents the documents to be added.
    */
   function addDocument(...documents: PartialDocument[]) {
-    // Add deposits for new oral groups
-    documents
-      .filter(
-        (doc) =>
-          doc.type === DocumentType.OralExam ||
-          doc.type === DocumentType.OralReexam,
-      )
-      .forEach((doc) => {
-        if (
-          !cart.value.deposits.find((deposit) =>
-            Object.keys(deposit ?? {}).some((lectureId) =>
-              doc.lectures.map((le) => le.id).includes(lectureId),
-            ),
-          )
-        ) {
-          cart.value.deposits.push(
-            Object.assign(
-              {},
-              ...doc.lectures.map((lec) => ({ [lec.id]: lec.displayName })),
-            ),
-          );
-        }
-      });
     // Add documents
     documents.forEach((document) => {
       cart.value.documents[document.id] = document;
     });
-    // this.#refetchPrices();
   }
 
   /**
@@ -234,49 +328,70 @@ export const useCart = defineStore("cart", () => {
    */
   function removeDocument(...ids: string[]) {
     ids.forEach((id) => delete cart.value.documents[id]);
-    // this.#refetchPrices();
   }
 
   /**
    * Adds a deposit to the cart
    * @param deposit the deposit
    */
-  function addDeposit(deposit: Deposit) {
-    if (Object.keys(deposit).length === 0) {
-      return;
+  function addDeposit(lecture: Lecture["id"], doc?: Document["id"]) {
+    if (doc === undefined) {
+      if (cart.value.extraDeposits.includes(lecture)) {
+        return;
+      }
+      cart.value.extraDeposits.push(lecture);
+    } else if (cart.value.excludeDeposits[doc] !== undefined) {
+      cart.value.excludeDeposits[doc] = cart.value.excludeDeposits[doc].filter(
+        (id) => id !== lecture,
+      );
     }
-    cart.value.deposits.push(deposit);
-    // this.#refetchPrices();
   }
 
   /**
    * Removes a deposit from the cart
    * @param deposit the deposit or its lectureIds to be removed
    */
-  function removeDeposit(deposit: Lecture["id"][] | Deposit) {
-    const lectureIds = Array.isArray(deposit) ? deposit : Object.keys(deposit);
-    const toRemove = cart.value.deposits.findIndex(
-      (ids) => Object.keys(ids).sort() == Object.keys(lectureIds).sort(),
-    );
-    if (toRemove) {
-      cart.value.deposits.splice(toRemove, 1);
-      // this.#refetchPrices();
+  function removeDeposit(lecture: Lecture["id"], doc?: Document["id"]) {
+    if (doc === undefined) {
+      cart.value.extraDeposits = cart.value.extraDeposits.filter(
+        (id) => id !== lecture,
+      );
+    } else {
+      if (cart.value.excludeDeposits[doc] === undefined) {
+        cart.value.excludeDeposits[doc] = [];
+      }
+      if (!cart.value.excludeDeposits[doc].includes(lecture)) {
+        cart.value.excludeDeposits[doc].push(lecture);
+      }
     }
   }
 
   /**
-   * Replaces a deposit
-   * @param newDeposit the deposit to be added
-   * @param oldDeposit the deposit or its lectureIds to be removed
+   * Replace deposits
+   * @param deposit the deposit or its lectureIds to be removed
    */
-  function replaceDeposit(
-    newDeposit: Deposit,
-    oldDeposit?: Lecture["id"][] | Deposit,
+  function replaceDeposit<D extends DeepPick<Document, "id" | "lectures.id">>(
+    deposits: Lecture["id"][],
+    docs?: D[],
   ) {
-    if (oldDeposit) {
-      removeDeposit(oldDeposit);
+    if (docs === undefined) {
+      cart.value.extraDeposits = [];
+      deposits.forEach((dep) => addDeposit(dep));
+    } else {
+      docs.forEach(({ id }) => delete cart.value.excludeDeposits[id]);
+      // TODO: Think of a more efficient algorithm to handle the deposits.
+      // This has a worst-case quadratic runtime (even cubic due to the implicit filter in `addDeposit`)
+      // which is ok as we expect really small groups at once.
+      const matchings = docs.flatMap(({ id, lectures }) =>
+        lectures.map(({ id: lec }) => [lec, id]),
+      );
+      const addDeposits = matchings.filter(([lec]) => deposits.includes(lec));
+      const excludeDeposits = matchings.filter(
+        ([lec]) => !deposits.includes(lec),
+      );
+      excludeDeposits.forEach(([lec, doc]) => removeDeposit(lec, doc));
+      addDeposits.forEach(([lec, doc]) => addDeposit(lec, doc));
     }
-    addDeposit(newDeposit);
   }
 
   /**
@@ -343,11 +458,15 @@ export const useCart = defineStore("cart", () => {
           return reject();
         }
 
+        const documents = Object.keys(cart.value.documents);
+        const deposits = documents
+          .map((doc) => depositsByDocument.value[doc])
+          .filter((x) => !!x);
         const result = await printCartWithTag(
           tag,
-          cart.value.deposits.map((dep) => Object.keys(dep)),
+          deposits,
           cart.value.donation,
-          Object.keys(cart.value.documents),
+          documents,
           price.total -
             cart.value.returnDeposits.reduce(
               (x, deposit) => x + deposit.deposit.value,
@@ -429,13 +548,13 @@ export const useCart = defineStore("cart", () => {
     saveCart,
     addDeposit,
     removeDeposit,
+    replaceDeposit,
     addDocument,
     removeDocument,
     printCart,
     removeReturnDeposit,
     togglePayoutReward,
     addReturnDeposit,
-    replaceDeposit,
     hasDocument,
   };
 
@@ -445,7 +564,7 @@ export const useCart = defineStore("cart", () => {
   const groupedDocuments = computed(() =>
     groupDocuments(
       [...Object.values(cart.value.documents)],
-      JSON.parse(JSON.stringify(cart.value.deposits)),
+      JSON.parse(JSON.stringify(deposits.value)),
     ),
   );
 
@@ -455,7 +574,7 @@ export const useCart = defineStore("cart", () => {
   const groupedDocumentsByExamType = computed(() => {
     const groups = groupDocuments(
       [...Object.values(cart.value.documents)],
-      JSON.parse(JSON.stringify(cart.value.deposits)),
+      JSON.parse(JSON.stringify(deposits.value)),
     );
     return groups.reduce<{ [Key in DocumentType]?: DocumentGroup[] }>(
       (acc, val) => {
@@ -470,7 +589,7 @@ export const useCart = defineStore("cart", () => {
 
   const isEmpty = computed(
     () =>
-      cart.value.deposits.length === 0 &&
+      Object.keys(deposits.value).length === 0 &&
       Object.keys(cart.value.documents).length === 0,
   );
 
@@ -479,6 +598,9 @@ export const useCart = defineStore("cart", () => {
   );
 
   const getters = {
+    deposits,
+    depositsByDocument,
+    effectiveDeposits,
     groupedDocuments,
     groupedDocumentsByExamType,
     isEmpty,

@@ -1,6 +1,5 @@
 import type {
   CartInterior,
-  Deposit,
   Documents,
   PartialDocument,
   ReturnDeposit,
@@ -9,14 +8,22 @@ import { isObject } from "@/utils/DataParsingService";
 
 export const CART_DEFAULT: CartInterior = {
   documents: {},
-  deposits: [],
+  excludeDeposits: {},
+  extraDeposits: [],
   donation: 0,
   returnDeposits: [],
 };
 
-const isDeposit = (value: unknown): value is Deposit => {
+const isExludeDeposit = (
+  value: unknown,
+): value is CartInterior["excludeDeposits"] => {
   if (!isObject(value)) return false;
-  return Object.values(value).every((entry) => typeof entry === "string");
+  return Object.entries(value).every(
+    ([k, v]) =>
+      typeof k === "string" &&
+      Array.isArray(v) &&
+      v.every((entry) => typeof entry === "string"),
+  );
 };
 
 const isReturnDeposit = (value: unknown): value is ReturnDeposit => {
@@ -83,10 +90,19 @@ export const verifyAndCompleteCartInterior = (value: unknown): CartInterior => {
       !Array.isArray(value.documents)
         ? filterNonDocumentEntries(<{ [key: string]: unknown }>value.documents)
         : CART_DEFAULT.documents,
-    deposits:
-      "deposits" in value && Array.isArray(value.deposits)
-        ? value.deposits.filter(isDeposit)
-        : CART_DEFAULT.deposits,
+    excludeDeposits:
+      "excludeDeposits" in value &&
+      isObject(value.excludeDeposits) &&
+      !Array.isArray(value.excludeDeposits) &&
+      isExludeDeposit(value.excludeDeposits)
+        ? value.excludeDeposits
+        : CART_DEFAULT.excludeDeposits,
+    extraDeposits:
+      "extraDeposits" in value &&
+      Array.isArray(value.extraDeposits) &&
+      value.extraDeposits.every((entry) => typeof entry === "string")
+        ? value.extraDeposits
+        : CART_DEFAULT.extraDeposits,
     donation:
       "donation" in value && typeof value.donation === "number"
         ? value.donation

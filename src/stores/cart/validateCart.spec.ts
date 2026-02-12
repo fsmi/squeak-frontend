@@ -7,13 +7,13 @@ describe("verifyAndCompleteCartInterior", () => {
     undefined,
     {},
     { doesNotExist: "value" },
-    { deposits: "NotANumber" },
-    { deposits: null },
+    { extraDeposits: "NotANumber" },
+    { extraDeposits: null },
     { deposit: 0 },
     { documents: {} },
     { documents: [] },
-    { deposits: {} },
-    { deposits: [] },
+    { extraDeposits: {} },
+    { extraDeposits: [] },
     { deposit: {} },
     { deposit: [] },
   ])("returns default if %s is given", (given) => {
@@ -69,22 +69,11 @@ describe("verifyAndCompleteCartInterior", () => {
     undefined,
     null,
     42,
-  ])("filters faulty deposit %s ", (deposit) => {
+  ])("filters faulty exclude deposits %s ", (deposit) => {
     expect(
       verifyAndCompleteCartInterior({
-        deposits: [deposit],
+        excludeDeposits: [deposit],
       }),
     ).toEqual(CART_DEFAULT);
-  });
-
-  it("does not filters correct deposits", () => {
-    const correctDeposits = [
-      { id1: "name1" },
-      { id1: "name1" },
-      { id1: "name1", id2: "name2" },
-    ];
-    expect(
-      verifyAndCompleteCartInterior({ deposits: correctDeposits }),
-    ).toEqual({ ...CART_DEFAULT, deposits: correctDeposits });
   });
 });

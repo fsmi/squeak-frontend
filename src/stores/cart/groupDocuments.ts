@@ -18,7 +18,7 @@ const countOccurrences = (arr: string[]) => {
   return new Map([...occurrences.entries()].sort((a, b) => b[1] - a[1]));
 };
 
-const generateGroups = (
+const generateMinimalGroups = (
   documents: PartialDocument[],
   deposits: Deposit[],
   type: DocumentType,
@@ -48,26 +48,8 @@ const generateGroups = (
     if (hasLecture.length == 0) continue;
     hasLecture.sort((b, a) => semesterComparator(a.semester, b.semester));
 
-    // Find a deposit, which includes the current dominant lecture. (The dominant lecture can't appear in any other group, because all documents, that feature this lecture are in the 'hasLecture' group
-    // If no such deposit exists, take the first deposit, which has all its lectures covered by the given group.
-    const deposit =
-      deposits.find((dep) => Object.keys(dep).includes(lecture)) ??
-      deposits.find((dep) =>
-        Object.keys(dep).every((lecId) =>
-          hasLecture
-            .flatMap((doc) => doc.lectures)
-            .map((lec) => lec.id)
-            .includes(lecId),
-        ),
-      );
-
-    // remove the selected deposit from the 'leftOverDeposits'
-    if (deposit) {
-      deposits.splice(deposits.indexOf(deposit), 1);
-    }
     groups.push({
       name: getCombinedNameString(hasLecture.flatMap((doc) => doc.lectures)),
-      deposit,
       type,
       documents: hasLecture,
     });
@@ -103,12 +85,12 @@ export const groupDocuments = (
     { written: [], oral: [] },
   );
 
-  const [writtenGroups] = generateGroups(
+  const [writtenGroups] = generateMinimalGroups(
     cartDocuments.written,
     [],
     DocumentType.WrittenExam,
   );
-  const [oralGroups] = generateGroups(
+  const [oralGroups] = generateMinimalGroups(
     cartDocuments.oral,
     deposits,
     DocumentType.OralExam,
