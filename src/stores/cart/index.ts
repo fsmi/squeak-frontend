@@ -123,20 +123,17 @@ export const useCart = defineStore("cart", () => {
 
   /**
    * The deposits available for this cart.
-   * An available deposit is a lecture associated atleast to one oral exam or reexam, 
+   * An available deposit is a lecture associated atleast to one oral exam or reexam,
    * but a document may be associated with multiple available deposits.
    * This object associated deposits (keys) to their documents (values).
-   * 
+   *
    * It also filters any explictly removed deposits and may add deposists not associated to any document.
    * In the latter case, this corresponds to a deposit linked to itself ({ key: [key] })
    */
   const deposits = computed<Deposit>(() => {
     const deposits = Object.entries(cart.value.documents)
       .filter(([, { type }]) =>
-        [
-          DocumentType.OralExam,
-          DocumentType.OralReexam,
-        ].includes(type),
+        [DocumentType.OralExam, DocumentType.OralReexam].includes(type),
       )
       .flatMap(([id, value]) =>
         value.lectures
