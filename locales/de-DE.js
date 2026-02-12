@@ -77,6 +77,7 @@ export default {
     printingErrorNoPricesToastMessage:
       "Die Kosten konnten für das Drucken nicht ermittelt werden",
     protocolPayoutLabel: "Auszuzahlendes Pfand",
+    protocolRewardPayoutLabel: "Auszuzahlende Belohnung",
     returnDepositBountyTooltip:
       "Zahle zusätzlich eine Erstprotokollentlohnung aus",
     returnDepositTitle: "Auszahlungen",

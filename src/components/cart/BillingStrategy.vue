@@ -43,6 +43,12 @@
                 {{ moneyValueToString(protocolPayouts) }}
               </td>
             </tr>
+            <tr>
+              <td class="pr-2">{{ $t("cart.protocolRewardPayoutLabel") }}</td>
+              <td class="text-right">
+                {{ moneyValueToString(reward) }}
+              </td>
+            </tr>
           </tbody>
         </v-table>
       </v-expansion-panel-text>
@@ -86,6 +92,7 @@ defineProps<{
   deposits: number;
   donation?: number;
   protocolPayouts?: number;
+  reward?: number;
 }>();
 const emit = defineEmits<{
   (e: "update:donation", v: number): void;

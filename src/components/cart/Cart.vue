@@ -44,9 +44,6 @@
                 @click="
                   () => {
                     $cart.removeDocument(...getCombinedIds(group.documents));
-                    if (group.deposit) {
-                      $cart.removeDeposit(group.deposit);
-                    }
                   }
                 "
               />
@@ -115,9 +112,6 @@
                       @click="
                         () => {
                           $cart.removeDocument(document.id);
-                          if (group.documents.length === 1 && group.deposit) {
-                            $cart.removeDeposit(group.deposit);
-                          }
                         }
                       "
                     />
@@ -144,9 +138,19 @@
               "
               :label="$t('cart.depositCheckbox')"
               :model-value="
-                Object.entries(group.deposit ?? {}).map((entry) => {
-                  return { title: entry[1], value: entry[0] };
-                })
+                uniq(
+                  group.documents
+                    .map((doc) => ({
+                      lectures: doc.lectures,
+                      deposits: $cart.depositsByDocument[doc.id] ?? [],
+                    }))
+                    .flatMap(({ lectures, deposits }) =>
+                      lectures.filter((lec) => deposits.includes(lec.id)),
+                    )
+                    .map((lec) => {
+                      return { title: lec.displayName, value: lec.id };
+                    }),
+                )
               "
               :items="
                 uniq(
@@ -167,13 +171,8 @@
               return-object
               @update:model-value="
                 $cart.replaceDeposit(
-                  Object.assign(
-                    {},
-                    ...($event as DepositItemList).map((entry) => ({
-                      [entry.value]: entry.title,
-                    })),
-                  ),
-                  group.deposit,
+                  $event.map(({ value }) => value),
+                  group.documents,
                 )
               "
             />
@@ -260,16 +259,13 @@
         {{ $t("cart.addDepositLabel") }}
       </v-card-title>
       <LectureSelection
-        v-model="extraDeposits"
+        :model-value="$cart.cart.extraDeposits"
         class="mx-2"
         variant="outlined"
         :label="$t('cart.depositCheckbox')"
         :prepend-inner-icon="undefined"
         hide-details
-        @update:lectures="
-          $cart.replaceDeposit(selectionToDeposits($event!), oldExtraDeposits);
-          oldExtraDeposits = extraDeposits;
-        "
+        @update:lectures="$cart.replaceDeposit($event!.map(({ id }) => id))"
       />
     </v-card>
 
@@ -283,13 +279,11 @@
       <BillingStrategy
         v-if="prices"
         :donation="donation"
-        :total="
-          // TODO: Handle total correctly with deposits depending on new mutation on backend.
-          prices.total
-        "
-        :exams="prices?.exams ?? 0"
-        :deposits="prices?.deposits ?? 0"
-        :protocol-payouts="protocolPayouts"
+        :total="prices.total"
+        :exams="prices.exams"
+        :deposits="prices.deposits"
+        :protocol-payouts="prices.payoutDeposit"
+        :reward="prices.payoutReward"
         @update:donation="
           donation = $event;
           $cart.setDonation($event);
@@ -383,7 +377,6 @@ import {
   mdiCartRemove,
   mdiCash,
   mdiCashPlus,
-  mdiCashRefund,
   mdiChevronDown,
   mdiDelete,
   mdiFileHidden,
@@ -393,11 +386,7 @@ import {
 } from "@mdi/js";
 import Accounting from "@/components/accounting/Accounting.vue";
 import { highDonationLimit } from "@/config/constants";
-import {
-  DocumentType,
-  Permission,
-  type Lecture,
-} from "@/model/generated/graphql";
+import { DocumentType, Permission } from "@/model/generated/graphql";
 import {
   useCart,
   type DocumentGroup,
@@ -430,36 +419,10 @@ const $preferences = usePreferences();
 
 const groupedDocuments = computed(() => $cart.groupedDocumentsByExamType);
 
-type DepositItemList = { title: string; value: string }[];
 const tagString = ref<string>("");
 const donation: Ref<number> = ref(0);
 
-const prices = computedAsync(async () => {
-  const prices = await $cart.prices;
-  if (prices) {
-    return {
-      total: prices.deposits + prices.exams,
-      deposits: prices.deposits,
-      exams: prices.exams,
-    };
-  } else {
-    return undefined;
-  }
-});
-
-const protocolPayouts = computed(() =>
-  $cartRef.cart.value.returnDeposits.reduce(
-    (prev, { deposit: { value }, upload }) => {
-      if (upload?.payoutReward) {
-        // TODO: Add correct reward and not twice the deposit paid.
-        return prev - 2 * value;
-      } else {
-        return prev - value;
-      }
-    },
-    0,
-  ),
-);
+const prices = computedAsync(() => $cart.prices);
 
 const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;
@@ -468,14 +431,4 @@ const isWrittenExam = (group: DocumentGroup): boolean => {
 const sumPages = (docs: PartialDocument[]) => {
   return docs.map((d) => d.numPages ?? 0).reduce((acc, val) => acc + val, 0);
 };
-
-const extraDeposits = ref<Lecture["id"][]>([]);
-const oldExtraDeposits = ref<Lecture["id"][]>([]);
-
-const selectionToDeposits = (
-  selection: Pick<Lecture, "id" | "displayName">[],
-) =>
-  selection
-    .map(({ id, displayName }) => ({ [id]: displayName }))
-    .reduce((acc, item) => ({ ...item, ...acc }), {});
 </script>
