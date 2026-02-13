@@ -45,7 +45,10 @@
           {{ item.raw.name }}
         </v-chip>
       </template>
-      <template v-if="createUnvalidated" #no-data>
+      <template
+        v-if="createUnvalidated && $auth[Permission.CreateUnvalidatedData]"
+        #no-data
+      >
         <v-list-item>
           <v-form v-model="valid" @submit.prevent>
             <v-col>
@@ -108,15 +111,17 @@ import {
   SearchOptionType,
 } from "@/services/tagService";
 import { mdiPencil, mdiPlus } from "@mdi/js";
-import type { Examiner } from "@/model/generated/graphql";
+import { Permission, type Examiner } from "@/model/generated/graphql";
 import { useExaminers, type CreateExaminer } from "@/stores/examiners";
 import { ref } from "vue";
 import inlineEdit from "@/components/core/inlineEdit.vue";
 import { computed } from "vue";
 import { storeToRefs } from "pinia";
+import { useAuth } from "@/stores/auth";
 
 type ExaminerSelectionEvent = T extends Array<unknown> ? Examiner[] : Examiner;
 
+const $auth = useAuth();
 const model = defineModel<Examiner["id"][] | Examiner["id"] | undefined>();
 const props = defineProps<{
   modelValue?: T;

@@ -36,8 +36,11 @@
     :mobile="null"
     mobile-breakpoint="sm"
   >
-    <!-- eslint-disable-next-line vue/valid-v-slot -->
-    <template #header.data-table-expand="{}">
+    <!-- eslint-disable vue/valid-v-slot -->
+    <template
+      v-if="$auth[Permission.CreateUnvalidatedData]"
+      #header.data-table-expand="{}"
+    >
       <div class="d-flex">
         <CreateExaminerDialog>
           <template #activator="{ props }">
@@ -53,6 +56,7 @@
         </CreateExaminerDialog>
       </div>
     </template>
+    <!-- eslint-enable vue/valid-v-slot -->
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.data-table-expand="colProps">
       <div class="d-flex">
@@ -122,7 +126,8 @@ const examinerFilter = ref<string>("");
 const $examiners = useExaminers();
 const examiners = storeToRefs($examiners).data;
 const $t = useI18n().t;
-const { hasPermission } = useAuth();
+const $auth = useAuth();
+const hasPermission = $auth.hasPermission;
 const $dialog = useDialog();
 
 const filteredExaminers = computed(

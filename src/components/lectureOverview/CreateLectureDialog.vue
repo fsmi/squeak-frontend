@@ -55,7 +55,11 @@
         <v-card-actions>
           <v-btn
             :text="$t('lectureAdministration.createLectureButton')"
-            :disabled="model.faculty === undefined"
+            :disabled="
+              model.faculty === undefined &&
+              !model.validated &&
+              $auth[Permission.CreateUnvalidatedData]
+            "
             @click="
               async () => {
                 $lectures.create({
@@ -83,7 +87,10 @@ import TextForm from "../form/TextForm.vue";
 import ComboboxForm from "../form/ComboboxForm.vue";
 import CheckboxForm from "../form/CheckboxForm.vue";
 import FacultySelection from "../form/FacultySelection.vue";
+import { Permission } from "@/model/generated/graphql";
+import { useAuth } from "@/stores/auth";
 
+const $auth = useAuth();
 const props = defineProps<Partial<LecturePart>>();
 const model = ref({
   displayName: props.displayName ?? "",

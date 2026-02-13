@@ -52,7 +52,10 @@
           {{ item.raw.displayName }}
         </v-chip>
       </template>
-      <template v-if="createUnvalidated" #no-data>
+      <template
+        v-if="createUnvalidated && $auth[Permission.CreateUnvalidatedData]"
+        #no-data
+      >
         <v-list-item>
           <v-form v-model="valid" @submit.prevent>
             <v-col>
@@ -115,10 +118,13 @@ import FacultySelection from "./FacultySelection.vue";
 import InlineEdit from "../core/inlineEdit.vue";
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
+import { Permission } from "@/model/generated/graphql";
+import { useAuth } from "@/stores/auth";
 
 type LectureSelectionEvent =
   T extends Array<unknown> ? LecturePart[] : LecturePart;
 
+const $auth = useAuth();
 const model = defineModel<
   LecturePart["id"][] | LecturePart["id"] | undefined
 >();

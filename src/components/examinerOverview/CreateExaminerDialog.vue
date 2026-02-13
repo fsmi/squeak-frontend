@@ -50,7 +50,11 @@
         <v-card-actions>
           <v-btn
             :text="$t('examinerAdministration.createExaminerButton')"
-            :disabled="model.name === undefined"
+            :disabled="
+              model.name === undefined &&
+              !model.validated &&
+              $auth[Permission.CreateUnvalidatedData]
+            "
             @click="
               async () => {
                 $examiners.create({
@@ -75,8 +79,10 @@ import { ref } from "vue";
 import { useExaminers } from "@/stores/examiners";
 import TextForm from "../form/TextForm.vue";
 import CheckboxForm from "../form/CheckboxForm.vue";
-import type { Examiner } from "@/model/generated/graphql";
+import { Permission, type Examiner } from "@/model/generated/graphql";
+import { useAuth } from "@/stores/auth";
 
+const $auth = useAuth();
 const props = defineProps<Partial<Examiner>>();
 const model = ref({
   name: props.name ?? "",

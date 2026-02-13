@@ -1,6 +1,6 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import type { Lecture, LectureUpdateInput } from "@/model/generated/graphql";
+import { Permission, type Lecture, type LectureUpdateInput } from "@/model/generated/graphql";
 import { getTagsFromData } from "@/services/tagService";
 import { useMutation, useQuery } from "@/utils/Apollo";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
@@ -156,6 +156,7 @@ export type CreateLecture = {
 };
 export type LecturePart = Omit<Lecture, "availableRewards">;
 
+const $auth = useAuth();
 export const useLectures = defineStore("lectures", () => {
   // ------------ state -----------------
   const data = ref<LecturePart[]>([]);
@@ -397,6 +398,10 @@ export const useLectures = defineStore("lectures", () => {
   }
 
   async function create(data: CreateLecture) {
+    if (!data.validated && !$auth.hasPermission(Permission.CreateUnvalidatedData)) {
+      error(TAG, "tried to create unvalidated data without permission")
+      return null;
+    }
     createLecture.value = data;
     return createMutation.loading;
   }

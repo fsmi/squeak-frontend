@@ -33,8 +33,11 @@
     :mobile="null"
     mobile-breakpoint="sm"
   >
-    <!-- eslint-disable-next-line vue/valid-v-slot -->
-    <template #header.data-table-expand="{}">
+    <!-- eslint-disable vue/valid-v-slot -->
+    <template
+      v-if="$auth[Permission.CreateUnvalidatedData]"
+      #header.data-table-expand="{}"
+    >
       <div class="d-flex">
         <CreateLectureDialog>
           <template #activator="{ props }">
@@ -50,6 +53,7 @@
         </CreateLectureDialog>
       </div>
     </template>
+    <!-- eslint-enable vue/valid-v-slot -->
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.data-table-expand="colProps">
       <div class="d-flex">
@@ -137,7 +141,8 @@ const $lectures = useLectures();
 const lectures = storeToRefs($lectures).data;
 const faculties = storeToRefs(useFaculties()).data;
 const $t = useI18n().t;
-const { hasPermission } = useAuth();
+const $auth = useAuth();
+const hasPermission = $auth.hasPermission;
 const $dialog = useDialog();
 
 const filteredLectures = computed(() => {
