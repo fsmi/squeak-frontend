@@ -96,7 +96,10 @@
       <tr>
         <td :colspan="columns.length">
           <div class="d-flex flex-column">
-            <ExaminerDetail :examiner="item" />
+            <ExaminerDetail
+              :examiner="item"
+              :disabled="!$auth[Permission.UpdateData]"
+            />
             <v-btn
               v-if="$auth[Permission.DeleteData]"
               text="Delete"

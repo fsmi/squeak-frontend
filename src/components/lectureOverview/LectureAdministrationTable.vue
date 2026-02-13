@@ -109,7 +109,10 @@
       <tr>
         <td :colspan="columns.length">
           <div class="d-flex flex-column">
-            <LectureDetail :lecture="item" />
+            <LectureDetail
+              :lecture="item"
+              :disabled="!$auth[Permission.UpdateData]"
+            />
             <v-btn
               v-if="$auth[Permission.DeleteData]"
               text="Delete"

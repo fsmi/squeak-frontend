@@ -8,6 +8,7 @@
           :tooltip="$t(`examinerAdministration.name.tooltip`)"
           hide-details="auto"
           variant="outlined"
+          :disabled="disabled"
           @update:model-value="saveExaminer({ name: $event })"
         />
       </v-col>
@@ -18,6 +19,7 @@
           :tooltip="$t(`examinerAdministration.prename.tooltip`)"
           hide-details="auto"
           variant="outlined"
+          :disabled="disabled"
           @update:model-value="saveExaminer({ prename: { value: $event } })"
         />
       </v-col>
@@ -28,6 +30,7 @@
           :tooltip="$t(`examinerAdministration.institute.tooltip`)"
           hide-details="auto"
           variant="outlined"
+          :disabled="disabled"
           @update:model-value="saveExaminer({ institute: { value: $event } })"
         />
       </v-col>
@@ -43,7 +46,7 @@ import {
 } from "@/model/generated/graphql";
 import { useExaminers } from "@/stores/examiners";
 
-const props = defineProps<{ examiner: Examiner }>();
+const props = defineProps<{ examiner: Examiner; disabled?: boolean }>();
 const model = ref({ ...props.examiner });
 
 const $examiners = useExaminers();

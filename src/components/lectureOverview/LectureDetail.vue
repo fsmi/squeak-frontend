@@ -8,6 +8,7 @@
           :tooltip="$t(`lectureAdministration.displayName.tooltip`)"
           hide-details="auto"
           variant="outlined"
+          :disabled="disabled"
           @update:model-value="saveLecture({ name: $event })"
         />
       </v-col>
@@ -17,6 +18,7 @@
           :label="$t(`lectureAdministration.aliases.label`)"
           :tooltip="$t(`lectureAdministration.aliases.tooltip`)"
           hide-details="auto"
+          :disabled="disabled"
           @update:model-value="saveAliases($event)"
         />
       </v-col>
@@ -26,6 +28,7 @@
           :tooltip="$t(`lectureAdministration.comment.tooltip`)"
           :comment="model.comment"
           hide-details="auto"
+          :disabled="disabled"
           @update:model-value="saveLecture({ comment: { value: $event } })"
         />
       </v-col>
@@ -36,6 +39,7 @@
           :tooltip="$t(`lectureAdministration.faculty.tooltip`)"
           variant="outlined"
           hide-details="auto"
+          :disabled="disabled"
           @update:model-value="saveLecture({ facultyId: $event })"
         />
       </v-col>
@@ -51,7 +55,7 @@ import TextForm from "../form/TextForm.vue";
 import { ref } from "vue";
 import { type LectureUpdateInput } from "@/model/generated/graphql";
 
-const props = defineProps<{ lecture: LecturePart }>();
+const props = defineProps<{ lecture: LecturePart; disabled?: boolean }>();
 const model = ref({ ...props.lecture });
 
 const $lectures = useLectures();

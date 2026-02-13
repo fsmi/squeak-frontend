@@ -392,6 +392,13 @@ export const useLectures = defineStore("lectures", () => {
     lectureId: Lecture["id"],
     lectureData: LectureUpdateInput,
   ) {
+    if (!$auth.hasPermission(Permission.UpdateData)) {
+      error(TAG, "tried to update data without permission", {
+        lectureId,
+        lectureData,
+      });
+      return null;
+    }
     updateLecture.value = { lectureId, lectureData };
     return updateMutation.loading;
   }

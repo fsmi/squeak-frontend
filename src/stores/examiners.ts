@@ -308,6 +308,13 @@ export const useExaminers = defineStore("examiners", () => {
     examinerId: Examiner["id"],
     examinerData: ExaminerUpdateInput,
   ) {
+    if (!$auth.hasPermission(Permission.UpdateData)) {
+      error(TAG, "tried to update data without permission", {
+        examinerId,
+        examinerData,
+      });
+      return null;
+    }
     updateExaminer.value = { examinerId, examinerData };
     return updateMutation.loading;
   }
