@@ -255,7 +255,10 @@ export const useExamRequests = defineStore("examRequests", () => {
     cursor.value = result.examRequests.cursor;
     total.value = result.examRequests.totalAvailable;
   });
-  query.start();
+  if ($auth.hasPermission(Permission.QueryRequests)) {
+    info(TAG, "initial query for exam requests as permission granted");
+    query.start();
+  }
 
   // ------------ state -----------------
   const data = ref<ExamRequestPart[]>([]);
@@ -537,6 +540,12 @@ export const useExamRequests = defineStore("examRequests", () => {
     next?: boolean;
     count?: number;
   }) {
+    if (!$auth.hasPermission(Permission.QueryRequests)) {
+      error(TAG, "attempted to refetch exam requests without permission").then(
+        () => debug(TAG, "refetch parameters", options),
+      );
+      return null;
+    }
     cursor.value = options?.next ? cursor.value : null;
     query.refetch({
       filters: options?.filters ?? [],
