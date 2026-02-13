@@ -38,7 +38,9 @@
   >
     <!-- eslint-disable vue/valid-v-slot -->
     <template
-      v-if="$auth[Permission.CreateUnvalidatedData]"
+      v-if="
+        $auth[Permission.CreateUnvalidatedData] || $auth[Permission.CreateData]
+      "
       #header.data-table-expand="{}"
     >
       <div class="d-flex">

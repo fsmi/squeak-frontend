@@ -1,6 +1,10 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import { Permission, type Examiner, type ExaminerUpdateInput } from "@/model/generated/graphql";
+import {
+  Permission,
+  type Examiner,
+  type ExaminerUpdateInput,
+} from "@/model/generated/graphql";
 import { getTagsFromData } from "@/services/tagService";
 import { useMutation, useQuery } from "@/utils/Apollo";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
@@ -314,8 +318,14 @@ export const useExaminers = defineStore("examiners", () => {
   }
 
   async function create(data: CreateExaminer) {
-    if (!data.validated && !$auth.hasPermission(Permission.CreateUnvalidatedData)) {
-      error(TAG, "tried to create unvalidated data without permission")
+    if (data.validated && !$auth.hasPermission(Permission.CreateData)) {
+      error(TAG, "tried to create validated data without permission");
+      return null;
+    } else if (
+      !data.validated &&
+      !$auth.hasPermission(Permission.CreateUnvalidatedData)
+    ) {
+      error(TAG, "tried to create unvalidated data without permission");
       return null;
     }
     createExaminer.value = data;

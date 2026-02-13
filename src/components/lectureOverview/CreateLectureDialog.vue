@@ -57,8 +57,8 @@
             :text="$t('lectureAdministration.createLectureButton')"
             :disabled="
               model.faculty === undefined &&
-              !model.validated &&
-              $auth[Permission.CreateUnvalidatedData]
+              ((!model.validated && $auth[Permission.CreateUnvalidatedData]) ||
+                (model.validated && $auth[Permission.CreateData]))
             "
             @click="
               async () => {
