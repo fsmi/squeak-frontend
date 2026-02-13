@@ -16,9 +16,18 @@ import type { ExamRequestPart } from "@/stores/examRequests";
 import { useRoute } from "vue-router";
 import { useFilePreview } from "@/stores/filePreview";
 
+const TAG = "ExactExamRequest";
+
 const $route = useRoute();
 const $file = useFilePreview();
 const request = ref<ExamRequestPart>();
+
+info(TAG, "attempt to query exam request by id").then(() =>
+  debug(TAG, "attempted parameters", {
+    routeParams: $route.params,
+    attemptedId: ($route.params as { request: ExamRequestPart["id"] }).request,
+  }),
+);
 const query = useQuery(
   graphql(`
     query singleExamRequest($request: RequestId!) {
@@ -63,7 +72,13 @@ const query = useQuery(
   { request: ($route.params as { request: ExamRequestPart["id"] }).request },
 );
 useQueryResult(query, (result) => {
+  info(TAG, "received response for exam request by id query").then(() =>
+    debug(TAG, "result", result),
+  );
   if (result.examRequestsById) {
+    info(TAG, "successfully retreived exam request by id", {
+      id: result.examRequestsById,
+    });
     request.value = result.examRequestsById[0] ?? undefined;
     $file.preview(request.value?.id);
   }
@@ -76,7 +91,7 @@ definePage({
       // This will be resolved as stated in https://github.com/posva/unplugin-vue-router/issues/231
       const permissions = (await import("@/model/generated/graphql"))
         .Permission;
-      return [permissions.UpdateExamRequests];
+      return [permissions.UpdateExamRequests, permissions.QueryRequestsById];
     },
   },
 });
