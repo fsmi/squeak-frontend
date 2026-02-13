@@ -142,6 +142,7 @@
             :text="$t('examAdministration.createExamRequestButton')"
             color="primary"
             variant="tonal"
+            :disabled="!$auth[Permission.CreateExamRequests]"
             @click="
               async () => {
                 $requests
@@ -195,6 +196,7 @@ import {
   SolutionType,
   RequestState,
   type ExamRequest,
+  Permission,
 } from "@/model/generated/graphql";
 import LectureSelection from "@/components/form/LectureSelection.vue";
 import { ref } from "vue";
@@ -217,7 +219,9 @@ import AssignableUser from "@/components/form/AssignableUser.vue";
 import { useI18n } from "vue-i18n";
 import LanguageForm from "../form/LanguageForm.vue";
 import type { LanguageKeys } from "@/utils/Locale";
+import { useAuth } from "@/stores/auth";
 
+const $auth = useAuth();
 const props = defineProps<Partial<DocumentInput>>();
 const model = ref({
   date: props.date ? DateTime.fromISO(props.date) : DateTime.now(),

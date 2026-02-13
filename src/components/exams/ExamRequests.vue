@@ -25,7 +25,9 @@
           <!-- eslint-disable-next-line vue/valid-v-slot -->
           <template #header.data-table-expand="{}">
             <div class="d-flex">
-              <CreateExamRequestDialog>
+              <CreateExamRequestDialog
+                v-if="$auth[Permission.CreateExamRequests]"
+              >
                 <template #activator="{ props: _props }">
                   <v-btn v-bind="_props" variant="flat" :icon="mdiPlus" />
                 </template>
@@ -91,6 +93,7 @@
           <!-- eslint-disable-next-line vue/valid-v-slot -->
           <template #item.data-table-expand="colProps">
             <CreateExamRequestDialog
+              v-if="$auth[Permission.CreateExamRequests]"
               :examiner-ids="getCombinedIds(colProps.item.document.examiners)"
               :lecture-ids="getCombinedIds(colProps.item.document.lectures)"
               :type="colProps.item.document.type"

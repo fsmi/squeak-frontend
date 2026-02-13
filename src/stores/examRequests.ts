@@ -549,6 +549,10 @@ export const useExamRequests = defineStore("examRequests", () => {
   async function create(state: RequestState, data: DocumentInput) {
     const result = new Promise<ExamRequestPart | undefined>(
       (resolve, reject) => {
+        if (!$auth.hasPermission(Permission.CreateExamRequests)) {
+          error(TAG, "tried to create exam request without permission");
+          return reject();
+        }
         createExamRequest.value = {
           state,
           data,
