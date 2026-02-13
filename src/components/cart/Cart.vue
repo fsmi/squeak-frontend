@@ -314,7 +314,11 @@
               <accounting v-else sync select-payment-method select-printer />
             </v-col>
           </v-row>
-          <v-row>
+          <v-row
+            v-if="
+              $auth[Permission.PrintDocuments] || $auth[Permission.CreateOrders]
+            "
+          >
             <v-col>
               <v-text-field
                 v-model="tagString"
@@ -325,10 +329,7 @@
                 class="mr-2"
               />
             </v-col>
-            <v-col
-              v-if="$hasPermission(Permission.PrintDocuments)"
-              class="v-col-auto"
-            >
+            <v-col v-if="$auth[Permission.PrintDocuments]" class="v-col-auto">
               <v-btn-group density="comfortable">
                 <v-btn
                   :prepend-icon="mdiPrinter"
@@ -338,6 +339,7 @@
                   {{ $t("cart.printButton") }}
                 </v-btn>
                 <v-btn
+                  v-if="$auth[Permission.CreateOrders]"
                   :prepend-icon="mdiFloppy"
                   variant="tonal"
                   color="primary"
@@ -348,7 +350,7 @@
               </v-btn-group>
             </v-col>
             <v-col
-              v-else
+              v-else-if="$auth[Permission.CreateOrders]"
               class="d-flex justify-center align-center float-end"
               cols="12"
               :sm="4"
@@ -414,7 +416,8 @@ import { usePreferences } from "@/stores/preferences";
 const $cart = useCart();
 const $cartRef = storeToRefs($cart);
 const $lectures = useLectures();
-const { hasPermission: $hasPermission } = useAuth();
+const $auth = useAuth();
+const $hasPermission = $auth.hasPermission;
 const $preferences = usePreferences();
 
 const groupedDocuments = computed(() => $cart.groupedDocumentsByExamType);
