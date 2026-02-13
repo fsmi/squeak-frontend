@@ -313,6 +313,10 @@ export const useExaminers = defineStore("examiners", () => {
   }
 
   async function _delete(examinerId: Examiner["id"]) {
+    if (!$auth.hasPermission(Permission.DeleteData)) {
+      error(TAG, "tried to delete data without permission");
+      return null;
+    }
     deleteExaminer.value = { examinerId };
     return deleteMutation.loading;
   }

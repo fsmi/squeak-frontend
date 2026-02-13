@@ -63,7 +63,7 @@
     <template #item.data-table-expand="colProps">
       <div class="d-flex">
         <v-btn
-          v-if="hasPermission(Permission.DeleteData)"
+          v-if="$auth[Permission.DeleteData]"
           :icon="mdiDelete"
           class="d-none d-sm-block"
           variant="text"
@@ -98,7 +98,7 @@
           <div class="d-flex flex-column">
             <ExaminerDetail :examiner="item" />
             <v-btn
-              v-if="hasPermission(Permission.DeleteData)"
+              v-if="$auth[Permission.DeleteData]"
               text="Delete"
               class="d-sm-none dblock mb-2 mx-4"
               variant="tonal"
@@ -129,7 +129,6 @@ const $examiners = useExaminers();
 const examiners = storeToRefs($examiners).data;
 const $t = useI18n().t;
 const $auth = useAuth();
-const hasPermission = $auth.hasPermission;
 const $dialog = useDialog();
 
 const filteredExaminers = computed(

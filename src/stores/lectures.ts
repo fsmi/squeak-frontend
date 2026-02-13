@@ -397,6 +397,10 @@ export const useLectures = defineStore("lectures", () => {
   }
 
   async function _delete(lectureId: Lecture["id"]) {
+    if (!$auth.hasPermission(Permission.DeleteData)) {
+      error(TAG, "tried to delete data without permission");
+      return null;
+    }
     deleteLecture.value = { lectureId };
     return deleteMutation.loading;
   }
