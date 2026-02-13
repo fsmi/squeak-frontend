@@ -1,11 +1,12 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import type {
-  AccountingPosition,
-  Lecture,
-  Maybe,
-  Transaction,
-  TransactionFilter,
+import {
+  Permission,
+  type AccountingPosition,
+  type Lecture,
+  type Maybe,
+  type Transaction,
+  type TransactionFilter,
 } from "@/model/generated/graphql";
 import { useMutation, useQueryV } from "@/utils/Apollo";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
@@ -13,6 +14,7 @@ import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
 import type { UseMutationReturn } from "@vue/apollo-composable";
 import { defineStore } from "pinia";
 import { ref, watch } from "vue";
+import { useAuth } from "./auth";
 import { useToasts } from "./toasts";
 
 const TAG = "OwnTransactionsStore";
@@ -78,6 +80,7 @@ const undoMutation = useMutation(
 export const initialFilter = ref<TransactionFilter[]>([]);
 export const initialAmount = ref(10);
 
+const $auth = useAuth();
 export const useOwnTransactions = defineStore("ownTransactions", () => {
   // ------------ state -----------------
   const data = ref<StoredTransaction[]>([]);
@@ -146,6 +149,12 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
 
   // ------- actions -----------
   async function undo(transactionId: Transaction["id"]) {
+    if (!$auth.hasPermission(Permission.UndoTransactions)) {
+      error(TAG, "tried to undo transaction without permission", {
+        transactionId,
+      });
+      return null;
+    }
     undoTransaction.value = { transactionId };
     return undoTransaction.value;
   }

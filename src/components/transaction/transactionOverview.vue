@@ -47,6 +47,7 @@
                 <v-btn
                   variant="flat"
                   :icon="mdiRestore"
+                  :disabled="$auth[Permission.UndoTransactions]"
                   @click="$transactions.undo(transaction.id)"
                 />
               </v-list-item-action>
@@ -69,12 +70,14 @@ import {
   mdiPrinterPosWrench,
   mdiRestore,
 } from "@mdi/js";
-import { TransactionType } from "@/model/generated/graphql";
+import { Permission, TransactionType } from "@/model/generated/graphql";
 import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { useOwnTransactions } from "@/stores/ownTransactions";
 import AccountingCorrection from "@/components/accounting/AccountingCorrection.vue";
+import { useAuth } from "@/stores/auth";
 
+const $auth = useAuth();
 const $transactions = useOwnTransactions();
 
 const transactionToIcon: { [key in TransactionType]: string } = {
