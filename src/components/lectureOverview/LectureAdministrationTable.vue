@@ -84,7 +84,7 @@
         style="width: fit-content"
         class="float-right float-md-none"
         hide-details
-        :disabled="value || !hasPermission(Permission.ValidateData)"
+        :disabled="value || !$auth[Permission.ValidateData]"
         @click="validateConfirmLecture(item)"
       />
     </template>

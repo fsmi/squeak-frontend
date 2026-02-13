@@ -333,6 +333,10 @@ export const useExaminers = defineStore("examiners", () => {
   }
 
   async function validate(examinerId: Examiner["id"]) {
+    if (!$auth.hasPermission(Permission.ValidateData)) {
+      error(TAG, "tried to validate data without permission");
+      return null;
+    }
     validateExaminer.value = { examinerId };
     return validateMutation.loading;
   }

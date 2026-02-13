@@ -417,6 +417,10 @@ export const useLectures = defineStore("lectures", () => {
   }
 
   async function validate(lectureId: Lecture["id"]) {
+    if (!$auth.hasPermission(Permission.ValidateData)) {
+      error(TAG, "tried to validate data without permission");
+      return null;
+    }
     validateLecture.value = { lectureId };
     return validateMutation.loading;
   }
