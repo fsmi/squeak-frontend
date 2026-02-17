@@ -7,6 +7,7 @@
       location="end"
     />
     <v-text-field
+      min-width="calc(32px + 5ch)"
       :model-value="text"
       class="h-full"
       type="number"
