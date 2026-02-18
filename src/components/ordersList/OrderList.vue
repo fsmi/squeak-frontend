@@ -50,7 +50,7 @@
           />
         </v-badge>
         <v-btn
-          v-if="$auth.hasPermission(Permission.DeleteOrders)"
+          v-if="$auth[Permission.DeleteOrders]"
           :icon="mdiDelete"
           variant="text"
           @click="() => deleteConfirmOrder(order)"

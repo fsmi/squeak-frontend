@@ -181,6 +181,14 @@ export const useOrders = defineStore("orders", () => {
   ) => {
     const $toast = useToasts();
 
+    if (!$auth.hasPermission(Permission.DeleteOrders)) {
+      error(TAG, `Failed deleting order due to insufficient permissions`);
+      $toast.error(
+        $t("_permissionMissing", { permission: Permission.DeleteOrders }),
+      );
+      return false;
+    }
+
     const result = await mutateDeleteOrder.mutate({
       orderId,
     });
