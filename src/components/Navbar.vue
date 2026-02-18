@@ -16,7 +16,7 @@
         {{ $t("navbar.examSelectionLink") }}
       </v-btn>
       <v-btn
-        v-if="$auth[Permission.QueryDeposits]"
+        v-if="$auth[Permission.QueryOrders]"
         to="/orders"
         :prepend-icon="mdiBookmarkOutline"
       >
@@ -130,7 +130,7 @@
         {{ $t("navbar.examSelectionLink") }}
       </v-list-item>
       <v-list-item
-        v-if="$auth[Permission.QueryDeposits]"
+        v-if="$auth[Permission.QueryOrders]"
         :prepend-icon="mdiBookmarkOutline"
         @click="
           navigateTo('/orders');

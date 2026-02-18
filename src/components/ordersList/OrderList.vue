@@ -62,19 +62,11 @@
 
 <script setup lang="ts">
 import { mdiCart, mdiDelete } from "@mdi/js";
-import {
-  useMutation,
-  useQuery,
-  type UseQueryReturn,
-} from "@vue/apollo-composable";
 import { ref, watch } from "vue";
-import { graphql } from "@/model/generated";
 import { Permission, type Order } from "@/model/generated/graphql";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { useI18n } from "vue-i18n";
 import { toCustomLocaleDateString } from "@/utils/Locale";
-import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
-import { useToasts } from "@/stores/toasts";
 import { useDialog } from "@/stores/dialog";
 import { useCart } from "@/stores/cart";
 import { useAuth } from "@/stores/auth";
@@ -85,7 +77,6 @@ const TAG = "OrderList";
 const $dialog = useDialog();
 const $cart = useCart();
 const $auth = useAuth();
-const $toast = useToasts();
 const { t } = useI18n();
 const orderFilter = ref<string>("");
 

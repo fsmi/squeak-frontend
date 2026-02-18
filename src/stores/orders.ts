@@ -1,6 +1,7 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import {
+  Permission,
   type CreateOrderMutationVariables,
   type DeleteOrderMutationVariables,
   type Order,
@@ -119,6 +120,7 @@ const mutateDeleteOrder = useMutation(
   `),
 );
 
+const $auth = useAuth();
 export const useOrders = defineStore("orders", () => {
   const queryFilter = ref<string>("");
   const data = ref<
@@ -139,8 +141,11 @@ export const useOrders = defineStore("orders", () => {
     },
     false,
   );
-  query.start();
-  useAuth().$subscribe(() => query.refetch());
+  if ($auth.hasPermission(Permission.QueryDeposits)) {
+    info(TAG, "initial query for orders as permission granted");
+    query.start();
+    $auth.$subscribe(() => query.refetch());
+  }
 
   const createOrder = async (
     documentIds: CreateOrderMutationVariables["documentIds"],
@@ -207,8 +212,19 @@ export const useOrders = defineStore("orders", () => {
   };
 
   function refetch(filters?: string) {
+    if (!$auth.hasPermission(Permission.QueryDeposits)) {
+      error(TAG, "attempted to refetch orders without permission").then(() =>
+        debug(TAG, "refetch parameters", {
+          filters,
+          queryFilter: queryFilter.value,
+        }),
+      );
+      return null;
+    }
     info(TAG, "Refetching orders");
-    if (filters !== undefined) queryFilter.value = filters;
+    if (filters !== undefined) {
+      queryFilter.value = filters;
+    }
     query.refetch({
       tagString: queryFilter.value,
     });
