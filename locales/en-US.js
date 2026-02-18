@@ -74,8 +74,8 @@ export default {
     printedOrderToastMessage: "Printed order {tag} ({price})",
     printingErrorNoPricesToastMessage:
       "The price couldn't be fetched for printing",
-    protocolPayoutLabel: "Deposit to payout",
-    protocolRewardPayoutLabel: "Reward to payout",
+    protocolPayoutLabel: "Deposit to pay out",
+    protocolRewardPayoutLabel: "Reward to pay out",
     returnDepositBountyTooltip:
       "Payout an additional bounty for first protocols",
     returnDepositTitle: "Payouts",

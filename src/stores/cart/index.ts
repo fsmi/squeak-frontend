@@ -532,7 +532,7 @@ export const useCart = defineStore("cart", () => {
     const $toast = useToasts();
     const $orders = useOrders();
     if (tag === "") {
-      $toast.error($t("cart.noEmptyTagToastMessage"));
+      $toast.userError($t("cart.noEmptyTagToastMessage"));
       return false;
     }
     return $orders.createOrder(Object.keys(cart.value.documents), tag);
