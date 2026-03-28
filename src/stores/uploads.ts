@@ -506,6 +506,13 @@ export const useUploads = defineStore("uploads", () => {
     id: DocumentUpload["id"],
     state: UploadStateInput,
   ) {
+    if (!$auth.hasPermission(Permission.ValidateUploads)) {
+      error(TAG, `Could not update upload state as permission is missing`);
+      useToasts().error(
+        $t("_permissionMissing", { permission: Permission.ValidateUploads }),
+      );
+      return ref(false);
+    }
     updateState.value = { uploadId: id, state };
     return updateStateMutation.loading;
   }

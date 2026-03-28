@@ -188,6 +188,7 @@
               "
               style="min-width: max-content"
               color="primary"
+              :disabled="!$auth[Permission.ValidateUploads]"
               @click="() => updateUploadState(UploadState.Approved, true)"
             >
               {{ $t("protocolAdministration.stateChange.acceptAndPublish") }}
@@ -199,6 +200,7 @@
               "
               style="min-width: max-content"
               color="primary"
+              :disabled="!$auth[Permission.ValidateUploads]"
               @click="() => updateUploadState(UploadState.Approved, false)"
             >
               {{
@@ -209,6 +211,7 @@
               v-else
               style="min-width: max-content"
               color="primary"
+              :disabled="!$auth[Permission.ValidateUploads]"
               @click="() => updateUploadState(UploadState.Pending, false)"
             >
               {{ $t("protocolAdministration.stateChange.resetState") }}
@@ -224,6 +227,7 @@
                 <v-list>
                   <v-list-item
                     v-if="model!.state !== UploadState.Approved"
+                    :disabled="!$auth[Permission.ValidateUploads]"
                     @click="
                       () => updateUploadState(UploadState.Approved, false)
                     "
@@ -236,6 +240,7 @@
                   </v-list-item>
                   <v-list-item
                     v-if="model!.state !== UploadState.Pending"
+                    :disabled="!$auth[Permission.ValidateUploads]"
                     @click="() => updateUploadState(UploadState.Pending, false)"
                   >
                     {{ $t("protocolAdministration.stateChange.resetState") }}
@@ -243,6 +248,7 @@
 
                   <v-list-item
                     v-if="model!.state !== UploadState.Rejected"
+                    :disabled="!$auth[Permission.ValidateUploads]"
                     @click="
                       () => updateUploadState(UploadState.Rejected, false)
                     "
