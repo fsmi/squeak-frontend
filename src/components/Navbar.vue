@@ -29,7 +29,7 @@
         {{ $t("navbar.uploadLink") }}
       </v-btn>
       <v-btn
-        v-if="$auth[Permission.CreateUploads]"
+        v-if="$auth[Permission.QueryDeposits]"
         to="/deposits"
         :prepend-icon="mdiFileUploadOutline"
       >
@@ -153,7 +153,7 @@
         {{ $t("navbar.uploadLink") }}
       </v-list-item>
       <v-list-item
-        v-if="$auth[Permission.CreateUploads]"
+        v-if="$auth[Permission.QueryDeposits]"
         :prepend-icon="mdiFileUploadOutline"
         to="/deposits"
         @click="
