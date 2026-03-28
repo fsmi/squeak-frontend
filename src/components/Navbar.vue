@@ -22,7 +22,10 @@
       >
         {{ $t("navbar.preorderLink") }}
       </v-btn>
-      <v-btn to="/upload" :prepend-icon="mdiUploadOutline">
+      <v-btn 
+        v-if="$auth[Permission.CreateUploads]"
+        to="/upload" 
+        :prepend-icon="mdiUploadOutline">
         {{ $t("navbar.uploadLink") }}
       </v-btn>
       <v-btn
@@ -140,6 +143,7 @@
         {{ $t("navbar.preorderLink") }}
       </v-list-item>
       <v-list-item
+        v-if="$auth[Permission.CreateUploads]"
         :prepend-icon="mdiUploadOutline"
         @click="
           navigateTo('/upload');
