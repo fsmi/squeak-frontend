@@ -600,6 +600,16 @@ export const useExamRequests = defineStore("examRequests", () => {
     id: ExamRequest["id"],
     state: ExamRequest["state"],
   ) {
+    if (!$auth.hasPermission(Permission.UpdateExamRequests)) {
+      error(
+        TAG,
+        `Could not update exam request state as permission is missing`,
+      );
+      useToasts().error(
+        $t("_permissionMissing", { permission: Permission.UpdateExamRequests }),
+      );
+      return ref(false);
+    }
     updateState.value = { requestId: id, state };
     return updateStateMutation.loading;
   }

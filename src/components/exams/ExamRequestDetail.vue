@@ -188,7 +188,7 @@
   </v-container>
   <v-container>
     <v-row>
-      <v-col>
+      <v-col v-if="$auth[Permission.UpdateExamRequests]">
         <v-btn-group style="min-width: max-content">
           <v-btn
             style="min-width: max-content"

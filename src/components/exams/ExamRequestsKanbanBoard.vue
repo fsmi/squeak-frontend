@@ -32,9 +32,12 @@
               :state="state"
               :move="onMove"
               @start="
-                (event: unknown) =>
-                  // @ts-ignore doc explains the shape of the event
-                  (draggedRequest = examRequests[state][event.oldIndex])
+                (event: unknown) => {
+                  if ($auth[Permission.UpdateExamRequests]) {
+                    // @ts-ignore doc explains the shape of the event
+                    draggedRequest = examRequests[state][event.oldIndex];
+                  }
+                }
               "
               @end="() => (draggedRequest = undefined)"
               @change="onStateChanged"
@@ -73,6 +76,7 @@
 <script lang="ts" setup>
 import { graphql } from "@/model/generated";
 import {
+  Permission,
   RequestState,
   type ExamRequestFilter,
   type Faculty,
@@ -88,6 +92,7 @@ import { isValidNextRequestState } from "@/utils/ExamRequest";
 import { useExamRequests } from "@/stores/examRequests";
 import { mdiPencil } from "@mdi/js";
 import { currentSemester, type Semester } from "@/utils/Semester";
+import { useAuth } from "@/stores/auth";
 
 const TAG = "ExamRequestKanbanBoard";
 
@@ -97,6 +102,7 @@ const { semester = currentSemester(), faculty = undefined } = defineProps<{
 }>();
 
 const $examRequests = useExamRequests();
+const $auth = useAuth();
 
 const count = ref<number>(100);
 const states = [
