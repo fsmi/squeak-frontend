@@ -293,7 +293,10 @@ const examinerIds = ref<string[]>([]);
 const lectureIds = ref<string[]>([]);
 
 const documentDetails = graphql(`
-  query fetchDocumentDetailData($documentId: DocumentId!) {
+  query fetchDocumentDetailData(
+    $documentId: DocumentId!
+    $hasMetadataPermission: Boolean!
+  ) {
     documentsById(ids: [$documentId]) {
       id
       date
@@ -312,7 +315,7 @@ const documentDetails = graphql(`
         id
       }
       public
-      metadata {
+      metadata @include(if: $hasMetadataPermission) {
         key
         value {
           json
@@ -326,7 +329,10 @@ const documentDetails = graphql(`
 `);
 
 const internalDocumentDetails = graphql(`
-  query fetchInternalDocumentDetailData($documentId: DocumentId!) {
+  query fetchInternalDocumentDetailData(
+    $documentId: DocumentId!
+    $hasMetadataPermission: Boolean!
+  ) {
     documentsById(ids: [$documentId]) {
       id
       date
@@ -344,10 +350,9 @@ const internalDocumentDetails = graphql(`
       examiners {
         id
       }
-      internalComment
       file
       public
-      metadata {
+      metadata @include(if: $hasMetadataPermission) {
         key
         value {
           json
@@ -366,13 +371,17 @@ const query = useQuery(
     : documentDetails,
   {
     documentId: props.documentId,
+    hasMetadataPermission: $auth[Permission.AccessDocumentMetadata],
   },
   { errorPolicy: "all" },
 );
 watch(
   () => props.documentId,
   () => {
-    query.refetch({ documentId: props.documentId });
+    query.refetch({
+      documentId: props.documentId,
+      hasMetadataPermission: $auth[Permission.AccessDocumentMetadata],
+    });
   },
 );
 useQueryResult(

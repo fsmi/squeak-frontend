@@ -32,7 +32,7 @@
         search = '';
       "
     >
-      <template #no-data>
+      <template v-if="$auth[Permission.AccessDocumentMetadata]" #no-data>
         <v-list-item v-if="!search.startsWith(':')">
           <v-list-item-title>
             {{ $t("documentSelection.documentFilterSettings.nodata") }}
@@ -266,7 +266,11 @@
             />
           </div>
         </v-expansion-panel-title>
-        <v-expansion-panel-text v-if="metadataFilterAvailable">
+        <v-expansion-panel-text
+          v-if="
+            metadataFilterAvailable && $auth[Permission.AccessDocumentMetadata]
+          "
+        >
           <FilterMetadata :metadata="selectedDocTypeMetadata" />
         </v-expansion-panel-text>
       </v-expansion-panel>
@@ -402,7 +406,10 @@ const emitFilterValues = () => {
   if (selectedSolutionFilters.value.length !== 0) {
     result.push({ writtenSolutionType: selectedSolutionFilters.value });
   }
-  if (selectedMetadataFilter.value) {
+  if (
+    selectedMetadataFilter.value &&
+    $auth[Permission.AccessDocumentMetadata]
+  ) {
     const metadataFilter = metadataToDocumentFilter(
       selectedMetadataFilter.value,
     );
@@ -422,6 +429,9 @@ const emitFilterValues = () => {
 
 const metadatas: ComputedRef<Partial<PerDocument<Metadata[]>>> = computed(
   () => {
+    if (!$auth[Permission.AccessDocumentMetadata]) {
+      return {};
+    }
     return Object.entries(useMetadata().metadatas).reduce(
       (acc, [documentType, metadata]) => {
         return {

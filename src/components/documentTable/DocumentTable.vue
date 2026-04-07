@@ -14,7 +14,7 @@
     ]"
     :items-per-page-text="$t('documentSelection.documentTable.itemCountLabel')"
     show-select
-    :show-expand="$auth.hasPermission(Permission.AccessDocumentMetadata)"
+    show-expand
     :row-props="
       ({ item }: Record<'item', Document>) => ({
         class: {
@@ -149,10 +149,7 @@
     <template #expanded-row="{ columns, item }">
       <tr>
         <td :colspan="columns.length">
-          <DocumentDetail
-            v-if="$auth.hasPermission(Permission.AccessDocumentMetadata)"
-            :document-id="item.id"
-          />
+          <DocumentDetail :document-id="item.id" />
         </td>
       </tr>
     </template>
