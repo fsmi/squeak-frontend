@@ -114,6 +114,7 @@
                   </v-col>
                   <v-col cols="12">
                     <CommentForm
+                      v-if="!$auth[Permission.AccessInternalDocumentData]"
                       :label="$t(`examAdministration.internalComment.label`)"
                       :tooltip="
                         $t(`examAdministration.internalComment.tooltip`)

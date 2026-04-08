@@ -36,6 +36,7 @@ const queryRequests = graphql(`
     $cursor: Cursor
     $count: Int
     $canAssignUsers: Boolean!
+    $hasInternalDataPermission: Boolean!
   ) {
     examRequests(filters: $filters, cursor: $cursor, count: $count) {
       cursor
@@ -70,7 +71,7 @@ const queryRequests = graphql(`
           originalFile
           public
           publicComment
-          internalComment
+          internalComment @include(if: $hasInternalDataPermission)
           ... on WrittenExam {
             solution
           }
@@ -82,7 +83,11 @@ const queryRequests = graphql(`
 
 const createMutation = useMutation(
   graphql(`
-    mutation createExamRequest($state: RequestState!, $data: DocumentInput!) {
+    mutation createExamRequest(
+      $state: RequestState!
+      $data: DocumentInput!
+      $hasInternalDataPermission: Boolean!
+    ) {
       createExamRequest(state: $state, data: $data, file: null) {
         __typename
         ... on ExamRequest {
@@ -111,7 +116,7 @@ const createMutation = useMutation(
             originalFile
             public
             publicComment
-            internalComment
+            internalComment @include(if: $hasInternalDataPermission)
             ... on WrittenExam {
               solution
             }
@@ -147,6 +152,7 @@ const updateStateMutation = useMutation(
     mutation updateExamRequestState(
       $requestId: RequestId!
       $state: RequestState!
+      $hasInternalDataPermission: Boolean!
     ) {
       updateExamRequestState(requestId: $requestId, state: $state) {
         __typename
@@ -176,7 +182,7 @@ const updateStateMutation = useMutation(
             originalFile
             public
             publicComment
-            internalComment
+            internalComment @include(if: $hasInternalDataPermission)
           }
         }
         ... on InvalidIdError {
@@ -246,6 +252,7 @@ export const useExamRequests = defineStore("examRequests", () => {
     cursor: undefined as unknown,
     count: initialAmount.value,
     canAssignUsers: $auth[Permission.AssignUsers],
+    hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData],
   });
   useQueryResult(query, (result) => {
     debug(TAG, "Sucessfully fetched exam requests", {
@@ -552,6 +559,7 @@ export const useExamRequests = defineStore("examRequests", () => {
       cursor: cursor.value,
       count: options?.count ?? 10,
       canAssignUsers: $auth[Permission.AssignUsers],
+      hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData],
     });
   }
 
@@ -562,9 +570,25 @@ export const useExamRequests = defineStore("examRequests", () => {
           error(TAG, "tried to create exam request without permission");
           return reject();
         }
+        if (
+          "internalComment" in data &&
+          !$auth.hasPermission(Permission.AccessInternalDocumentData)
+        ) {
+          if (data.internalComment == null) {
+            delete data.internalComment;
+          } else {
+            error(
+              TAG,
+              "attempted to create exam request with internal comment without permission",
+            ).then(() => debug(TAG, "create parameters", { data }));
+            reject(undefined);
+            return undefined;
+          }
+        }
         createExamRequest.value = {
           state,
           data,
+          hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData],
           onResult(request) {
             resolve(request);
           },
@@ -583,6 +607,22 @@ export const useExamRequests = defineStore("examRequests", () => {
     documentId: string,
     documentData: DocumentUpdateInput,
   ) {
+    if (
+      "internalComment" in documentData &&
+      !$auth.hasPermission(Permission.AccessInternalDocumentData)
+    ) {
+      if (documentData.internalComment == null) {
+        delete documentData.internalComment;
+      } else {
+        error(
+          TAG,
+          "attempted to update internal comment of exam request without permission",
+        ).then(() =>
+          debug(TAG, "update parameters", { documentId, documentData }),
+        );
+        return ref(false);
+      }
+    }
     updateDocumentData.value = { documentId, documentData };
     return updateDocumentDataMutation.loading;
   }
@@ -610,7 +650,7 @@ export const useExamRequests = defineStore("examRequests", () => {
       );
       return ref(false);
     }
-    updateState.value = { requestId: id, state };
+    updateState.value = { requestId: id, state, hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData] };
     return updateStateMutation.loading;
   }
 

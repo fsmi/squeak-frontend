@@ -78,7 +78,10 @@ export type UploadAdministrationDetailData =
       : T
     : never;
 const queryCompleteData = graphql(`
-  query getUploadDetail($uploadId: UploadId!) {
+  query getUploadDetail(
+    $uploadId: UploadId!
+    $hasInternalDataPermission: Boolean!
+  ) {
     uploadsById(ids: [$uploadId]) {
       tag
       id
@@ -101,7 +104,7 @@ const queryCompleteData = graphql(`
         public
         publicComment
         rating
-        internalComment
+        internalComment @include(if: $hasInternalDataPermission)
         semester
         file
         language
@@ -545,7 +548,7 @@ export const useUploads = defineStore("uploads", () => {
     }
 
     // Query Detail data
-    const fetchQuery = useQueryV(queryCompleteData, { uploadId: id });
+    const fetchQuery = useQueryV(queryCompleteData, { uploadId: id, hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData] });
     return useQueryResult(fetchQuery, (result) => {
       const resultData = result.uploadsById;
 

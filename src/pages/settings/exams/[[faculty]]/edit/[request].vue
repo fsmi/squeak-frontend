@@ -15,11 +15,14 @@ import { useQueryResult } from "@/utils/ResultWrapper";
 import type { ExamRequestPart } from "@/stores/examRequests";
 import { useRoute } from "vue-router";
 import { useFilePreview } from "@/stores/filePreview";
+import { Permission } from "@/model/generated/graphql";
+import { useAuth } from "@/stores/auth";
 
 const TAG = "ExactExamRequest";
 
 const $route = useRoute();
 const $file = useFilePreview();
+const $auth = useAuth();
 const request = ref<ExamRequestPart>();
 
 info(TAG, "attempt to query exam request by id").then(() =>
@@ -30,7 +33,10 @@ info(TAG, "attempt to query exam request by id").then(() =>
 );
 const query = useQuery(
   graphql(`
-    query singleExamRequest($request: RequestId!) {
+    query singleExamRequest(
+      $request: RequestId!
+      $hasInternalDocumentPermission: Boolean!
+    ) {
       examRequestsById(ids: [$request]) {
         assignedUser {
           username
@@ -61,7 +67,7 @@ const query = useQuery(
           originalFile
           public
           publicComment
-          internalComment
+          internalComment @include(if: $hasInternalDocumentPermission)
           ... on WrittenExam {
             solution
           }
@@ -69,7 +75,10 @@ const query = useQuery(
       }
     }
   `),
-  { request: ($route.params as { request: ExamRequestPart["id"] }).request },
+  {
+    request: ($route.params as { request: ExamRequestPart["id"] }).request,
+    hasInternalDocumentPermission: $auth[Permission.AccessInternalDocumentData],
+  },
 );
 useQueryResult(query, (result) => {
   info(TAG, "received response for exam request by id query").then(() =>
