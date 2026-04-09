@@ -62,9 +62,10 @@
                     hide-details
                   />
                 </v-col>
-                <v-col cols="12">
+                <v-col v-if="$auth[Permission.AccessUserData]" cols="12">
                   <AssignableUser
                     v-model:user="model.assignedUser"
+                    :disabled="!$auth[Permission.AssignUsers]"
                     variant="outlined"
                     hide-details
                   />

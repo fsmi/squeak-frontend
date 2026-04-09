@@ -31,7 +31,7 @@ const queryUploadOverview = graphql(`
   query fetchProtocolDataForAdministration(
     $filters: [UploadFilter!]!
     $count: Int!
-    $canAssignUser: Boolean!
+    $hasAccessUserData: Boolean!
   ) {
     uploads(count: $count, cursor: null, filters: $filters) {
       totalAvailable
@@ -42,7 +42,7 @@ const queryUploadOverview = graphql(`
         state
         tag
         depositAvailable
-        assignedUser @include(if: $canAssignUser) {
+        assignedUser @include(if: $hasAccessUserData) {
           username
           displayName
         }
@@ -81,6 +81,7 @@ const queryCompleteData = graphql(`
   query getUploadDetail(
     $uploadId: UploadId!
     $hasInternalDataPermission: Boolean!
+    $hasAccessUserData: Boolean!
   ) {
     uploadsById(ids: [$uploadId]) {
       tag
@@ -89,7 +90,7 @@ const queryCompleteData = graphql(`
       created
       depositAvailable
       rewardAvailable
-      assignedUser {
+      assignedUser @include(if: $hasAccessUserData) {
         username
         displayName
       }
@@ -149,11 +150,15 @@ const updateStateMutation = useMutation(
 
 const assignUserMutation = useMutation(
   graphql(`
-    mutation assignUserToUpload($uploadId: UploadId!, $username: String) {
+    mutation assignUserToUpload(
+      $uploadId: UploadId!
+      $username: String
+      $hasAccessUserData: Boolean!
+    ) {
       assignUserToUpload(uploadId: $uploadId, username: $username) {
         __typename
         ... on DocumentUpload {
-          assignedUser {
+          assignedUser @include(if: $hasAccessUserData) {
             username
             displayName
           }
@@ -199,7 +204,7 @@ export const useUploads = defineStore("uploads", () => {
     filters: initialFilter.value,
     cursor: undefined as unknown,
     count: initialAmount.value,
-    canAssignUser: $auth[Permission.AssignUsers],
+    hasAccessUserData: $auth[Permission.AssignUsers],
   });
   useQueryResult(
     query,
@@ -466,7 +471,7 @@ export const useUploads = defineStore("uploads", () => {
       filters: options?.filters ?? [],
       cursor: cursor.value,
       count: options?.count ?? 10,
-      canAssignUser: $auth[Permission.AssignUsers],
+      hasAccessUserData: $auth[Permission.AssignUsers],
     });
   }
 
@@ -533,7 +538,11 @@ export const useUploads = defineStore("uploads", () => {
       );
       return ref(false);
     }
-    assignUserData.value = { uploadId: id, username: username };
+    assignUserData.value = {
+      uploadId: id,
+      username: username,
+      hasAccessUserData: $auth[Permission.AccessUserData],
+    };
     return assignUserMutation.loading;
   }
 
@@ -548,7 +557,11 @@ export const useUploads = defineStore("uploads", () => {
     }
 
     // Query Detail data
-    const fetchQuery = useQueryV(queryCompleteData, { uploadId: id, hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData] });
+    const fetchQuery = useQueryV(queryCompleteData, {
+      uploadId: id,
+      hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData],
+      hasAccessUserData: $auth[Permission.AccessUserData],
+    });
     return useQueryResult(fetchQuery, (result) => {
       const resultData = result.uploadsById;
 

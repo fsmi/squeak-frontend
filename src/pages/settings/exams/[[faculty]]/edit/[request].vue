@@ -36,9 +36,10 @@ const query = useQuery(
     query singleExamRequest(
       $request: RequestId!
       $hasInternalDocumentPermission: Boolean!
+      $hasAccessUserData: Boolean!
     ) {
       examRequestsById(ids: [$request]) {
-        assignedUser {
+        assignedUser @include(if: $hasAccessUserData) {
           username
           displayName
         }
@@ -78,6 +79,7 @@ const query = useQuery(
   {
     request: ($route.params as { request: ExamRequestPart["id"] }).request,
     hasInternalDocumentPermission: $auth[Permission.AccessInternalDocumentData],
+    hasAccessUserData: $auth[Permission.AccessUserData],
   },
 );
 useQueryResult(query, (result) => {

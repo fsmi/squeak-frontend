@@ -212,11 +212,15 @@ const updateStateMutation = useMutation(
 
 const assignUserMutation = useMutation(
   graphql(`
-    mutation assignUser($requestId: RequestId!, $username: String) {
+    mutation assignUser(
+      $requestId: RequestId!
+      $username: String
+      $hasAccessUserData: Boolean!
+    ) {
       assignUserToExamRequest(requestId: $requestId, username: $username) {
         __typename
         ... on ExamRequest {
-          assignedUser {
+          assignedUser @include(if: $hasAccessUserData) {
             username
             displayName
           }
@@ -588,7 +592,8 @@ export const useExamRequests = defineStore("examRequests", () => {
         createExamRequest.value = {
           state,
           data,
-          hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData],
+          hasInternalDataPermission:
+            $auth[Permission.AccessInternalDocumentData],
           onResult(request) {
             resolve(request);
           },
@@ -650,7 +655,11 @@ export const useExamRequests = defineStore("examRequests", () => {
       );
       return ref(false);
     }
-    updateState.value = { requestId: id, state, hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData] };
+    updateState.value = {
+      requestId: id,
+      state,
+      hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData],
+    };
     return updateStateMutation.loading;
   }
 
@@ -665,7 +674,11 @@ export const useExamRequests = defineStore("examRequests", () => {
       );
       return ref(false);
     }
-    assignUserData.value = { requestId: id, username: username };
+    assignUserData.value = {
+      requestId: id,
+      username: username,
+      hasAccessUserData: $auth[Permission.AccessUserData],
+    };
     return assignUserMutation.loading;
   }
 

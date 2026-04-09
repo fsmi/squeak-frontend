@@ -270,7 +270,7 @@ const headers = computed(() => {
     },
   ];
 
-  if ($auth[Permission.AssignUsers]) {
+  if ($auth[Permission.AccessUserData]) {
     fields.push({
       title: $t("examAdministration._headings.assignedUser"),
       key: "assignedUser",

@@ -266,7 +266,7 @@
           </v-btn-group>
         </v-container>
       </v-col>
-      <v-col v-if="$auth[Permission.AssignUsers]">
+      <v-col v-if="$auth[Permission.AccessUserData]">
         <AssignableUser
           :model-value="model!.assignedUser?.username"
           hide-details="auto"
