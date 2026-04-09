@@ -100,7 +100,10 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
     data.value = [...result.ownTransactions.results];
     cursor.value = result.ownTransactions;
   });
-  query.start();
+  if ($auth.hasPermission(Permission.QueryFinanceDataById)) {
+    info(TAG, "initial ownTransactions query as permission granted");
+    query.start();
+  }
 
   // --------------- mutation setup --------------------
   // undo mutation
