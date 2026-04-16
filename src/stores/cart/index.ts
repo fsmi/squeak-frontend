@@ -24,6 +24,7 @@ import { groupDocuments } from "./groupDocuments";
 import { printCartWithTag } from "./printCartMutation";
 import { payoutReward, returnDeposit } from "./returnDeposit";
 import { CART_DEFAULT, verifyAndCompleteCartInterior } from "./validateCart";
+import { recordDonation } from "./recordDonation";
 
 export type Deposit = {
   [lecture: Lecture["id"]]: {
@@ -71,6 +72,8 @@ export interface DocumentGroup {
   type: DocumentType;
   documents: PartialDocument[];
 }
+
+export type CheckoutProcess = "Print" | "Donation" | "DepositReturn" | "MixedNoPrint";
 
 const getPriceQuery = graphql(`
   query getPrice(
@@ -433,8 +436,64 @@ export const useCart = defineStore("cart", () => {
     );
   }
 
+  const nonPrintActions = {
+    recordDonation(): Promise<boolean | void>[] {
+        if (cart.value.donation > 0) {
+          return [recordDonation(cart.value.donation)]
+        } else {
+          return []
+        }
+    },
+    returnDeposit(): Promise<boolean | void>[] {
+        return cart.value.returnDeposits.map((dep) => returnDeposit(
+          dep.deposit.id,
+          dep.upload?.id ?? null,
+          false
+        ));
+    },
+    payoutReward(): Promise<boolean | void>[] {
+      return rewards.value
+        .map((id) => payoutReward(
+          id
+        ))
+    }
+  }
+
   async function printCart(tag: string) {
     return new Promise<void>((resolve, reject) => {
+      if (checkoutProcess.value !== "Print") {
+        // There is no print action, but gracefully handle the cart
+        const $toast = useToasts();
+        if (cart.value.donation > 0 && !$auth.hasPermission(Permission.RecordTransactions)) {
+          error(TAG, `Could not print cart due to missing permission for recording donations`);
+          $toast.error(
+            $t("_permissionMissing", { permission: Permission.RecordTransactions }),
+          );
+          return reject();
+        }
+        if (rewards.value.length > 0 && !$auth.hasPermission(Permission.PayoutRewards)) {
+          error(TAG, `Could not print cart due to missing permission to payout rewards`);
+          $toast.error(
+            $t("_permissionMissing", { permission: Permission.PayoutRewards }),
+          );
+          return reject();
+        }
+        if (cart.value.returnDeposits.length > 0 && !$auth.hasPermission(Permission.ReturnDeposits)) {
+          error(TAG, `Could not print cart due to missing permission to return deposits`);
+          $toast.error(
+            $t("_permissionMissing", { permission: Permission.ReturnDeposits }),
+          );
+          return reject();
+        }
+        const promises = [
+          nonPrintActions.recordDonation(), 
+          nonPrintActions.returnDeposit(), 
+          nonPrintActions.payoutReward()
+        ].flat()
+        Promise.all(promises).then(() => resolve()).catch(() => reject())
+        return;
+      }
+
       /**
        * IMPORTANT:
        * We have to supply the correct (and thus current) price to the print mutation.
@@ -594,6 +653,43 @@ export const useCart = defineStore("cart", () => {
     () => Object.keys(cart.value.documents).length === 0,
   );
 
+  const rewards = computed(() => 
+    cart.value.returnDeposits
+      .filter((deposit) => deposit?.upload?.rewardAvailable ?? false)
+      .map((deposit) => deposit.upload?.id) as DocumentUpload['id'][]
+  );
+
+  const checkoutProcess = computed<CheckoutProcess>(() => {
+    if (effectiveDeposits.value.length === 0 && hasNoDocuments.value && cart.value.donation !== 0 && cart.value.returnDeposits.length === 0) {
+      return "Donation"
+    } else if (hasNoDocuments.value && effectiveDeposits.value.length == 0 && cart.value.donation === 0) {
+      return "DepositReturn"
+    } else if (hasNoDocuments.value) {
+      return "MixedNoPrint"
+    } else {
+      return "Print"
+    }
+  })
+
+  const checkoutProcessAllowed = computed(() => {
+    if (checkoutProcess.value === "DepositReturn") {
+      return $auth[Permission.ReturnDeposits]
+    } else if (checkoutProcess.value === "Donation") {
+      return $auth[Permission.RecordTransactions]
+    } else if (checkoutProcess.value === "MixedNoPrint") {
+      const perms = [Permission.ReturnDeposits, Permission.RecordTransactions].filter((perm) => !$auth[perm])
+      if (perms.length === 0) {
+        return true
+      } else if (perms.length === 1) {
+        return perms[0]
+      } else {
+        return perms
+      }
+    } else {
+      return $auth[Permission.PrintDocuments]
+    }
+  })
+
   const getters = {
     deposits,
     depositsByDocument,
@@ -602,6 +698,9 @@ export const useCart = defineStore("cart", () => {
     groupedDocumentsByExamType,
     isEmpty,
     hasNoDocuments,
+    checkoutProcess,
+    rewards,
+    checkoutProcessAllowed
   };
 
   return {

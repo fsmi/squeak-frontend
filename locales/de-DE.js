@@ -90,6 +90,9 @@ export default {
     totalCostsLabel: "Gesamtkosten",
     totalLabel: "Gesamt:",
   },
+  checkout: {
+    recordDonationSuccessfull: "Spende in Höhe von {donation} erfolgreich vermerkt",
+  },
   depositReturn: {
     addToCartTooltip: "Auszahlung zum Warenkorb hinzufügen",
     deleteDepositButtonLabel: "Pfandeintrag löschen",

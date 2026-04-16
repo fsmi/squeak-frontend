@@ -11,6 +11,68 @@ import { useAccounting } from "../accounting";
 import { useOwnTransactions } from "../ownTransactions";
 import { useToasts } from "../toasts";
 
+const printCartMutation = useMutation(
+  graphql(`
+    mutation printDocuments(
+      $paymentMethodId: PaymentMethodId!
+      $accountingPositionId: AccountingPositionId!
+      $deposits: [[LectureId!]!]!
+      $documentIds: [DocumentId!]!
+      $printerId: PrinterId!
+      $tag: String!
+      $donation: Money!
+      $totalPrice: Money!
+      $forceDepositsAndRewards: Boolean!
+      $returnedDeposits: [ReturnDepositInput!]!
+    ) {
+      printDocuments(
+        paymentMethodId: $paymentMethodId
+        accountingPositionId: $accountingPositionId
+        deposits: $deposits
+        donation: $donation
+        documentIds: $documentIds
+        printerId: $printerId
+        tag: $tag
+        totalPrice: $totalPrice
+        forceDepositsAndRewards: $forceDepositsAndRewards
+        returnedDeposits: $returnedDeposits
+      ) {
+        __typename
+        ... on Error {
+          msg
+          errorCode
+        }
+        ... on TransactionList {
+          transactions {
+            accountingPosition {
+              id
+              name
+              billingPoints {
+                id
+                timestamp
+              }
+            }
+            associatedTag
+            id
+            isUndone
+            isStorno
+            lectures {
+              displayName
+            }
+            netValue
+            serialId
+            username
+            taxes
+            timestamp
+            transactionType
+            value
+          }
+        }
+      }
+    }
+  `),
+);
+
 export const printCartWithTag = async (
   tag: string,
   deposits: string[][],
@@ -20,67 +82,6 @@ export const printCartWithTag = async (
   forceDepositsAndRewards: boolean,
   returnedDeposits: ReturnDepositInput[],
 ) => {
-  const printCartMutation = useMutation(
-    graphql(`
-      mutation printDocuments(
-        $paymentMethodId: PaymentMethodId!
-        $accountingPositionId: AccountingPositionId!
-        $deposits: [[LectureId!]!]!
-        $documentIds: [DocumentId!]!
-        $printerId: PrinterId!
-        $tag: String!
-        $donation: Money!
-        $totalPrice: Money!
-        $forceDepositsAndRewards: Boolean!
-        $returnedDeposits: [ReturnDepositInput!]!
-      ) {
-        printDocuments(
-          paymentMethodId: $paymentMethodId
-          accountingPositionId: $accountingPositionId
-          deposits: $deposits
-          donation: $donation
-          documentIds: $documentIds
-          printerId: $printerId
-          tag: $tag
-          totalPrice: $totalPrice
-          forceDepositsAndRewards: $forceDepositsAndRewards
-          returnedDeposits: $returnedDeposits
-        ) {
-          __typename
-          ... on Error {
-            msg
-            errorCode
-          }
-          ... on TransactionList {
-            transactions {
-              accountingPosition {
-                id
-                name
-                billingPoints {
-                  id
-                  timestamp
-                }
-              }
-              associatedTag
-              id
-              isUndone
-              isStorno
-              lectures {
-                displayName
-              }
-              netValue
-              serialId
-              username
-              taxes
-              timestamp
-              transactionType
-              value
-            }
-          }
-        }
-      }
-    `),
-  );
 
   const $toast = useToasts();
   const { accounting, printer, paymentMethod } = useAccounting().selected!;

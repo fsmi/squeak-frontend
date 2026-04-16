@@ -88,6 +88,9 @@ export default {
     totalCostsLabel: "Total costs",
     totalLabel: "Total:",
   },
+  checkout: {
+    recordDonationSuccessfull: "Donation of {donation} successfully recorded",
+  },
   depositReturn: {
     addToCartTooltip: "Add deposit returnal to cart",
     deleteDepositButtonLabel: "Delete deposit",
