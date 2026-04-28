@@ -62,9 +62,10 @@ export default {
       },
     },
     checkoutProcess: {
-      returnDeposit: "Pfand auszahlen",
       donation: "Spende einzahlen",
-      mixedReturnDepositDonation: " Pfand auszahlen & Spende einzahlen"
+      mixedReturnDepositDonation: " Pfand auszahlen & Spende einzahlen",
+      payoutReward: "Erstprokotollbelohnung auszahlen",
+      returnDeposit: "Pfand auszahlen",
     },
     createdOrderToastMessage: "Bestellung {tag} gespeichert ({price}) ",
     depositCheckbox: "Pfand",

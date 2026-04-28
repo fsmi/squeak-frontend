@@ -73,7 +73,7 @@ export interface DocumentGroup {
   documents: PartialDocument[];
 }
 
-export type CheckoutProcess = "Print" | "Donation" | "DepositReturn" | "MixedNoPrint";
+export type CheckoutProcess = "Print" | "Donation" | "DepositReturn" | "MixedNoPrint" | "PayoutReward";
 
 const getPriceQuery = graphql(`
   query getPrice(
@@ -660,7 +660,9 @@ export const useCart = defineStore("cart", () => {
   );
 
   const checkoutProcess = computed<CheckoutProcess>(() => {
-    if (effectiveDeposits.value.length === 0 && hasNoDocuments.value && cart.value.donation !== 0 && cart.value.returnDeposits.length === 0) {
+    if (effectiveDeposits.value.length === 0 && hasNoDocuments.value && cart.value.donation !== 0 && cart.value.returnDeposits.length === 0 && rewards.value.length !== 0)
+      return "PayoutReward"
+    else if (effectiveDeposits.value.length === 0 && hasNoDocuments.value && cart.value.donation !== 0 && cart.value.returnDeposits.length === 0) {
       return "Donation"
     } else if (hasNoDocuments.value && effectiveDeposits.value.length === 0 && cart.value.donation === 0 && cart.value.returnDeposits.length !== 0) {
       return "DepositReturn"
@@ -685,6 +687,8 @@ export const useCart = defineStore("cart", () => {
       } else {
         return perms
       }
+    } else if (checkoutProcess.value === "PayoutReward") {
+      return $auth[Permission.PayoutRewards]
     } else if (hasNoDocuments.value) {
       // cart is empty
       return false

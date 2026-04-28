@@ -61,9 +61,10 @@ export default {
       },
     },
       checkoutProcess: {
-      returnDeposit: "Payout deposit",
-      donation: "Record donation",
-      mixedReturnDepositDonation: " Payout deposit & record donation"
+        donation: "Record donation",
+        mixedReturnDepositDonation: " Payout deposit & record donation",
+        payoutReward: "Payout reward",
+        returnDeposit: "Payout deposit",
     },
     createdOrderToastMessage: "Created order {tag} ({price})",
     depositCheckbox: "Deposit",
