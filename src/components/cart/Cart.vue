@@ -332,11 +332,12 @@
             <v-col v-if="$auth[Permission.PrintDocuments]" class="v-col-auto">
               <v-btn-group density="comfortable">
                 <v-btn
+                  :disabled="!$cart.checkoutProcessAllowed"
                   :prepend-icon="mdiPrinter"
                   color="primary"
                   @click="$cart.printCart(tagString)"
                 >
-                  {{ $t("cart.printButton") }}
+                  {{ actionButtonLabel }}
                 </v-btn>
                 <v-btn
                   v-if="$auth[Permission.CreateOrders]"
@@ -412,6 +413,7 @@ import { storeToRefs } from "pinia";
 import { useLectures } from "@/stores/lectures";
 import DocumentDetail from "../documentTable/DocumentDetail.vue";
 import { usePreferences } from "@/stores/preferences";
+import { useI18n } from "vue-i18n";
 
 const $cart = useCart();
 const $cartRef = storeToRefs($cart);
@@ -419,9 +421,21 @@ const $lectures = useLectures();
 const $auth = useAuth();
 const $hasPermission = $auth.hasPermission;
 const $preferences = usePreferences();
+const { t: $t } = useI18n();
 
 const groupedDocuments = computed(() => $cart.groupedDocumentsByExamType);
 
+const actionButtonLabel = computed(() => {
+  if ($cart.checkoutProcess === "DepositReturn") {
+    return $t("cart.checkoutProcess.returnDeposit");
+  } else if ($cart.checkoutProcess === "Donation") {
+    return $t("cart.checkoutProcess.donation");
+  } else if ($cart.checkoutProcess === "MixedNoPrint") {
+    return $t("cart.checkoutProcess.mixedReturnDepositDonation");
+  } else {
+    return $t("cart.printButton");
+  }
+});
 const tagString = ref<string>("");
 const donation: Ref<number> = ref(0);
 

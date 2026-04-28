@@ -60,6 +60,11 @@ export default {
         totalWithDonationLabel: "Total with Donation:",
       },
     },
+      checkoutProcess: {
+      returnDeposit: "Payout deposit",
+      donation: "Record donation",
+      mixedReturnDepositDonation: " Payout deposit & record donation"
+    },
     createdOrderToastMessage: "Created order {tag} ({price})",
     depositCheckbox: "Deposit",
     depositLabel: "Deposit:",

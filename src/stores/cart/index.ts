@@ -662,9 +662,9 @@ export const useCart = defineStore("cart", () => {
   const checkoutProcess = computed<CheckoutProcess>(() => {
     if (effectiveDeposits.value.length === 0 && hasNoDocuments.value && cart.value.donation !== 0 && cart.value.returnDeposits.length === 0) {
       return "Donation"
-    } else if (hasNoDocuments.value && effectiveDeposits.value.length == 0 && cart.value.donation === 0) {
+    } else if (hasNoDocuments.value && effectiveDeposits.value.length === 0 && cart.value.donation === 0 && cart.value.returnDeposits.length !== 0) {
       return "DepositReturn"
-    } else if (hasNoDocuments.value) {
+    } else if (hasNoDocuments.value && cart.value.donation !== 0 && cart.value.returnDeposits.length !== 0) {
       return "MixedNoPrint"
     } else {
       return "Print"
@@ -685,6 +685,9 @@ export const useCart = defineStore("cart", () => {
       } else {
         return perms
       }
+    } else if (hasNoDocuments.value) {
+      // cart is empty
+      return false
     } else {
       return $auth[Permission.PrintDocuments]
     }

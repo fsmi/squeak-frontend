@@ -61,6 +61,11 @@ export default {
         totalWithDonationLabel: "Gesamt mit Spende:",
       },
     },
+    checkoutProcess: {
+      returnDeposit: "Pfand auszahlen",
+      donation: "Spende einzahlen",
+      mixedReturnDepositDonation: " Pfand auszahlen & Spende einzahlen"
+    },
     createdOrderToastMessage: "Bestellung {tag} gespeichert ({price}) ",
     depositCheckbox: "Pfand",
     depositLabel: "Pfand:",
