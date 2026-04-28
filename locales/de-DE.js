@@ -62,6 +62,7 @@ export default {
       },
     },
     checkoutProcess: {
+      createDeposit: "Pfandeintrag erstellen",
       donation: "Spende einzahlen",
       mixedReturnDepositDonation: " Pfand auszahlen & Spende einzahlen",
       payoutReward: "Erstprokotollbelohnung auszahlen",

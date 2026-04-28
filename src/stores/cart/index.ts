@@ -25,6 +25,7 @@ import { printCartWithTag } from "./printCartMutation";
 import { payoutReward, returnDeposit } from "./returnDeposit";
 import { CART_DEFAULT, verifyAndCompleteCartInterior } from "./validateCart";
 import { recordDonation } from "./recordDonation";
+import { createDeposit } from "./createDeposit";
 
 export type Deposit = {
   [lecture: Lecture["id"]]: {
@@ -73,7 +74,7 @@ export interface DocumentGroup {
   documents: PartialDocument[];
 }
 
-export type CheckoutProcess = "Print" | "Donation" | "DepositReturn" | "MixedNoPrint" | "PayoutReward";
+export type CheckoutProcess = "Print" | "Donation" | "DepositReturn" | "MixedNoPrint" | "PayoutReward" | "CreateDeposit";
 
 const getPriceQuery = graphql(`
   query getPrice(
@@ -456,6 +457,9 @@ export const useCart = defineStore("cart", () => {
         .map((id) => payoutReward(
           id
         ))
+    },
+    createDeposit(tag: string): Promise<boolean | void>[] {
+      return cart.value.extraDeposits.map((dep) => createDeposit(tag, [dep]))
     }
   }
 
@@ -485,10 +489,18 @@ export const useCart = defineStore("cart", () => {
           );
           return reject();
         }
+        if (cart.value.extraDeposits.length > 0 && !$auth.hasPermission(Permission.CreateDeposits)) {
+          error(TAG, `Could not print cart due to missing permission to create deposits`);
+          $toast.error(
+            $t("_permissionMissing", { permission: Permission.CreateDeposits }),
+          );
+          return reject();
+        }
         const promises = [
           nonPrintActions.recordDonation(), 
           nonPrintActions.returnDeposit(), 
-          nonPrintActions.payoutReward()
+          nonPrintActions.payoutReward(),
+          nonPrintActions.createDeposit(tag),
         ].flat()
         Promise.all(promises).then(() => resolve()).catch(() => reject())
         return;
@@ -662,10 +674,12 @@ export const useCart = defineStore("cart", () => {
   const checkoutProcess = computed<CheckoutProcess>(() => {
     if (effectiveDeposits.value.length === 0 && hasNoDocuments.value && cart.value.donation !== 0 && cart.value.returnDeposits.length === 0 && rewards.value.length !== 0)
       return "PayoutReward"
-    else if (effectiveDeposits.value.length === 0 && hasNoDocuments.value && cart.value.donation !== 0 && cart.value.returnDeposits.length === 0) {
+    else if (effectiveDeposits.value.length === 0 && hasNoDocuments.value && cart.value.donation !== 0 && cart.value.extraDeposits.length === 0 && cart.value.returnDeposits.length === 0) {
       return "Donation"
-    } else if (hasNoDocuments.value && effectiveDeposits.value.length === 0 && cart.value.donation === 0 && cart.value.returnDeposits.length !== 0) {
+    } else if (hasNoDocuments.value && effectiveDeposits.value.length === 0 && cart.value.donation === 0 && cart.value.extraDeposits.length === 0 && cart.value.returnDeposits.length !== 0) {
       return "DepositReturn"
+    } else if (hasNoDocuments.value && effectiveDeposits.value.length === 0 && cart.value.donation === 0 && cart.value.returnDeposits.length === 0 && cart.value.extraDeposits.length !== 0) {
+      return "CreateDeposit"
     } else if (hasNoDocuments.value && cart.value.donation !== 0 && cart.value.returnDeposits.length !== 0) {
       return "MixedNoPrint"
     } else {
@@ -689,6 +703,8 @@ export const useCart = defineStore("cart", () => {
       }
     } else if (checkoutProcess.value === "PayoutReward") {
       return $auth[Permission.PayoutRewards]
+    } else if (checkoutProcess.value === "CreateDeposit") {
+      return $auth[Permission.CreateDeposits]
     } else if (hasNoDocuments.value) {
       // cart is empty
       return false

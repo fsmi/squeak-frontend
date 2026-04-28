@@ -431,7 +431,11 @@ const actionButtonLabel = computed(() => {
   } else if ($cart.checkoutProcess === "Donation") {
     return $t("cart.checkoutProcess.donation");
   } else if ($cart.checkoutProcess === "MixedNoPrint") {
-    return $t("cart.checkoutProcess.mixedReturnDepositDonation");
+    return $t("cart.checkoutProcess.donation");
+  } else if ($cart.checkoutProcess === "PayoutReward") {
+    return $t("cart.checkoutProcess.payoutReward");
+  } else if ($cart.checkoutProcess === "CreateDeposit") {
+    return $t("cart.checkoutProcess.createDeposit");
   } else {
     return $t("cart.printButton");
   }

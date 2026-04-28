@@ -61,6 +61,7 @@ export default {
       },
     },
       checkoutProcess: {
+        createDeposit: "Create deposit",
         donation: "Record donation",
         mixedReturnDepositDonation: " Payout deposit & record donation",
         payoutReward: "Payout reward",
