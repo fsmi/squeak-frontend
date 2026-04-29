@@ -20,12 +20,12 @@ import { useI18n } from "vue-i18n";
 import { useAuth } from "../auth";
 import { useOrders } from "../orders";
 import { useToasts } from "../toasts";
+import { createDeposit } from "./createDeposit";
 import { groupDocuments } from "./groupDocuments";
 import { printCartWithTag } from "./printCartMutation";
+import { recordDonation } from "./recordDonation";
 import { payoutReward, returnDeposit } from "./returnDeposit";
 import { CART_DEFAULT, verifyAndCompleteCartInterior } from "./validateCart";
-import { recordDonation } from "./recordDonation";
-import { createDeposit } from "./createDeposit";
 
 export type Deposit = {
   [lecture: Lecture["id"]]: {
@@ -74,7 +74,13 @@ export interface DocumentGroup {
   documents: PartialDocument[];
 }
 
-export type CheckoutProcess = "Print" | "Donation" | "DepositReturn" | "MixedNoPrint" | "PayoutReward" | "CreateDeposit";
+export type CheckoutProcess =
+  | "Print"
+  | "Donation"
+  | "DepositReturn"
+  | "MixedNoPrint"
+  | "PayoutReward"
+  | "CreateDeposit";
 
 const getPriceQuery = graphql(`
   query getPrice(
@@ -439,70 +445,93 @@ export const useCart = defineStore("cart", () => {
 
   const nonPrintActions = {
     recordDonation(): Promise<boolean | void>[] {
-        if (cart.value.donation > 0) {
-          return [recordDonation(cart.value.donation)]
-        } else {
-          return []
-        }
+      if (cart.value.donation > 0) {
+        return [recordDonation(cart.value.donation)];
+      } else {
+        return [];
+      }
     },
     returnDeposit(): Promise<boolean | void>[] {
-        return cart.value.returnDeposits.map((dep) => returnDeposit(
-          dep.deposit.id,
-          dep.upload?.id ?? null,
-          false
-        ));
+      return cart.value.returnDeposits.map((dep) =>
+        returnDeposit(dep.deposit.id, dep.upload?.id ?? null, false),
+      );
     },
     payoutReward(): Promise<boolean | void>[] {
-      return rewards.value
-        .map((id) => payoutReward(
-          id
-        ))
+      return rewards.value.map((id) => payoutReward(id));
     },
     createDeposit(tag: string): Promise<boolean | void>[] {
-      return cart.value.extraDeposits.map((dep) => createDeposit(tag, [dep]))
-    }
-  }
+      return cart.value.extraDeposits.map((dep) => createDeposit(tag, [dep]));
+    },
+  };
 
   async function printCart(tag: string) {
     return new Promise<void>((resolve, reject) => {
       if (checkoutProcess.value !== "Print") {
         // There is no print action, but gracefully handle the cart
         const $toast = useToasts();
-        if (cart.value.donation > 0 && !$auth.hasPermission(Permission.RecordTransactions)) {
-          error(TAG, `Could not print cart due to missing permission for recording donations`);
+        if (
+          cart.value.donation > 0 &&
+          !$auth.hasPermission(Permission.RecordTransactions)
+        ) {
+          error(
+            TAG,
+            `Could not print cart due to missing permission for recording donations`,
+          );
           $toast.error(
-            $t("_permissionMissing", { permission: Permission.RecordTransactions }),
+            $t("_permissionMissing", {
+              permission: Permission.RecordTransactions,
+            }),
           );
           return reject();
         }
-        if (rewards.value.length > 0 && !$auth.hasPermission(Permission.PayoutRewards)) {
-          error(TAG, `Could not print cart due to missing permission to payout rewards`);
+        if (
+          rewards.value.length > 0 &&
+          !$auth.hasPermission(Permission.PayoutRewards)
+        ) {
+          error(
+            TAG,
+            `Could not print cart due to missing permission to payout rewards`,
+          );
           $toast.error(
             $t("_permissionMissing", { permission: Permission.PayoutRewards }),
           );
           return reject();
         }
-        if (cart.value.returnDeposits.length > 0 && !$auth.hasPermission(Permission.ReturnDeposits)) {
-          error(TAG, `Could not print cart due to missing permission to return deposits`);
+        if (
+          cart.value.returnDeposits.length > 0 &&
+          !$auth.hasPermission(Permission.ReturnDeposits)
+        ) {
+          error(
+            TAG,
+            `Could not print cart due to missing permission to return deposits`,
+          );
           $toast.error(
             $t("_permissionMissing", { permission: Permission.ReturnDeposits }),
           );
           return reject();
         }
-        if (cart.value.extraDeposits.length > 0 && !$auth.hasPermission(Permission.CreateDeposits)) {
-          error(TAG, `Could not print cart due to missing permission to create deposits`);
+        if (
+          cart.value.extraDeposits.length > 0 &&
+          !$auth.hasPermission(Permission.CreateDeposits)
+        ) {
+          error(
+            TAG,
+            `Could not print cart due to missing permission to create deposits`,
+          );
           $toast.error(
             $t("_permissionMissing", { permission: Permission.CreateDeposits }),
           );
           return reject();
         }
         const promises = [
-          nonPrintActions.recordDonation(), 
-          nonPrintActions.returnDeposit(), 
+          nonPrintActions.recordDonation(),
+          nonPrintActions.returnDeposit(),
           nonPrintActions.payoutReward(),
           nonPrintActions.createDeposit(tag),
-        ].flat()
-        Promise.all(promises).then(() => resolve()).catch(() => reject())
+        ].flat();
+        Promise.all(promises)
+          .then(() => resolve())
+          .catch(() => reject());
         return;
       }
 
@@ -665,53 +694,85 @@ export const useCart = defineStore("cart", () => {
     () => Object.keys(cart.value.documents).length === 0,
   );
 
-  const rewards = computed(() => 
-    cart.value.returnDeposits
-      .filter((deposit) => deposit?.upload?.rewardAvailable ?? false)
-      .map((deposit) => deposit.upload?.id) as DocumentUpload['id'][]
+  const rewards = computed(
+    () =>
+      cart.value.returnDeposits
+        .filter((deposit) => deposit?.upload?.rewardAvailable ?? false)
+        .map((deposit) => deposit.upload?.id) as DocumentUpload["id"][],
   );
 
   const checkoutProcess = computed<CheckoutProcess>(() => {
-    if (effectiveDeposits.value.length === 0 && hasNoDocuments.value && cart.value.donation !== 0 && cart.value.returnDeposits.length === 0 && rewards.value.length !== 0)
-      return "PayoutReward"
-    else if (effectiveDeposits.value.length === 0 && hasNoDocuments.value && cart.value.donation !== 0 && cart.value.extraDeposits.length === 0 && cart.value.returnDeposits.length === 0) {
-      return "Donation"
-    } else if (hasNoDocuments.value && effectiveDeposits.value.length === 0 && cart.value.donation === 0 && cart.value.extraDeposits.length === 0 && cart.value.returnDeposits.length !== 0) {
-      return "DepositReturn"
-    } else if (hasNoDocuments.value && effectiveDeposits.value.length === 0 && cart.value.donation === 0 && cart.value.returnDeposits.length === 0 && cart.value.extraDeposits.length !== 0) {
-      return "CreateDeposit"
-    } else if (hasNoDocuments.value && cart.value.donation !== 0 && cart.value.returnDeposits.length !== 0) {
-      return "MixedNoPrint"
+    if (
+      effectiveDeposits.value.length === 0 &&
+      hasNoDocuments.value &&
+      cart.value.donation !== 0 &&
+      cart.value.returnDeposits.length === 0 &&
+      rewards.value.length !== 0
+    )
+      return "PayoutReward";
+    else if (
+      effectiveDeposits.value.length === 0 &&
+      hasNoDocuments.value &&
+      cart.value.donation !== 0 &&
+      cart.value.extraDeposits.length === 0 &&
+      cart.value.returnDeposits.length === 0
+    ) {
+      return "Donation";
+    } else if (
+      hasNoDocuments.value &&
+      effectiveDeposits.value.length === 0 &&
+      cart.value.donation === 0 &&
+      cart.value.extraDeposits.length === 0 &&
+      cart.value.returnDeposits.length !== 0
+    ) {
+      return "DepositReturn";
+    } else if (
+      hasNoDocuments.value &&
+      effectiveDeposits.value.length === 0 &&
+      cart.value.donation === 0 &&
+      cart.value.returnDeposits.length === 0 &&
+      cart.value.extraDeposits.length !== 0
+    ) {
+      return "CreateDeposit";
+    } else if (
+      hasNoDocuments.value &&
+      cart.value.donation !== 0 &&
+      cart.value.returnDeposits.length !== 0
+    ) {
+      return "MixedNoPrint";
     } else {
-      return "Print"
+      return "Print";
     }
-  })
+  });
 
   const checkoutProcessAllowed = computed(() => {
     if (checkoutProcess.value === "DepositReturn") {
-      return $auth[Permission.ReturnDeposits]
+      return $auth[Permission.ReturnDeposits];
     } else if (checkoutProcess.value === "Donation") {
-      return $auth[Permission.RecordTransactions]
+      return $auth[Permission.RecordTransactions];
     } else if (checkoutProcess.value === "MixedNoPrint") {
-      const perms = [Permission.ReturnDeposits, Permission.RecordTransactions].filter((perm) => !$auth[perm])
+      const perms = [
+        Permission.ReturnDeposits,
+        Permission.RecordTransactions,
+      ].filter((perm) => !$auth[perm]);
       if (perms.length === 0) {
-        return true
+        return true;
       } else if (perms.length === 1) {
-        return perms[0]
+        return perms[0];
       } else {
-        return perms
+        return perms;
       }
     } else if (checkoutProcess.value === "PayoutReward") {
-      return $auth[Permission.PayoutRewards]
+      return $auth[Permission.PayoutRewards];
     } else if (checkoutProcess.value === "CreateDeposit") {
-      return $auth[Permission.CreateDeposits]
+      return $auth[Permission.CreateDeposits];
     } else if (hasNoDocuments.value) {
       // cart is empty
-      return false
+      return false;
     } else {
-      return $auth[Permission.PrintDocuments]
+      return $auth[Permission.PrintDocuments];
     }
-  })
+  });
 
   const getters = {
     deposits,
@@ -723,7 +784,7 @@ export const useCart = defineStore("cart", () => {
     hasNoDocuments,
     checkoutProcess,
     rewards,
-    checkoutProcessAllowed
+    checkoutProcessAllowed,
   };
 
   return {

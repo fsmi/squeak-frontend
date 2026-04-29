@@ -73,7 +73,6 @@ import type { Component } from "vue";
 import { computed, defineAsyncComponent, onMounted } from "vue";
 import {
   usePreferences,
-  type FlattenedPreferenceGroup,
   type PreferenceKeys,
   type PreferencesGroupPrefixKeys,
 } from "@/stores/preferences";

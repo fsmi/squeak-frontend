@@ -116,7 +116,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, type Ref, watch, watchEffect } from "vue";
+import { computed, onMounted, type Ref, watch } from "vue";
 import ProtocolDetail from "@/components/protocolsAdministration/UploadDetail.vue";
 import {
   DocumentType,

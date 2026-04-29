@@ -82,7 +82,6 @@ export const printCartWithTag = async (
   forceDepositsAndRewards: boolean,
   returnedDeposits: ReturnDepositInput[],
 ) => {
-
   const $toast = useToasts();
   const { accounting, printer, paymentMethod } = useAccounting().selected!;
 

@@ -180,7 +180,6 @@ import SolutionTypeIcon from "@/components/iconsWithTooltip/SolutionTypeIcon.vue
 import RatingIcon from "@/components/iconsWithTooltip/RatingIcon.vue";
 import { graphql } from "@/model/generated";
 import {
-  Permission,
   Rating,
   type Document,
   type DocumentFilter,
@@ -191,17 +190,11 @@ import { useI18n } from "vue-i18n";
 import { useCart } from "@/stores/cart";
 import { useViewDocument } from "@/utils/ViewDocument";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
-import { useAuth } from "@/stores/auth";
-import {
-  fromAPILanguageCode,
-  Language,
-  type LanguageKeys,
-} from "@/utils/Locale";
+import { fromAPILanguageCode, Language } from "@/utils/Locale";
 import LanguageIcon from "../iconsWithTooltip/LanguageIcon.vue";
 
 const { t: $t } = useI18n();
 const $cart = useCart();
-const $auth = useAuth();
 
 const selectedDocumentsIds = ref<string[]>([]);
 const itemsPerPage = ref<number>(10);

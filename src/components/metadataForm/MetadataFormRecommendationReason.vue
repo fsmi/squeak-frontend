@@ -65,6 +65,7 @@ const props = withDefaults(
   {
     filtering: undefined,
     metadata: undefined,
+    value: undefined,
   },
 );
 const emit = defineEmits<{

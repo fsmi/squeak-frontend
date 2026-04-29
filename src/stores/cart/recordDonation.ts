@@ -1,11 +1,11 @@
 import { graphql } from "@/model/generated";
 import { useMutation } from "@/utils/Apollo";
-import { useAccounting } from "../accounting";
-import { useToasts } from "../toasts";
-import { useI18n } from "vue-i18n";
-import { useMutationResult } from "@/utils/ResultWrapper";
-import { useOwnTransactions } from "../ownTransactions";
 import { moneyValueToString } from "@/utils/DataParsingService";
+import { useMutationResult } from "@/utils/ResultWrapper";
+import { useI18n } from "vue-i18n";
+import { useAccounting } from "../accounting";
+import { useOwnTransactions } from "../ownTransactions";
+import { useToasts } from "../toasts";
 
 export const recordDonationMutation = useMutation(
   graphql(`
@@ -15,7 +15,7 @@ export const recordDonationMutation = useMutation(
       $accountingPositionId: AccountingPositionId!
     ) {
       recordDonation(
-        amount: $donation,
+        amount: $donation
         paymentMethodId: $paymentMethodId
         accountingPositionId: $accountingPositionId
       ) {
@@ -25,63 +25,64 @@ export const recordDonationMutation = useMutation(
           errorCode
         }
         ... on Transaction {
-            accountingPosition {
-              id
-              name
-              billingPoints {
-                id
-                timestamp
-              }
-            }
-            associatedTag
+          accountingPosition {
             id
-            isUndone
-            isStorno
-            lectures {
-              displayName
+            name
+            billingPoints {
+              id
+              timestamp
             }
-            netValue
-            serialId
-            username
-            taxes
-            timestamp
-            transactionType
-            value
+          }
+          associatedTag
+          id
+          isUndone
+          isStorno
+          lectures {
+            displayName
+          }
+          netValue
+          serialId
+          username
+          taxes
+          timestamp
+          transactionType
+          value
         }
       }
-    }  
-  `)
-)
+    }
+  `),
+);
 
-let resultPromise: { 
-  reject: () => void;
-  resolve: () => void;
- } | undefined = undefined
+let resultPromise:
+  | {
+      reject: () => void;
+      resolve: () => void;
+    }
+  | undefined = undefined;
 useMutationResult(recordDonationMutation, (result) => {
   const $toast = useToasts();
   const { t } = useI18n();
   if (result.recordDonation.__typename === "Transaction") {
-      useOwnTransactions().add(result.recordDonation);
-      $toast.success(
-        t("checkout.recordDonationSuccessfull", {
-          value: moneyValueToString(result.recordDonation.value),
-        }),
-      );
-      if (resultPromise !== undefined) {
-        resultPromise.resolve()
-      }
-      return
-    } else {
-      $toast.error(
-        result.recordDonation.errorCode + ": " + result.recordDonation.msg,
-      );
-      if (resultPromise !== undefined) {
-        resultPromise.reject()
-      }
-      return
+    useOwnTransactions().add(result.recordDonation);
+    $toast.success(
+      t("checkout.recordDonationSuccessfull", {
+        value: moneyValueToString(result.recordDonation.value),
+      }),
+    );
+    if (resultPromise !== undefined) {
+      resultPromise.resolve();
     }
-})
-
+    return;
+  } else {
+    $toast.error(
+      result.recordDonation.errorCode + ": " + result.recordDonation.msg,
+    );
+    if (resultPromise !== undefined) {
+      resultPromise.reject();
+    }
+    return;
+  }
+});
 
 export const recordDonation = async (donation: number) => {
   const { accounting, paymentMethod } = useAccounting().selected;
@@ -91,16 +92,19 @@ export const recordDonation = async (donation: number) => {
     $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
     return false;
   }
-  const promise = new Promise<void>((resolve, reject) => resultPromise = { 
-    resolve, 
-    reject 
-  })
+  const promise = new Promise<void>(
+    (resolve, reject) =>
+      (resultPromise = {
+        resolve,
+        reject,
+      }),
+  );
 
   recordDonationMutation.mutate({
     accountingPositionId: accounting.id,
     paymentMethodId: paymentMethod.id,
-    donation: donation
-  })
+    donation: donation,
+  });
 
   return promise;
-}
+};

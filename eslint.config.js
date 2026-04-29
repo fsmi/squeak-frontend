@@ -3,6 +3,7 @@ import eslintConfigPrettier from "eslint-config-prettier";
 import eslintPluginVue from "eslint-plugin-vue";
 import globals from "globals";
 import typescriptEslint from "typescript-eslint";
+import vueParser from "vue-eslint-parser"; // Wichtig für SFCs
 
 export default typescriptEslint.config(
   {
@@ -15,18 +16,24 @@ export default typescriptEslint.config(
     ],
   },
   {
+    // Wir wenden die Konfiguration auf TS und Vue Dateien an
+    files: ["src/**/*.{ts,vue}"],
     extends: [
       eslint.configs.recommended,
       ...typescriptEslint.configs.recommended,
       ...eslintPluginVue.configs["flat/recommended"],
     ],
-    files: ["src/**/*.{ts,vue}"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
       globals: globals.browser,
+      // Der vue-eslint-parser muss der primäre Parser sein
+      parser: vueParser,
       parserOptions: {
+        // Der TS-Parser verarbeitet dann den Code innerhalb von <script>
         parser: typescriptEslint.parser,
+        extraFileExtensions: [".vue"],
+        sourceType: "module",
       },
     },
     rules: {
@@ -36,9 +43,9 @@ export default typescriptEslint.config(
         "warn",
         {
           vars: "all",
-          varsIgnorePattern: "^_", // Ignore variables starting with _
+          varsIgnorePattern: "^_",
           args: "after-used",
-          argsIgnorePattern: "^_", // Ignore function arguments starting with _
+          argsIgnorePattern: "^_",
         },
       ],
     },

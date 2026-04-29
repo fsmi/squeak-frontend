@@ -1,7 +1,7 @@
 import { $t } from "@/i18n";
 
 export type LanguageKeys = "de-DE" | "en-US";
-export type LanguageCodes = LanguageKeys extends `${infer T}-${infer U}`
+export type LanguageCodes = LanguageKeys extends `${infer T}-${infer _U}`
   ? T
   : never;
 export type LanguageData = {

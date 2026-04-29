@@ -235,7 +235,6 @@ import { useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
 import { computed, ref, watch } from "vue";
 import {
-  DocumentType,
   Permission,
   type DocumentUpdateInput,
   type MetadataPair,
@@ -271,7 +270,6 @@ import { useLectures } from "@/stores/lectures";
 import { getCombinedIds } from "@/utils/DataParsingService";
 import { useAuth } from "@/stores/auth";
 import { useFilePreview } from "@/stores/filePreview";
-import LanguageSelector from "@/components/LanguageSelector.vue";
 import LanguageForm from "@/components/form/LanguageForm.vue";
 import { type LanguageKeys, toAPILanguageCode } from "@/utils/Locale";
 

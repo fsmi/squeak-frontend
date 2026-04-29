@@ -109,7 +109,7 @@ import { useMetadata } from "@/stores/metadata";
 import { metadataFormComponents } from "@/utils/MetadataFormComponents";
 import type { Metadata, WithValue } from "@/utils/MetadataOperation";
 import { storeToRefs } from "pinia";
-import { ref, watch, watchEffect } from "vue";
+import { ref, watchEffect } from "vue";
 
 const props = defineProps<{
   fromDocumentType: DocumentType;

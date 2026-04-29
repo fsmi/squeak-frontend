@@ -42,7 +42,6 @@ import {
   type MetadataInfo,
   type WithValue,
 } from "@/utils/MetadataOperation";
-import MetadataStringComp from "../metadata/MetadataString.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 import { ref, watch } from "vue";
 import MetadataYesNo from "../metadata/MetadataYesNo.vue";

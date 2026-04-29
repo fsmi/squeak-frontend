@@ -288,7 +288,7 @@ import {
   mdiSeal,
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";
-import { computed, effect, ref, watch, type Ref } from "vue";
+import { computed, ref, type Ref } from "vue";
 import { graphql } from "@/model/generated";
 import {
   DocumentType,

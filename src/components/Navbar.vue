@@ -22,10 +22,11 @@
       >
         {{ $t("navbar.preorderLink") }}
       </v-btn>
-      <v-btn 
+      <v-btn
         v-if="$auth[Permission.CreateUploads]"
-        to="/upload" 
-        :prepend-icon="mdiUploadOutline">
+        to="/upload"
+        :prepend-icon="mdiUploadOutline"
+      >
         {{ $t("navbar.uploadLink") }}
       </v-btn>
       <v-btn
@@ -278,8 +279,6 @@ import {
   mdiLogin,
   mdiLogout,
   mdiMenu,
-  mdiPencil,
-  mdiPencilPlus,
   mdiTools,
   mdiUploadOutline,
 } from "@mdi/js";

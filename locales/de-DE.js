@@ -98,7 +98,8 @@ export default {
     totalLabel: "Gesamt:",
   },
   checkout: {
-    recordDonationSuccessfull: "Spende in Höhe von {donation} erfolgreich vermerkt",
+    recordDonationSuccessfull:
+      "Spende in Höhe von {donation} erfolgreich vermerkt",
   },
   depositReturn: {
     addToCartTooltip: "Auszahlung zum Warenkorb hinzufügen",

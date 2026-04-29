@@ -290,11 +290,8 @@ import {
   type DocumentUpdateInput,
   DocumentType,
   Rating,
-  SolutionType,
-  type WrittenExam,
   type User,
   Permission,
-  type MetadataPair,
 } from "@/model/generated/graphql";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
 import LectureSelection from "@/components/form/LectureSelection.vue";
@@ -329,12 +326,7 @@ import {
 } from "@/stores/uploads";
 import { useFilePreview } from "@/stores/filePreview";
 import ChangeDocumentTypeDialog from "../changeDocumentTypeDialog/ChangeDocumentTypeDialog.vue";
-import {
-  metadataToInput,
-  parseMetadataPair,
-  type Metadata,
-  type WithValue,
-} from "@/utils/MetadataOperation";
+import { metadataToInput, parseMetadataPair } from "@/utils/MetadataOperation";
 import { useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
 import { useMetadata } from "@/stores/metadata";
@@ -452,9 +444,6 @@ const docPublicDisabled = computed(
     !$lectures.allValidated(model.value!.document.lectures),
 );
 const docType = ref<DocumentType>(model.value.document.type);
-const docSolution = ref<SolutionType>(
-  (model.value.document as WrittenExam).solution ?? SolutionType.None,
-);
 
 const $examiners = useExaminers();
 const $lectures = useLectures();
