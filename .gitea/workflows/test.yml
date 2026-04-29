@@ -18,8 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install jest
-        run: npm install -g jest yarn
+      # - name: Install jest
+        # run: npm install -g jest yarn
       - name: Install dependencies
         run: NUXT_TELEMETRY_DISABLED=1 yarn install --frozen-lockfile
       - name: Testing project
