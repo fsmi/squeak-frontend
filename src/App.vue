@@ -1,5 +1,8 @@
 <template>
-  <v-app class="w-full" style="width: 100vw !important">
+  <v-app
+    :class="[{ cheese: useCheeseCursor }, 'w-full']"
+    style="width: 100vw !important"
+  >
     <Toast />
     <Dialog />
     <Navbar />
@@ -16,6 +19,11 @@ import Dialog from "@/components/Dialog.vue";
 import Toast from "@/components/Toast.vue";
 import Footer from "@/components/Footer.vue";
 import { useTitle } from "@vueuse/core";
+import { usePreferences } from "./stores/preferences";
+import { storeToRefs } from "pinia";
+
+const $preferences = storeToRefs(usePreferences());
+const useCheeseCursor = $preferences["_eastereggs.cheeseAsCursor.value"];
 
 // TODO: Translate
 useTitle("FSMI Klausurenverkauf");
@@ -24,6 +32,10 @@ useTitle("FSMI Klausurenverkauf");
 <style>
 :root {
   --animation-time: 0.25s;
+}
+
+.cheese * {
+  cursor: url("/img/cheese_cursor.webp"), auto;
 }
 
 html {

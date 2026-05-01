@@ -132,11 +132,28 @@ const ordering = computed(() => {
 
   const filteredOrder = order.map(([key, items]) => [
     key,
-    items.filter(
-      (item) =>
-        $preferences[`${`${key}.${item}` as PreferenceKeys}.granted`] === true,
-    ),
+    items.filter((item) => {
+      // if the item and the key are the same, then the key actually corresponds to a direct child of the top-level group of the prefix
+      if (item === key) {
+        return (
+          $preferences[
+            `${`${props.prefix}.${key}` as PreferenceKeys}.granted`
+          ] === true
+        );
+      } else {
+        return (
+          $preferences[`${`${key}.${item}` as PreferenceKeys}.granted`] === true
+        );
+      }
+    }),
   ]);
+  console.log(
+    "received",
+    order,
+    "filtered",
+    filteredOrder,
+    $preferences["eastereggs.cheeseAsCursor.granted"],
+  );
 
   return filteredOrder as typeof order;
 });

@@ -1,7 +1,7 @@
 import { Permission, type Faculty } from "@/model/generated/graphql";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
-import { computed, type Ref } from "vue";
+import { computed, ref, toRef, watch, watchSyncEffect, type Ref } from "vue";
 import { useAuth } from "./auth";
 import type { LogLevel } from "./logging";
 
@@ -30,6 +30,9 @@ const defaultPreferences = {
   examRequest: {
     defaultFaculty: undefined as Faculty["displayName"] | undefined,
   },
+  _eastereggs: {
+    cheeseAsCursor: true
+  }
 };
 
 const preferenceMetadata: PreferenceMetadata = {
@@ -386,6 +389,7 @@ export const usePreferences = defineStore("preferences", () => {
     mergeDefaults: validatePreferences,
   });
 
+
   const state = { preferences };
   const $auth = useAuth();
 
@@ -450,6 +454,7 @@ export const usePreferences = defineStore("preferences", () => {
   }
 
   function getPrefixFlattenedCategories<P extends PreferencePrefixKeys | "">(
+    preferences: PreferenceGroup,
     prefix: P,
   ): FlattenedCategoryPreferenceGroup<
     P extends "" ? Preferences : Get<Preferences, Exclude<P, "">>
@@ -480,8 +485,8 @@ export const usePreferences = defineStore("preferences", () => {
     }
     const group =
       prefix === ""
-        ? preferences.value
-        : resolveGroup(prefix, preferences.value)!;
+        ? preferences
+        : resolveGroup(prefix, preferences)!;
     const entries = Object.entries(group);
     return entries.reduce(
       (acc, [key, entry]) => {
@@ -679,7 +684,8 @@ export const usePreferences = defineStore("preferences", () => {
     getPrefixFlattenedCategoriesOrdering(),
   );
 
-  const flattenedCategories = computed(() => getPrefixFlattenedCategories(""));
+
+  const flattenedCategories = computed(() => getPrefixFlattenedCategories(preferences.value, ""));
 
   const flattened = computed(() => {
     const entries = Object.entries(flattenedCategories.value);
@@ -803,9 +809,16 @@ export const usePreferences = defineStore("preferences", () => {
           true,
         );
       });
+
+      // For Future reactivity insanity:
+      // The reactivity is preserved, flattened is calculated once and keeps the reactivity of the original preference hierarchy intact.
+      // Therefore all these computed values are sane and reactive on changes.
+      //
+      // Wasted hours debugging because a ! was missing:
+      //   ~ 10 hours on 30/04/2026 and 01/05/2026 ~ Patrick
       const value = computed({
         get() {
-          if (granted.value || !enabled.value) {
+          if (!granted.value || !enabled.value) {
             return flattenedDefaults.value[key];
           }
           return flattened.value[key];

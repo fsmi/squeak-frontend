@@ -645,6 +645,12 @@ export default {
     notReadyLabel: "Die Bedingungen sind nicht erfüllt.",
   },
   preferences: {
+    _eastereggs: {
+      cheeseAsCursor: {
+        _description: "Die Maus braucht eine Pause und versteckt sich hinter einem Käse!",
+        _title: "Cursor à la Käse"
+      }
+    },
     _title: "Einstellungen",
     cart: {
       _title: "Warenkorb",
