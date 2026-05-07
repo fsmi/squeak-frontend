@@ -103,6 +103,8 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
   if ($auth.hasPermission(Permission.QueryFinanceDataById)) {
     info(TAG, "initial ownTransactions query as permission granted");
     query.start();
+  } else {
+    query.stop()
   }
 
   // --------------- mutation setup --------------------
