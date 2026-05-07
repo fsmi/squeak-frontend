@@ -275,8 +275,7 @@ const headers = computed(() => {
       title: $t("examAdministration._headings.assignedUser"),
       key: "assignedUser",
       sortable: false,
-      value: (item: ExamRequestPart) =>
-        item.assignedUser?.displayName ?? " — ",
+      value: (item: ExamRequestPart) => item.assignedUser?.displayName ?? " — ",
     });
   }
   return fields;
