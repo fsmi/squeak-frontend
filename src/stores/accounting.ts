@@ -160,5 +160,9 @@ export const useAccounting = defineStore({
       ),
     paymentObjectByID: ({ paymentMethods }) =>
       Object.fromEntries(paymentMethods.map((method) => [method.id, method])),
+    accountingValid: ({ selected }) =>
+      selected.accounting !== undefined &&
+      selected.paymentMethod !== undefined &&
+      selected.printer !== undefined,
   },
 });

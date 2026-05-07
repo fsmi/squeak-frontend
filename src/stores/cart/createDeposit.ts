@@ -1,9 +1,9 @@
+import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import type { Lecture } from "@/model/generated/graphql";
 import { useMutation } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { useMutationResult } from "@/utils/ResultWrapper";
-import { useI18n } from "vue-i18n";
 import { useAccounting } from "../accounting";
 import { useOwnTransactions } from "../ownTransactions";
 import { useToasts } from "../toasts";
@@ -62,11 +62,10 @@ let resultPromise:
   | undefined = undefined;
 useMutationResult(createDepositMutation, (result) => {
   const $toast = useToasts();
-  const { t } = useI18n();
   if (result.createDeposit.__typename === "Transaction") {
     useOwnTransactions().add(result.createDeposit);
     $toast.success(
-      t("checkout.createDepositSuccessfull", {
+      $t("checkout.createDepositSuccessfull", {
         value: moneyValueToString(result.createDeposit.value),
       }),
     );
@@ -91,10 +90,9 @@ export const createDeposit = async (
   comment: string | undefined = undefined,
 ) => {
   const { accounting, paymentMethod } = useAccounting().selected;
-  const $toast = useToasts();
-  const { t } = useI18n();
   if (accounting === undefined || paymentMethod === undefined) {
-    $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
+    const $toast = useToasts();
+    $toast.error($t("accounting.noAccountingPositionSelectedMessage"));
     return false;
   }
   const promise = new Promise<void>(

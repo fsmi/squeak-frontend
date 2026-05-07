@@ -104,7 +104,7 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
     info(TAG, "initial ownTransactions query as permission granted");
     query.start();
   } else {
-    query.stop()
+    query.stop();
   }
 
   // --------------- mutation setup --------------------

@@ -234,7 +234,7 @@
                   variant="text"
                   v-bind="_props"
                   @click="
-                    $cart.togglePayoutReward(item.upload.id, item.deposit.id)
+                    $cart.togglePayoutReward(item.deposit.id, item.upload.id)
                   "
                 />
               </template>
@@ -332,7 +332,10 @@
             <v-col v-if="$auth[Permission.PrintDocuments]" class="v-col-auto">
               <v-btn-group density="comfortable">
                 <v-btn
-                  :disabled="!$cart.checkoutProcessAllowed"
+                  :disabled="
+                    !$cart.checkoutProcessAllowed ||
+                    !useAccounting().accountingValid
+                  "
                   :prepend-icon="mdiPrinter"
                   color="primary"
                   @click="$cart.printCart(tagString)"
@@ -414,6 +417,7 @@ import { useLectures } from "@/stores/lectures";
 import DocumentDetail from "../documentTable/DocumentDetail.vue";
 import { usePreferences } from "@/stores/preferences";
 import { useI18n } from "vue-i18n";
+import { useAccounting } from "@/stores/accounting";
 
 const $cart = useCart();
 const $cartRef = storeToRefs($cart);

@@ -1,3 +1,4 @@
+import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import { useMutation } from "@/utils/Apollo";
 import {
@@ -5,7 +6,6 @@ import {
   moneyValueToString,
 } from "@/utils/DataParsingService";
 import { useCatchErrorResult } from "@/utils/ResultWrapper";
-import { useI18n } from "vue-i18n";
 import { useAccounting } from "../accounting";
 import { useOwnTransactions } from "../ownTransactions";
 import { useToasts } from "../toasts";
@@ -112,9 +112,8 @@ const $transactions = useOwnTransactions();
 export const payoutReward = async (uploadId: string) => {
   const { accounting, paymentMethod } = $accounting.selected;
   const $toast = useToasts();
-  const { t } = useI18n();
   if (accounting === undefined || paymentMethod === undefined) {
-    $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
+    $toast.error($t("accounting.noAccountingPositionSelectedMessage"));
     return false;
   }
   const result = await mutatePayoutReward({
@@ -127,7 +126,7 @@ export const payoutReward = async (uploadId: string) => {
     if (data.payoutReward.__typename === "Transaction") {
       $transactions.add(data.payoutReward);
       $toast.success(
-        t("depositReturn.payedOutRewardToastMessage", {
+        $t("depositReturn.payedOutRewardToastMessage", {
           lectures: getCombinedNameString(data.payoutReward.lectures),
           value: moneyValueToString(data.payoutReward.value),
         }),
@@ -147,9 +146,8 @@ export const returnDeposit = async (
 ) => {
   const { accounting, paymentMethod } = $accounting.selected;
   const $toast = useToasts();
-  const { t } = useI18n();
   if (accounting === undefined || paymentMethod === undefined) {
-    $toast.error(t("accounting.noAccountingPositionSelectedMessage"));
+    $toast.error($t("accounting.noAccountingPositionSelectedMessage"));
     return false;
   }
   const result = await mutateReturnDeposit({
@@ -163,7 +161,7 @@ export const returnDeposit = async (
     if (data.returnDeposit.__typename === "Transaction") {
       $transactions.add(data.returnDeposit);
       $toast.success(
-        t("depositReturn.returnedUploadToastMessage", {
+        $t("depositReturn.returnedUploadToastMessage", {
           lectures: getCombinedNameString(data.returnDeposit.lectures),
           value: moneyValueToString(data.returnDeposit.value),
         }),
