@@ -245,7 +245,7 @@ const headers = computed(() => {
       key: "assignedUser",
       sortable: false,
       value: (item: UploadAdministrationOverviewData) =>
-        item.assignedUser?.displayName ?? " &mdash; ",
+        item.assignedUser?.displayName ?? " — ",
     });
   }
   return fields;

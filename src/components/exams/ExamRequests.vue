@@ -276,7 +276,7 @@ const headers = computed(() => {
       key: "assignedUser",
       sortable: false,
       value: (item: ExamRequestPart) =>
-        item.assignedUser?.displayName ?? " &mdash; ",
+        item.assignedUser?.displayName ?? " — ",
     });
   }
   return fields;
