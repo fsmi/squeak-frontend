@@ -12,16 +12,14 @@
     <template #item="{ props: _props, item }">
       <v-list-item
         v-bind="_props"
-        :title="$t(RequestStateToLocalizationId[item.raw as RequestState])"
+        :title="$t(RequestStateToLocalizationId[item as RequestState])"
       />
     </template>
     <template v-if="multiple" #chip="{ item }">
-      <v-chip
-        :text="$t(RequestStateToLocalizationId[item.raw as RequestState])"
-      />
+      <v-chip :text="$t(RequestStateToLocalizationId[item as RequestState])" />
     </template>
     <template v-else #selection="{ item }">
-      {{ $t(RequestStateToLocalizationId[item.raw as RequestState]) }}
+      {{ $t(RequestStateToLocalizationId[item as RequestState]) }}
     </template>
   </v-select>
 </template>

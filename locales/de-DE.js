@@ -660,9 +660,10 @@ export default {
   preferences: {
     _eastereggs: {
       cheeseAsCursor: {
-        _description: "Die Maus braucht eine Pause und versteckt sich hinter einem Käse!",
-        _title: "Cursor à la Käse"
-      }
+        _description:
+          "Die Maus braucht eine Pause und versteckt sich hinter einem Käse!",
+        _title: "Cursor à la Käse",
+      },
     },
     _title: "Einstellungen",
     cart: {

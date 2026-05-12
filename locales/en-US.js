@@ -645,9 +645,10 @@ export default {
   preferences: {
     _eastereggs: {
       cheeseAsCursor: {
-        _description: "The mouse needs a break and hides behind it's favorite snack — cheese!",
-        _title: "Cheesy Cursor"
-      }
+        _description:
+          "The mouse needs a break and hides behind it's favorite snack — cheese!",
+        _title: "Cheesy Cursor",
+      },
     },
     _title: "Preferences",
     cart: {

@@ -49,7 +49,7 @@
           style="min-width: max-content"
         >
           <v-icon :icon="getIconForTag({ type: SearchOptionType.Lecture })" />
-          {{ item.raw.displayName }}
+          {{ item.displayName }}
         </v-chip>
       </template>
       <template

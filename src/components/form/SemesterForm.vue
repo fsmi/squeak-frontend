@@ -19,7 +19,7 @@
       <template #item="{ item, props: _props }">
         <v-list-item
           v-bind="_props"
-          :title="`${item.raw.substring(0, 2)} ${item.raw.substring(2)}`"
+          :title="`${item.substring(0, 2)} ${item.substring(2)}`"
         />
       </template>
     </v-select>

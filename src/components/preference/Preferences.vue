@@ -146,13 +146,6 @@ const ordering = computed(() => {
       }
     }),
   ]);
-  console.log(
-    "received",
-    order,
-    "filtered",
-    filteredOrder,
-    $preferences["eastereggs.cheeseAsCursor.granted"],
-  );
 
   return filteredOrder as typeof order;
 });

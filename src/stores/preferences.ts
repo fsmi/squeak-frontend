@@ -1,7 +1,7 @@
 import { Permission, type Faculty } from "@/model/generated/graphql";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
-import { computed, ref, toRef, watch, watchSyncEffect, type Ref } from "vue";
+import { computed, type Ref } from "vue";
 import { useAuth } from "./auth";
 import type { LogLevel } from "./logging";
 
@@ -31,8 +31,8 @@ const defaultPreferences = {
     defaultFaculty: undefined as Faculty["displayName"] | undefined,
   },
   _eastereggs: {
-    cheeseAsCursor: true
-  }
+    cheeseAsCursor: true,
+  },
 };
 
 const preferenceMetadata: PreferenceMetadata = {
@@ -389,7 +389,6 @@ export const usePreferences = defineStore("preferences", () => {
     mergeDefaults: validatePreferences,
   });
 
-
   const state = { preferences };
   const $auth = useAuth();
 
@@ -454,8 +453,8 @@ export const usePreferences = defineStore("preferences", () => {
   }
 
   function getPrefixFlattenedCategories<P extends PreferencePrefixKeys | "">(
-    preferences: PreferenceGroup,
     prefix: P,
+    preferences: PreferenceGroup = state.preferences.value,
   ): FlattenedCategoryPreferenceGroup<
     P extends "" ? Preferences : Get<Preferences, Exclude<P, "">>
   > {
@@ -484,9 +483,7 @@ export const usePreferences = defineStore("preferences", () => {
       );
     }
     const group =
-      prefix === ""
-        ? preferences
-        : resolveGroup(prefix, preferences)!;
+      prefix === "" ? preferences : resolveGroup(prefix, preferences)!;
     const entries = Object.entries(group);
     return entries.reduce(
       (acc, [key, entry]) => {
@@ -684,8 +681,9 @@ export const usePreferences = defineStore("preferences", () => {
     getPrefixFlattenedCategoriesOrdering(),
   );
 
-
-  const flattenedCategories = computed(() => getPrefixFlattenedCategories(preferences.value, ""));
+  const flattenedCategories = computed(() =>
+    getPrefixFlattenedCategories("", preferences.value),
+  );
 
   const flattened = computed(() => {
     const entries = Object.entries(flattenedCategories.value);

@@ -12,7 +12,7 @@
       :items="items"
       item-title="displayName"
       item-value="username"
-      :filter-keys="['raw.displayName', 'raw.username']"
+      :filter-keys="['displayName', 'username']"
       :variant="variant"
       :prepend-inner-icon="model ? mdiPencil : mdiPlus"
       return-object
@@ -24,8 +24,8 @@
       <template #item="{ item, props: _props }">
         <v-list-item
           v-bind="_props"
-          :title="item.raw.displayName"
-          :subtitle="item.raw.username"
+          :title="item.displayName"
+          :subtitle="item.username"
         />
       </template>
     </v-autocomplete>
