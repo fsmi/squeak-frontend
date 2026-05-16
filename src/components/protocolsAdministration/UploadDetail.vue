@@ -371,7 +371,12 @@ import {
 } from "@/stores/uploads";
 import { useFilePreview } from "@/stores/filePreview";
 import ChangeDocumentTypeDialog from "../changeDocumentTypeDialog/ChangeDocumentTypeDialog.vue";
-import { metadataToInput, parseMetadataPair } from "@/utils/MetadataOperation";
+import {
+  metadataToInput,
+  parseMetadataPair,
+  type Metadata,
+  type WithValue,
+} from "@/utils/MetadataOperation";
 import { useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
 import { useMetadata } from "@/stores/metadata";
