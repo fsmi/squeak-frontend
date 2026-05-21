@@ -136,7 +136,7 @@
                   .map(({ value }) => value as TagSearchOption)"
                 :key="faculty.id"
                 hide-details
-                :text="faculty.name"
+                :text="$t(`faculties.${faculty.name.toLowerCase()}`)"
                 :prepend-icon="mdiOfficeBuilding"
                 :value="faculty"
                 @click.stop

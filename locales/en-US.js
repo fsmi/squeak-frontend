@@ -358,6 +358,10 @@ export default {
         "A lecture is verified iff it exists and the given information is checked.",
     },
   },
+  faculties: {
+    informatik: "Informatics",
+    mathematik: "Mathematics"
+  },
   footer: {
     copyrightText: "Fachschaft Mathematik/Informatik at KIT",
     imprintLink: "Imprint",
