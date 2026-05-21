@@ -19,10 +19,10 @@
       "
     >
       <template #selection="{ item }">
-        {{ $t(item.title) }}
+        {{ $t(item.raw.title) }}
       </template>
       <template #item="{ props: _props, item }">
-        <v-list-item v-bind="_props" :title="$t(item.title)"> </v-list-item>
+        <v-list-item v-bind="_props" :title="$t(item.raw.title)"> </v-list-item>
       </template>
     </v-select>
   </div>

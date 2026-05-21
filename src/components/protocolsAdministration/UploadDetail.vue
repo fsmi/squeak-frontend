@@ -144,7 +144,7 @@
       </v-col>
       <v-col cols="6">
         <DocumentRatingSelect
-          :rating="Rating.Neutral"
+          :rating="model.document.rating"
           hide-details="auto"
           @update:model-value="updateDocumentData({ rating: $event })"
         />

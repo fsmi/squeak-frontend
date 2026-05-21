@@ -101,7 +101,7 @@
           </v-col>
           <v-col cols="4">
             <LanguageForm
-              v-model:language="model.language as LanguageKeys"
+              :language="fromAPILanguageCode(model.language as LanguageCodes)"
               @update:model-value="
                 updateDocumentData({ language: toAPILanguageCode($event) })
               "
@@ -271,7 +271,12 @@ import { getCombinedIds } from "@/utils/DataParsingService";
 import { useAuth } from "@/stores/auth";
 import { useFilePreview } from "@/stores/filePreview";
 import LanguageForm from "@/components/form/LanguageForm.vue";
-import { type LanguageKeys, toAPILanguageCode } from "@/utils/Locale";
+import {
+  fromAPILanguageCode,
+  type LanguageCodes,
+  type LanguageKeys,
+  toAPILanguageCode,
+} from "@/utils/Locale";
 
 const TAG = "DocumentDetail";
 
@@ -313,6 +318,8 @@ const documentDetails = graphql(`
         id
       }
       public
+      language
+      rating
       metadata @include(if: $hasMetadataPermission) {
         key
         value {
@@ -349,6 +356,8 @@ const internalDocumentDetails = graphql(`
         id
       }
       file
+      rating
+      language
       public
       metadata @include(if: $hasMetadataPermission) {
         key

@@ -101,7 +101,9 @@
       </v-col>
       <v-col cols="4">
         <LanguageForm
-          v-model:language="language as LanguageKeys"
+          :language="
+            fromAPILanguageCode(model.document.language as LanguageCodes)
+          "
           variant="outlined"
           hide-details
           @update:model-value="
@@ -144,7 +146,7 @@
       </v-col>
       <v-col cols="6">
         <DocumentRatingSelect
-          :rating="Rating.Neutral"
+          :rating="model.document.rating"
           hide-details="auto"
           @update:model-value="updateDocumentData({ rating: $event })"
         />
@@ -339,7 +341,12 @@ import { useAuth } from "@/stores/auth";
 import { validOtherOptionRequestState } from "@/utils/ExamRequest";
 import LanguageForm from "../form/LanguageForm.vue";
 import { useI18n } from "vue-i18n";
-import { type LanguageKeys, toAPILanguageCode } from "@/utils/Locale";
+import {
+  fromAPILanguageCode,
+  type LanguageCodes,
+  type LanguageKeys,
+  toAPILanguageCode,
+} from "@/utils/Locale";
 import { useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
 import { useQueryResult } from "@/utils/ResultWrapper";
@@ -385,7 +392,6 @@ const $metadata = storeToRefs(useMetadata());
 
 const examinerIds = ref(getCombinedIds(model.value.document.examiners));
 const lectureIds = ref(getCombinedIds(model.value.document.lectures));
-const language = ref(useI18n().locale.value);
 
 const primaryOptionRequestState = ref(props.request.state);
 const primaryOptionRequestTextId = computed(
