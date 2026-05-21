@@ -7,7 +7,7 @@ export const secondsInADay = 86400;
 export const highDonationLimit = toMoneyValue(5)[0];
 export const firstSemester: Semester = "WS 2013";
 export const protocolTemplatesHref =
-  "https://www.fsmi.org/studium/pruefungen/muendliche-pruefungen/";
+  "https://www.fsmi.org/studium/pruefungen/muendliche-pruefungen/#Protokoll-vorlagen";
 
 export const documentDetailMetadataOrder: PerDocument<
   { key: string; sm?: number; md?: number }[]
