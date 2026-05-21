@@ -58,7 +58,7 @@
           @click.stop
         />
         <v-btn
-          v-else-if="item.file"
+          v-else-if="item.file && $auth[Permission.AccessInternalDocumentData]"
           density="compact"
           variant="text"
           :icon="mdiEye"
@@ -66,13 +66,6 @@
           target="_blank"
           @click.stop
           @click="useViewDocument(item.file)"
-        />
-        <v-btn
-          v-if="item.file"
-          density="compact"
-          variant="text"
-          :icon="mdiSquareEditOutline"
-          @click.stop
         />
         <v-btn
           v-if="!$cart.hasDocument(item.id)"
@@ -110,14 +103,20 @@ import { useQuery } from "@vue/apollo-composable";
 import { watch } from "vue";
 import LectureCommentBox from "@/components/documentTable/LectureCommentBox.vue";
 import { graphql } from "@/model/generated";
-import { Rating, type DocumentFilter } from "@/model/generated/graphql";
+import {
+  Permission,
+  Rating,
+  type DocumentFilter,
+} from "@/model/generated/graphql";
 import type { PartialDocument } from "@/stores/cart";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { DocumentTypeToIcon } from "@/utils/DocumentType";
 import { useCart } from "@/stores/cart";
 import { computed } from "vue";
 import { useViewDocument } from "@/utils/ViewDocument";
+import { useAuth } from "@/stores/auth";
 
+const $auth = useAuth();
 const $cart = useCart();
 const props = defineProps<{
   filterData: DocumentFilter[];
