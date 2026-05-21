@@ -67,6 +67,8 @@ const query = useQuery(
           file
           originalFile
           public
+          language
+          rating
           publicComment
           internalComment @include(if: $hasInternalDocumentPermission)
           ... on WrittenExam {

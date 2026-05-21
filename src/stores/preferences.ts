@@ -1,7 +1,7 @@
 import { Permission, type Faculty } from "@/model/generated/graphql";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
-import { computed, isRef, type Ref } from "vue";
+import { computed, type Ref } from "vue";
 import { useAuth } from "./auth";
 import type { LogLevel } from "./logging";
 
@@ -47,10 +47,10 @@ const preferenceMetadata: PreferenceMetadata = {
     permission: Permission.PrintDocuments,
   },
   depositReturn: {
-    permission: Permission.ReturnDeposits
+    permission: Permission.ReturnDeposits,
   },
   examRequest: {
-    permission: Permission.UpdateExamRequests
+    permission: Permission.UpdateExamRequests,
   },
   logging: {
     __ordering: ["logLevel", "numberOfEntries", "stacktrace"],
@@ -124,17 +124,18 @@ type ProperPrefixKeys<T extends { [key: string]: unknown }> = Exclude<
   ""
 >;
 type ParentGroupKeys<
-  G extends { [key: string]: unknown }, 
-  K extends Exclude<PrefixKeys<G>, number>
+  G extends { [key: string]: unknown },
+  K extends Exclude<PrefixKeys<G>, number>,
 > = K extends `${infer _U}.${infer _R}`
   ? TailRest<K> extends Exclude<PrefixKeys<G>, number>
     ? TailRest<K> | ParentGroupKeys<G, TailRest<K>>
     : never
   : never;
-type ToPrefix<G extends { [key: string]: unknown }, K> = K extends PrefixKeys<G> ? K : never
+type ToPrefix<G extends { [key: string]: unknown }, K> =
+  K extends PrefixKeys<G> ? K : never;
 type ParentGroups<
-  G extends { [key: string]: unknown }, 
-  K extends Exclude<PrefixKeys<G>, number>
+  G extends { [key: string]: unknown },
+  K extends Exclude<PrefixKeys<G>, number>,
 > = Get<G, ToPrefix<G, ParentGroupKeys<G, K>>>[];
 
 export type Preferences = typeof defaultPreferences;
@@ -398,25 +399,30 @@ function resolveGroup<
   }
 }
 
-
 function resolveParentGroups<
   G extends { [key: string]: unknown },
   K extends Exclude<PrefixKeys<G>, number>,
 >(key: K, group: G): ParentGroups<G, K> {
   const [head, ...remainder] = (key as string).split(".");
   const tail = remainder.join(".");
-  const prefixes = remainder.slice(0, -1).reduce((acc, cur) => {
-    const last = acc[acc.length - 1]
-    return [...acc, `${last}.${cur}`]
-  }, [head])
+  const prefixes = remainder.slice(0, -1).reduce(
+    (acc, cur) => {
+      const last = acc[acc.length - 1];
+      return [...acc, `${last}.${cur}`];
+    },
+    [head],
+  );
 
   if (tail === undefined || tail === "") {
     return [];
   } else {
-    return [...prefixes.map(p => resolveGroup(p as Exclude<PrefixKeys<G>, number>, group))] as ParentGroups<G, K>
+    return [
+      ...prefixes.map((p) =>
+        resolveGroup(p as Exclude<PrefixKeys<G>, number>, group),
+      ),
+    ] as ParentGroups<G, K>;
   }
 }
-
 
 // ------------------------ preferences store -------------------------------------
 

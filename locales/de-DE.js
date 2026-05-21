@@ -368,7 +368,7 @@ export default {
   },
   faculties: {
     informatik: "Informatik",
-    mathematik: "Mathematik"
+    mathematik: "Mathematik",
   },
   footer: {
     copyrightText: "Fachschaft Mathematik/Informatik am KIT",
