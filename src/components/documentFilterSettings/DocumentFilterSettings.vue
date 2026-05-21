@@ -74,20 +74,20 @@
         <v-list-item
           v-if="item.raw.type === 'tag'"
           v-bind="_props"
-          :prepend-icon="getIconForTag(item.value)"
-          :title="item.value.name"
-          :subtitle="item.value.aliases?.join(', ')"
+          :prepend-icon="getIconForTag(item.raw.value)"
+          :title="item.raw.value.name"
+          :subtitle="item.raw.value.aliases?.join(', ')"
         />
       </template>
       <template #chip="{ props: _props, item }">
         <v-chip
           v-if="item.raw.type === 'tag'"
           v-bind="_props"
-          :color="getColorForTag(item.value)"
+          :color="getColorForTag(item.raw.value)"
           style="min-width: max-content"
         >
-          <v-icon :icon="getIconForTag(item.value)" />
-          {{ item.value.name }}
+          <v-icon :icon="getIconForTag(item.raw.value)" />
+          {{ item.raw.value.name }}
         </v-chip>
         <v-chip v-else v-bind="props" style="min-width: max-content">
           <v-icon :icon="mdiFilter" />
