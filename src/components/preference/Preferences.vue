@@ -134,20 +134,17 @@ const ordering = computed(() => {
     items.filter((item) => {
       // if the item and the key are the same, then the key actually corresponds to a direct child of the top-level group of the prefix
       if (item === key) {
-        return (
-          $preferences[
-            `${`${props.prefix}.${key}` as PreferenceKeys}.granted`
-          ] === true
-        );
+        const _key = `${props.prefix}.${key}` as PreferenceKeys;
+        return $preferences[`${_key}.granted`] === true;
       } else {
         return (
           $preferences[`${`${key}.${item}` as PreferenceKeys}.granted`] === true
         );
       }
     }),
-  ]);
+  ]) as typeof order;
 
-  return filteredOrder as typeof order;
+  return filteredOrder.filter(([_, entries]) => entries.length > 0);
 });
 
 // Import all defined custom preferences asyncly

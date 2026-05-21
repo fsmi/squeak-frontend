@@ -1,7 +1,7 @@
 import { Permission, type Faculty } from "@/model/generated/graphql";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
-import { computed, type Ref } from "vue";
+import { computed, isRef, type Ref } from "vue";
 import { useAuth } from "./auth";
 import type { LogLevel } from "./logging";
 
@@ -44,11 +44,13 @@ const preferenceMetadata: PreferenceMetadata = {
     "logging",
   ],
   cart: {
-    billing: {
-      strategy: {
-        permission: Permission.CreateOrders,
-      },
-    },
+    permission: Permission.PrintDocuments,
+  },
+  depositReturn: {
+    permission: Permission.ReturnDeposits
+  },
+  examRequest: {
+    permission: Permission.UpdateExamRequests
   },
   logging: {
     __ordering: ["logLevel", "numberOfEntries", "stacktrace"],
@@ -121,6 +123,19 @@ type ProperPrefixKeys<T extends { [key: string]: unknown }> = Exclude<
   TailRest<Exclude<PrefixKeys<T>, number>>,
   ""
 >;
+type ParentGroupKeys<
+  G extends { [key: string]: unknown }, 
+  K extends Exclude<PrefixKeys<G>, number>
+> = K extends `${infer _U}.${infer _R}`
+  ? TailRest<K> extends Exclude<PrefixKeys<G>, number>
+    ? TailRest<K> | ParentGroupKeys<G, TailRest<K>>
+    : never
+  : never;
+type ToPrefix<G extends { [key: string]: unknown }, K> = K extends PrefixKeys<G> ? K : never
+type ParentGroups<
+  G extends { [key: string]: unknown }, 
+  K extends Exclude<PrefixKeys<G>, number>
+> = Get<G, ToPrefix<G, ParentGroupKeys<G, K>>>[];
 
 export type Preferences = typeof defaultPreferences;
 export type PreferenceKeys = NestedKeys<Preferences>;
@@ -176,6 +191,7 @@ type PreferenceDataMap<Key extends PreferenceKeys> = {
 
 type PreferenceGroupDataMap<G> = {
   __ordering?: (keyof G)[];
+  permission?: Permission;
 };
 type NestedPreferenceDataMap<Key extends string, P> = P extends object
   ? Partial<{
@@ -381,6 +397,26 @@ function resolveGroup<
     >;
   }
 }
+
+
+function resolveParentGroups<
+  G extends { [key: string]: unknown },
+  K extends Exclude<PrefixKeys<G>, number>,
+>(key: K, group: G): ParentGroups<G, K> {
+  const [head, ...remainder] = (key as string).split(".");
+  const tail = remainder.join(".");
+  const prefixes = remainder.slice(0, -1).reduce((acc, cur) => {
+    const last = acc[acc.length - 1]
+    return [...acc, `${last}.${cur}`]
+  }, [head])
+
+  if (tail === undefined || tail === "") {
+    return [];
+  } else {
+    return [...prefixes.map(p => resolveGroup(p as Exclude<PrefixKeys<G>, number>, group))] as ParentGroups<G, K>
+  }
+}
+
 
 // ------------------------ preferences store -------------------------------------
 
@@ -779,6 +815,12 @@ export const usePreferences = defineStore("preferences", () => {
   const preferenceRefs: FlattenedPreferenceRefs = keys.value.reduce(
     (acc, key) => {
       const granted: Ref<boolean> = computed(() => {
+        for (const parent of resolveParentGroups(key, preferenceMetadata)) {
+          if (parent?.permission !== undefined && !$auth[parent.permission]) {
+            return false;
+          }
+        }
+
         const permission = flattenedMetadata.value[key]?.permission;
         return permission === undefined || $auth[permission];
       });
