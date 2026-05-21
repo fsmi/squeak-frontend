@@ -159,7 +159,7 @@
                     rating: model.rating,
                     semester: model.semester,
                     type: model.type,
-                    language: model.language,
+                    language: toAPILanguageCode(model.language as LanguageKeys),
                     writtenExamData:
                       model.type !== DocumentType.WrittenExam
                         ? undefined
@@ -220,7 +220,7 @@ import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
 import AssignableUser from "@/components/form/AssignableUser.vue";
 import { useI18n } from "vue-i18n";
 import LanguageForm from "../form/LanguageForm.vue";
-import type { LanguageKeys } from "@/utils/Locale";
+import { toAPILanguageCode, type LanguageKeys } from "@/utils/Locale";
 import { useAuth } from "@/stores/auth";
 
 const $auth = useAuth();
