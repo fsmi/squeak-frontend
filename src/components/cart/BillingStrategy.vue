@@ -37,13 +37,13 @@
                 }}
               </td>
             </tr>
-            <tr>
+            <tr v-if="isAuthenticated">
               <td class="pr-2">{{ $t("cart.protocolPayoutLabel") }}</td>
               <td class="text-right">
                 {{ moneyValueToString(protocolPayouts) }}
               </td>
             </tr>
-            <tr>
+            <tr v-if="isAuthenticated">
               <td class="pr-2">{{ $t("cart.protocolRewardPayoutLabel") }}</td>
               <td class="text-right">
                 {{ moneyValueToString(reward) }}
@@ -76,15 +76,16 @@ import BillingStrategyTotal from "./BillingStrategyTotal.vue";
 import { useCart } from "@/stores/cart";
 import { usePreferences } from "@/stores/preferences";
 import { useAuth } from "@/stores/auth";
+import { storeToRefs } from "pinia";
 
 const $cart = useCart();
 const $preferences = usePreferences();
+const isAuthenticated = storeToRefs(useAuth()).isAuthenticated;
 const strategies = [
   { title: "classic", value: BillingStrategyClassic },
   { title: "register", value: BillingStrategyRegister },
   { title: "total", value: BillingStrategyTotal },
 ];
-console.log("strategy", $preferences["cart.billing.strategy.value"]);
 defineProps<{
   strategy?: "classic" | "register" | "total";
   total: number;
