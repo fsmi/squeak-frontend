@@ -72,7 +72,7 @@
       </template>
       <template #item="{ props: _props, item }">
         <v-list-item
-          v-if="item.type === 'tag'"
+          v-if="item.raw.type === 'tag'"
           v-bind="_props"
           :prepend-icon="getIconForTag(item.value)"
           :title="item.value.name"
@@ -81,7 +81,7 @@
       </template>
       <template #chip="{ props: _props, item }">
         <v-chip
-          v-if="item.type === 'tag'"
+          v-if="item.raw.type === 'tag'"
           v-bind="_props"
           :color="getColorForTag(item.value)"
           style="min-width: max-content"
@@ -91,7 +91,7 @@
         </v-chip>
         <v-chip v-else v-bind="props" style="min-width: max-content">
           <v-icon :icon="mdiFilter" />
-          {{ item.str }}
+          {{ item.raw.str }}
         </v-chip>
       </template>
     </v-autocomplete>

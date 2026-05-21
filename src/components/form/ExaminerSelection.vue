@@ -42,7 +42,7 @@
           style="min-width: max-content"
         >
           <v-icon :icon="getIconForTag({ type: SearchOptionType.Examiner })" />
-          {{ item.name }}
+          {{ item.raw.name }}
         </v-chip>
       </template>
       <template

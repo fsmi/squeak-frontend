@@ -32,12 +32,12 @@
       <template #item="{ item, props: _props }">
         <v-list-item
           v-bind="_props"
-          :title="`${item.icon} ${item.translation}`"
+          :title="`${item.raw.icon} ${item.raw.translation}`"
         />
       </template>
       <template #selection="{ item }">
-        <template v-if="item.icon !== undefined">
-          {{ `${item.icon} ${item.translation}` }}
+        <template v-if="item.raw.icon !== undefined">
+          {{ `${item.raw.icon} ${item.raw.translation}` }}
         </template>
       </template>
     </v-select>

@@ -24,8 +24,8 @@
       <template #item="{ item, props: _props }">
         <v-list-item
           v-bind="_props"
-          :title="item.displayName"
-          :subtitle="item.username"
+          :title="item.raw.displayName"
+          :subtitle="item.raw.username"
         />
       </template>
     </v-autocomplete>
