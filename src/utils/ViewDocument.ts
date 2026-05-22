@@ -21,7 +21,7 @@ export const useViewDocument = async (document: string) => {
 };
 
 export const getDocumentData = async (document: string) => {
-  const token = (await useAuth().user()).token;
+  const token = (await useAuth().user()).token.value;
   if (token === undefined) {
     return Promise.reject();
   }
@@ -40,7 +40,7 @@ export const getDocumentData = async (document: string) => {
 };
 
 export const downloadDocument = async (document: string, name: string) => {
-  const token = (await useAuth().user()).token;
+  const token = (await useAuth().user()).token.value;
   if (token === undefined) {
     return Promise.reject();
   }
