@@ -11,6 +11,8 @@
         style="margin-top: 10px"
         :icon="toast.icon"
         closable
+        @mouseover="toast.reset(toast)"
+        @mousemove="toast.reset(toast)"
       >
         <v-container>
           <v-row>
