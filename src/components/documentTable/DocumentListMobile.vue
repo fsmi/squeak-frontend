@@ -62,8 +62,6 @@
           density="compact"
           variant="text"
           :icon="mdiEye"
-          :href="item.file"
-          target="_blank"
           @click.stop
           @click="useViewDocument(item.file)"
         />
