@@ -785,6 +785,7 @@ export default {
       examType: "Art der Prüfung",
       landingPage: "Start",
       metadata: "Allgemein",
+      other: "Sonstiges",
       personalOralExam: "Studiengang",
       personalOralReExam: "Studiengang",
       preparationOralExam: "Vorbereitung",

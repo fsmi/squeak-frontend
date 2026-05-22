@@ -94,7 +94,6 @@ import {
   mdiDownload,
   mdiEye,
   mdiSeal,
-  mdiSquareEditOutline,
   mdiThumbDown,
 } from "@mdi/js";
 import { useQuery } from "@vue/apollo-composable";

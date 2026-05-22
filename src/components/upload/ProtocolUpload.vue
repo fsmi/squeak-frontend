@@ -9,17 +9,24 @@
           elevation="0"
           color="primary"
           :mobile="mobile"
+          @update:model-value="
+            manualValidityChecker(lastStep);
+            lastStep = currentStep;
+          "
         >
           <template #default="{ next, prev }">
             <v-stepper-header class="elevation-0">
               <template v-for="(step, i) in uploadSteps" :key="step.name">
                 <v-stepper-item
+                  v-if="step.visible?.value ?? true"
                   :value="step.name"
                   :title="t('protocolUpload.steps.' + step.name)"
                   :editable="
                     step.name !== 'validateProtocol' &&
                     step.name !== 'landingPage'
                   "
+                  :complete="step.valid.value === true"
+                  :error="!step.valid.value"
                 >
                   <template #icon>
                     <v-icon
@@ -99,6 +106,14 @@
               </v-stepper-window-item>
               <ProtocolUploadMetadata
                 :type="type"
+                :manual-validity-listener="
+                  (checker) => (manualValidityChecker = checker)
+                "
+                @update:show-missing-section="(show) => (showMissing = show)"
+                @update:section-is-valid="
+                  (group, valid) =>
+                    (uploadSteps[uploadStepIndex[group]].valid.value = valid)
+                "
                 @update:model-value="metadataInputs = $event"
               />
               <v-stepper-window-item value="validateProtocol">
@@ -120,7 +135,7 @@
                   class="text-none"
                   variant="tonal"
                   :text="t('protocolUpload.previousStep')"
-                  @click="prev"
+                  @click="prev()"
                 >
                 </v-btn>
               </template>
@@ -136,7 +151,10 @@
                 </v-btn>
               </template>
               <template
-                v-else-if="currentStep.startsWith('examInformation')"
+                v-else-if="
+                  (currentStep.startsWith('examInformation') && !showMissing) ||
+                  currentStep.startsWith('other')
+                "
                 #next
               >
                 <v-btn
@@ -144,7 +162,7 @@
                   variant="flat"
                   :text="t('protocolUpload.nextStep')"
                   :disabled="!isValid"
-                  @click="next"
+                  @click="next()"
                 >
                 </v-btn>
               </template>
@@ -152,7 +170,7 @@
                 <v-btn
                   class="text-none"
                   :text="t('protocolUpload.nextStep')"
-                  @click="next"
+                  @click="next()"
                 >
                 </v-btn>
               </template>
@@ -174,7 +192,7 @@ import {
 import { currentSemester } from "@/utils/Semester";
 import { useMutation } from "@vue/apollo-composable";
 import { DateTime } from "luxon";
-import { computed, ref } from "vue";
+import { computed, ref, watchEffect, type Ref } from "vue";
 import SemesterForm from "@/components/form/SemesterForm.vue";
 import DateForm from "@/components/form/DateForm.vue";
 import LectureSelection from "@/components/form/LectureSelection.vue";
@@ -186,12 +204,14 @@ import { useToasts } from "@/stores/toasts";
 import {
   mdiAccountSchoolOutline,
   mdiAlertCircleOutline,
+  mdiCheck,
   mdiDeskLamp,
   mdiFile,
   mdiForumOutline,
   mdiHumanMaleBoardPoll,
   mdiInformation,
   mdiPencilOutline,
+  mdiPuzzleMinusOutline,
 } from "@mdi/js";
 import { useI18n } from "vue-i18n";
 import FileUploadArea from "../form/FileUploadArea.vue";
@@ -207,6 +227,8 @@ const TAG = "ProtocolUpload";
 interface FormStep {
   name: string;
   icon: string;
+  visible?: Ref<boolean>;
+  valid: Ref<boolean | null>;
 }
 
 const { mobile } = useDisplay();
@@ -224,6 +246,9 @@ const isValid = ref(false);
 const metadataInputs = ref<Map<string, MetadataInput>>();
 
 const currentStep = ref("landingPage");
+const lastStep = ref("");
+const showMissing = ref(false);
+const manualValidityChecker = ref<(group: string) => void>(() => {});
 
 const uploadSteps = computed<FormStep[]>(() => {
   switch (type.value) {
@@ -246,6 +271,12 @@ const uploadSteps = computed<FormStep[]>(() => {
           name: "examInformationOralExam",
           icon: mdiForumOutline,
           valid: ref(true),
+        },
+        {
+          name: "other",
+          icon: mdiPuzzleMinusOutline,
+          valid: ref(true),
+          visible: showMissing,
         },
         { name: "validateProtocol", icon: mdiFile, valid: isValid },
       ];
@@ -273,6 +304,12 @@ const uploadSteps = computed<FormStep[]>(() => {
           icon: mdiForumOutline,
           valid: ref(true),
         },
+        {
+          name: "other",
+          icon: mdiPuzzleMinusOutline,
+          valid: ref(true),
+          visible: ref(false),
+        },
         { name: "validateProtocol", icon: mdiFile, valid: isValid },
       ];
     case DocumentType.WrittenExam:
@@ -283,6 +320,13 @@ const uploadSteps = computed<FormStep[]>(() => {
       return [];
   }
 });
+const uploadStepIndex = computed<{ [index: string]: number }>(() => {
+  const entries = Object.entries(uploadSteps.value);
+  return Object.fromEntries(
+    entries.map(([_, group], index) => [group.name, index]),
+  );
+});
+
 const uploadMutation = useMutation(
   graphql(`
     mutation uploadProtocol(

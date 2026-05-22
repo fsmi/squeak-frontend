@@ -1,5 +1,12 @@
 <template>
-  <template v-for="[group, items] in order[type]" :key="group">
+  <v-form
+    v-for="[group, items] in order[type]"
+    :key="group"
+    :ref="group"
+    :model-value="null"
+    @update:model-value="emit('update:section-is-valid', group, $event)"
+    @submit.prevent
+  >
     <v-stepper-window-item v-if="items.length > 0" eager :value="group">
       <template v-for="key in items" :key="key">
         <component
@@ -36,16 +43,22 @@
         </component>
       </template>
     </v-stepper-window-item>
-  </template>
-  <v-container v-if="missing.length > 0">
-    {{ $t("protocolUpload.section.other") }}
-    <v-row>
+  </v-form>
+  <v-form
+    v-if="missing.length > 0"
+    ref="other"
+    @update:model-value="
+      emit('update:section-is-valid', 'other', $event ?? true)
+    "
+    @submit.prevent
+  >
+    <v-stepper-window-item value="other">
       <template v-for="key in missing" :key="key">
         <OtherMetadataForm
           v-if="metadata[key]"
           :metadata="metadata[key]"
           tooltip="description"
-          :sizes="{ sm: 3, cols: 12 }"
+          :sizes="{ cols: 12 }"
           :multiple="key === 'course_list'"
         >
           <template #title="{ question }">
@@ -53,20 +66,22 @@
           </template>
         </OtherMetadataForm>
       </template>
-    </v-row>
-  </v-container>
+    </v-stepper-window-item>
+  </v-form>
 </template>
 <script setup lang="ts">
 import { useMetadata } from "@/stores/metadata";
 import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
-import type { Component } from "vue";
-import { defineAsyncComponent } from "vue";
+import type { Component, Ref } from "vue";
+import { defineAsyncComponent, onMounted, useTemplateRef } from "vue";
 import type { PerDocument } from "@/utils/DocumentType";
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import OtherMetadataForm from "../metadataForm/OtherMetadataForm.vue";
 import { ref } from "vue";
 import { metadataGroupedOrder } from "@/config/constants";
+import type { VForm } from "vuetify/lib/components";
+import { getCurrentInstance } from "vue";
 
 // Load all MetadataForm* components into modules
 const modules: Record<string, () => Promise<Component>> =
@@ -112,11 +127,41 @@ Object.values(DocumentType).forEach((type) => {
     ?.filter((value) => !Object.hasOwn(components, value))
     .forEach((key) => console.warn("Forgot to implement key", key));
 });
-const props = defineProps<{ type: DocumentType }>();
+const props = defineProps<{
+  type: DocumentType;
+  // We use this listener acceptor as prop to give the parent component the option to validate a specific stepper item form.
+  manualValidityListener?: (validChecker: (group: string) => void) => void;
+}>();
 const emit = defineEmits<{
   (e: "update:model-value", v: Map<string, MetadataInput>): void;
+  (e: "update:show-missing-section", show: boolean): void;
+  (e: "update:section-is-valid", group: string, valid: boolean | null): void;
 }>();
 const type = computed(() => props.type);
+const instance = getCurrentInstance();
+
+const formRefs = computed(() =>
+  (order[props.type] ?? [])
+    .map(([group]) => [
+      group,
+      instance!.refs[group] as Array<VForm> | undefined,
+    ])
+    .filter(([_, r]) => r !== undefined)
+    .reduce(
+      (acc, [group, r]) => {
+        return { ...acc, [group as string]: r![0] as VForm };
+      },
+      {} as { [group: string]: VForm },
+    ),
+);
+if (props.manualValidityListener) {
+  props.manualValidityListener((group) => {
+    const ref = formRefs.value[group];
+    if (ref) {
+      ref.validate();
+    }
+  });
+}
 
 const $metadata = storeToRefs(useMetadata());
 const metadata = computed(() =>
@@ -124,18 +169,19 @@ const metadata = computed(() =>
     $metadata.metadatas.value[type.value].map((mdata) => [mdata.key, mdata]),
   ),
 );
-const missing = computed(() =>
-  Object.keys(metadata.value).filter(
+const missing = computed(() => {
+  const values = Object.keys(metadata.value).filter(
     (key) => !implementedKeys[type.value]?.includes(key),
-  ),
-);
-
-// TODO: Convert this to an integration test or something similar.
-missing.value.forEach((key) =>
-  console.log(
-    `backend has reported new metadata with key ${key} on type ${props.type}`,
-  ),
-);
+  );
+  // TODO: Convert this to an integration test or something similar.
+  values.forEach((key) =>
+    console.log(
+      `backend has reported new metadata with key ${key} on type ${props.type}`,
+    ),
+  );
+  emit("update:show-missing-section", values.length > 0);
+  return values;
+});
 
 const inputs = ref(new Map<string, MetadataInput>());
 </script>

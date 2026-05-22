@@ -770,6 +770,7 @@ export default {
       examType: "Type of Exam",
       landingPage: "Start",
       metadata: "General",
+      other: "Other",
       personalOralExam: "Field of study",
       personalOralReExam: "Field of study",
       preparationOralExam: "Preparation",
