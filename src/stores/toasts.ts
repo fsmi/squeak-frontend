@@ -1,7 +1,6 @@
 import { $t } from "@/i18n";
 import { mdiAlert, mdiAlertCircle, mdiCheck, mdiInformation } from "@mdi/js";
 import { defineStore } from "pinia";
-import { ref, type Ref } from "vue";
 
 type vuetifyColors = "error" | "info" | "success" | "warning";
 export interface ToastProps {
