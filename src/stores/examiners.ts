@@ -226,12 +226,14 @@ export const useExaminers = defineStore("examiners", () => {
   });
 
   // Create mutation
-  const createExaminer =
-    ref<
-      typeof createMutation extends UseMutationReturn<infer _T, infer V>
-        ? V
-        : never
-    >();
+  const createExaminer = ref<
+    (typeof createMutation extends UseMutationReturn<infer _T, infer V>
+      ? V
+      : never) & {
+      onResult: (lecture: Examiner) => void;
+      onError: () => void;
+    }
+  >();
   watch(createExaminer, async (value) => {
     if (value !== undefined) {
       await debug(TAG, `Attempting to create examiner`, value);
@@ -329,18 +331,27 @@ export const useExaminers = defineStore("examiners", () => {
   }
 
   async function create(data: CreateExaminer) {
-    if (data.validated && !$auth.hasPermission(Permission.CreateData)) {
-      error(TAG, "tried to create validated data without permission");
-      return null;
-    } else if (
-      !data.validated &&
-      !$auth.hasPermission(Permission.CreateUnvalidatedData)
-    ) {
-      error(TAG, "tried to create unvalidated data without permission");
-      return null;
-    }
-    createExaminer.value = data;
-    return createMutation.loading;
+    const result = new Promise<Examiner>((resolve, reject) => {
+      if (data.validated && !$auth.hasPermission(Permission.CreateData)) {
+        reject();
+        error(TAG, "tried to create validated data without permission");
+        return null;
+      } else if (
+        !data.validated &&
+        !$auth.hasPermission(Permission.CreateUnvalidatedData)
+      ) {
+        reject();
+        error(TAG, "tried to create unvalidated data without permission");
+        return null;
+      }
+      createExaminer.value = {
+        ...data,
+        onResult: (data) => resolve(data),
+        onError: () => reject(),
+      };
+    });
+
+    return { loading: createMutation.loading, result };
   }
 
   async function validate(examinerId: Examiner["id"]) {

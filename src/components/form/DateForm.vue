@@ -94,7 +94,10 @@ const modelValue = computed(() => {
   }
 });
 
-const update = (date: string | DateTime) => {
+const update = (date: string | DateTime | undefined) => {
+  if (date === undefined) {
+    return;
+  }
   model.value = typeof date === "string" ? DateTime.fromISO(date) : date;
   if (model.value !== undefined) {
     emit("update:model-value", model.value);

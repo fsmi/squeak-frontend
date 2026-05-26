@@ -64,6 +64,9 @@
                 :label="$t('form.createUnvalidatedLecture.name')"
                 :rules="[(value: string) => !!value]"
                 variant="outlined"
+                :autofocus="autofocus === true"
+                tabindex="2"
+                @update:editted-value="unvalidated.name = $event"
               />
             </v-col>
             <v-col>
@@ -72,6 +75,7 @@
                 :label="$t('form.createUnvalidatedLecture.faculty')"
                 :rules="[(value: string) => !!value]"
                 variant="outlined"
+                tabindex="3"
                 density="compact"
               />
             </v-col>
@@ -81,11 +85,21 @@
           <v-btn
             :text="$t('form.createUnvalidatedLecture.create')"
             :disabled="!valid"
+            tabindex="4"
             @click="
-              useLectures().create({
-                data: unvalidated as CreateLecture['data'],
-                validated: false,
-              })
+              useLectures()
+                .create({
+                  data: unvalidated as CreateLecture['data'],
+                  validated: false,
+                })
+                .then(async ({ result }) => {
+                  const lecture = await result;
+                  if (Array.isArray(model)) {
+                    model.push(lecture.id);
+                  } else {
+                    model = lecture.id;
+                  }
+                })
             "
           />
         </v-list-item>
@@ -136,6 +150,7 @@ const props = defineProps<{
   chips?: boolean;
   createUnvalidated?: boolean;
   variant?: "outlined" | "filled" | "solo" | "plain";
+  autofocus?: boolean;
 }>();
 const emit = defineEmits<{
   (e: "update:lectures", selection: LectureSelectionEvent | undefined): void;

@@ -92,11 +92,13 @@
                   v-model="lectureIds"
                   variant="outlined"
                   create-unvalidated
+                  autofocus
                 />
                 <ExaminerSelection
                   v-model="examinerIds"
                   variant="outlined"
                   create-unvalidated
+                  autofocus
                 />
                 <FileUploadArea
                   :rules="[(_file: File | undefined) => !!_file]"

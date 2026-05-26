@@ -4,10 +4,10 @@
     hide-details
     density="compact"
     :variant="isEditing ? undefined : 'plain'"
-    :readonly="!isEditing"
     :prepend-inner-icon="modelValue ? mdiPencil : mdiPlus"
     v-bind="$attrs"
     @keydown.stop
+    @focusin="() => (isEditing = true)"
     @focusout="save"
     @keyup.enter="save"
     @click="() => (isEditing = true)"
@@ -15,12 +15,16 @@
       () => {
         isEditing = true;
         newValue = undefined;
-        console.log('clear', newValue);
         save();
       }
     "
     @click:prepend-inner="() => (isEditing = true)"
-    @update:model-value="newValue = $event"
+    @update:model-value="
+      ($event) => {
+        newValue = $event;
+        emit('update:edittedValue', $event);
+      }
+    "
   >
     <!-- @vue-skip `#[name]` is an implictly typed any. This is intended as we cannot infer anything on this type -->
     <template v-for="(_, name) in $slots" #[name]="slotData">
@@ -35,18 +39,22 @@ import { computed } from "vue";
 import { ref } from "vue";
 
 const isEditing = ref<boolean>(false);
-const props = defineProps({ modelValue: { type: null, required: true } });
+const props = defineProps<{
+  modelValue: string | undefined;
+}>();
 
 // This needs to be this way, maybe a two-way computed ref. init -> react to language changes, newValue -> model value
 const newValue = ref(props.modelValue);
 const init = computed(() => props.modelValue);
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits<{
+  (e: "update:modelValue", v: string | undefined): void;
+  (e: "update:edittedValue", v: string | undefined): void;
+}>();
 const save = () => {
   if (!isEditing.value) return;
   isEditing.value = false;
   if (newValue.value === props.modelValue && newValue.value !== undefined)
     return;
-  console.log("update", newValue);
   emit("update:modelValue", newValue.value);
 };
 </script>

@@ -266,12 +266,14 @@ export const useLectures = defineStore("lectures", () => {
   });
 
   // Create mutation
-  const createLecture =
-    ref<
-      typeof createMutation extends UseMutationReturn<infer _T, infer V>
-        ? V
-        : never
-    >();
+  const createLecture = ref<
+    (typeof createMutation extends UseMutationReturn<infer _T, infer V>
+      ? V
+      : never) & {
+      onResult: (lecture: LecturePart) => void;
+      onError: () => void;
+    }
+  >();
   watch(createLecture, async (value) => {
     if (value !== undefined) {
       await debug(TAG, `Attempting to create lecture`, value);
@@ -281,17 +283,20 @@ export const useLectures = defineStore("lectures", () => {
   });
   useMutationResult(createMutation, (result) => {
     const resultData = result.createLecture;
+    const { onResult, onError } = createLecture.value!;
 
     if (resultData.__typename === "Lecture") {
       // Using push is not possible, not-writable array?
       data.value = [...data.value, resultData];
       debug(TAG, `Successfully created lecture ${resultData.id}`, resultData);
+      onResult(resultData);
       useToasts().success(
         $t("lectureAdministration.lectureCreatedToastMessage", {
           lectureName: resultData.displayName,
         }),
       );
     } else {
+      onError();
       error(TAG, `Could not create lecture`, {
         resultData,
         lecture: createLecture.value,
@@ -413,18 +418,27 @@ export const useLectures = defineStore("lectures", () => {
   }
 
   async function create(data: CreateLecture) {
-    if (data.validated && !$auth.hasPermission(Permission.CreateData)) {
-      error(TAG, "tried to create validated data without permission");
-      return null;
-    } else if (
-      !data.validated &&
-      !$auth.hasPermission(Permission.CreateUnvalidatedData)
-    ) {
-      error(TAG, "tried to create unvalidated data without permission");
-      return null;
-    }
-    createLecture.value = data;
-    return createMutation.loading;
+    const result = new Promise<LecturePart>((resolve, reject) => {
+      if (data.validated && !$auth.hasPermission(Permission.CreateData)) {
+        error(TAG, "tried to create validated data without permission");
+        reject();
+        return null;
+      } else if (
+        !data.validated &&
+        !$auth.hasPermission(Permission.CreateUnvalidatedData)
+      ) {
+        reject();
+        error(TAG, "tried to create unvalidated data without permission");
+        return null;
+      }
+      createLecture.value = {
+        ...data,
+        onResult: (data) => resolve(data),
+        onError: () => reject(),
+      };
+    });
+
+    return { loading: createMutation.loading, result };
   }
 
   async function validate(lectureId: Lecture["id"]) {

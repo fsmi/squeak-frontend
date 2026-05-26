@@ -53,29 +53,34 @@
           <v-form v-model="valid" @submit.prevent>
             <v-col>
               <inlineEdit
+                v-model="unvalidated.prename"
                 :label="$t('form.createUnvalidatedExaminer.prename')"
-                :model-value="unvalidated.prename"
                 :rules="[(value: string) => !!value]"
                 variant="outlined"
-                @update:model-value="unvalidated.prename = $event"
+                tabindex="2"
+                :autofocus="autofocus === true"
+                @update:editted-value="unvalidated.prename = $event"
               />
             </v-col>
             <v-col>
               <inlineEdit
+                v-model="unvalidated.name"
                 :label="$t('form.createUnvalidatedExaminer.name')"
-                :model-value="unvalidated.name"
                 :rules="[(value: string) => !!value]"
                 variant="outlined"
-                @update:model-value="unvalidated.name = $event"
+                tabindex="3"
+                @update:editted-value="unvalidated.name = $event"
               />
+              <!-- @update:model-value="unvalidated.name = $event" -->
             </v-col>
             <v-col>
               <inlineEdit
+                v-model="unvalidated.institute"
                 :label="$t('form.createUnvalidatedExaminer.institute')"
-                :model-value="unvalidated.institute"
                 :rules="[(value: string) => !!value]"
                 variant="outlined"
-                @update:model-value="unvalidated.institute = $event"
+                tabindex="4"
+                @update:editted-value="unvalidated.institute = $event"
               />
             </v-col>
           </v-form>
@@ -84,11 +89,21 @@
           <v-btn
             :text="$t('form.createUnvalidatedExaminer.create')"
             :disabled="!valid"
+            tabindex="5"
             @click="
-              useExaminers().create({
-                data: unvalidated as CreateExaminer['data'],
-                validated: false,
-              })
+              useExaminers()
+                .create({
+                  data: unvalidated as CreateExaminer['data'],
+                  validated: false,
+                })
+                .then(async ({ result }) => {
+                  const examiner = await result;
+                  if (Array.isArray(model)) {
+                    model.push(examiner.id);
+                  } else {
+                    model = examiner.id;
+                  }
+                })
             "
           />
         </v-list-item>
@@ -129,6 +144,7 @@ const props = defineProps<{
   label?: string;
   createUnvalidated?: boolean;
   variant?: "outlined" | "filled" | "solo" | "plain";
+  autofocus?: boolean;
 }>();
 const emit = defineEmits<{
   (e: "update:examiners", selection: ExaminerSelectionEvent | undefined): void;

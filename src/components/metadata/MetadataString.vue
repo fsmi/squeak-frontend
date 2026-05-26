@@ -32,7 +32,7 @@
         v-bind="$attrs"
         @click:clear="emit('update:clear')"
         @update:model-value="
-          model.value = $event;
+          model.value = $event ?? '';
           emit('update:metadata', model);
         "
       />
