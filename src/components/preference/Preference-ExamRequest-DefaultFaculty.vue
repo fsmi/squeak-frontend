@@ -9,15 +9,14 @@
     <template #append>
       <v-list-item-action>
         <FacultySelection
-          :model-value="value"
+          v-model="value"
+          :label="$t('form.createUnvalidatedLecture.faculty')"
+          :rules="[(value: string) => !!value]"
+          variant="outlined"
+          tabindex="3"
+          density="compact"
           hide-spin-buttons
           hide-details
-          @update:model-value="
-            if ($event !== null) {
-              $preferences.set(address, $event);
-              value = $event;
-            }
-          "
         />
       </v-list-item-action>
     </template>
@@ -25,10 +24,10 @@
 </template>
 <script setup lang="ts">
 import { usePreferences } from "@/stores/preferences";
-import { ref } from "vue";
 import FacultySelection from "../form/FacultySelection.vue";
-const $preferences = usePreferences();
+import { storeToRefs } from "pinia";
 
 const address = "examRequest.defaultFaculty";
-const value = ref($preferences.get(address, undefined));
+const $preferences = storeToRefs(usePreferences());
+const value = $preferences[`${address}.value`];
 </script>

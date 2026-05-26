@@ -348,7 +348,7 @@ function validatePreferences<G extends PreferenceGroup, D extends G>(
       const defValue = def[key];
       if (typeof value === "object" && typeof defValue === "object") {
         return [key, validatePreferences(value, defValue)];
-      } else if (typeof value !== typeof defValue) {
+      } else if (typeof value !== typeof defValue && defValue !== undefined) {
         return [key, defValue];
       } else {
         return [key, value];
