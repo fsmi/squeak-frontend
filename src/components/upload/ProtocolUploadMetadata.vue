@@ -20,7 +20,6 @@
           density="default"
           :rules="[
             (data: unknown) => {
-              console.log('validation', key, data);
               if (typeof data !== 'boolean') {
                 if (metadata[key].optional) {
                   return true;

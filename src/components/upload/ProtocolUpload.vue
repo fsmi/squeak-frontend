@@ -231,7 +231,7 @@ import { watch } from "vue";
 import FilePreview from "../FilePreview.vue";
 import ProtocolUploadLanding from "./ProtocolUploadLanding.vue";
 import LanguageForm from "../form/LanguageForm.vue";
-import type { LanguageKeys } from "@/utils/Locale";
+import { toAPILanguageCode, type LanguageKeys } from "@/utils/Locale";
 import { useMetadata } from "@/stores/metadata.js";
 
 const TAG = "ProtocolUpload";
@@ -417,7 +417,7 @@ const submit = () => {
       lectureIds: lectureIds.value,
       semester: semester.value,
       type: type.value,
-      language: language.value,
+      language: toAPILanguageCode(language.value as LanguageKeys),
       metadata: Array.from(metadataInputs.value?.entries() ?? []).map(
         ([key, value]) => ({ key, value }),
       ),
@@ -483,7 +483,7 @@ watch(currentStep, async () => {
         lectureIds: lectureIds.value,
         semester: semester.value,
         type: type.value,
-        language: language.value,
+        language: toAPILanguageCode(language.value as LanguageKeys),
         metadata: Array.from(metadataInputs.value?.entries() ?? []).map(
           ([key, value]) => ({ key, value }),
         ),
