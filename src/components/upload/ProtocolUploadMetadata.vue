@@ -20,8 +20,16 @@
           density="default"
           :rules="[
             (data: unknown) => {
+              console.log('validation', key, data);
               if (typeof data !== 'boolean') {
-                return metadata[key].optional || !!data;
+                if (metadata[key].optional) {
+                  return true;
+                }
+                if (Array.isArray(data)) {
+                  return data.length > 0;
+                } else {
+                  return !!data;
+                }
               }
               return true;
             },

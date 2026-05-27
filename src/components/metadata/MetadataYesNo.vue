@@ -39,7 +39,7 @@
       "
       @update:model-value="
         model.value = $event;
-        emit('update:clear');
+        emit('update:metadata', model);
       "
     />
   </slot>

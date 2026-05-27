@@ -5704,10 +5704,10 @@ vue@3.5.12:
     "@vue/server-renderer" "3.5.12"
     "@vue/shared" "3.5.12"
 
-vuetify@3.8.0:
-  version "3.8.0"
-  resolved "https://registry.yarnpkg.com/vuetify/-/vuetify-3.8.0.tgz#de5473f575d83f50f1e1d6030594fc6a650c4f30"
-  integrity sha512-ROC0Xq2G/25ZyUpQMhaynMyXZBJY1WbOGlqOB810yubp8hfY8RlrOw+mzXJonOq6jylCY32muQ9xiJF1JPTLVA==
+vuetify@3.12.6:
+  version "3.12.6"
+  resolved "https://registry.yarnpkg.com/vuetify/-/vuetify-3.12.6.tgz#ae972a63744cdbb8a3ebd8bcef29daf29410c91e"
+  integrity sha512-ARfflEJu+pKk+vya059qsUT/xUnYf0K6sIZdJwVh5w+kR6CJCXMQN1MONABb3Jm2kmhN/AXB4W5/MjYiKnVAFg==
 
 wcwidth@^1.0.1:
   version "1.0.1"

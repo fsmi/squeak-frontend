@@ -1,133 +1,150 @@
 <template>
-  <GenericMetadataForm
-    :metadata="courseList"
-    :sizes="{ cols: 12 }"
-    :filtering="filtering"
-  >
-    <template #default="{ update }">
-      <slot
-        name="title"
-        :label="$t(`metadata.${courseList.key}.label`)"
-        :question="$t(`metadata.${courseList.key}.question`)"
-      />
-      <v-row v-if="!displayOnly && !readonly">
-        <v-col :md="6" :cols="12">
-          <MetadataStringVue
-            v-model="newCourse.course"
-            :label="`course_list._fields.courses`"
-            :tooltip="tooltip"
-            :validate-on="validateOn"
-          >
-            <template #default="{ update: _update, texts }">
-              <LectureSelection
-                v-model="newCourse.course.model"
-                variant="outlined"
+  <v-input v-model="courseList.value" :rules="props.rules">
+    <template #default="{ isValid, isPristine, validate }">
+      <GenericMetadataForm
+        :metadata="courseList"
+        :sizes="{ cols: 12 }"
+        :filtering="filtering"
+      >
+        <template #default="{ update }">
+          <slot
+            name="title"
+            :label="$t(`metadata.${courseList.key}.label`)"
+            :question="$t(`metadata.${courseList.key}.question`)"
+          />
+          <v-alert
+            v-if="!isValid.value && !isPristine.value"
+            :cols="12"
+            class="my-6"
+            variant="tonal"
+            type="error"
+            :text="$t(`metadata.${courseList.key}._notSpecifiedError`)"
+          />
+          <v-row v-if="!displayOnly && !readonly">
+            <v-col :md="6" :cols="12">
+              <MetadataStringVue
+                v-model="newCourse.course"
+                :label="`course_list._fields.courses`"
+                :tooltip="tooltip"
+                :validate-on="validateOn"
+              >
+                <template #default="{ update: _update, texts }">
+                  <LectureSelection
+                    v-model="newCourse.course.model"
+                    variant="outlined"
+                    :density="density"
+                    hide-details="auto"
+                    :label="texts?.label"
+                    create-unvalidated
+                    @update:lectures="_update($event?.displayName)"
+                  />
+                </template>
+              </MetadataStringVue>
+            </v-col>
+            <v-col :md="6" :cols="12">
+              <MetadataStringVue
+                v-model="newCourse.instructor"
+                :label="`course_list._fields.instructors`"
+                :tooltip="tooltip"
+                :validate-on="validateOn"
+              >
+                <template #default="{ update: _update, texts }">
+                  <ExaminerSelection
+                    v-model="newCourse.instructor.model"
+                    variant="outlined"
+                    hide-details="auto"
+                    :label="texts?.label"
+                    create-unvalidated
+                    :density="density"
+                    @update:examiners="_update($event?.displayName)"
+                  />
+                </template>
+              </MetadataStringVue>
+            </v-col>
+            <v-col :md="6" :cols="12">
+              <MetadataNumberVue
+                v-model="newCourse.year"
+                :label="`course_list._fields.year`"
+                :tooltip="tooltip"
+                hide-details="auto"
+                :density="density"
+                :validate-on="validateOn"
+              />
+            </v-col>
+            <v-col :md="6" :cols="12">
+              <!-- @vue-expect-error TODO: Fix this generic bound sometimes in the future. -->
+              <MetadataStringVue
+                v-model="newCourse.attendance"
+                :label="`course_list._fields.attendance`"
+                :items="attendanceItems"
+                :tooltip="tooltip"
                 :density="density"
                 hide-details="auto"
-                :label="texts?.label"
-                create-unvalidated
-                @update:lectures="_update($event?.displayName)"
+                :validate-on="validateOn"
               />
-            </template>
-          </MetadataStringVue>
-        </v-col>
-        <v-col :md="6" :cols="12">
-          <MetadataStringVue
-            v-model="newCourse.instructor"
-            :label="`course_list._fields.instructors`"
-            :tooltip="tooltip"
-            :validate-on="validateOn"
-          >
-            <template #default="{ update: _update, texts }">
-              <ExaminerSelection
-                v-model="newCourse.instructor.model"
-                variant="outlined"
-                hide-details="auto"
-                :label="texts?.label"
-                create-unvalidated
-                :density="density"
-                @update:examiners="_update($event?.displayName)"
-              />
-            </template>
-          </MetadataStringVue>
-        </v-col>
-        <v-col :md="6" :cols="12">
-          <MetadataNumberVue
-            v-model="newCourse.year"
-            :label="`course_list._fields.year`"
-            :tooltip="tooltip"
-            hide-details="auto"
-            :density="density"
-            :validate-on="validateOn"
-          />
-        </v-col>
-        <v-col :md="6" :cols="12">
-          <!-- @vue-expect-error TODO: Fix this generic bound sometimes in the future. -->
-          <MetadataStringVue
-            v-model="newCourse.attendance"
-            :label="`course_list._fields.attendance`"
-            :items="attendanceItems"
-            :tooltip="tooltip"
-            :density="density"
-            hide-details="auto"
-            :validate-on="validateOn"
-          />
-        </v-col>
-        <v-col v-if="multiple" :cols="12">
-          <v-btn
-            variant="flat"
-            color="secondary"
-            width="100%"
-            density="default"
-            @click="
-              update();
-              addCourse();
-            "
-          >
-            {{ $t("metadata.course_list.add") }}
-          </v-btn>
-        </v-col>
-      </v-row>
-      <v-list v-if="multiple && courseList.value.length > 0" variant="outlined">
-        <v-list-item
-          v-for="(course, index) in courseList.value"
-          :key="`${course.value[0].value};${course.value[2].value}`"
-          :disabled="displayOnly || disabled"
-          :readonly="readonly"
-        >
-          <template #title>
-            {{
-              `${course.value[2].value} &centerdot; ${course.value[0].value} &centerdot; ${course.value[1].value}`
-            }}
-          </template>
-          <template #subtitle>
-            {{
-              `${$t("metadata.course_list._fields.attendance.label")}: ${
-                // If we supply the values and only display the entries given by the backend, we already retrieved the attendance as string and not as key for translations
-                // TODO: This should be removed in the future iff the backend has changed the type of the metadata.
-                course.value[3].value
-              }`
-            }}
-          </template>
-          <template #append>
-            <v-list-item-action>
+            </v-col>
+            <v-col v-if="multiple" :cols="12">
               <v-btn
-                v-if="!displayOnly && !readonly"
-                :disabled="disabled"
                 variant="flat"
-                :icon="mdiClose"
+                color="secondary"
+                width="100%"
+                density="default"
                 @click="
-                  courseList.value = courseList.value.filter(
-                    (_, i) => i != index,
-                  )
+                  update();
+                  addCourse();
+                  validate();
                 "
-              />
-            </v-list-item-action>
-          </template>
-        </v-list-item>
-      </v-list>
+              >
+                {{ $t("metadata.course_list.add") }}
+              </v-btn>
+            </v-col>
+          </v-row>
+          <v-list
+            v-if="multiple && courseList.value.length > 0"
+            variant="outlined"
+          >
+            <v-list-item
+              v-for="(course, index) in courseList.value"
+              :key="`${course.value[0].value};${course.value[2].value}`"
+              :disabled="displayOnly || disabled"
+              :readonly="readonly"
+            >
+              <template #title>
+                {{
+                  `${course.value[2].value} &centerdot; ${course.value[0].value} &centerdot; ${course.value[1].value}`
+                }}
+              </template>
+              <template #subtitle>
+                {{
+                  `${$t("metadata.course_list._fields.attendance.label")}: ${
+                    // If we supply the values and only display the entries given by the backend, we already retrieved the attendance as string and not as key for translations
+                    // TODO: This should be removed in the future iff the backend has changed the type of the metadata.
+                    course.value[3].value
+                  }`
+                }}
+              </template>
+              <template #append>
+                <v-list-item-action>
+                  <v-btn
+                    v-if="!displayOnly && !readonly"
+                    :disabled="disabled"
+                    variant="flat"
+                    :icon="mdiClose"
+                    @click="
+                      courseList.value = courseList.value.filter(
+                        (_, i) => i != index,
+                      );
+                      validate();
+                    "
+                  />
+                </v-list-item-action>
+              </template>
+            </v-list-item>
+          </v-list>
+        </template>
+      </GenericMetadataForm>
     </template>
-  </GenericMetadataForm>
+  </v-input>
 </template>
 
 <script lang="ts" setup>

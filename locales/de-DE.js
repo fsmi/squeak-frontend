@@ -478,6 +478,8 @@ export default {
           question: "Wann hast du die Veranstaltung besucht?",
         },
       },
+      _notSpecifiedError:
+        "Es wurden keine Informationen zu besuchten Veranstaltungen angegeben!",
       add: "Eintrag hinzufügen",
       description:
         "Gib bitte an, welche Veranstaltungen (1. Feld) du bei welchen Dozierenden (2. Feld) in welchem Jahr (3. Feld) besucht hast und ob du diese regelmäßig besucht hast (4. Feld). Du kannst mehrere Veranstaltungen so beschreiben.",
@@ -916,14 +918,14 @@ export default {
         "Früher musstest du das Titelblatt selbstständig ausfüllen. Das machst du nun hier digital, indem du ein paar Fragen beantwortest. \n Nicht alle Fragen sind verpflichtend, aber alle notwendigen sind mit einem (*) markiert. \n Durch die digitale Angabe der Prüfungsinformationen können wir zukünftig eine bessere Filterung von Protokollen ermöglichen. ",
       generateTitlePageTitle: "Generiere das Titelblatt",
       greeting:
-        "Vielen Dank dafür, dass du ein Protokoll zu deiner mündlichen Prüfung hochladen möchtest! \n Damit ermöglichst du anderen Studierenden eine bessere und angenehmere Vorbereitung auf mündliche Prüfungen. \n \n Aber sicherlich stellst du dir diese frage: ",
+        "Vielen Dank dafür, dass du ein Protokoll zu deiner mündlichen Prüfung hochladen möchtest! \n Damit ermöglichst du anderen Studierenden eine bessere und angenehmere Vorbereitung auf mündliche Prüfungen. \n \n Aber sicherlich stellst du dir diese Frage: ",
       hi: "Hey du!",
       howToGenerateProtocolTitle: "Wie erstelle ich mein Protokoll?",
       templateButtonLabel: "Vorlagen",
       useTemplates:
         "Damit du keine eigene Vorlage schreiben musst, haben wir verschiedene Vorlagen für dich vorbereitet.",
       writeProtocol:
-        "Bitte schreibe mit diesen Vorlagen deine Prüfung. Halte dich am Besten an ein Frage-Antwort Schema, damit Andere möglichst gut mit deinem Protokoll lernen können. Füge gerne Bilder, Beispiele, hilfreiche Kontexte, Vermerke auf Vorlesungsskripte, ... usw ein. \n Füge auch gerne Verweise an, wo man die entsprechenden Materialien bekommen kann, z.B. Ilias-Kurs aus 2025, einen Link zum Skript, ... Je genauer du bist und desto mehr du auf die entsprechenden Stellen verweist, umso besser kann dein Protokoll anderen Studierenden beim Lernen helfen.",
+        "Bitte schreibe mit diesen Vorlagen deine Prüfung. Halte dich am Besten an ein Frage-Antwort Schema, damit Andere möglichst gut mit deinem Protokoll lernen können. Füge gerne Bilder, Beispiele, hilfreiche Kontexte, Vermerke auf Vorlesungsskripte, ... usw ein. \n Füge auch gerne Verweise an, wo man die entsprechenden Materialien bekommen kann, z.B. Ilias-Kurs aus 2025, einen Link zum Skript, .... \n Je genauer du bist und desto mehr du auf die entsprechenden Stellen verweist, umso besser kann dein Protokoll anderen Studierenden beim Lernen helfen.",
       writeProtocolTitle: "Schreibe deinen Prüfungsablauf nieder",
     },
     previewText:

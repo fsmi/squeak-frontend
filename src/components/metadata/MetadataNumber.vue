@@ -7,7 +7,7 @@
   <div>
     <inline-edit
       v-if="!items"
-      :model-value="model.value.toString()"
+      :model-value="model.value?.toString()"
       :label="texts?.label"
       variant="outlined"
       type="number"

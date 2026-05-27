@@ -469,6 +469,8 @@ export default {
           question: "When did you attend this course?",
         },
       },
+      _notSpecifiedError:
+        "You have not given any information on the visited lectures!",
       add: "Add entry",
       description:
         "List the courses (1st field) you attended with which instructors (2nd field) in which year (3rd field). Indicate if you attended them regularly (4th field). You can describe multiple courses this way.",

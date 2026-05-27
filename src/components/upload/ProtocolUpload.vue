@@ -1,54 +1,53 @@
 <template>
-  <v-form v-model="isValid" @submit.prevent>
-    <v-row justify="center" class="pa-4">
-      <v-card class="v-col-12 pb-9" max-width="1000">
-        <v-stepper
-          v-model="currentStep"
-          min-height="700"
-          alt-labels
-          elevation="0"
-          color="primary"
-          :mobile="mobile"
-          @update:model-value="
-            manualValidityChecker(lastStep);
-            lastStep = currentStep;
-          "
-        >
-          <template #default="{ next, prev }">
-            <v-stepper-header class="elevation-0">
-              <template v-for="(step, i) in uploadSteps" :key="step.name">
-                <v-stepper-item
-                  v-if="step.visible?.value ?? true"
-                  :value="step.name"
-                  :title="t('protocolUpload.steps.' + step.name)"
-                  :editable="
-                    step.name !== 'validateProtocol' &&
-                    step.name !== 'landingPage'
-                  "
-                  :complete="step.valid.value === true"
-                  :error="!step.valid.value"
-                >
-                  <template #icon>
-                    <v-icon
-                      v-if="true /*validate current step here*/"
-                      :icon="step.icon"
-                    />
-                    <v-icon
-                      v-else
-                      color="error"
-                      :icon="mdiAlertCircleOutline"
-                    />
-                  </template>
-                </v-stepper-item>
-                <v-divider v-if="i < uploadSteps.length - 1" />
-              </template>
-            </v-stepper-header>
-            <v-stepper-window>
-              <v-stepper-window-item value="landingPage">
-                <ProtocolUploadLanding />
-              </v-stepper-window-item>
-              <v-stepper-window-item value="examType">
-                <v-row justify="space-between" class="ma-0 ga-2">
+  <v-row justify="center" class="pa-4">
+    <v-card class="v-col-12 pb-9" max-width="1000">
+      <v-stepper
+        v-model="currentStep"
+        min-height="700"
+        alt-labels
+        elevation="0"
+        color="primary"
+        :mobile="mobile"
+        @update:model-value="
+          manualValidityChecker(lastStep);
+          lastStep = currentStep;
+        "
+      >
+        <template #default="{ next, prev }">
+          <v-stepper-header class="elevation-0">
+            <template v-for="(step, i) in uploadSteps" :key="step.name">
+              <v-stepper-item
+                v-if="step.visible?.value ?? true"
+                :value="step.name"
+                :title="t('protocolUpload.steps.' + step.name)"
+                :editable="
+                  step.name !== 'validateProtocol' &&
+                  step.name !== 'landingPage'
+                "
+                :complete="step.valid.value === true"
+                :error="!step.valid.value"
+              >
+                <template #icon>
+                  <v-icon
+                    v-if="true /*validate current step here*/"
+                    :icon="step.icon"
+                  />
+                  <v-icon v-else color="error" :icon="mdiAlertCircleOutline" />
+                </template>
+              </v-stepper-item>
+              <v-divider v-if="i < uploadSteps.length - 1" />
+            </template>
+          </v-stepper-header>
+          <v-stepper-window>
+            <v-stepper-window-item value="landingPage">
+              <ProtocolUploadLanding />
+            </v-stepper-window-item>
+            <v-stepper-window-item value="examType">
+              <v-form
+                v-model="uploadSteps[uploadStepIndex[currentStep]].valid.value"
+                @submit.prevent
+              >
+                <v-row justify="space-between" prevent class="ma-0 ga-2">
                   <SemesterForm
                     :semester="semester"
                     hide-details
@@ -66,12 +65,20 @@
                   <v-col class="ma-0 pa-0" :cols="12" :sm="6" :md="2">
                     <DocumentTypeSelect
                       v-model="type"
-                      :items="[DocumentType.OralExam, DocumentType.OralReexam]"
+                      :items="[
+                        DocumentType.OralExam,
+                        DocumentType.OralReexam,
+                        DocumentType.WrittenTranscript,
+                      ]"
+                      :rules="[(key: unknown) => key !== undefined]"
                       @update="type = $event"
                     />
                   </v-col>
                   <v-col class="ma-0 pa-0" :cols="12" :sm="6" :md="2">
-                    <LanguageForm v-model:language="language as LanguageKeys" />
+                    <LanguageForm
+                      v-model:language="language as LanguageKeys"
+                      :rules="[(key: unknown) => key !== undefined]"
+                    />
                   </v-col>
                   <v-col class="ma-0 pa-0" :cols="12" :md="7">
                     <v-text-field
@@ -93,96 +100,98 @@
                   variant="outlined"
                   create-unvalidated
                   autofocus
+                  :rules="[(_: unknown) => lectureIds.length > 0]"
                 />
                 <ExaminerSelection
                   v-model="examinerIds"
                   variant="outlined"
                   create-unvalidated
                   autofocus
+                  :rules="[(_: unknown) => examinerIds.length > 0]"
                 />
                 <FileUploadArea
                   :rules="[(_file: File | undefined) => !!_file]"
                   :accepted-mimes="['application/pdf']"
                   @update:upload="file = $event"
                 />
-              </v-stepper-window-item>
-              <ProtocolUploadMetadata
-                :type="type"
-                :manual-validity-listener="
-                  (checker) => (manualValidityChecker = checker)
-                "
-                @update:show-missing-section="(show) => (showMissing = show)"
-                @update:section-is-valid="
-                  (group, valid) =>
-                    (uploadSteps[uploadStepIndex[group]].valid.value = valid)
-                "
-                @update:model-value="metadataInputs = $event"
-              />
-              <v-stepper-window-item value="validateProtocol">
-                <p class="text-body-1">{{ $t("uploadPage.previewText") }}</p>
-                <div class="d-flex flex-column justify-center w-100 mt-4">
-                  <Suspense>
-                    <FilePreview :file="preview" :loading="generatingPreview" />
-                  </Suspense>
-                </div>
-              </v-stepper-window-item>
-            </v-stepper-window>
-            <v-stepper-actions
-              color="primary"
-              :next-text="t('protocolUpload.nextStep')"
-              :prev-text="t('protocolUpload.previousStep')"
-            >
-              <template #prev>
-                <v-btn
-                  class="text-none"
-                  variant="tonal"
-                  :text="t('protocolUpload.previousStep')"
-                  @click="prev()"
-                >
-                </v-btn>
-              </template>
-              <template v-if="currentStep === 'validateProtocol'" #next>
-                <v-btn
-                  class="text-none"
-                  variant="flat"
-                  :text="t('protocolUpload.submit')"
-                  :disabled="!isValid"
-                  :loading="isUploading"
-                  @click="submit()"
-                >
-                </v-btn>
-              </template>
-              <template
-                v-else-if="
-                  (currentStep.startsWith('examInformation') && !showMissing) ||
-                  currentStep.startsWith('other')
-                "
-                #next
+              </v-form>
+            </v-stepper-window-item>
+            <ProtocolUploadMetadata
+              :type="type"
+              :manual-validity-listener="
+                (checker) => (manualValidityChecker = checker)
+              "
+              @update:show-missing-section="(show) => (showMissing = show)"
+              @update:section-is-valid="
+                (group, valid) =>
+                  (uploadSteps[uploadStepIndex[group]].valid.value = valid)
+              "
+              @update:model-value="metadataInputs = $event"
+            />
+            <v-stepper-window-item value="validateProtocol">
+              <p class="text-body-1">{{ $t("uploadPage.previewText") }}</p>
+              <div class="d-flex flex-column justify-center w-100 mt-4">
+                <Suspense>
+                  <FilePreview :file="preview" :loading="generatingPreview" />
+                </Suspense>
+              </div>
+            </v-stepper-window-item>
+          </v-stepper-window>
+          <v-stepper-actions
+            color="primary"
+            :next-text="t('protocolUpload.nextStep')"
+            :prev-text="t('protocolUpload.previousStep')"
+          >
+            <template #prev>
+              <v-btn
+                class="text-none"
+                variant="tonal"
+                :text="t('protocolUpload.previousStep')"
+                @click="prev()"
               >
-                <v-btn
-                  class="text-none"
-                  variant="flat"
-                  :text="t('protocolUpload.nextStep')"
-                  :disabled="!isValid"
-                  @click="next()"
-                >
-                </v-btn>
-              </template>
-              <template v-else #next>
-                <v-btn
-                  class="text-none"
-                  :text="t('protocolUpload.nextStep')"
-                  @click="next()"
-                >
-                </v-btn>
-              </template>
-            </v-stepper-actions>
-          </template>
-        </v-stepper>
-        <v-row> </v-row>
-      </v-card>
-    </v-row>
-  </v-form>
+              </v-btn>
+            </template>
+            <template v-if="currentStep === 'validateProtocol'" #next>
+              <v-btn
+                class="text-none"
+                variant="flat"
+                :text="t('protocolUpload.submit')"
+                :disabled="!isValid"
+                :loading="isUploading"
+                @click="submit()"
+              >
+              </v-btn>
+            </template>
+            <template
+              v-else-if="
+                (currentStep.startsWith('examInformation') && !showMissing) ||
+                currentStep.startsWith('other')
+              "
+              #next
+            >
+              <v-btn
+                class="text-none"
+                variant="flat"
+                :text="t('protocolUpload.nextStep')"
+                :disabled="!isValid"
+                @click="next()"
+              >
+              </v-btn>
+            </template>
+            <template v-else #next>
+              <v-btn
+                class="text-none"
+                :text="t('protocolUpload.nextStep')"
+                @click="next()"
+              >
+              </v-btn>
+            </template>
+          </v-stepper-actions>
+        </template>
+      </v-stepper>
+      <v-row> </v-row>
+    </v-card>
+  </v-row>
 </template>
 <script setup lang="ts">
 import { graphql } from "@/model/generated";
@@ -191,7 +200,7 @@ import {
   type MetadataInput,
   type Scalars,
 } from "@/model/generated/graphql";
-import { currentSemester } from "@/utils/Semester";
+import { currentSemester, type Semester } from "@/utils/Semester";
 import { useMutation } from "@vue/apollo-composable";
 import { DateTime } from "luxon";
 import { computed, ref, watchEffect, type Ref } from "vue";
@@ -223,6 +232,7 @@ import FilePreview from "../FilePreview.vue";
 import ProtocolUploadLanding from "./ProtocolUploadLanding.vue";
 import LanguageForm from "../form/LanguageForm.vue";
 import type { LanguageKeys } from "@/utils/Locale";
+import { useMetadata } from "@/stores/metadata.js";
 
 const TAG = "ProtocolUpload";
 
@@ -244,7 +254,6 @@ const type = ref<DocumentType>(DocumentType.OralExam);
 const language = ref<Scalars["Language"]["input"]>(locale.value);
 const file = ref<File>();
 
-const isValid = ref(false);
 const metadataInputs = ref<Map<string, MetadataInput>>();
 
 const currentStep = ref("landingPage");
@@ -280,7 +289,7 @@ const uploadSteps = computed<FormStep[]>(() => {
           valid: ref(true),
           visible: showMissing,
         },
-        { name: "validateProtocol", icon: mdiFile, valid: isValid },
+        { name: "validateProtocol", icon: mdiFile, valid: ref(true) },
       ];
     case DocumentType.OralReexam:
       return [
@@ -312,7 +321,19 @@ const uploadSteps = computed<FormStep[]>(() => {
           valid: ref(true),
           visible: ref(false),
         },
-        { name: "validateProtocol", icon: mdiFile, valid: isValid },
+        { name: "validateProtocol", icon: mdiFile, valid: ref(true) },
+      ];
+    case DocumentType.WrittenTranscript:
+      return [
+        { name: "landingPage", icon: mdiInformation, valid: ref(true) },
+        { name: "examType", icon: mdiPencilOutline, valid: ref(true) },
+        {
+          name: "other",
+          icon: mdiPuzzleMinusOutline,
+          valid: ref(true),
+          visible: showMissing,
+        },
+        { name: "validateProtocol", icon: mdiFile, valid: ref(true) },
       ];
     case DocumentType.WrittenExam:
       return [];
@@ -328,6 +349,9 @@ const uploadStepIndex = computed<{ [index: string]: number }>(() => {
     entries.map(([_, group], index) => [group.name, index]),
   );
 });
+const isValid = computed(
+  () => !uploadSteps.value.some(({ valid }) => !valid.value),
+);
 
 const uploadMutation = useMutation(
   graphql(`
