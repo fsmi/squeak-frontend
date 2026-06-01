@@ -15,7 +15,6 @@
           "
           @update:metadata="
             ($event: WithValue<Metadata>) => {
-              console.log('update', $event);
               if ($event.value) {
                 filters[key] = { operation, metadata: $event };
                 $metadataFilter.set(

@@ -142,7 +142,6 @@ const metadataGroup = computed(() => {
   }
   const groups = metadataGroupedOrder[props.documentType]!.map(
     ([name, keys]) => {
-      console.log(name, props.metadata);
       const values = props.metadata.filter(({ key }) => keys.includes(key));
       return {
         name,
@@ -176,7 +175,6 @@ const filter = ref<FilterValue<Metadata, true>>(
 // );
 
 const update = () => {
-  console.log(filter.value);
   if (
     !filter.value.operation.needsData ||
     filter.value.metadata?.value !== undefined

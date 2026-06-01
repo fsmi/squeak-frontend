@@ -8,6 +8,10 @@
             :document-type="documentType"
             :metadata="metadata"
             :metadata-key="key"
+            @update:filter="
+              filters[$event.metadata.key] = $event;
+              $metadataFilter.set(documentType, $event.metadata.key, $event);
+            "
           />
         </v-col>
         <v-col class="d-flex pe-0 py-2" :cols="1">
