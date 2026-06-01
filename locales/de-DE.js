@@ -92,7 +92,7 @@ export default {
     returnDepositTitle: "Auszahlungen",
     saveButton: "Speichern",
     showCartButtonText: "Warenkorb öffnen",
-    tagInputLabel: "Tag",
+    tagInputLabel: "Bezeichner",
     title: "Warenkorb",
     totalCostsLabel: "Gesamtkosten",
     totalLabel: "Gesamt:",

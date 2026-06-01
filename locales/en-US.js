@@ -41,7 +41,7 @@ export default {
   },
   bcp47: "en-US",
   cart: {
-    addDepositLabel: "Add deposit",
+    addDepositLabel: "Addditional deposits",
     backToSelection: "Go shopping!",
     billingLabel: "Billing",
     billingStrategies: {
