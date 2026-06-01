@@ -1,4 +1,5 @@
 import { Permission, type Faculty } from "@/model/generated/graphql";
+import { arrayRange } from "@/utils/ArrayRange";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { computed, type Ref } from "vue";
@@ -6,6 +7,9 @@ import { useAuth } from "./auth";
 import type { LogLevel } from "./logging";
 
 const defaultPreferences = {
+  _meta: {
+    version: 1,
+  },
   cart: {
     billing: {
       strategy: "classic",
@@ -31,7 +35,7 @@ const defaultPreferences = {
     defaultFaculty: undefined as Faculty["displayName"] | undefined,
   },
   _eastereggs: {
-    cheeseAsCursor: true,
+    cheeseAsCursor: false,
   },
 };
 
@@ -62,6 +66,14 @@ const preferenceMetadata: PreferenceMetadata = {
         },
       },
     },
+  },
+};
+
+const preferenceMigrations: {
+  [i: number]: (preferences: Preferences) => void;
+} = {
+  [1]: (preferences: Preferences) => {
+    preferences._eastereggs.cheeseAsCursor = false;
   },
 };
 
@@ -428,7 +440,19 @@ function resolveParentGroups<
 
 export const usePreferences = defineStore("preferences", () => {
   const preferences = useLocalStorage("preferences", defaultPreferences, {
-    mergeDefaults: validatePreferences,
+    mergeDefaults: (loaded, def) => {
+      const preferences = validatePreferences(loaded, def);
+      if (preferences._meta.version < defaultPreferences._meta.version) {
+        arrayRange(
+          Math.max(1, preferences._meta.version),
+          defaultPreferences._meta.version,
+        ).forEach((i) => {
+          info("preferences", `applying migration ${i}`);
+          preferenceMigrations[i](preferences);
+        });
+      }
+      return preferences;
+    },
   });
 
   const state = { preferences };
