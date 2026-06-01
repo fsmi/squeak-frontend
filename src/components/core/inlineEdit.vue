@@ -4,7 +4,6 @@
     hide-details
     density="compact"
     :variant="isEditing ? undefined : 'plain'"
-    :prepend-inner-icon="modelValue ? mdiPencil : mdiPlus"
     v-bind="$attrs"
     @keydown.stop
     @focusin="() => (isEditing = true)"
@@ -26,6 +25,9 @@
       }
     "
   >
+    <template v-if="!$slots.prependInner" #prepend-inner>
+      <v-icon :icon="modelValue ? mdiPencil : mdiPlus" tabindex="-1" />
+    </template>
     <!-- @vue-skip `#[name]` is an implictly typed any. This is intended as we cannot infer anything on this type -->
     <template v-for="(_, name) in $slots" #[name]="slotData">
       <slot :name="name" v-bind="slotData" />

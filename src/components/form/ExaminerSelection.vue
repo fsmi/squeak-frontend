@@ -45,68 +45,68 @@
           {{ item.raw.name }}
         </v-chip>
       </template>
+      <!-- needed as hide-no-data also hides the menu header -->
+      <template #no-data />
       <template
         v-if="createUnvalidated && $auth[Permission.CreateUnvalidatedData]"
-        #no-data
+        #menu-header="{ filteredItems }"
       >
-        <v-list-item>
-          <v-form v-model="valid" @submit.prevent>
-            <v-col>
-              <inlineEdit
-                v-model="unvalidated.prename"
-                :label="$t('form.createUnvalidatedExaminer.prename')"
-                :rules="[(value: string) => !!value]"
-                variant="outlined"
-                tabindex="2"
-                :autofocus="autofocus === true"
-                @update:editted-value="unvalidated.prename = $event"
-              />
-            </v-col>
-            <v-col>
-              <inlineEdit
-                v-model="unvalidated.name"
-                :label="$t('form.createUnvalidatedExaminer.name')"
-                :rules="[(value: string) => !!value]"
-                variant="outlined"
-                tabindex="3"
-                @update:editted-value="unvalidated.name = $event"
-              />
-              <!-- @update:model-value="unvalidated.name = $event" -->
-            </v-col>
-            <v-col>
-              <inlineEdit
-                v-model="unvalidated.institute"
-                :label="$t('form.createUnvalidatedExaminer.institute')"
-                :rules="[(value: string) => !!value]"
-                variant="outlined"
-                tabindex="4"
-                @update:editted-value="unvalidated.institute = $event"
-              />
-            </v-col>
-          </v-form>
-        </v-list-item>
-        <v-list-item>
-          <v-btn
-            :text="$t('form.createUnvalidatedExaminer.create')"
-            :disabled="!valid"
-            tabindex="5"
-            @click="
-              useExaminers()
-                .create({
-                  data: unvalidated as CreateExaminer['data'],
-                  validated: false,
-                })
-                .then(async ({ result }) => {
-                  const examiner = await result;
-                  if (Array.isArray(model)) {
-                    model.push(examiner.id);
-                  } else {
-                    model = examiner.id;
-                  }
-                })
-            "
-          />
-        </v-list-item>
+        <v-list v-if="filteredItems.length == 0">
+          <v-list-item>
+            <v-form v-model="valid" @submit.prevent>
+              <v-col>
+                <inlineEdit
+                  v-model="unvalidated.prename"
+                  :label="$t('form.createUnvalidatedExaminer.prename')"
+                  :rules="[(value: string) => !!value]"
+                  variant="outlined"
+                  :autofocus="autofocus === true"
+                  @update:editted-value="unvalidated.prename = $event"
+                />
+              </v-col>
+              <v-col>
+                <inlineEdit
+                  v-model="unvalidated.name"
+                  :label="$t('form.createUnvalidatedExaminer.name')"
+                  :rules="[(value: string) => !!value]"
+                  variant="outlined"
+                  @update:editted-value="unvalidated.name = $event"
+                />
+                <!-- @update:model-value="unvalidated.name = $event" -->
+              </v-col>
+              <v-col>
+                <inlineEdit
+                  v-model="unvalidated.institute"
+                  :label="$t('form.createUnvalidatedExaminer.institute')"
+                  :rules="[(value: string) => !!value]"
+                  variant="outlined"
+                  @update:editted-value="unvalidated.institute = $event"
+                />
+              </v-col>
+            </v-form>
+          </v-list-item>
+          <v-list-item>
+            <v-btn
+              :text="$t('form.createUnvalidatedExaminer.create')"
+              :disabled="!valid"
+              @click="
+                useExaminers()
+                  .create({
+                    data: unvalidated as CreateExaminer['data'],
+                    validated: false,
+                  })
+                  .then(async ({ result }) => {
+                    const examiner = await result;
+                    if (Array.isArray(model)) {
+                      model.push(examiner.id);
+                    } else {
+                      model = examiner.id;
+                    }
+                  })
+              "
+            />
+          </v-list-item>
+        </v-list>
       </template>
     </v-autocomplete>
   </div>

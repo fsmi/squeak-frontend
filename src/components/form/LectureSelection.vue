@@ -52,57 +52,58 @@
           {{ item.raw.displayName }}
         </v-chip>
       </template>
+      <!-- needed as hide-no-data also hides the menu header -->
+      <template #no-data />
       <template
         v-if="createUnvalidated && $auth[Permission.CreateUnvalidatedData]"
-        #no-data
+        #menu-header="{ filteredItems }"
       >
-        <v-list-item>
-          <v-form v-model="valid" @submit.prevent>
-            <v-col>
-              <InlineEdit
-                v-model="unvalidated.name"
-                :label="$t('form.createUnvalidatedLecture.name')"
-                :rules="[(value: string) => !!value]"
-                variant="outlined"
-                :autofocus="autofocus === true"
-                tabindex="2"
-                @update:editted-value="unvalidated.name = $event"
-              />
-            </v-col>
-            <v-col>
-              <FacultySelection
-                v-model="unvalidated.facultyId"
-                :label="$t('form.createUnvalidatedLecture.faculty')"
-                :rules="[(value: string) => !!value]"
-                variant="outlined"
-                tabindex="3"
-                density="compact"
-              />
-            </v-col>
-          </v-form>
-        </v-list-item>
-        <v-list-item>
-          <v-btn
-            :text="$t('form.createUnvalidatedLecture.create')"
-            :disabled="!valid"
-            tabindex="4"
-            @click="
-              useLectures()
-                .create({
-                  data: unvalidated as CreateLecture['data'],
-                  validated: false,
-                })
-                .then(async ({ result }) => {
-                  const lecture = await result;
-                  if (Array.isArray(model)) {
-                    model.push(lecture.id);
-                  } else {
-                    model = lecture.id;
-                  }
-                })
-            "
-          />
-        </v-list-item>
+        <v-list v-if="filteredItems.length == 0">
+          <v-list-item>
+            <v-form v-model="valid" @submit.prevent>
+              <v-col>
+                <InlineEdit
+                  v-model="unvalidated.name"
+                  :label="$t('form.createUnvalidatedLecture.name')"
+                  :rules="[(value: string) => !!value]"
+                  variant="outlined"
+                  :autofocus="autofocus === true"
+                  @update:editted-value="unvalidated.name = $event"
+                />
+              </v-col>
+              <v-col>
+                <FacultySelection
+                  v-model="unvalidated.facultyId"
+                  :label="$t('form.createUnvalidatedLecture.faculty')"
+                  :rules="[(value: string) => !!value]"
+                  variant="outlined"
+                  density="compact"
+                />
+              </v-col>
+            </v-form>
+          </v-list-item>
+          <v-list-item>
+            <v-btn
+              :text="$t('form.createUnvalidatedLecture.create')"
+              :disabled="!valid"
+              @click="
+                useLectures()
+                  .create({
+                    data: unvalidated as CreateLecture['data'],
+                    validated: false,
+                  })
+                  .then(async ({ result }) => {
+                    const lecture = await result;
+                    if (Array.isArray(model)) {
+                      model.push(lecture.id);
+                    } else {
+                      model = lecture.id;
+                    }
+                  })
+              "
+            />
+          </v-list-item>
+        </v-list>
       </template>
     </v-autocomplete>
   </div>
