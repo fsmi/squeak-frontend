@@ -7,7 +7,9 @@
       :disabled="!tooltip"
     />
     <v-autocomplete
+      ref="autocomplete"
       v-model="model"
+      v-model:search="search"
       :label="label ?? $t('form.examiners')"
       :items="examiners"
       item-title="name"
@@ -99,6 +101,11 @@
                   })
                   .then(async ({ result }) => {
                     const examiner = await result;
+                    unvalidated.institute = undefined;
+                    unvalidated.name = undefined;
+                    unvalidated.prename = undefined;
+                    search = undefined;
+                    autocompleteRef?.focus();
                     if (Array.isArray(model)) {
                       model.push(examiner.id);
                     } else {
@@ -130,7 +137,7 @@ import {
 import { mdiPencil, mdiPlus } from "@mdi/js";
 import { Permission, type Examiner } from "@/model/generated/graphql";
 import { useExaminers, type CreateExaminer } from "@/stores/examiners";
-import { ref } from "vue";
+import { ref, useTemplateRef } from "vue";
 import inlineEdit from "@/components/core/inlineEdit.vue";
 import { computed } from "vue";
 import { storeToRefs } from "pinia";
@@ -140,6 +147,8 @@ type ExaminerSelectionEvent = T extends Array<unknown> ? Examiner[] : Examiner;
 
 const $auth = useAuth();
 const model = defineModel<Examiner["id"][] | Examiner["id"] | undefined>();
+const search = ref();
+const autocompleteRef = useTemplateRef("autocomplete");
 const props = defineProps<{
   modelValue?: T;
   tooltip?: string;

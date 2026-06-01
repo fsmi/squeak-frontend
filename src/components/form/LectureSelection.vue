@@ -7,7 +7,9 @@
       location="end"
     />
     <v-autocomplete
+      ref="autocomplete"
       v-model="model"
+      v-model:search="search"
       :label="label ?? $t('form.lectures')"
       :items="lectures"
       item-title="displayName"
@@ -96,6 +98,10 @@
                   })
                   .then(async ({ result }) => {
                     const lecture = await result;
+                    unvalidated.facultyId = undefined;
+                    unvalidated.name = undefined;
+                    search = undefined;
+                    autocompleteRef?.focus();
                     if (Array.isArray(model)) {
                       model.push(lecture.id);
                     } else {
@@ -130,7 +136,7 @@ import {
   type LecturePart,
   type CreateLecture,
 } from "@/stores/lectures";
-import { ref } from "vue";
+import { ref, useTemplateRef } from "vue";
 import FacultySelection from "./FacultySelection.vue";
 import InlineEdit from "../core/inlineEdit.vue";
 import { storeToRefs } from "pinia";
@@ -145,6 +151,8 @@ const $auth = useAuth();
 const model = defineModel<
   LecturePart["id"][] | LecturePart["id"] | undefined
 >();
+const search = ref();
+const autocompleteRef = useTemplateRef("autocomplete");
 const props = defineProps<{
   modelValue?: T;
   tooltip?: string;
