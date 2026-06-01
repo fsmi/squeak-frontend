@@ -248,7 +248,7 @@ export const useExaminers = defineStore("examiners", () => {
       // Using push is not possible, not-writable array?
       data.value = [...data.value, resultData];
       debug(TAG, `Successfully created examiner ${resultData.id}`, resultData);
-      createExaminer.value?.onResult(resultData)
+      createExaminer.value?.onResult(resultData);
       useToasts().success(
         $t("examinerAdministration.examinerCreatedToastMessage", {
           examinerName: resultData.displayName,
@@ -259,7 +259,7 @@ export const useExaminers = defineStore("examiners", () => {
         resultData,
         examiner: createExaminer.value,
       });
-      createExaminer.value?.onError()
+      createExaminer.value?.onError();
       useToasts().error(resultData.errorCode + " - " + resultData.msg);
     }
   });
