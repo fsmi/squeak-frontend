@@ -6,10 +6,11 @@
       :text="tooltip"
       location="end"
     />
-    <v-text-field
+    <inline-edit
       min-width="calc(32px + 5ch)"
       :model-value="text"
       class="h-full"
+      variant="outlined"
       type="number"
       step="0.1"
       pattern="[0-9]+\.[0-9]{2}"
@@ -21,6 +22,7 @@
       :min="min"
       :max="max"
       v-bind="$attrs"
+      center-affix
       @update:model-value="
         {
           const value = Number($event);
@@ -31,7 +33,9 @@
           }
         }
       "
-    />
+    >
+      <template #prepend-inner />
+    </inline-edit>
   </div>
 </template>
 <script setup lang="ts">
@@ -40,6 +44,7 @@ import {
   toMoneyValue,
 } from "@/utils/DataParsingService";
 import { computed } from "vue";
+import InlineEdit from "../core/inlineEdit.vue";
 
 const props = withDefaults(
   defineProps<{

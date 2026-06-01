@@ -279,7 +279,7 @@
       <BillingStrategy
         v-if="prices"
         :donation="donation"
-        :total="prices.total"
+        :total="prices.totalWithoutDonation"
         :exams="prices.exams"
         :deposits="prices.deposits"
         :protocol-payouts="prices.payoutDeposit"

@@ -224,7 +224,11 @@ export const useCart = defineStore("cart", () => {
   });
 
   const prices = ref<
-    Omit<Prices, "_typename"> & { payoutDeposit: number; payoutReward: number }
+    Omit<Prices, "_typename"> & {
+      payoutDeposit: number;
+      payoutReward: number;
+      totalWithoutDonation: number;
+    }
   >();
   const refetchPrices = ref(() => {});
 
@@ -265,6 +269,11 @@ export const useCart = defineStore("cart", () => {
             payoutDeposit,
             payoutReward,
             total: resultData.total - payoutDeposit - payoutReward,
+            totalWithoutDonation:
+              resultData.total -
+              payoutDeposit -
+              payoutReward -
+              resultData.donation,
           };
           if (onPriceFetched.value) {
             onPriceFetched.value(prices.value);

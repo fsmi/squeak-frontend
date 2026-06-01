@@ -25,7 +25,10 @@
       }
     "
   >
-    <template v-if="!$slots.prependInner" #prepend-inner>
+    <template
+      v-if="!$slots.prependInner && !('prepend-inner-icon' in $attrs)"
+      #prepend-inner
+    >
       <v-icon :icon="modelValue ? mdiPencil : mdiPlus" tabindex="-1" />
     </template>
     <!-- @vue-skip `#[name]` is an implictly typed any. This is intended as we cannot infer anything on this type -->
