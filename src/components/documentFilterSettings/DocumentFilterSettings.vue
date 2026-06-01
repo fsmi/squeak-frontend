@@ -109,21 +109,22 @@
           <div>
             <!-- @vue-ignore type of this event is always known -->
             <v-chip-group
-              multiple
               filter
               selected-class="text-primary"
               class="d-inline wrap-chips"
               @update:model-value="
-                (event: TagSearchOption[]) => {
-                  selectedTags = selectedTags.filter(
+                (event: TagSearchOption) => {
+                  const currentFacultyIndex = selectedTags.findIndex(
                     ({ type, value }) =>
-                      (type === 'tag' &&
-                        value.type != SearchOptionType.Faculty) ||
-                      event.includes(value as TagSearchOption),
+                      type === 'tag' && value.type === SearchOptionType.Faculty,
                   );
-                  event.forEach((value) =>
-                    selectedTags.push({ type: 'tag', value }),
-                  );
+                  if (currentFacultyIndex >= 0) {
+                    selectedTags.splice(currentFacultyIndex, 1);
+                  }
+                  if (!!event) {
+                    selectedTags.push({ type: 'tag', value: event });
+                  }
+                  emitFilterValues();
                 }
               "
             >
@@ -385,6 +386,10 @@ const emitFilterValues = () => {
       tags.filter((x) => x.type === SearchOptionType.Examiner).map((x) => x.id),
     ),
   ];
+  const faculty = tags.find(({ type }) => type === SearchOptionType.Faculty);
+  if (faculty !== undefined) {
+    result.push({ faculty: faculty.id });
+  }
   if (examinerIds.length !== 0) {
     result.push({ examinerIds: examinerIds });
   }
