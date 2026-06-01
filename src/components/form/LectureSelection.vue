@@ -84,6 +84,8 @@
           </v-list-item>
           <v-list-item>
             <v-btn
+              variant="flat"
+              color="primary"
               :text="$t('form.createUnvalidatedLecture.create')"
               :disabled="!valid"
               @click="
