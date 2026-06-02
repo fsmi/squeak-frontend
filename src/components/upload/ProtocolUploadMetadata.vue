@@ -18,6 +18,7 @@
           :sizes="{ sm: 12, cols: 12 }"
           :multiple="key === 'course_list'"
           density="default"
+          edit
           :rules="[
             (data: unknown) => {
               if (typeof data !== 'boolean') {
@@ -35,7 +36,7 @@
           ]"
           @update:input="
             inputs.set(key, $event);
-            emit('update:model-value', inputs);
+            emit('update:degree', inputs);
           "
         >
           <template #title="{ question }">
@@ -140,7 +141,7 @@ const props = defineProps<{
   manualValidityListener?: (validChecker: (group: string) => void) => void;
 }>();
 const emit = defineEmits<{
-  (e: "update:model-value", v: Map<string, MetadataInput>): void;
+  (e: "update:degree", v: Map<string, MetadataInput>): void;
   (e: "update:show-missing-section", show: boolean): void;
   (e: "update:section-is-valid", group: string, valid: boolean | null): void;
 }>();

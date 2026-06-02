@@ -93,3 +93,13 @@ export const metadataGroupedOrder: Partial<PerDocument<[string, string[]][]>> =
       ],
     ],
   };
+
+export const degreeKinds = ["B. Sc.", "M. Sc.", "B. Ed.", "M. Ed."];
+export const degreePrograms = [
+  "Informatik",
+  "Mathematik",
+  "Wirtschaftsmathematik",
+  "Wirtschaftsinformatik",
+  "Computer Science",
+  "Computational and Data Science",
+];

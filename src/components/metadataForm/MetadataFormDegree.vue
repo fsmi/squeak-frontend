@@ -27,6 +27,15 @@
         <template #title="_props">
           <slot name="title" v-bind="_props" />
         </template>
+        <template v-if="edit" #default="{ update: _update }">
+          <DegreeForm
+            variant="outlined"
+            :density="density"
+            hide-details="auto"
+            create-unvalidated
+            @update:degree="_update($event)"
+          />
+        </template>
       </MetadataStringVue>
     </template>
   </GenericMetadataForm>
@@ -47,6 +56,7 @@ import MetadataStringVue from "../metadata/MetadataString.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 import { ref } from "vue";
 import { watch } from "vue";
+import DegreeForm from "../form/DegreeForm.vue";
 
 const props = defineProps<
   {

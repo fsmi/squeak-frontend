@@ -389,6 +389,8 @@ export default {
       faculty: "Fakultät",
       name: "Name",
     },
+    degreeKind: "Akademischer Grad",
+    degreeProgram: "Studiengang",
     documentType: "Prüfungsart",
     examiners: "Prüfende",
     language: "Sprache",

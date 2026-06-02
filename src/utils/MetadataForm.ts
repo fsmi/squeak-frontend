@@ -6,6 +6,7 @@ export type CommonMetadataDiplay<T = unknown> = {
   items?: T[];
   rules?: ((data: T) => boolean | string)[];
   disabled?: boolean;
+  edit?: boolean;
   readonly?: boolean;
   displayOnly?: boolean;
   simple?: boolean;

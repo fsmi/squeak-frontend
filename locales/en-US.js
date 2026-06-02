@@ -381,6 +381,8 @@ export default {
       faculty: "Faculty",
       name: "Name",
     },
+    degreeKind: "Academic Degree",
+    degreeProgram: "Degree Program",
     documentType: "Exam Type",
     examiners: "Examiners",
     language: "Language",
