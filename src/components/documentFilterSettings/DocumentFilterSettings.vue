@@ -95,8 +95,12 @@
       </template>
     </v-autocomplete>
     <v-expansion-panels>
-      <v-expansion-panel>
-        <v-expansion-panel-title>
+      <v-expansion-panel elevation="1">
+        <v-expansion-panel-title
+          :ripple="selectedDocTypes.length !== 0"
+          :class="{ 'not-clickable': selectedDocTypes.length === 0 }"
+          :readonly="selectedDocTypes.length === 0"
+        >
           <template #actions="{ expanded }">
             <v-icon
               v-if="metadataFilterAvailable.length > 0"
@@ -559,8 +563,14 @@ export enum OtherFilters {
   ShowHidden = "ShowHidden",
 }
 </script>
+<style lang="scss">
+.not-clickable {
+  cursor: default !important;
 
-<style>
+  & .v-expansion-panel-title__overlay {
+    opacity: 0 !important;
+  }
+}
 .wrap-chips .v-slide-group__content {
   flex-flow: wrap;
   flex: 1 0;

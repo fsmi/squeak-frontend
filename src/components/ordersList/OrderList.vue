@@ -15,6 +15,13 @@
           : 'text'
       "
       class="rounded-lg mb-1"
+      :ripple="entryClickable"
+      :class="{ 'not-clickable': !entryClickable }"
+      @click="
+        if (entryClickable) {
+          addOrderToCart(order.id);
+        }
+      "
     >
       <v-list-item-title
         >{{ order.tag }}
@@ -71,6 +78,8 @@ import { useDialog } from "@/stores/dialog";
 import { useCart } from "@/stores/cart";
 import { useAuth } from "@/stores/auth";
 import { useOrders } from "@/stores/orders";
+import { storeToRefs } from "pinia";
+import { usePreferences } from "@/stores/preferences";
 
 const TAG = "OrderList";
 
@@ -78,6 +87,8 @@ const $dialog = useDialog();
 const $cart = useCart();
 const $auth = useAuth();
 const { t } = useI18n();
+const entryClickable =
+  storeToRefs(usePreferences())["preorder.clickableItem.value"];
 const orderFilter = ref<string>("");
 
 const $orders = useOrders();
@@ -103,3 +114,12 @@ const deleteConfirmOrder = (order: Pick<Order, "tag" | "id">) => {
   });
 };
 </script>
+<style lang="scss">
+.not-clickable {
+  cursor: default !important;
+
+  & .v-list-item__overlay {
+    opacity: 0 !important;
+  }
+}
+</style>

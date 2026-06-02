@@ -727,6 +727,14 @@ export default {
         },
       },
     },
+    preorder: {
+      _title: "Pre-Orders",
+      clickableItem: {
+        _description:
+          "The entire pre-orders entry is clickable, not just the cart button.",
+        _title: "Entire entry clickable",
+      },
+    },
     quickfilter: {
       _title: "Quick Filters",
       enabled: {

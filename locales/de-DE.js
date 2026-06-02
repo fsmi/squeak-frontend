@@ -742,6 +742,14 @@ export default {
         },
       },
     },
+    preorder: {
+      _title: "Vorauswahl",
+      clickableItem: {
+        _description:
+          "Der ganze Vorauswahleintrag ist klickbar und nicht nur der Warenkorb-Knopf.",
+        _title: "Ganzer Eintrag klickbar",
+      },
+    },
     quickfilter: {
       _title: "Schnellfilter",
       enabled: {
