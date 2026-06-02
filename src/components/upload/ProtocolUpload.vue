@@ -62,7 +62,7 @@
                   />
                 </v-row>
                 <v-row class="ma-0" justify="space-between">
-                  <v-col class="ma-0 pa-0" :cols="12" :sm="6" :md="2">
+                  <v-col class="ma-0 pa-0" :cols="12" :sm="6" :md="3">
                     <DocumentTypeSelect
                       v-model="type"
                       :items="[
@@ -80,7 +80,7 @@
                       :rules="[(key: unknown) => key !== undefined]"
                     />
                   </v-col>
-                  <v-col class="ma-0 pa-0" :cols="12" :md="7">
+                  <v-col class="ma-0 pa-0" :cols="12" :md="6">
                     <v-text-field
                       v-model="tag"
                       variant="outlined"
