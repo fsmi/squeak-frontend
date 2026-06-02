@@ -191,6 +191,7 @@ export default {
       label: "Public Comment",
       tooltip: "Comments in this field are visible to all users.",
     },
+    requestDocumentDataUpdatedToastMessage: "Document data successfully updated.",
     requestUploadedDocumentToastMessage: "Document successfully uploaded",
   },
   documentSelection: {

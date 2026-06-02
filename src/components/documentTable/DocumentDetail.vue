@@ -151,7 +151,7 @@
               @update:model-value="updateDocumentData({ rating: $event })"
             />
           </v-col>
-          <v-col cols="6">
+          <v-col v-if="model.solution" cols="6">
             <SolutionTypeSelect
               :solution="model.solution"
               hide-details="auto"
@@ -166,6 +166,7 @@
           </v-col>
           <v-col cols="12">
             <CommentForm
+              v-if="$auth.hasPermission(Permission.AccessInternalDocumentData)"
               :label="$t(`documentDetail.internalComment.label`)"
               :tooltip="$t(`documentDetail.internalComment.tooltip`)"
               :comment="model.internalComment"
@@ -274,7 +275,6 @@ import LanguageForm from "@/components/form/LanguageForm.vue";
 import {
   fromAPILanguageCode,
   type LanguageCodes,
-  type LanguageKeys,
   toAPILanguageCode,
 } from "@/utils/Locale";
 
@@ -299,12 +299,14 @@ const documentDetails = graphql(`
   query fetchDocumentDetailData(
     $documentId: DocumentId!
     $hasMetadataPermission: Boolean!
+    $hasInternalDataPermission: Boolean!
   ) {
     documentsById(ids: [$documentId]) {
       id
       date
       semester
       publicComment
+      internalComment @include(if: $hasInternalDataPermission)
       publishedOn
       downloadable
       type
@@ -320,45 +322,6 @@ const documentDetails = graphql(`
       public
       language
       rating
-      metadata @include(if: $hasMetadataPermission) {
-        key
-        value {
-          json
-        }
-      }
-      ... on WrittenExam {
-        solution
-      }
-    }
-  }
-`);
-
-const internalDocumentDetails = graphql(`
-  query fetchInternalDocumentDetailData(
-    $documentId: DocumentId!
-    $hasMetadataPermission: Boolean!
-  ) {
-    documentsById(ids: [$documentId]) {
-      id
-      date
-      semester
-      publicComment
-      publishedOn
-      downloadable
-      type
-      faculty {
-        id
-      }
-      lectures {
-        id
-      }
-      examiners {
-        id
-      }
-      file
-      rating
-      language
-      public
       metadata @include(if: $hasMetadataPermission) {
         key
         value {
@@ -373,12 +336,11 @@ const internalDocumentDetails = graphql(`
 `);
 
 const query = useQuery(
-  $auth.hasPermission(Permission.AccessInternalDocumentData)
-    ? internalDocumentDetails
-    : documentDetails,
+  documentDetails,
   {
     documentId: props.documentId,
     hasMetadataPermission: $auth[Permission.AccessDocumentMetadata],
+    hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData],
   },
   { errorPolicy: "all" },
 );
@@ -388,6 +350,7 @@ watch(
     query.refetch({
       documentId: props.documentId,
       hasMetadataPermission: $auth[Permission.AccessDocumentMetadata],
+      hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData],
     });
   },
 );
@@ -438,6 +401,10 @@ useMutationResult(updateDocumentMutation, (data) => {
     debug(TAG, `Successfully updated document ${props.documentId}`, {
       resultData,
     });
+    useToasts().success(
+      $t("documentDetail.requestDocumentDataUpdatedToastMessage"),
+    );
+    console.log(resultData);
   } else {
     error(TAG, `Update document ${props.documentId} of exam request failed`, {
       resultData,
