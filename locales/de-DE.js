@@ -888,8 +888,7 @@ export default {
         tagColumnLabel: "Bezeichner",
       },
     },
-    // TODO: Fix this key
-    writtenExamsPageLink: "Documente",
+    writtenExamsPageLink: "Dokumente",
   },
   solutions: {
     typeLabels: {
