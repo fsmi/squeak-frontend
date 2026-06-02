@@ -113,6 +113,7 @@
             <!-- @vue-ignore type of this event is always known -->
             <v-chip-group
               filter
+              column
               selected-class="text-primary"
               class="d-inline wrap-chips"
               @update:model-value="
@@ -149,6 +150,7 @@
             <v-chip-group
               v-model="selectedLanguage"
               multiple
+              column
               filter
               selected-class="text-primary"
               class="d-inline wrap-chips"
@@ -174,6 +176,7 @@
               v-model="selectedDocTypes"
               multiple
               filter
+              column
               selected-class="text-primary"
               class="d-inline wrap-chips"
               @update:model-value="emitFilterValues()"
@@ -192,6 +195,7 @@
               v-model="selectedOtherFilters"
               multiple
               filter
+              column
               selected-class="text-primary"
               class="d-inline"
               @update:model-value="emitFilterValues()"
@@ -212,6 +216,7 @@
               <v-chip
                 key="downloadable"
                 :value="OtherFilters.OnlyDownloadable"
+                column
                 hide-details
                 :prepend-icon="mdiDownload"
                 :text="
@@ -224,6 +229,7 @@
               <v-chip
                 key="excellent"
                 :value="OtherFilters.OnlyExcellent"
+                column
                 hide-details
                 :prepend-icon="mdiSeal"
                 :text="
@@ -241,6 +247,7 @@
               "
               v-model="selectedSolutionFilters"
               multiple
+              column
               filter
               selected-class="text-primary"
               class="d-inline wrap-chips"
