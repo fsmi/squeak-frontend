@@ -151,9 +151,9 @@
               @update:model-value="updateDocumentData({ rating: $event })"
             />
           </v-col>
-          <v-col v-if="model.solution" cols="6">
+          <v-col v-if="'solution' in model" cols="6">
             <SolutionTypeSelect
-              :solution="model.solution"
+              :solution="(model as WrittenExam).solution"
               hide-details="auto"
               @update:model-value="
                 updateDocumentData({
@@ -237,6 +237,7 @@ import { graphql } from "@/model/generated";
 import { computed, ref, watch } from "vue";
 import {
   Permission,
+  type Document,
   type DocumentUpdateInput,
   type MetadataPair,
   type WrittenExam,
@@ -291,9 +292,13 @@ const props = defineProps<{
   edit?: boolean;
 }>();
 
-const model = ref<WrittenExam>();
+const model = ref<Document>();
 const examinerIds = ref<string[]>([]);
 const lectureIds = ref<string[]>([]);
+
+const emit = defineEmits<{
+  (e: "update:data", v: Document): void;
+}>();
 
 const documentDetails = graphql(`
   query fetchDocumentDetailData(
@@ -310,13 +315,17 @@ const documentDetails = graphql(`
       publishedOn
       downloadable
       type
+      file
       faculty {
+        displayName
         id
       }
       lectures {
+        displayName
         id
       }
       examiners {
+        displayName
         id
       }
       public
@@ -344,16 +353,14 @@ const query = useQuery(
   },
   { errorPolicy: "all" },
 );
-watch(
-  () => props.documentId,
-  () => {
-    query.refetch({
-      documentId: props.documentId,
-      hasMetadataPermission: $auth[Permission.AccessDocumentMetadata],
-      hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData],
-    });
-  },
-);
+const refetch = () => {
+  query.refetch({
+    documentId: props.documentId,
+    hasMetadataPermission: $auth[Permission.AccessDocumentMetadata],
+    hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData],
+  });
+};
+watch(() => props.documentId, refetch);
 useQueryResult(
   query,
   (data) => {
@@ -362,10 +369,13 @@ useQueryResult(
       data.documentsById[0]!.id === props.documentId
     ) {
       info(TAG, `Successfully fetched document data`);
-      model.value = { ...data.documentsById[0]! } as WrittenExam;
+      model.value = { ...data.documentsById[0]! } as Document;
       examinerIds.value = getCombinedIds(model.value!.examiners);
       lectureIds.value = getCombinedIds(model.value!.lectures);
-      if (model.value!.file !== undefined) $file.preview(model.value!.file);
+      emit("update:data", model.value!);
+      if (model.value!.file !== undefined) {
+        $file.preview(model.value!.file);
+      }
     } else {
       error(TAG, `failed to fetch document data`, { err: data });
       useToasts().error(`Failed to fetch document`);
@@ -404,7 +414,7 @@ useMutationResult(updateDocumentMutation, (data) => {
     useToasts().success(
       $t("documentDetail.requestDocumentDataUpdatedToastMessage"),
     );
-    console.log(resultData);
+    refetch();
   } else {
     error(TAG, `Update document ${props.documentId} of exam request failed`, {
       resultData,
