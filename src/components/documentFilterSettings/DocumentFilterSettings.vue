@@ -28,8 +28,21 @@
       :items="tags"
       :menu-props="{ closeOnContentClick: true }"
       @update:model-value="
-        emitFilterValues();
-        search = '';
+        (event) => {
+          const facultyEntries = event.filter(
+            ({ type, value }) =>
+              type === 'tag' && value.type === SearchOptionType.Faculty,
+          );
+          if (facultyEntries.length > 1) {
+            const currentFacultyIndex = selectedTags.findIndex(
+              ({ type, value }) =>
+                type === 'tag' && value.type === SearchOptionType.Faculty,
+            );
+            event.splice(currentFacultyIndex, 1);
+          }
+          emitFilterValues();
+          search = '';
+        }
       "
     >
       <template v-if="$auth[Permission.AccessDocumentMetadata]" #no-data>
