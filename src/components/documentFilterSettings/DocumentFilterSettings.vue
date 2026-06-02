@@ -339,7 +339,7 @@ import {
   SolutionTypeToLocalizationId,
 } from "@/utils/SolutionType";
 import { useMetadata } from "@/stores/metadata";
-import { Language } from "@/utils/Locale";
+import { Language, toAPILanguageCode, type LanguageKeys } from "@/utils/Locale";
 
 const $auth = useAuth();
 
@@ -404,7 +404,11 @@ const emitFilterValues = () => {
     result.push({ examinerIds: examinerIds });
   }
   if (selectedLanguage.value.length !== 0) {
-    result.push({ language: selectedLanguage.value });
+    result.push({
+      language: selectedLanguage.value.map((l) =>
+        toAPILanguageCode(l as LanguageKeys),
+      ),
+    });
   }
   if (selectedDocTypes.value.length !== 0) {
     result.push({ documentType: selectedDocTypes.value });
