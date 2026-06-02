@@ -16,7 +16,9 @@
       item-value="id"
       :filter-keys="[
         'raw.name',
+        'raw.displayName',
         'raw.aliases',
+        'value.name',
         'value.displayName',
         'value.aliases',
       ]"
@@ -53,6 +55,21 @@
           <v-icon :icon="getIconForTag({ type: SearchOptionType.Lecture })" />
           {{ item.raw.displayName }}
         </v-chip>
+      </template>
+      <template #item="{ item, props: _props }">
+        <v-list-item v-bind="_props" :title="item.raw.displayName">
+          <v-list-item-subtitle v-if="item.raw.aliases.length > 0">
+            <v-chip-group>
+              <v-chip
+                v-for="alias in item.raw.aliases"
+                :key="alias"
+                size="small"
+                density="compact"
+                :text="alias"
+              />
+            </v-chip-group>
+          </v-list-item-subtitle>
+        </v-list-item>
       </template>
       <!-- needed as hide-no-data also hides the menu header -->
       <template #no-data />

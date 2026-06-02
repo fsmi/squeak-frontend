@@ -14,7 +14,14 @@
       :items="examiners"
       item-title="name"
       item-value="id"
-      :filter-keys="['raw.name', 'raw.aliases', 'value.name', 'value.aliases']"
+      :filter-keys="[
+        'raw.name',
+        'raw.prename',
+        'raw.displayName',
+        'value.name',
+        'value.prename',
+        'value.displayName',
+      ]"
       :multiple="!single"
       :chips="!single"
       :closable-chips="!single"
