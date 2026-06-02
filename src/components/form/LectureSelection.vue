@@ -53,7 +53,12 @@
           style="min-width: max-content"
         >
           <v-icon :icon="getIconForTag({ type: SearchOptionType.Lecture })" />
-          {{ item.raw.displayName }}
+          {{
+            item.raw.displayName.length > maxLectureChipLength
+              ? item.raw.displayName.substring(0, maxLectureChipLength - 3) +
+                "&#8230;"
+              : item.raw.displayName
+          }}
         </v-chip>
       </template>
       <template #item="{ item, props: _props }">
@@ -160,6 +165,7 @@ import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import { Permission } from "@/model/generated/graphql";
 import { useAuth } from "@/stores/auth";
+import { maxLectureChipLength } from "@/config/constants.js";
 
 type LectureSelectionEvent =
   T extends Array<unknown> ? LecturePart[] : LecturePart;

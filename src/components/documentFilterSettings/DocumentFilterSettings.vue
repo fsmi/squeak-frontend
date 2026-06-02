@@ -86,7 +86,13 @@
           style="min-width: max-content"
         >
           <v-icon :icon="getIconForTag(item.raw.value)" />
-          {{ item.raw.value.name }}
+          {{
+            item.raw.value.name.length > maxLectureChipLength
+              ? item.raw.value.name.substring(0, maxLectureChipLength - 3) +
+                "&#8230;"
+              : item.raw.value.name
+          }}
+          {{}}
         </v-chip>
         <v-chip v-else v-bind="props" style="min-width: max-content">
           <v-icon :icon="mdiFilter" />
@@ -340,6 +346,7 @@ import {
 } from "@/utils/SolutionType";
 import { useMetadata } from "@/stores/metadata";
 import { Language, toAPILanguageCode, type LanguageKeys } from "@/utils/Locale";
+import { maxLectureChipLength } from "@/config/constants.js";
 
 const $auth = useAuth();
 
