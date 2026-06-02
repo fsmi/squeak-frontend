@@ -1,0 +1,81 @@
+import { type Faculty, Permission } from "@/model/generated/graphql";
+import type { LogLevel } from "../stores/logging";
+import type { PreferenceMetadata, Preferences } from "../stores/preferences";
+
+export const defaultPreferences = {
+  _meta: {
+    // This version code is used to apply migrations to the preferences
+    // e.g. to change a default value and to apply it to already existinge preferences
+    version: 1,
+  },
+  cart: {
+    billing: {
+      strategy: "classic",
+    },
+    forceSelection: true,
+  },
+  quickfilter: {
+    enabled: true,
+    shorted: true,
+  },
+  preorder: {
+    clickableItem: true,
+  },
+  depositReturn: {
+    linkSearchBoxes: false,
+  },
+  logging: {
+    numberOfEntries: 200 as 100 | 200 | 500 | 1000,
+    logLevel: "info" as LogLevel,
+    stacktrace: {
+      collect: false,
+      all: false,
+    },
+  },
+  examRequest: {
+    defaultFaculty: undefined as Faculty["displayName"] | undefined,
+  },
+  _eastereggs: {
+    cheeseAsCursor: false,
+  },
+};
+export const preferenceMetadata: PreferenceMetadata = {
+  __ordering: [
+    "cart",
+    "preorder",
+    "depositReturn",
+    "quickfilter",
+    "examRequest",
+    "logging",
+  ],
+  cart: {
+    permission: Permission.PrintDocuments,
+  },
+  preorder: {
+    permission: Permission.QueryOrders,
+  },
+  depositReturn: {
+    permission: Permission.ReturnDeposits,
+  },
+  examRequest: {
+    permission: Permission.UpdateExamRequests,
+  },
+  logging: {
+    __ordering: ["logLevel", "numberOfEntries", "stacktrace"],
+    stacktrace: {
+      __ordering: ["collect", "all"],
+      all: {
+        depends: {
+          "logging.stacktrace.collect": true,
+        },
+      },
+    },
+  },
+};
+export const preferenceMigrations: {
+  [i: number]: (loadedPreferences: unknown, preferences: Preferences) => void;
+} = {
+  [1]: (loadedPreferences, preferences) => {
+    preferences._eastereggs.cheeseAsCursor = false;
+  },
+};

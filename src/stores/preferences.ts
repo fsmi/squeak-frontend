@@ -1,81 +1,14 @@
-import { Permission, type Faculty } from "@/model/generated/graphql";
+import {
+  defaultPreferences,
+  preferenceMetadata,
+  preferenceMigrations,
+} from "@/config/preferences";
+import { Permission } from "@/model/generated/graphql";
 import { arrayRange } from "@/utils/ArrayRange";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { computed, type Ref } from "vue";
 import { useAuth } from "./auth";
-import type { LogLevel } from "./logging";
-
-const defaultPreferences = {
-  _meta: {
-    version: 1,
-  },
-  cart: {
-    billing: {
-      strategy: "classic",
-    },
-    forceSelection: true,
-  },
-  quickfilter: {
-    enabled: true,
-    shorted: true,
-  },
-  depositReturn: {
-    linkSearchBoxes: false,
-  },
-  logging: {
-    numberOfEntries: 200 as 100 | 200 | 500 | 1000,
-    logLevel: "info" as LogLevel,
-    stacktrace: {
-      collect: false,
-      all: false,
-    },
-  },
-  examRequest: {
-    defaultFaculty: undefined as Faculty["displayName"] | undefined,
-  },
-  _eastereggs: {
-    cheeseAsCursor: false,
-  },
-};
-
-const preferenceMetadata: PreferenceMetadata = {
-  __ordering: [
-    "cart",
-    "depositReturn",
-    "quickfilter",
-    "examRequest",
-    "logging",
-  ],
-  cart: {
-    permission: Permission.PrintDocuments,
-  },
-  depositReturn: {
-    permission: Permission.ReturnDeposits,
-  },
-  examRequest: {
-    permission: Permission.UpdateExamRequests,
-  },
-  logging: {
-    __ordering: ["logLevel", "numberOfEntries", "stacktrace"],
-    stacktrace: {
-      __ordering: ["collect", "all"],
-      all: {
-        depends: {
-          "logging.stacktrace.collect": true,
-        },
-      },
-    },
-  },
-};
-
-const preferenceMigrations: {
-  [i: number]: (preferences: Preferences) => void;
-} = {
-  [1]: (preferences: Preferences) => {
-    preferences._eastereggs.cheeseAsCursor = false;
-  },
-};
 
 type Tail<T extends string> = T extends `${infer _}.${infer Rest}`
   ? Tail<Rest>
@@ -442,13 +375,13 @@ export const usePreferences = defineStore("preferences", () => {
   const preferences = useLocalStorage("preferences", defaultPreferences, {
     mergeDefaults: (loaded, def) => {
       const preferences = validatePreferences(loaded, def);
-      if (preferences._meta.version < defaultPreferences._meta.version) {
+      if ((loaded?._meta?.version ?? 0) < defaultPreferences._meta.version) {
         arrayRange(
           Math.max(1, preferences._meta.version),
           defaultPreferences._meta.version,
         ).forEach((i) => {
           info("preferences", `applying migration ${i}`);
-          preferenceMigrations[i](preferences);
+          preferenceMigrations[i](loaded, preferences);
         });
       }
       return preferences;
