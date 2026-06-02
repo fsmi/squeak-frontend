@@ -4,7 +4,7 @@
       <v-stepper
         v-model="currentStep"
         min-height="700"
-        alt-labels
+        :alt-labels="!mobile"
         elevation="0"
         color="primary"
         :mobile="mobile"
@@ -16,6 +16,7 @@
         <template #default="{ next, prev }">
           <v-stepper-header class="elevation-0">
             <template v-for="(step, i) in uploadSteps" :key="step.name">
+              <v-divider v-if="i" />
               <v-stepper-item
                 v-if="step.visible?.value ?? true"
                 :value="step.name"
@@ -35,7 +36,6 @@
                   <v-icon v-else color="error" :icon="mdiAlertCircleOutline" />
                 </template>
               </v-stepper-item>
-              <v-divider v-if="i < uploadSteps.length - 1" />
             </template>
           </v-stepper-header>
           <v-stepper-window>
