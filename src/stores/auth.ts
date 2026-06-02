@@ -9,6 +9,7 @@ import { fetchCurrentActor, login } from "@/services/AuthService";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { computed, ref, type ComputedRef } from "vue";
+import { usePreferences } from "./preferences";
 import { useToasts } from "./toasts";
 
 const TAG = "AuthStore";
@@ -144,11 +145,29 @@ export const useAuth = defineStore("auth", () => {
       {} as { [permission in Permission]: ComputedRef<boolean> },
     );
 
+  const displayName = computed(() => {
+    const pref = usePreferences()["user.username.value"];
+    if (pref === "fullName") {
+      return actor.value?.displayName;
+    } else if (pref === "firstName") {
+      const firstWhitespace = (actor.value?.displayName ?? "")
+        .trim()
+        ?.indexOf(" ");
+      if (firstWhitespace > 0) {
+        return actor.value?.displayName.substring(0, firstWhitespace);
+      }
+      return actor.value?.displayName;
+    } else {
+      return actor.value?.username;
+    }
+  });
+
   const getters = {
     actor,
     token,
     permissions,
     isAuthenticated,
+    displayName,
     ...permissionGetters,
   };
 

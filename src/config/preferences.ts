@@ -35,12 +35,16 @@ export const defaultPreferences = {
   examRequest: {
     defaultFaculty: undefined as Faculty["displayName"] | undefined,
   },
+  user: {
+    username: "username" as "username" | "fullName" | "firstName",
+  },
   _eastereggs: {
     cheeseAsCursor: false,
   },
 };
 export const preferenceMetadata: PreferenceMetadata = {
   __ordering: [
+    "user",
     "cart",
     "preorder",
     "depositReturn",
@@ -48,6 +52,10 @@ export const preferenceMetadata: PreferenceMetadata = {
     "examRequest",
     "logging",
   ],
+  user: {
+    // TODO: Change permission to also allow arbitrary () => boolean
+    permission: Permission.QueryOrders,
+  },
   cart: {
     permission: Permission.PrintDocuments,
   },

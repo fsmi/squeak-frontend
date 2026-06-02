@@ -766,6 +766,19 @@ export default {
         _title: "Kürzere Schnellfilter",
       },
     },
+    user: {
+      _title: "Benutzer",
+      username: {
+        _description:
+          "Der Nutzername der in der Navigation angezeigt wird. \n Bitte beachte: Der Vorname wird bestimmt, indem vom vollen Namen das erste Teilwort genommen wird, also bis ein Leerzeichen gefunden wird.",
+        _title: "Angezeigter Benutzername",
+        _values: {
+          firstName: "Vorname",
+          fullName: "Voller Name",
+          username: "Benutzername",
+        },
+      },
+    },
   },
   preview: "Vorschau",
   protocolAdministration: {

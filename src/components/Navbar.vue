@@ -97,7 +97,7 @@
         rounded
         @click="$auth.logout"
       >
-        {{ $auth.actor.displayName }} - {{ $t("navbar.logoutBtn") }}
+        {{ $auth.displayName }} - {{ $t("navbar.logoutBtn") }}
       </v-btn>
       <v-btn
         v-if="$auth.isAuthenticated"
@@ -191,7 +191,7 @@
       />
       <v-list-item
         v-else
-        :subtitle="$auth.actor.displayName"
+        :subtitle="$auth.displayName"
         :title="$t('navbar.logoutBtn')"
         variant="tonal"
         :prepend-icon="mdiLogout"

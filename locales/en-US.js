@@ -751,6 +751,19 @@ export default {
         _title: "Shorten Quick Filters",
       },
     },
+    user: {
+      _title: "User",
+      username: {
+        _description:
+          "The username displayed in the navigation.\nPlease note: The first name is determined by taking the first part of the full name, i.e. everything up to the first space character.",
+        _title: "Displayed Username",
+        _values: {
+          firstName: "First Name",
+          fullName: "Full Name",
+          username: "Username",
+        },
+      },
+    },
   },
   preview: "Preview",
   protocolAdministration: {
