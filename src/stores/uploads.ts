@@ -7,7 +7,12 @@ import {
   type UploadFilter,
   type UploadStateInput,
 } from "@/model/generated/graphql";
-import { useMutation, useQueryV, type GraphqlVariables } from "@/utils/Apollo";
+import {
+  useMutation,
+  useQueryV,
+  type GraphqlResponseType,
+  type GraphqlVariables,
+} from "@/utils/Apollo";
 import type { DeepPick } from "@/utils/DeepPick";
 import {
   updateDocumentDataMutation as getUpdateDocumentDataMutation,
@@ -15,7 +20,7 @@ import {
 } from "@/utils/DocumentData";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import type { TypedDocumentNode } from "@apollo/client";
-import type { UseMutationReturn } from "@vue/apollo-composable";
+import type { UseMutationReturn, UseQueryReturn } from "@vue/apollo-composable";
 import { defineStore } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useAuth } from "./auth";
@@ -31,9 +36,10 @@ const queryUploadOverview = graphql(`
   query fetchProtocolDataForAdministration(
     $filters: [UploadFilter!]!
     $count: Int!
+    $cursor: Cursor
     $hasAccessUserData: Boolean!
   ) {
-    uploads(count: $count, cursor: null, filters: $filters) {
+    uploads(count: $count, cursor: $cursor, filters: $filters) {
       totalAvailable
       cursor
       results {
@@ -198,6 +204,13 @@ export type UploadDataState =
 
 const $auth = useAuth();
 
+export type UploadQueryResult = GraphqlResponseType<
+  UseQueryReturn<
+    typeof queryUploadOverview,
+    GraphqlVariables<typeof queryUploadOverview>
+  >
+>;
+
 export const useUploads = defineStore("uploads", () => {
   // --------------- query setup --------------------
   const query = useQueryV(queryUploadOverview, {
@@ -206,6 +219,8 @@ export const useUploads = defineStore("uploads", () => {
     count: initialAmount.value,
     hasAccessUserData: $auth[Permission.AssignUsers],
   });
+  const onFetchListener = ref<(result: UploadQueryResult) => void>(() => {});
+
   useQueryResult(
     query,
     (result) => {
@@ -213,6 +228,7 @@ export const useUploads = defineStore("uploads", () => {
         available: result.uploads.totalAvailable,
       });
       console.log("fetched data", result.uploads);
+      onFetchListener.value(result);
       data.value = [
         ...result.uploads.results.map(
           (d) => ({ state: "overview", data: d }) as UploadDataState,
@@ -234,6 +250,7 @@ export const useUploads = defineStore("uploads", () => {
     data,
     cursor,
     total,
+    onFetchListener,
     isQuerying: query.loading,
     isUpdating: updateDocumentDataMutation.loading,
     isUploading: updateDocumentFileMutation.loading,

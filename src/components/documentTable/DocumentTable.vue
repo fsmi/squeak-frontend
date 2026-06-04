@@ -1,9 +1,9 @@
 <template>
   <lecture-comment-box v-if="showLectureNotes" :documents="data.data.value" />
   <PaginatedTable
+    id="document-table"
     v-model="data"
     v-model:selected-ids="selectedDocumentsIds"
-    table-id="document-table"
     :row-props="
       ({ item }: Record<'item', Document>) => ({
         class: {

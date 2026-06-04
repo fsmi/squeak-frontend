@@ -12,7 +12,6 @@ type QueryHandlerOrQuery<T, V, D> = (
       extractCursor: (_data: D) => unknown;
     }
   | {
-      handler: D;
       refetch: (filters: V, itemsPerPage: number, cursor?: unknown) => void;
       onFetchListener: (listener: (_data: D, cursor?: unknown) => void) => void;
       isLoading: Ref<boolean>;
@@ -85,6 +84,7 @@ export const usePaginatedData = <T, V, D>(
       debug(TAG ?? "PaginatedData", "Successfully fetched data", {
         fetchedEntries: results.length,
       });
+      console.log("asfd", _cursor, cursor.value);
       // Skip this result as it is loaded from cache
       if (_cursor === cursor.value) {
         return;

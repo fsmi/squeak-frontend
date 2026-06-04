@@ -1,9 +1,10 @@
 <template>
   <v-data-table
-    :id="tableId"
+    :id="id"
     v-model="selectedIds"
     v-model:items-per-page="data.itemsPerPage.value"
-    :item-value="id"
+    v-model:expanded="expandedIds"
+    :item-value="idKey"
     :loading="data.loading.value"
     :loading-text="$t('documentSelection.documentTable.loadingLabel')"
     show-select
@@ -75,9 +76,13 @@ const selectedIds = defineModel<(string | number)[]>("selectedIds", {
   required: false,
   default: [],
 });
-const { tableId, id = "id" } = defineProps<{
-  tableId: string;
-  id?: string;
+const expandedIds = defineModel<string[]>("expandedIds", {
+  required: false,
+  default: [],
+});
+const { id: id, idKey = "id" } = defineProps<{
+  id: string;
+  idKey?: string;
 }>();
 </script>
 

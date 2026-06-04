@@ -30,29 +30,12 @@
         </template>
       </DocumentFilterSettings>
     </div>
-    <v-data-table
+    <PaginatedTable
       id="document-admin-table"
-      v-model:items-per-page="itemsPerPage"
-      v-model:expanded="expanded"
-      :loading="$uploads.isQuerying"
-      :loading-text="$t('documentSelection.documentTable.loadingLabel')"
-      :items-per-page-options="[
-        { value: 10, title: '10' },
-        { value: 25, title: '25' },
-        { value: 50, title: '50' },
-        { value: 100, title: '100' },
-      ]"
-      :items-per-page-text="
-        $t('documentSelection.documentTable.itemCountLabel')
-      "
-      show-expand
-      :items="uploads"
+      v-model="data"
+      v-model:expanded-ids="expanded"
       :headers="headers"
     >
-      <!-- eslint-disable-next-line vue/valid-v-slot -->
-      <template #item.index="{ index }">
-        {{ index + 1 }}
-      </template>
       <!-- eslint-disable-next-line vue/valid-v-slot -->
       <template #item.icons="{ value }">
         <v-row>
@@ -95,28 +78,12 @@
           </td>
         </tr>
       </template>
-      <template #bottom>
-        <v-data-table-footer>
-          <template v-if="$uploads.total" #prepend>
-            <div>
-              <span style="font-size: 1em">{{
-                $t("documentSelection.totalAvailable")
-              }}</span>
-            </div>
-            <div>
-              <span class="ps-2 pe-6" style="font-size: 1em">{{
-                $uploads.total
-              }}</span>
-            </div>
-          </template>
-        </v-data-table-footer>
-      </template>
-    </v-data-table>
+    </PaginatedTable>
   </FilePreviewLayout>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, type Ref, watch } from "vue";
+import { computed, onMounted, type Ref } from "vue";
 import ProtocolDetail from "@/components/protocolsAdministration/UploadDetail.vue";
 import {
   DocumentType,
@@ -147,11 +114,14 @@ import RatingIcon from "@/components/iconsWithTooltip/RatingIcon.vue";
 import {
   useUploads,
   type UploadAdministrationOverviewData,
+  type UploadQueryResult,
 } from "@/stores/uploads";
 import { storeToRefs } from "pinia";
 import { useFilePreview } from "@/stores/filePreview";
 import { useI18n } from "vue-i18n";
 import { useAuth } from "@/stores/auth";
+import { usePaginatedData } from "@/utils/PaginatedData";
+import PaginatedTable from "@/composable/PaginatedTable.vue";
 
 const _TAG = "UploadAdministration";
 
@@ -159,9 +129,7 @@ const $usePreview = useFilePreview();
 const $uploads = useUploads();
 const $auth = useAuth();
 
-const { administrationOverviewData: uploads } = storeToRefs($uploads);
 const documentFilterdata = ref<DocumentFilter[]>([]);
-const itemsPerPage = ref<number>(10);
 
 // filter refs
 const selectedUploadStates: Ref<UploadState[]> = ref([]);
@@ -184,9 +152,25 @@ const filters = computed<UploadFilter[]>(() => {
   return result;
 });
 
-watch([itemsPerPage, filters], () => {
-  $uploads.refetch({ count: itemsPerPage.value, filters: filters.value });
-});
+const data = usePaginatedData(
+  {
+    isLoading: storeToRefs($uploads).isQuerying,
+    onFetchListener: (listener) =>
+      ($uploads.onFetchListener = (result) =>
+        listener(result, result.uploads.cursor)),
+    refetch: (filters, itemsPerPage, cursor) =>
+      $uploads.refetch({
+        filters: filters,
+        count: itemsPerPage,
+        next: cursor !== undefined,
+      }),
+    extractData: (_data: UploadQueryResult) => _data.uploads.results,
+    extractTotal: (_data: UploadQueryResult) => _data.uploads.totalAvailable,
+  },
+  10,
+  filters,
+  _TAG,
+);
 
 onMounted(() => {
   selectedUploadStates.value = [UploadState.Pending];

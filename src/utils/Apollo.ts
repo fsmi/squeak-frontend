@@ -44,9 +44,13 @@ export const useQueryV: <
 
 export type GraphqlResponseType<D> =
   D extends UseMutationReturn<infer T, infer _V>
-    ? T
+    ? T extends TypedDocumentNode<infer A, _V>
+      ? A
+      : T
     : D extends UseQueryReturn<infer T, infer _V>
-      ? T
+      ? T extends TypedDocumentNode<infer A, _V>
+        ? A
+        : T
       : never;
 
 export type GraphqlVariables<D> =

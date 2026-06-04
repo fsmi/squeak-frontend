@@ -7,11 +7,7 @@
         @manual-filtered="manuallyFiltered = $event"
       />
     </div>
-    <PaginatedTable
-      v-model="data"
-      table-id="document-admin-table"
-      :headers="headers"
-    >
+    <PaginatedTable id="document-admin-table" v-model="data" :headers="headers">
       <!-- eslint-disable-next-line vue/valid-v-slot -->
       <template #item.icons="{ value }">
         <v-row>
