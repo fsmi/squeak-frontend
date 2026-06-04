@@ -50,7 +50,7 @@ import {
   type WrittenExam,
 } from "@/model/generated/graphql";
 import { definePage } from "vue-router/auto";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import DocumentFilterSettings, {
   OtherFilters,
 } from "@/components/documentFilterSettings/DocumentFilterSettings.vue";
@@ -71,7 +71,7 @@ const TAG = "DocumentAdministration";
 const filterData = ref<DocumentFilter[]>([]);
 const manuallyFiltered = ref(false);
 const { t: $t } = useI18n();
-const headers = [
+const headers = computed(() => [
   {
     title: $t("documentAdministration._headings.#"),
     key: "index",
@@ -108,7 +108,7 @@ const headers = [
     value: (document: DocumentQueryResults) =>
       getCombinedNameString(document.examiners),
   },
-];
+]);
 
 const data = usePaginatedData(
   {

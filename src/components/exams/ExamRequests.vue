@@ -2,13 +2,10 @@
   <v-container class="ma-0 v-row align-center justify-center" fluid>
     <v-row>
       <v-col>
-        <v-data-table
+        <PaginatedTable
           id="request-table"
-          v-model:expanded="expanded"
-          v-model:items-per-page="itemsPerPage"
-          show-expand
-          :loading="$requests.isQuerying"
-          :items="examRequests"
+          v-model="data"
+          v-model:expanded-ids="expanded"
           :headers="headers"
           @update:expanded="
             (event: string[]) => {
@@ -44,10 +41,7 @@
                         :label="$t('examAdministration._filter.semesterAfter')"
                         clearable
                         hide-details="auto"
-                        @update:model-value="
-                          semesterAfter = $event;
-                          refetch();
-                        "
+                        @update:model-value="semesterAfter = $event"
                       />
                     </v-list-item>
                     <v-list-item>
@@ -56,25 +50,17 @@
                         :label="$t('examAdministration._filter.semesterBefore')"
                         clearable
                         hide-details="auto"
-                        @update:model-value="
-                          semesterBefore = $event;
-                          refetch();
-                        "
+                        @update:model-value="semesterBefore = $event"
                       />
                     </v-list-item>
                     <v-list-item>
-                      <RequestStateForm
-                        v-model="states"
-                        hide-details="auto"
-                        @update="refetch"
-                      />
+                      <RequestStateForm v-model="states" hide-details="auto" />
                     </v-list-item>
                     <v-list-item>
                       <LectureSelection
                         v-model="lectureIds"
                         :lectures="$lectures.data"
                         hide-details="auto"
-                        @update:lectures="refetch"
                       />
                     </v-list-item>
                     <v-list-item>
@@ -82,7 +68,6 @@
                         v-model="examinerIds"
                         :examiners="$examiners.data"
                         hide-details="auto"
-                        @update:examiners="refetch"
                       />
                     </v-list-item>
                   </v-list>
@@ -111,11 +96,6 @@
             />
           </template>
 
-          <!-- eslint-disable-next-line vue/valid-v-slot -->
-          <template #item.index="{ index }">
-            {{ index + 1 }}
-          </template>
-
           <template #expanded-row="{ item, columns }">
             <tr>
               <td :colspan="columns.length">
@@ -123,23 +103,7 @@
               </td>
             </tr>
           </template>
-          <template #bottom>
-            <v-data-table-footer>
-              <template v-if="$requests.total" #prepend>
-                <div>
-                  <span style="font-size: 1em">{{
-                    $t("documentSelection.totalAvailable")
-                  }}</span>
-                </div>
-                <div>
-                  <span class="ps-2 pe-6" style="font-size: 1em">{{
-                    $requests.total
-                  }}</span>
-                </div>
-              </template>
-            </v-data-table-footer>
-          </template>
-        </v-data-table>
+        </PaginatedTable>
       </v-col>
     </v-row>
   </v-container>
@@ -151,7 +115,11 @@ import {
   getCombinedNameString,
 } from "@/utils/DataParsingService";
 import ExamRequestDetail from "./ExamRequestDetail.vue";
-import { useExamRequests, type ExamRequestPart } from "@/stores/examRequests";
+import {
+  useExamRequests,
+  type ExamRequestPart,
+  type ExamRequestQueryResult,
+} from "@/stores/examRequests";
 import { initialFilter, initialAmount } from "@/stores/examRequests";
 import { storeToRefs } from "pinia";
 import { useExaminers } from "@/stores/examiners";
@@ -174,14 +142,12 @@ import RequestStateForm from "@/components/form/request/RequestStateForm.vue";
 import CreateExamRequestDialog from "@/components/exams/CreateExamRequestDialog.vue";
 import { RequestStateToLocalizationId } from "@/utils/RequestState";
 import { useRoute } from "vue-router";
-import { watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth } from "@/stores/auth";
+import { usePaginatedData } from "@/utils/PaginatedData.js";
+import PaginatedTable from "@/composable/PaginatedTable.vue";
 
 const props = defineProps<{ faculty?: Faculty["id"] }>();
-
-const itemsPerPage = ref(10);
-watch(itemsPerPage, () => refetch());
 
 const $auth = useAuth();
 const $examiners = useExaminers();
@@ -198,7 +164,7 @@ const semesterBefore = ref<Semester>($route.query["to"] as Semester);
 const semesterAfter = ref<Semester>($route.query["from"] as Semester);
 const states = ref<RequestState[]>([]);
 
-const collectFilters = () => {
+const filters = computed(() => {
   const filters: ExamRequestFilter[] = [];
   if (states.value.length > 0) {
     filters.push({ state: states.value });
@@ -219,19 +185,33 @@ const collectFilters = () => {
     filters.push({ document: { faculty: props.faculty } });
   }
   return filters;
-};
+});
 
-initialFilter.value = collectFilters();
-initialAmount.value = itemsPerPage.value;
+initialFilter.value = filters.value;
+initialAmount.value = 10;
 const $requests = useExamRequests();
 const examRequests = storeToRefs($requests).data;
 
-const refetch = () => {
-  $requests.refetch({
-    count: itemsPerPage.value,
-    filters: collectFilters(),
-  });
-};
+const data = usePaginatedData(
+  {
+    isLoading: storeToRefs($requests).isQuerying,
+    onFetchListener: (listener) =>
+      ($requests.onFetchListener = (result) =>
+        listener(result, result.examRequests.cursor)),
+    refetch: (_filters, itemsPerPage, cursor) =>
+      $requests.refetch({
+        filters: filters.value,
+        count: itemsPerPage,
+        next: cursor !== undefined,
+      }),
+    extractData: (_data: ExamRequestQueryResult) => _data.examRequests.results,
+    extractTotal: (_data: ExamRequestQueryResult) =>
+      _data.examRequests.totalAvailable,
+  },
+  10,
+  filters,
+  "ExamRequest",
+);
 
 const { t: $t } = useI18n();
 const headers = computed(() => {
@@ -281,10 +261,3 @@ const headers = computed(() => {
   return fields;
 });
 </script>
-<style lang="scss">
-/* disable advanced pagination features*/
-#request-table .v-data-table-footer__pagination,
-#request-table .v-data-table-footer__info {
-  display: none;
-}
-</style>

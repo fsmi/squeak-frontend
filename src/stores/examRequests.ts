@@ -8,14 +8,19 @@ import {
   type ExamRequestFilter,
   type RequestState,
 } from "@/model/generated/graphql";
-import { useMutation, useQueryV } from "@/utils/Apollo";
+import {
+  useMutation,
+  useQueryV,
+  type GraphqlResponseType,
+  type GraphqlVariables,
+} from "@/utils/Apollo";
 import {
   updateDocumentDataMutation as getUpdateDocumentDataMutation,
   updateDocumentFileMutation as getUpdateDocumentFileMutation,
 } from "@/utils/DocumentData";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import type { TypedDocumentNode } from "@apollo/client";
-import type { UseMutationReturn } from "@vue/apollo-composable";
+import type { UseMutationReturn, UseQueryReturn } from "@vue/apollo-composable";
 import { defineStore } from "pinia";
 import { ref, watch } from "vue";
 import { useAuth } from "./auth";
@@ -254,6 +259,10 @@ const updateDocumentFileMutation = getUpdateDocumentFileMutation();
 export const initialFilter = ref<ExamRequestFilter[]>([]);
 export const initialAmount = ref(10);
 
+export type ExamRequestQueryResult = GraphqlResponseType<
+  UseQueryReturn<typeof queryRequests, GraphqlVariables<typeof queryRequests>>
+>;
+
 const $auth = useAuth();
 export const useExamRequests = defineStore("examRequests", () => {
   // --------------- query setup --------------------
@@ -264,10 +273,15 @@ export const useExamRequests = defineStore("examRequests", () => {
     canAssignUsers: $auth[Permission.AssignUsers],
     hasInternalDataPermission: $auth[Permission.AccessInternalDocumentData],
   });
+  const onFetchListener = ref<(result: ExamRequestQueryResult) => void>(
+    () => {},
+  );
+
   useQueryResult(query, (result) => {
     debug(TAG, "Sucessfully fetched exam requests", {
       available: result.examRequests.totalAvailable,
     });
+    onFetchListener.value(result);
     data.value = [...result.examRequests.results];
     cursor.value = result.examRequests.cursor;
     total.value = result.examRequests.totalAvailable;
@@ -286,6 +300,7 @@ export const useExamRequests = defineStore("examRequests", () => {
     data,
     cursor,
     total,
+    onFetchListener,
     isQuerying: query.loading,
     isCreating: createMutation.loading,
     isUpdating: updateDocumentDataMutation.loading,
