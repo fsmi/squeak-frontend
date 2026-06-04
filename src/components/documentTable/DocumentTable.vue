@@ -217,45 +217,47 @@ const props = defineProps<{
 const filters = toRef(props, "filterData");
 
 const data = usePaginatedData(
-  graphql(`
-    query fetchDocumentData(
-      $filters: [DocumentFilter!]!
-      $itemsPerPage: Int!
-      $cursor: Cursor
-    ) {
-      documents(count: $itemsPerPage, cursor: $cursor, filters: $filters) {
-        totalAvailable
-        cursor
-        results {
-          id
-          type
-          lectures {
+  {
+    query: graphql(`
+      query fetchDocumentData(
+        $filters: [DocumentFilter!]!
+        $itemsPerPage: Int!
+        $cursor: Cursor
+      ) {
+        documents(count: $itemsPerPage, cursor: $cursor, filters: $filters) {
+          totalAvailable
+          cursor
+          results {
             id
-            displayName
-            comment
-          }
-          examiners {
-            displayName
-          }
-          language
-          numPages
-          semester
-          rating
-          downloadable
-          file
-          public
-          ... on WrittenExam {
-            solution
+            type
+            lectures {
+              id
+              displayName
+              comment
+            }
+            examiners {
+              displayName
+            }
+            language
+            numPages
+            semester
+            rating
+            downloadable
+            file
+            public
+            ... on WrittenExam {
+              solution
+            }
           }
         }
       }
-    }
-  `),
+    `),
+    extractCursor: (data) => data.documents.cursor,
+    extractData: (data) => data.documents.results,
+    extractTotal: (data) => data.documents.totalAvailable,
+  },
   10,
   filters,
-  (data) => data.documents.results,
-  (data) => data.documents.totalAvailable,
-  (data) => data.documents.cursor,
   "DocumentTable",
 );
 type DocumentQueryResults = (typeof data.pageItems)["value"][0];

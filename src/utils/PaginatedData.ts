@@ -3,36 +3,85 @@ import { computed, ref, watch, type Ref } from "vue";
 import { useQueryV } from "./Apollo";
 import { useQueryResult } from "./ResultWrapper";
 
+type QueryHandlerOrQuery<T, V, D> = (
+  | {
+      query: TypedDocumentNode<
+        D,
+        { filters: V; itemsPerPage: number; cursor?: unknown }
+      >;
+      extractCursor: (_data: D) => unknown;
+    }
+  | {
+      handler: D;
+      refetch: (filters: V, itemsPerPage: number, cursor?: unknown) => void;
+      onFetchListener: (listener: (_data: D, cursor?: unknown) => void) => void;
+      isLoading: Ref<boolean>;
+    }
+) & {
+  extractData: (_data: D) => T[];
+  extractTotal: (_data: D) => number;
+};
+
 export const usePaginatedData = <T, V, D>(
-  _query: TypedDocumentNode<
-    D,
-    { filters: V; itemsPerPage: number; cursor?: unknown }
-  >,
+  handler: QueryHandlerOrQuery<T, V, D>,
   _itemsPerPage: number,
   filters: Ref<V>,
-  extractData: (_data: D) => T[],
-  extractTotal: (_data: D) => number,
-  extractCursor: (_data: D) => unknown,
   TAG: string | undefined = undefined,
 ) => {
   const itemsPerPage = ref(_itemsPerPage);
-  const query = useQueryV(_query, {
-    itemsPerPage: itemsPerPage.value,
-    filters: filters.value,
-    cursor: undefined as unknown,
-  });
-
   const data = ref<T[]>([]);
   const totalAvailable = ref(0);
   const cursor = ref<unknown>();
-
   const isLoadingNextPage = ref(false);
 
-  useQueryResult(
-    query,
-    (_data) => {
-      const results = extractData(_data);
-      const _cursor = extractCursor(_data);
+  let refetch: (filters: V, cursor: unknown) => void = () => {};
+  let loading: Ref<boolean>;
+
+  console.log(handler);
+
+  if ("query" in handler) {
+    const query = useQueryV(handler.query, {
+      itemsPerPage: itemsPerPage.value,
+      filters: filters.value,
+      cursor: undefined as unknown,
+    });
+
+    useQueryResult(
+      query,
+      (_data) => {
+        const results = handler.extractData(_data);
+        const _cursor = handler.extractCursor(_data);
+        debug(TAG ?? "PaginatedData", "Successfully fetched data", {
+          fetchedEntries: results.length,
+        });
+        // Skip this result as it is loaded from cache
+        if (_cursor === cursor.value) {
+          return;
+        }
+
+        if (isLoadingNextPage.value) {
+          data.value = [...(data.value as T[]), ...results];
+          isLoadingNextPage.value = false;
+        } else {
+          data.value = [...results];
+          page.value = 0;
+          totalAvailable.value = handler.extractTotal(_data);
+        }
+        cursor.value = _cursor;
+      },
+      false,
+    );
+    refetch = (filters, cursor) => {
+      query.refetch({
+        itemsPerPage: itemsPerPage.value,
+        filters: filters,
+        cursor: cursor,
+      });
+    };
+    loading = query.loading;
+  } else {
+    handler.onFetchListener((_data, _cursor) => {
+      const results = handler.extractData(_data);
       debug(TAG ?? "PaginatedData", "Successfully fetched data", {
         fetchedEntries: results.length,
       });
@@ -47,12 +96,15 @@ export const usePaginatedData = <T, V, D>(
       } else {
         data.value = [...results];
         page.value = 0;
-        totalAvailable.value = extractTotal(_data);
+        totalAvailable.value = handler.extractTotal(_data);
       }
       cursor.value = _cursor;
-    },
-    false,
-  );
+    });
+    refetch = (filters, cursor) => {
+      handler.refetch(filters, itemsPerPage.value, cursor);
+    };
+    loading = handler.isLoading;
+  }
 
   const page = ref(0);
   const pageOneIndexed = computed({
@@ -81,11 +133,7 @@ export const usePaginatedData = <T, V, D>(
       );
       if (maxNumber > data.value.length) {
         isLoadingNextPage.value = true;
-        query.refetch({
-          itemsPerPage: itemsPerPage.value,
-          filters: filters.value,
-          cursor: cursor.value,
-        });
+        refetch(filters.value, cursor.value);
       }
       pageItems.value = data.value.slice(
         page.value * itemsPerPage.value,
@@ -117,11 +165,7 @@ export const usePaginatedData = <T, V, D>(
   }
 
   watch(filters, () => {
-    query.refetch({
-      itemsPerPage: itemsPerPage.value,
-      filters: filters.value,
-      cursor: null,
-    });
+    refetch(filters.value, cursor.value);
   });
 
   return {
@@ -132,7 +176,7 @@ export const usePaginatedData = <T, V, D>(
     pages,
     page,
     pageOneIndexed,
-    loading: query.loading,
+    loading: loading,
     nextPage,
     previousPage,
     firstPage,

@@ -115,39 +115,41 @@ const headers = [
 ];
 
 const data = usePaginatedData(
-  graphql(`
-    query fetchDocumentForAdministration(
-      $filters: [DocumentFilter!]!
-      $itemsPerPage: Int!
-      $cursor: Cursor
-    ) {
-      documents(count: $itemsPerPage, cursor: $cursor, filters: $filters) {
-        totalAvailable
-        cursor
-        results {
-          id
-          type
-          lectures {
-            displayName
-          }
-          examiners {
-            displayName
-          }
-          semester
-          language
-          rating
-          ... on WrittenExam {
-            solution
+  {
+    query: graphql(`
+      query fetchDocumentForAdministration(
+        $filters: [DocumentFilter!]!
+        $itemsPerPage: Int!
+        $cursor: Cursor
+      ) {
+        documents(count: $itemsPerPage, cursor: $cursor, filters: $filters) {
+          totalAvailable
+          cursor
+          results {
+            id
+            type
+            lectures {
+              displayName
+            }
+            examiners {
+              displayName
+            }
+            semester
+            language
+            rating
+            ... on WrittenExam {
+              solution
+            }
           }
         }
       }
-    }
-  `),
+    `),
+    extractData: (data) => data.documents.results,
+    extractTotal: (data) => data.documents.totalAvailable,
+    extractCursor: (data) => data.documents.cursor,
+  },
   10,
   filterData,
-  (data) => data.documents.results,
-  (data) => data.documents.totalAvailable,
-  (data) => data.documents.cursor,
   TAG,
 );
 
