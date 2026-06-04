@@ -14,10 +14,13 @@
   >
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.index="{ index }">
-      {{ data.page.value * data.itemsPerPage.value + index + 1 }}
+      {{ data.actualIndex(index + 1) }}
     </template>
     <template v-for="(_, name) in $slots" #[name]="slotProps">
       <slot :name="name" v-bind="slotProps" />
+    </template>
+    <template #expanded-row="_props">
+      <slot name="expanded-row" v-bind="_props" />
     </template>
     <template #bottom>
       <v-container>
@@ -69,7 +72,8 @@ const data = defineModel<PaginatedData<T, V, D>>({
   required: true,
 });
 const selectedIds = defineModel<(string | number)[]>("selectedIds", {
-  required: true,
+  required: false,
+  default: [],
 });
 const { tableId, id = "id" } = defineProps<{
   tableId: string;

@@ -7,65 +7,11 @@
         @manual-filtered="manuallyFiltered = $event"
       />
     </div>
-    <v-data-table
-      id="document-admin-table"
-      v-model:items-per-page="itemsPerPage"
-      :loading="query.loading.value"
-      :loading-text="$t('documentSelection.documentTable.loadingLabel')"
-      :items-per-page-options="[
-        { value: 10, title: '10' },
-        { value: 25, title: '25' },
-        { value: 50, title: '50' },
-        { value: 100, title: '100' },
-      ]"
-      :items-per-page-text="
-        $t('documentSelection.documentTable.itemCountLabel')
-      "
-      show-expand
-      :items="documents"
-      :headers="[
-        {
-          title: $t('documentAdministration._headings.#'),
-          key: 'index',
-          sortable: false,
-          value: (doc: DocumentQueryResults) => doc.id,
-        },
-        {
-          title: '',
-          key: 'icons',
-          sortable: false,
-          value: (doc: DocumentQueryResults) => ({
-            rating: doc.rating,
-            type: doc.type,
-            solution: (doc as WrittenExam)?.solution,
-            language: doc.language,
-          }),
-        },
-        {
-          title: $t('documentAdministration._headings.semester'),
-          key: 'semester',
-          sortable: false,
-        },
-        {
-          title: $t('documentAdministration._headings.lectures'),
-          sortable: false,
-          key: 'lectures',
-          value: (document: DocumentQueryResults) =>
-            getCombinedNameString(document.lectures),
-        },
-        {
-          title: $t('documentAdministration._headings.examiners'),
-          sortable: false,
-          key: 'examiner',
-          value: (document: DocumentQueryResults) =>
-            getCombinedNameString(document.examiners),
-        },
-      ]"
+    <PaginatedTable
+      v-model="data"
+      table-id="document-admin-table"
+      :headers="headers"
     >
-      <!-- eslint-disable-next-line vue/valid-v-slot -->
-      <template #item.index="{ index }">
-        {{ index + 1 }}
-      </template>
       <!-- eslint-disable-next-line vue/valid-v-slot -->
       <template #item.icons="{ value }">
         <v-row>
@@ -91,18 +37,16 @@
             <DocumentDetail
               :document-id="item.id"
               edit
-              @update:data="documents[index] = $event"
+              @update:data="data.updateAtPage(index, $event)"
             />
           </td>
         </tr>
       </template>
-    </v-data-table>
+    </PaginatedTable>
   </FilePreviewLayout>
 </template>
 
 <script setup lang="ts">
-import { useQuery, type UseQueryReturn } from "@vue/apollo-composable";
-import { watchEffect } from "vue";
 import { graphql } from "@/model/generated/gql";
 import {
   Rating,
@@ -114,7 +58,6 @@ import { ref } from "vue";
 import DocumentFilterSettings, {
   OtherFilters,
 } from "@/components/documentFilterSettings/DocumentFilterSettings.vue";
-import { useQueryResult } from "@/utils/ResultWrapper";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
 import FilePreviewLayout from "@/layouts/FilePreviewLayout.vue";
@@ -123,20 +66,64 @@ import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue
 import LanguageIcon from "@/components/iconsWithTooltip/LanguageIcon.vue";
 import RatingIcon from "@/components/iconsWithTooltip/RatingIcon.vue";
 import SolutionTypeIcon from "@/components/iconsWithTooltip/SolutionTypeIcon.vue";
+import { usePaginatedData } from "@/utils/PaginatedData";
+import PaginatedTable from "@/composable/PaginatedTable.vue";
+import { useI18n } from "vue-i18n";
 
 const TAG = "DocumentAdministration";
 
 const filterData = ref<DocumentFilter[]>([]);
 const manuallyFiltered = ref(false);
-const itemsPerPage = ref<number>(10);
+const { t: $t } = useI18n();
+const headers = [
+  {
+    title: $t("documentAdministration._headings.#"),
+    key: "index",
+    sortable: false,
+    value: (doc: DocumentQueryResults) => doc.id,
+  },
+  {
+    title: "",
+    key: "icons",
+    sortable: false,
+    value: (doc: DocumentQueryResults) => ({
+      rating: doc.rating,
+      type: doc.type,
+      solution: (doc as WrittenExam)?.solution,
+      language: doc.language,
+    }),
+  },
+  {
+    title: $t("documentAdministration._headings.semester"),
+    key: "semester",
+    sortable: false,
+  },
+  {
+    title: $t("documentAdministration._headings.lectures"),
+    sortable: false,
+    key: "lectures",
+    value: (document: DocumentQueryResults) =>
+      getCombinedNameString(document.lectures),
+  },
+  {
+    title: $t("documentAdministration._headings.examiners"),
+    sortable: false,
+    key: "examiner",
+    value: (document: DocumentQueryResults) =>
+      getCombinedNameString(document.examiners),
+  },
+];
 
-const query = useQuery(
+const data = usePaginatedData(
   graphql(`
     query fetchDocumentForAdministration(
       $filters: [DocumentFilter!]!
-      $count: Int!
+      $itemsPerPage: Int!
+      $cursor: Cursor
     ) {
-      documents(count: $count, cursor: null, filters: $filters) {
+      documents(count: $itemsPerPage, cursor: $cursor, filters: $filters) {
+        totalAvailable
+        cursor
         results {
           id
           type
@@ -156,36 +143,15 @@ const query = useQuery(
       }
     }
   `),
-  {
-    count: itemsPerPage.value,
-    filters: filterData.value,
-  },
+  10,
+  filterData,
+  (data) => data.documents.results,
+  (data) => data.documents.totalAvailable,
+  (data) => data.documents.cursor,
+  TAG,
 );
 
-type DocumentQueryResults = (typeof query extends UseQueryReturn<
-  infer T,
-  infer _B
->
-  ? T
-  : never)["documents"]["results"][0];
-const documents = ref<DocumentQueryResults[]>([]);
-
-useQueryResult(
-  query,
-  (data) => {
-    if (data.documents.results) {
-      documents.value = [...data.documents.results];
-      info(TAG, `Successfully fetched document data`);
-    } else {
-      error(TAG, `failed to fetch document data`, { err: data });
-    }
-  },
-  false,
-);
-watchEffect(() => {
-  query.refetch({ count: itemsPerPage.value, filters: filterData.value });
-});
-query.start();
+type DocumentQueryResults = (typeof data.data.value)[0];
 
 definePage({
   meta: {

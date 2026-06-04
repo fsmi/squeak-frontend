@@ -3,13 +3,6 @@ import { computed, ref, watch, type Ref } from "vue";
 import { useQueryV } from "./Apollo";
 import { useQueryResult } from "./ResultWrapper";
 
-// type InnerResult<D> = (D extends UseQueryReturn<
-//   infer T,
-//   infer _B
-// >
-//   ? T
-//   : never);
-
 export const usePaginatedData = <T, V, D>(
   _query: TypedDocumentNode<
     D,
@@ -72,31 +65,35 @@ export const usePaginatedData = <T, V, D>(
   });
   const pageItems = ref<T[]>([]);
 
-  watch([page, data, itemsPerPage], (newValue, oldValue) => {
-    if (isLoadingNextPage.value) {
-      return;
-    }
-    // reset page if itemsPerPage changed
-    if (newValue[2] !== oldValue[2]) {
-      page.value = 0;
-    }
-    const maxNumber = Math.min(
-      (page.value + 1) * itemsPerPage.value,
-      totalAvailable.value,
-    );
-    if (maxNumber > data.value.length) {
-      isLoadingNextPage.value = true;
-      query.refetch({
-        itemsPerPage: itemsPerPage.value,
-        filters: filters.value,
-        cursor: cursor.value,
-      });
-    }
-    pageItems.value = data.value.slice(
-      page.value * itemsPerPage.value,
-      maxNumber,
-    );
-  });
+  watch(
+    [page, data, itemsPerPage],
+    (newValue, oldValue) => {
+      if (isLoadingNextPage.value) {
+        return;
+      }
+      // reset page if itemsPerPage changed
+      if (newValue[2] !== oldValue[2]) {
+        page.value = 0;
+      }
+      const maxNumber = Math.min(
+        (page.value + 1) * itemsPerPage.value,
+        totalAvailable.value,
+      );
+      if (maxNumber > data.value.length) {
+        isLoadingNextPage.value = true;
+        query.refetch({
+          itemsPerPage: itemsPerPage.value,
+          filters: filters.value,
+          cursor: cursor.value,
+        });
+      }
+      pageItems.value = data.value.slice(
+        page.value * itemsPerPage.value,
+        maxNumber,
+      );
+    },
+    { deep: true },
+  );
 
   const pages = computed(() =>
     Math.ceil(totalAvailable.value / itemsPerPage.value),
@@ -109,6 +106,14 @@ export const usePaginatedData = <T, V, D>(
   }
   function firstPage() {
     page.value = 0;
+  }
+
+  function actualIndex(index: number) {
+    return page.value * itemsPerPage.value + index;
+  }
+
+  function updateAtPage(index: number, entry: T) {
+    (data.value[actualIndex(index)] as T) = entry;
   }
 
   watch(filters, () => {
@@ -131,6 +136,8 @@ export const usePaginatedData = <T, V, D>(
     nextPage,
     previousPage,
     firstPage,
+    actualIndex,
+    updateAtPage,
   };
 };
 
