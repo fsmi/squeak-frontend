@@ -323,8 +323,7 @@ export const useCart = defineStore("cart", () => {
    * @returns `true` if the document is in the cart.
    */
   function hasDocument(...ids: string[]): boolean {
-    const documentKeys = Object.keys(cart.value.documents);
-    return ids.every((id) => documentKeys.includes(id));
+    return ids.every((id) => id in cart.value.documents);
   }
 
   /**
@@ -663,6 +662,8 @@ export const useCart = defineStore("cart", () => {
     addReturnDeposit,
     hasDocument,
   };
+
+  const documentKeys = computed(() => Object.keys(cart.value.documents));
 
   /**
    * All documents and deposits inside the cart are grouped.

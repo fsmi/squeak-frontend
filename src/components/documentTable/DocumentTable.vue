@@ -1,20 +1,9 @@
 <template>
-  <lecture-comment-box v-if="showLectureNotes" :documents="documents" />
-  <v-data-table
-    id="document-table"
-    v-model="selectedDocumentsIds"
-    v-model:items-per-page="itemsPerPage"
-    :loading="loading"
-    :loading-text="$t('documentSelection.documentTable.loadingLabel')"
-    :items-per-page-options="[
-      { value: 10, title: '10' },
-      { value: 25, title: '25' },
-      { value: 50, title: '50' },
-      { value: 100, title: '100' },
-    ]"
-    :items-per-page-text="$t('documentSelection.documentTable.itemCountLabel')"
-    show-select
-    show-expand
+  <lecture-comment-box v-if="showLectureNotes" :documents="data.data.value" />
+  <PaginatedTable
+    v-model="data"
+    v-model:selected-ids="selectedDocumentsIds"
+    table-id="document-table"
     :row-props="
       ({ item }: Record<'item', Document>) => ({
         class: {
@@ -23,70 +12,8 @@
         },
       })
     "
-    :items="documents"
-    :headers="[
-      {
-        title: $t('documentSelection.documentTable.enumerationColumnLabel'),
-        key: 'index',
-        sortable: false,
-        value: (doc: DocumentQueryResults) => doc.id,
-      },
-      {
-        title: '',
-        key: 'icons',
-        sortable: false,
-        value: (doc: DocumentQueryResults) => ({
-          rating: doc.rating,
-          type: doc.type,
-          solution: (doc as WrittenExam)?.solution,
-          language: doc.language,
-        }),
-      },
-      {
-        title: $t('documentSelection.documentTable.lecturesColumnLabel'),
-        key: 'lectures',
-        sortable: false,
-        value: (doc: DocumentQueryResults) =>
-          getCombinedNameString(doc.lectures),
-      },
-      {
-        title: $t('documentSelection.documentTable.examinersColumnLabel'),
-        key: 'examiners',
-        sortable: false,
-        value: (doc: DocumentQueryResults) =>
-          getCombinedNameString(doc.examiners),
-      },
-      {
-        title: $t('documentSelection.documentTable.semesterColumnLabel'),
-        key: 'semester',
-        sortable: false,
-      },
-      {
-        title: $t('documentSelection.documentTable.pageCountColumnLabel'),
-        key: 'numPages',
-        sortable: false,
-      },
-      {
-        title: '',
-        key: 'cartButton',
-        sortable: false,
-        value: 'id',
-      },
-      {
-        title: '',
-        key: 'downloadButton',
-        sortable: false,
-        value: (doc: DocumentQueryResults) => ({
-          file: doc.file,
-          downloadable: doc.downloadable,
-        }),
-      },
-    ]"
+    :headers="headers"
   >
-    <!-- eslint-disable-next-line vue/valid-v-slot -->
-    <template #item.index="{ index }">
-      {{ index + 1 }}
-    </template>
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.icons="{ value }">
       <v-row class="h-100 align-center">
@@ -105,7 +32,6 @@
           class="mx-2"
         />
       </v-row>
-      <v-row> </v-row>
     </template>
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.cartButton="{ value }">
@@ -153,27 +79,12 @@
         </td>
       </tr>
     </template>
-    <template #bottom>
-      <v-data-table-footer>
-        <template v-if="total" #prepend>
-          <div>
-            <span style="font-size: 1em">{{
-              $t("documentSelection.totalAvailable")
-            }}</span>
-          </div>
-          <div>
-            <span class="ps-2 pe-6" style="font-size: 1em">{{ total }}</span>
-          </div>
-        </template>
-      </v-data-table-footer>
-    </template>
-  </v-data-table>
+  </PaginatedTable>
 </template>
 
 <script setup lang="ts">
 import { mdiCart, mdiCartRemove, mdiDownload, mdiEye } from "@mdi/js";
-import { useQuery, type UseQueryReturn } from "@vue/apollo-composable";
-import { computed, ref, watch } from "vue";
+import { computed, ref, toRef } from "vue";
 import LectureCommentBox from "@/components/documentTable/LectureCommentBox.vue";
 import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue";
 import SolutionTypeIcon from "@/components/iconsWithTooltip/SolutionTypeIcon.vue";
@@ -192,12 +103,70 @@ import { useViewDocument } from "@/utils/ViewDocument";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
 import { fromAPILanguageCode, Language } from "@/utils/Locale";
 import LanguageIcon from "../iconsWithTooltip/LanguageIcon.vue";
+import { usePaginatedData } from "@/utils/PaginatedData.js";
+import PaginatedTable from "@/composable/PaginatedTable.vue";
 
 const { t: $t } = useI18n();
 const $cart = useCart();
 
+const headers = computed(() => [
+  {
+    title: $t("documentSelection.documentTable.enumerationColumnLabel"),
+    key: "index",
+    sortable: false,
+    value: (doc: DocumentQueryResults) => doc.id,
+  },
+  {
+    title: "",
+    key: "icons",
+    sortable: false,
+    value: (doc: DocumentQueryResults) => ({
+      rating: doc.rating,
+      type: doc.type,
+      solution: (doc as WrittenExam)?.solution,
+      language: doc.language,
+    }),
+  },
+  {
+    title: $t("documentSelection.documentTable.lecturesColumnLabel"),
+    key: "lectures",
+    sortable: false,
+    value: (doc: DocumentQueryResults) => getCombinedNameString(doc.lectures),
+  },
+  {
+    title: $t("documentSelection.documentTable.examinersColumnLabel"),
+    key: "examiners",
+    sortable: false,
+    value: (doc: DocumentQueryResults) => getCombinedNameString(doc.examiners),
+  },
+  {
+    title: $t("documentSelection.documentTable.semesterColumnLabel"),
+    key: "semester",
+    sortable: false,
+  },
+  {
+    title: $t("documentSelection.documentTable.pageCountColumnLabel"),
+    key: "numPages",
+    sortable: false,
+  },
+  {
+    title: "",
+    key: "cartButton",
+    sortable: false,
+    value: "id",
+  },
+  {
+    title: "",
+    key: "downloadButton",
+    sortable: false,
+    value: (doc: DocumentQueryResults) => ({
+      file: doc.file,
+      downloadable: doc.downloadable,
+    }),
+  },
+]);
+
 const selectedDocumentsIds = ref<string[]>([]);
-const itemsPerPage = ref<number>(10);
 
 function isSelected(documentId: string): boolean {
   return selectedDocumentsIds.value.includes(documentId);
@@ -206,7 +175,7 @@ function isSelected(documentId: string): boolean {
 function addToCart(documentId: string): void {
   function addOne(documentId: string) {
     if (!$cart.hasDocument(documentId)) {
-      const document = documents.value.find(
+      const document = data.data.value.find(
         (someDoc) => someDoc.id === documentId,
       );
 
@@ -245,12 +214,18 @@ const props = defineProps<{
   filterData: DocumentFilter[];
   showLectureNotes?: boolean;
 }>();
+const filters = toRef(props, "filterData");
 
-const query = useQuery(
+const data = usePaginatedData(
   graphql(`
-    query fetchDocumentData($filters: [DocumentFilter!]!, $count: Int!) {
-      documents(count: $count, cursor: null, filters: $filters) {
+    query fetchDocumentData(
+      $filters: [DocumentFilter!]!
+      $itemsPerPage: Int!
+      $cursor: Cursor
+    ) {
+      documents(count: $itemsPerPage, cursor: $cursor, filters: $filters) {
         totalAvailable
+        cursor
         results {
           id
           type
@@ -276,28 +251,14 @@ const query = useQuery(
       }
     }
   `),
-  {
-    count: itemsPerPage.value,
-    filters: props.filterData,
-  },
+  10,
+  filters,
+  (data) => data.documents.results,
+  (data) => data.documents.totalAvailable,
+  (data) => data.documents.cursor,
+  "DocumentTable",
 );
-type DocumentQueryResults = (typeof query extends UseQueryReturn<
-  infer T,
-  infer _B
->
-  ? T
-  : never)["documents"]["results"][0];
-const { result, loading, refetch } = query;
-watch(
-  () => [props.filterData, itemsPerPage.value],
-  () => {
-    refetch({ count: itemsPerPage.value, filters: props.filterData });
-  },
-);
-const documents = computed<DocumentQueryResults[]>(
-  () => result.value?.documents.results || [],
-);
-const total = computed(() => result.value?.documents.totalAvailable);
+type DocumentQueryResults = (typeof data.pageItems)["value"][0];
 </script>
 
 <style>
@@ -308,11 +269,5 @@ const total = computed(() => result.value?.documents.totalAvailable);
 /* TODO: Resolve to same color as list-item variant tonal */
 #document-table .selected-doc {
   background-color: #e4e4e4 !important;
-}
-
-/* disable advanced pagination features*/
-#document-table .v-data-table-footer__pagination,
-#document-table .v-data-table-footer__info {
-  display: none;
 }
 </style>

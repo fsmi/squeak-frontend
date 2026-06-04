@@ -1,0 +1,86 @@
+<template>
+  <v-data-table
+    :id="tableId"
+    v-model="selectedIds"
+    v-model:items-per-page="data.itemsPerPage.value"
+    :item-value="id"
+    :loading="data.loading.value"
+    :loading-text="$t('documentSelection.documentTable.loadingLabel')"
+    show-select
+    show-expand
+    no-filter
+    :items="data.pageItems.value"
+    v-bind="$attrs"
+  >
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.index="{ index }">
+      {{ data.page.value * data.itemsPerPage.value + index + 1 }}
+    </template>
+    <template v-for="(_, name) in $slots" #[name]="slotProps">
+      <slot :name="name" v-bind="slotProps" />
+    </template>
+    <template #bottom>
+      <v-container>
+        <v-row>
+          <v-col
+            :cols="3"
+            :sm="2"
+            class="d-flex align-center text-body-1 text-medium-emphasis"
+          >
+            {{ $t("documentSelection.totalAvailable") }}
+            {{ data.totalAvailable.value }}
+          </v-col>
+          <v-spacer />
+          <v-col>
+            <v-pagination
+              v-model="data.pageOneIndexed.value"
+              :class="{ deactivate_last: data.pages.value > 5 }"
+              :total-visible="7"
+              :length="data.pages.value"
+            />
+          </v-col>
+          <v-spacer />
+          <v-col :cols="3" :sm="2">
+            <v-select
+              v-model="data.itemsPerPage.value"
+              :label="$t('documentSelection.documentTable.itemCountLabel')"
+              variant="outlined"
+              hide-details
+              :items="[
+                { value: 10, title: '10' },
+                { value: 25, title: '25' },
+                { value: 50, title: '50' },
+                { value: 100, title: '100' },
+              ]"
+            />
+          </v-col>
+        </v-row>
+      </v-container>
+    </template>
+  </v-data-table>
+</template>
+<script setup lang="ts" generic="T, V, D">
+import { useI18n } from "vue-i18n";
+import { type PaginatedData } from "@/utils/PaginatedData";
+
+const { t: $t } = useI18n();
+
+const data = defineModel<PaginatedData<T, V, D>>({
+  required: true,
+});
+const selectedIds = defineModel<(string | number)[]>("selectedIds", {
+  required: true,
+});
+const { tableId, id = "id" } = defineProps<{
+  tableId: string;
+  id?: string;
+}>();
+</script>
+
+<style>
+/* Disable the last page */
+.deactivate_last li:nth-last-child(2) {
+  pointer-events: none;
+  opacity: 0.38;
+}
+</style>
