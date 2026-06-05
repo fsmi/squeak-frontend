@@ -28,22 +28,24 @@
 
       <ShowCartButton />
 
-      <v-col class="d-none d-md-inline" sm="12" md="4">
-        <v-container class="ma-0 pa-0" fluid>
-          <v-row class="ma-0 pa-0">
-            <v-col
-              v-if="$auth.hasPermission(Permission.RecordTransactions)"
-              class="mb-4 pa-0"
-            >
-              <TransactionOverview />
-            </v-col>
-          </v-row>
-          <v-row class="ma-0 pa-0">
-            <v-col class="ma-0 pa-0">
-              <CartCard />
-            </v-col>
-          </v-row>
-        </v-container>
+      <v-col v-if="!mobile" class="d-none d-md-inline" sm="12" md="4">
+        <div class="w-100" :class="{ sticky }">
+          <v-container class="ma-0 pa-0" fluid>
+            <v-row class="ma-0 pa-0">
+              <v-col
+                v-if="$auth.hasPermission(Permission.RecordTransactions)"
+                class="mb-4 pa-0"
+              >
+                <TransactionOverview />
+              </v-col>
+            </v-row>
+            <v-row class="ma-0 pa-0">
+              <v-col class="ma-0 pa-0">
+                <CartCard />
+              </v-col>
+            </v-row>
+          </v-container>
+        </div>
       </v-col>
     </v-row>
   </v-container>
@@ -56,7 +58,16 @@ import ShowCartButton from "@/components/cart/ShowCartButton.vue";
 import { Permission } from "@/model/generated/graphql";
 import TransactionOverview from "@/components/transaction/transactionOverview.vue";
 import { useStores } from "@/stores";
+import { usePreferences } from "@/stores/preferences";
+import { storeToRefs } from "pinia";
 
 const { $auth } = useStores();
+const sticky = storeToRefs(usePreferences())["cart.sticky.value"];
 const { mobile } = useDisplay();
 </script>
+<style lang="css" scoped>
+.sticky {
+  position: sticky;
+  top: 24px;
+}
+</style>

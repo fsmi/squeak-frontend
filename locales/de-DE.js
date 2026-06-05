@@ -703,6 +703,11 @@ export default {
           "Erzwinge eine explizite Auswahl des Ortes, dem Zahlungsmittel und ggfs. dem Drucker.",
         _title: "Erzwinge Finanzauswahl",
       },
+      sticky: {
+        _description:
+          "Der Warenkorb bleibt am oberen Ende beim Scrollen der Seite kleben. Erleichtert damit die Administration eines kurzen Warenkorbs, aber erschwert selbiges für längere Warenkörbe.",
+        _title: "Sticky Warenkorb",
+      },
     },
     depositReturn: {
       _title: "Pfandrückgabe",

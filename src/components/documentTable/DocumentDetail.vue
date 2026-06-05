@@ -234,7 +234,7 @@
 <script setup lang="ts">
 import { useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import {
   Permission,
   type Document,
@@ -444,6 +444,8 @@ useMutationResult(uploadDocumentMutation, (result) => {
     useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
   }
 });
+
+onBeforeUnmount(() => $file.preview(undefined));
 </script>
 
 <style scoped></style>

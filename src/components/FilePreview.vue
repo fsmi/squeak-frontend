@@ -1,13 +1,7 @@
 <template>
   <!-- <div class="file_wrapper"> -->
   <v-progress-circular v-if="loading" indeterminate class="mx-auto" />
-  <object
-    v-else-if="data"
-    type="application/pdf"
-    :data="data"
-    class="pdf"
-    width="100%"
-  />
+  <object v-else-if="data" type="application/pdf" :data="data" width="100%" />
   <!-- </div> -->
 </template>
 <script setup lang="ts">

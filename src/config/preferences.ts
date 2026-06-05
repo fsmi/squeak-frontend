@@ -16,6 +16,7 @@ export const defaultPreferences = {
       strategy: "classic",
     },
     forceSelection: true,
+    sticky: true,
   },
   quickfilter: {
     enabled: true,

@@ -1,12 +1,13 @@
 <template>
   <v-card elevation="5" min-height="100" class="pa-1 rounded-lg">
     <v-card-title
-      class="font-weight-bold text-h5 d-flex justify-space-between pb-0 mb-0"
+      class="font-weight-bold text-h5 d-flex justify-space-between align-center pb-0 mb-0"
       style="font-size: large"
     >
       <h3 class="d-flex" style="align-self: end">
         {{ $t("cart.title") }}
       </h3>
+      <v-spacer />
       <v-btn color="primary" @click="clear">
         <v-icon :icon="mdiCartRemove" />
       </v-btn>

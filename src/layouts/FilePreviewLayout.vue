@@ -10,18 +10,19 @@
         </v-card>
       </v-col>
 
-      <!-- TODO: Make this Element sticky! Or at least its content -->
-      <v-col v-if="!mobile" class="d-none d-md-inline" sm="12" md="4">
-        <v-card class="w-100 h-100" elevation="5">
-          <v-card-title class="text-center text-h5 font-weight-bold">
-            {{ $t("preview") }}
-          </v-card-title>
-          <v-card-text class="w-100 d-flex">
-            <Suspense>
-              <FilePreview v-if="file" :file="file" />
-            </Suspense>
-          </v-card-text>
-        </v-card>
+      <v-col v-if="!mobile" class="d-none d-md-inline mt-0" sm="12" md="4">
+        <div class="w-100" style="position: sticky; top: 7vh">
+          <v-card class="w-100" elevation="5">
+            <v-card-title class="text-center text-h5 font-weight-bold">
+              {{ $t("preview") }}
+            </v-card-title>
+            <v-card-text class="w-100 d-flex" style="min-height: 80vh">
+              <Suspense>
+                <FilePreview v-if="file" :file="file" />
+              </Suspense>
+            </v-card-text>
+          </v-card>
+        </div>
       </v-col>
     </v-row>
   </v-container>

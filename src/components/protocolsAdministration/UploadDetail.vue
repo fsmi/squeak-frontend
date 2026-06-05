@@ -328,7 +328,7 @@
   </v-container>
 </template>
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { onBeforeUnmount, ref, watch } from "vue";
 import { mdiChevronDown } from "@mdi/js";
 import {
   UploadState,
@@ -576,4 +576,5 @@ const metadataByKey = computed(() => {
     {} as { [key: string]: WithValue<Metadata> },
   );
 });
+onBeforeUnmount(() => $file.preview(undefined));
 </script>

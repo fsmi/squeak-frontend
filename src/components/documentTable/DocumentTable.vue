@@ -87,18 +87,18 @@
     <template #item.buttons="{ value }">
       <div class="d-flex flex-row align-center ma-1 ga-1">
         <v-btn
-          v-if="!$cart.hasDocument(value)"
+          v-if="!$cart.hasDocument(value.id)"
           :icon="mdiCart"
           variant="text"
           rounded="pill"
-          @click="() => addToCart(value)"
+          @click="() => addToCart(value.id)"
         />
         <v-btn
           v-else
           :icon="mdiCartRemove"
           variant="text"
           rounded="pill"
-          @click="() => removeFromCart(value)"
+          @click="() => removeFromCart(value.id)"
         />
         <v-btn
           v-if="value.file && value.downloadable"
@@ -270,6 +270,7 @@ function isSelected(documentId: string): boolean {
 function addToCart(documentId: string): void {
   function addOne(documentId: string) {
     if (!$cart.hasDocument(documentId)) {
+      console.log(documentId, data.data.value);
       const document = data.data.value.find(
         (someDoc) => someDoc.id === documentId,
       );
@@ -286,6 +287,7 @@ function addToCart(documentId: string): void {
     }
   }
 
+  console.log(selectedDocumentsIds);
   if (isSelected(documentId)) {
     for (const selectedDocId of selectedDocumentsIds.value) {
       addOne(selectedDocId);

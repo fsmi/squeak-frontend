@@ -688,6 +688,11 @@ export default {
           "Enforce the selection of location, payment option and potentially a printer explicitly.",
         _title: "Enforce accounting selection",
       },
+      sticky: {
+        _description:
+          "Keep the cart fixed at the top while scrolling. This makes managing shorter carts easier, but can make longer carts more difficult to handle.",
+        _title: "Sticky Cart",
+      },
     },
     depositReturn: {
       _title: "Deposit return",
