@@ -63,13 +63,13 @@
     </template>
   </v-data-table>
 </template>
-<script setup lang="ts" generic="T, V, D">
+<script setup lang="ts" generic="T, V, D, A">
 import { useI18n } from "vue-i18n";
 import { type PaginatedData } from "@/utils/PaginatedData";
 
 const { t: $t } = useI18n();
 
-const data = defineModel<PaginatedData<T, V, D>>({
+const data = defineModel<PaginatedData<T, V, D, A>>({
   required: true,
 });
 const selectedIds = defineModel<(string | number)[]>("selectedIds", {

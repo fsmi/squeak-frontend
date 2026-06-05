@@ -8,6 +8,9 @@ export const defaultPreferences = {
     // e.g. to change a default value and to apply it to already existinge preferences
     version: 1,
   },
+  documents: {
+    separateChips: true,
+  },
   cart: {
     billing: {
       strategy: "classic",
@@ -45,6 +48,7 @@ export const defaultPreferences = {
 export const preferenceMetadata: PreferenceMetadata = {
   __ordering: [
     "user",
+    "documents",
     "cart",
     "preorder",
     "depositReturn",

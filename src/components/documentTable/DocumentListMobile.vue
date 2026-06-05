@@ -27,8 +27,8 @@
         {{ item.numPages }}
         {{ $t("documentSelection.documentTable.pageCountColumnLabel") }}
       </v-list-item-subtitle>
-      <v-card-actions class="mt-1 pl-0 ml-0 pt-0">
-        <div class="d-inline">
+      <v-card-actions>
+        <v-row class="d-flex flex-wrap ga-1">
           <v-chip
             v-if="item.rating === Rating.Excellent"
             label
@@ -46,7 +46,19 @@
             :prepend-icon="mdiThumbDown"
             :text="$t('documentSelection.documentTable.needsImprovement')"
           />
-        </div>
+          <comment-icon
+            v-if="item.publicComment"
+            :comment="item.publicComment"
+            label
+          />
+          <comment-icon
+            v-if="item.internalComment"
+            :comment="item.internalComment"
+            :icon="mdiCommentAlert"
+            color="alert"
+            label
+          />
+        </v-row>
         <v-spacer />
         <v-btn
           v-if="item.downloadable && item.file"
@@ -91,6 +103,7 @@
 import {
   mdiCart,
   mdiCartRemove,
+  mdiCommentAlert,
   mdiDownload,
   mdiEye,
   mdiSeal,
@@ -112,6 +125,7 @@ import { useCart } from "@/stores/cart";
 import { computed } from "vue";
 import { useViewDocument } from "@/utils/ViewDocument";
 import { useAuth } from "@/stores/auth";
+import CommentIcon from "../iconsWithTooltip/CommentIcon.vue";
 
 const $auth = useAuth();
 const $cart = useCart();
@@ -122,7 +136,10 @@ const props = defineProps<{
 
 const { result, refetch } = useQuery(
   graphql(`
-    query documentData($filters: [DocumentFilter!]!) {
+    query documentData(
+      $filters: [DocumentFilter!]!
+      $hasInternalDataPermission: Boolean!
+    ) {
       documents(cursor: null, filters: $filters) {
         results {
           id
@@ -135,6 +152,8 @@ const { result, refetch } = useQuery(
           examiners {
             displayName
           }
+          internalComment @include(if: $hasInternalDataPermission)
+          publicComment
           numPages
           semester
           rating
@@ -147,12 +166,16 @@ const { result, refetch } = useQuery(
   `),
   {
     filters: props.filterData,
+    hasInternalDataPermission: $auth["ACCESS_INTERNAL_DOCUMENT_DATA"],
   },
 );
 watch(
   () => props.filterData,
   () => {
-    refetch({ filters: props.filterData });
+    refetch({
+      filters: props.filterData,
+      hasInternalDataPermission: $auth["ACCESS_INTERNAL_DOCUMENT_DATA"],
+    });
   },
 );
 const documents = computed(() => result.value?.documents.results || []);

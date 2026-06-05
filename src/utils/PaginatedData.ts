@@ -3,12 +3,13 @@ import { computed, ref, watch, type Ref } from "vue";
 import { useQueryV } from "./Apollo";
 import { useQueryResult } from "./ResultWrapper";
 
-type QueryHandlerOrQuery<T, V, D> = (
+type QueryHandlerOrQuery<T, V, D, A> = (
   | {
       query: TypedDocumentNode<
         D,
-        { filters: V; itemsPerPage: number; cursor?: unknown }
+        { filters: V; itemsPerPage: number; cursor?: unknown } & A
       >;
+      additionalFetchData: () => A;
       extractCursor: (_data: D) => unknown;
     }
   | {
@@ -21,8 +22,8 @@ type QueryHandlerOrQuery<T, V, D> = (
   extractTotal: (_data: D) => number;
 };
 
-export const usePaginatedData = <T, V, D>(
-  handler: QueryHandlerOrQuery<T, V, D>,
+export const usePaginatedData = <T, V, D, A = void>(
+  handler: QueryHandlerOrQuery<T, V, D, A>,
   _itemsPerPage: number,
   filters: Ref<V>,
   TAG: string | undefined = undefined,
@@ -43,6 +44,7 @@ export const usePaginatedData = <T, V, D>(
       itemsPerPage: itemsPerPage.value,
       filters: filters.value,
       cursor: undefined as unknown,
+      ...handler.additionalFetchData(),
     });
 
     useQueryResult(
@@ -75,6 +77,7 @@ export const usePaginatedData = <T, V, D>(
         itemsPerPage: itemsPerPage.value,
         filters: filters,
         cursor: cursor,
+        ...handler?.additionalFetchData(),
       });
     };
     loading = query.loading;
@@ -185,6 +188,6 @@ export const usePaginatedData = <T, V, D>(
   };
 };
 
-export type PaginatedData<T, V, D> = ReturnType<
-  typeof usePaginatedData<T, V, D>
+export type PaginatedData<T, V, D, A = void> = ReturnType<
+  typeof usePaginatedData<T, V, D, A>
 >;

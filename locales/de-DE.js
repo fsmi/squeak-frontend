@@ -712,6 +712,14 @@ export default {
         _title: "Suchverknüpfung",
       },
     },
+    documents: {
+      _title: "Dokumententabelle",
+      separateChips: {
+        _description:
+          "Trenne die Chips mit Text und die ohne voneinander, um eine bessere Übersicht zu bekommen.",
+        _title: "Getrennte Chips",
+      },
+    },
     examRequest: {
       _title: "Klausuranfragen",
       defaultFaculty: {

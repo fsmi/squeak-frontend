@@ -140,6 +140,7 @@ const data = usePaginatedData(
         }
       }
     `),
+    additionalFetchData: () => {},
     extractData: (data) => data.documents.results,
     extractTotal: (data) => data.documents.totalAvailable,
     extractCursor: (data) => data.documents.cursor,

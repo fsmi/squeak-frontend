@@ -697,6 +697,14 @@ export default {
         _title: "Link search boxes",
       },
     },
+    documents: {
+      _title: "Documentstable",
+      separateChips: {
+        _description:
+          "Separate chips with and without text to improve the readability of the table",
+        _title: "Separate Chips",
+      },
+    },
     examRequest: {
       _title: "Exam Requests",
       defaultFaculty: {

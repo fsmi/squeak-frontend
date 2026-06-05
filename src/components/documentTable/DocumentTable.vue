@@ -16,7 +16,44 @@
   >
     <!-- eslint-disable-next-line vue/valid-v-slot -->
     <template #item.icons="{ value }">
-      <v-row class="h-100 align-center">
+      <v-row class="align-center ma-1 ga-1">
+        <DocumentTypeIcon :document-type="value.type" />
+        <LanguageIcon
+          v-if="fromAPILanguageCode(value.language) in Language"
+          :language="Language[fromAPILanguageCode(value.language)]"
+        />
+        <RatingIcon
+          v-if="value.rating !== Rating.Neutral"
+          :rating="value.rating"
+        />
+      </v-row>
+    </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.textIcons="{ value }">
+      <v-row class="align-center ma-1 ga-1">
+        <SolutionTypeIcon
+          v-if="value.solution"
+          :solution="value.solution"
+          label
+          class="mx-2"
+        />
+        <CommentIcon
+          v-if="value.publicComment"
+          label
+          :comment="value.publicComment"
+        />
+        <CommentIcon
+          v-if="value.internalComment"
+          :comment="value.internalComment"
+          :icon="mdiCommentAlertOutline"
+          label
+          color="primary"
+        />
+      </v-row>
+    </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.combinedIcons="{ value }">
+      <v-row class="align-center ma-1 ga-1">
         <DocumentTypeIcon :document-type="value.type" />
         <LanguageIcon
           v-if="fromAPILanguageCode(value.language) in Language"
@@ -30,12 +67,25 @@
           v-if="value.solution"
           :solution="value.solution"
           class="mx-2"
+          label
+        />
+        <CommentIcon
+          v-if="value.publicComment"
+          :comment="value.publicComment"
+          label
+        />
+        <CommentIcon
+          v-if="value.internalComment"
+          :comment="value.internalComment"
+          :icon="mdiCommentAlert"
+          color="alert"
+          label
         />
       </v-row>
     </template>
     <!-- eslint-disable-next-line vue/valid-v-slot -->
-    <template #item.cartButton="{ value }">
-      <div style="display: flex; gap: 0.25em">
+    <template #item.buttons="{ value }">
+      <div class="d-flex flex-row align-center ma-1 ga-1">
         <v-btn
           v-if="!$cart.hasDocument(value)"
           :icon="mdiCart"
@@ -50,11 +100,6 @@
           rounded="pill"
           @click="() => removeFromCart(value)"
         />
-      </div>
-    </template>
-    <!-- eslint-disable-next-line vue/valid-v-slot -->
-    <template #item.downloadButton="{ value }">
-      <div style="display: flex">
         <v-btn
           v-if="value.file && value.downloadable"
           :icon="mdiDownload"
@@ -83,7 +128,14 @@
 </template>
 
 <script setup lang="ts">
-import { mdiCart, mdiCartRemove, mdiDownload, mdiEye } from "@mdi/js";
+import {
+  mdiCart,
+  mdiCartRemove,
+  mdiCommentAlert,
+  mdiCommentAlertOutline,
+  mdiDownload,
+  mdiEye,
+} from "@mdi/js";
 import { computed, ref, toRef } from "vue";
 import LectureCommentBox from "@/components/documentTable/LectureCommentBox.vue";
 import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue";
@@ -105,66 +157,109 @@ import { fromAPILanguageCode, Language } from "@/utils/Locale";
 import LanguageIcon from "../iconsWithTooltip/LanguageIcon.vue";
 import { usePaginatedData } from "@/utils/PaginatedData.js";
 import PaginatedTable from "@/composable/PaginatedTable.vue";
+import type { VDataTable } from "vuetify/lib/components/index.js";
+import { storeToRefs } from "pinia";
+import { usePreferences } from "@/stores/preferences.js";
+import CommentIcon from "../iconsWithTooltip/CommentIcon.vue";
+import { useAuth } from "@/stores/auth.js";
 
 const { t: $t } = useI18n();
 const $cart = useCart();
+const $preferences = storeToRefs(usePreferences());
+const $auth = useAuth();
+type MutableArray<T> = T extends readonly (infer U)[] ? U[] : T;
 
-const headers = computed(() => [
-  {
-    title: $t("documentSelection.documentTable.enumerationColumnLabel"),
-    key: "index",
-    sortable: false,
-    value: (doc: DocumentQueryResults) => doc.id,
-  },
-  {
-    title: "",
-    key: "icons",
-    sortable: false,
-    value: (doc: DocumentQueryResults) => ({
-      rating: doc.rating,
-      type: doc.type,
-      solution: (doc as WrittenExam)?.solution,
-      language: doc.language,
-    }),
-  },
-  {
-    title: $t("documentSelection.documentTable.lecturesColumnLabel"),
-    key: "lectures",
-    sortable: false,
-    value: (doc: DocumentQueryResults) => getCombinedNameString(doc.lectures),
-  },
-  {
-    title: $t("documentSelection.documentTable.examinersColumnLabel"),
-    key: "examiners",
-    sortable: false,
-    value: (doc: DocumentQueryResults) => getCombinedNameString(doc.examiners),
-  },
-  {
-    title: $t("documentSelection.documentTable.semesterColumnLabel"),
-    key: "semester",
-    sortable: false,
-  },
-  {
-    title: $t("documentSelection.documentTable.pageCountColumnLabel"),
-    key: "numPages",
-    sortable: false,
-  },
-  {
-    title: "",
-    key: "cartButton",
-    sortable: false,
-    value: "id",
-  },
-  {
-    title: "",
-    key: "downloadButton",
-    sortable: false,
-    value: (doc: DocumentQueryResults) => ({
-      file: doc.file,
-      downloadable: doc.downloadable,
-    }),
-  },
-]);
+const headers = computed<VDataTable["$props"]["headers"]>(() => {
+  const headers: MutableArray<
+    Exclude<VDataTable["$props"]["headers"], undefined>
+  > = [
+    {
+      title: $t("documentSelection.documentTable.enumerationColumnLabel"),
+      key: "index",
+      sortable: false,
+      value: (doc: DocumentQueryResults) => doc.id,
+    },
+  ];
+  if ($preferences["documents.separateChips.value"].value) {
+    headers.push(
+      ...[
+        {
+          title: "",
+          key: "icons",
+          sortable: false,
+          value: (doc: DocumentQueryResults) => ({
+            rating: doc.rating,
+            type: doc.type,
+            language: doc.language,
+          }),
+        },
+        {
+          title: "",
+          key: "textIcons",
+          sortable: false,
+          value: (doc: DocumentQueryResults) => ({
+            solution: (doc as WrittenExam)?.solution,
+            publicComment: doc.publicComment,
+            internalComment: doc.internalComment,
+          }),
+        },
+      ],
+    );
+  } else {
+    headers.push({
+      title: "",
+      key: "combinedIcons",
+      sortable: false,
+      value: (doc: DocumentQueryResults) => ({
+        rating: doc.rating,
+        type: doc.type,
+        language: doc.language,
+        solution: (doc as WrittenExam)?.solution,
+        publicComment: doc.publicComment,
+        internalComment: doc.internalComment,
+      }),
+    });
+  }
+  headers.push(
+    ...[
+      {
+        title: $t("documentSelection.documentTable.lecturesColumnLabel"),
+        key: "lectures",
+        sortable: false,
+        value: (doc: DocumentQueryResults) =>
+          getCombinedNameString(doc.lectures),
+      },
+      {
+        title: $t("documentSelection.documentTable.examinersColumnLabel"),
+        key: "examiners",
+        sortable: false,
+        value: (doc: DocumentQueryResults) =>
+          getCombinedNameString(doc.examiners),
+      },
+      {
+        title: $t("documentSelection.documentTable.semesterColumnLabel"),
+        key: "semester",
+        sortable: false,
+      },
+      {
+        title: $t("documentSelection.documentTable.pageCountColumnLabel"),
+        key: "numPages",
+        sortable: false,
+      },
+      {
+        title: "",
+        key: "buttons",
+        sortable: false,
+        value: (doc: DocumentQueryResults) => ({
+          file: doc.file,
+          downloadable: doc.downloadable,
+          id: doc.id,
+        }),
+      },
+    ],
+  );
+  return headers;
+});
 
 const selectedDocumentsIds = ref<string[]>([]);
 
@@ -223,6 +318,7 @@ const data = usePaginatedData(
         $filters: [DocumentFilter!]!
         $itemsPerPage: Int!
         $cursor: Cursor
+        $hasInternalDataPermission: Boolean!
       ) {
         documents(count: $itemsPerPage, cursor: $cursor, filters: $filters) {
           totalAvailable
@@ -238,6 +334,8 @@ const data = usePaginatedData(
             examiners {
               displayName
             }
+            internalComment @include(if: $hasInternalDataPermission)
+            publicComment
             language
             numPages
             semester
@@ -252,6 +350,9 @@ const data = usePaginatedData(
         }
       }
     `),
+    additionalFetchData: () => ({
+      hasInternalDataPermission: $auth["ACCESS_INTERNAL_DOCUMENT_DATA"],
+    }),
     extractCursor: (data) => data.documents.cursor,
     extractData: (data) => data.documents.results,
     extractTotal: (data) => data.documents.totalAvailable,
