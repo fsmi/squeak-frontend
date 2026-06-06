@@ -22,11 +22,21 @@ import { useTitle } from "@vueuse/core";
 import { usePreferences } from "./stores/preferences";
 import { storeToRefs } from "pinia";
 import { useTheme } from "vuetify/lib/composables/theme";
+import { useI18n } from "vue-i18n";
+import { watch } from "vue";
 
-const $preferences = storeToRefs(usePreferences());
+const $preferences = usePreferences();
+const preferences = storeToRefs($preferences);
 const useCheeseCursor = $preferences["_eastereggs.cheeseAsCursor.value"];
 
-useTheme().change($preferences["appearance.theme.value"].value);
+watch(
+  $preferences,
+  () => {
+    useTheme().change(preferences["appearance.theme.value"].value);
+    useI18n().locale.value = preferences["appearance.language.value"].value;
+  },
+  { immediate: true },
+);
 
 // TODO: Translate
 useTitle("FSMI Klausurenverkauf");

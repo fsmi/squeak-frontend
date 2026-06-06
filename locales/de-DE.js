@@ -635,6 +635,11 @@ export default {
     logoutBtn: "Abmelden",
     preorderLink: "Vorauswahl",
     protocolReturnLink: "Protokollrückgabe",
+    quickSettings: {
+      language: "Sprache",
+      preferences: "Einstellungen",
+      theme: "Farben",
+    },
     title: "Klausurenverkauf",
     uploadLink: "Protokoll hochladen",
   },
@@ -679,6 +684,11 @@ export default {
     _title: "Einstellungen",
     appearance: {
       _title: "Erscheinungsbild",
+      language: {
+        _description:
+          "Die standardmäßig genutzte Sprache. Diese Wahl kann temporär durch das Auswahlmenü in der Navigationsleiste überschrieben werden.",
+        _title: "Sprache",
+      },
       theme: {
         _description:
           "Die benutzte Farbpalette. \n Bei 'System' passt sich die Oberfläche an die Vorschriften des Gerätes an.",

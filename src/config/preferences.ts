@@ -10,6 +10,7 @@ export const defaultPreferences = {
   },
   appearance: {
     theme: "system",
+    language: "de-DE",
   },
   documents: {
     separateChips: true,

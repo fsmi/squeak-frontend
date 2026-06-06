@@ -1,20 +1,28 @@
 <template>
-  <v-menu>
+  <v-menu
+    submenu
+    :open-on-focus="openOnFocus"
+    :open-on-hover="openOnHover"
+    :open-on-click="openOnClick"
+  >
     <template #activator="{ props, isActive }">
-      <v-btn v-bind="props" :aria-label="$t('navbar.languageSelectorLabel')">
-        <span>{{ Language[language as LanguageKeys].icon }}</span>
-        <v-icon
-          end
-          :icon="mdiChevronDown"
-          class="animate"
-          :class="{ rotate: isActive }"
-        />
-      </v-btn>
+      <slot name="activator" :props="props" :is-active="isActive">
+        <v-btn v-bind="props" :aria-label="$t('navbar.languageSelectorLabel')">
+          <span>{{ Language[language as LanguageKeys].icon }}</span>
+          <v-icon
+            end
+            :icon="mdiChevronDown"
+            class="animate"
+            :class="{ rotate: isActive }"
+          />
+        </v-btn>
+      </slot>
     </template>
     <v-list>
       <v-list-item
         v-for="[code, data] in Object.entries(Language)"
         :key="code"
+        :active="highlight && language == code"
         @click="language = code"
       >
         <template #prepend>
@@ -35,6 +43,13 @@ import { Language, type LanguageKeys } from "@/utils/Locale";
 const { locale: defaultLocale } = useI18n();
 
 const language = defaultLocale;
+defineProps<{
+  submenu?: boolean;
+  openOnFocus?: boolean;
+  openOnHover?: boolean;
+  openOnClick?: boolean;
+  highlight?: boolean;
+}>();
 </script>
 
 <style></style>

@@ -99,15 +99,8 @@
       >
         {{ $auth.displayName }} - {{ $t("navbar.logoutBtn") }}
       </v-btn>
-      <v-btn
-        v-if="$auth.isAuthenticated"
-        :aria-label="$t('navbar.preferencesLabel')"
-        to="/preferences"
-      >
-        <v-icon :icon="mdiCog" />
-      </v-btn>
     </div>
-    <LanguageSelector />
+    <QuickAccessSettings />
     <v-btn
       class="d-lg-none"
       variant="text"
@@ -193,7 +186,7 @@
         v-else
         :subtitle="$auth.displayName"
         :title="$t('navbar.logoutBtn')"
-        variant="tonal"
+        variant="flat"
         :prepend-icon="mdiLogout"
         color="primary"
         active
@@ -273,7 +266,6 @@
 import {
   mdiBookmarkOutline,
   mdiClose,
-  mdiCog,
   mdiFileDocumentOutline,
   mdiFileUploadOutline,
   mdiLogin,
@@ -282,7 +274,6 @@ import {
   mdiTools,
   mdiUploadOutline,
 } from "@mdi/js";
-import LanguageSelector from "./LanguageSelector.vue";
 import { ref, watchEffect } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/stores/auth";
@@ -290,6 +281,7 @@ import { storeToRefs } from "pinia";
 import { Permission } from "@/model/generated/graphql";
 import { getIconForTag, SearchOptionType } from "@/services/tagService";
 import { DocumentTypeToIcon } from "@/utils/DocumentType";
+import QuickAccessSettings from "./QuickAccessSettings.vue";
 
 const $auth = useAuth();
 const { isAuthenticated } = storeToRefs($auth);

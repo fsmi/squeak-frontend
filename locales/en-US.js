@@ -620,6 +620,11 @@ export default {
     logoutBtn: "Sign out",
     preorderLink: "Pre-orders",
     protocolReturnLink: "Return protocol",
+    quickSettings: {
+      language: "Language",
+      preferences: "Preferences",
+      theme: "Colors",
+    },
     title: "Exam Shop",
     uploadLink: "Upload protocol",
   },
@@ -664,6 +669,11 @@ export default {
     _title: "Preferences",
     appearance: {
       _title: "Appearance",
+      language: {
+        _description:
+          "The language to be used per default. This choice can be temporarily changed by using the setting in the navigation bar.",
+        _title: "Language",
+      },
       theme: {
         _description:
           "The color palette used. \n If 'System' is selected, the interface adapts to the device settings.",
