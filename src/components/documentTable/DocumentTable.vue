@@ -7,8 +7,8 @@
     :row-props="
       ({ item }: Record<'item', Document>) => ({
         class: {
-          'public-doc': !item.public,
-          'selected-doc': $cart.hasDocument(item.id),
+          'bg-surface-container': !item.public,
+          'bg-inverse-primary': $cart.hasDocument(item.id),
         },
       })
     "
@@ -47,7 +47,7 @@
           :comment="value.internalComment"
           :icon="mdiCommentAlertOutline"
           label
-          color="primary"
+          color="secondary"
         />
       </v-row>
     </template>
@@ -78,7 +78,7 @@
           v-if="value.internalComment"
           :comment="value.internalComment"
           :icon="mdiCommentAlert"
-          color="alert"
+          color="primary"
           label
         />
       </v-row>

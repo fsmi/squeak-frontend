@@ -51,7 +51,7 @@
         {{ $t("preferences._title") }}
       </v-list-item>
     </template>
-    <v-list>
+    <v-list variant="plain">
       <v-list-item
         v-for="{ key, depth } in linarizedPreferences"
         :id="`toc-${key}`"
@@ -59,10 +59,10 @@
         :class="`ps-${depth * 3}`"
         link
         :to="`#${key}`"
-        :title="$t(categoryTitle(key))"
-        color="primary"
-        @click="() => scroll()"
-      />
+        @click="() => scroll(key)"
+      >
+        {{ $t(categoryTitle(key)) }}
+      </v-list-item>
     </v-list>
   </v-navigation-drawer>
 </template>
@@ -170,8 +170,10 @@ const linarizedPreferences = computed(() => {
   ]);
 });
 
-function scroll() {
-  document.getElementById(window.location.hash.substring(1))?.scrollIntoView();
+function scroll(anchor?: string) {
+  document
+    .getElementById(anchor ?? window.location.hash.substring(1))
+    ?.scrollIntoView({ behavior: "smooth" });
 }
 
 onMounted(() => {
@@ -180,9 +182,3 @@ onMounted(() => {
   }
 });
 </script>
-
-<style lang="scss">
-:global(html) {
-  scroll-behavior: smooth;
-}
-</style>

@@ -345,7 +345,6 @@
                 <v-btn
                   v-if="$auth[Permission.CreateOrders]"
                   :prepend-icon="mdiFloppy"
-                  variant="tonal"
                   color="primary"
                   @click="$cart.saveCart(tagString)"
                 >
@@ -362,7 +361,8 @@
             >
               <v-btn
                 :prepend-icon="mdiFloppy"
-                color="primary"
+                class="text-on-primary"
+                base-color="primary"
                 density="default"
                 @click="$cart.saveCart(tagString)"
               >

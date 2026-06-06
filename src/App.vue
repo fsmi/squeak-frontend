@@ -21,9 +21,12 @@ import Footer from "@/components/Footer.vue";
 import { useTitle } from "@vueuse/core";
 import { usePreferences } from "./stores/preferences";
 import { storeToRefs } from "pinia";
+import { useTheme } from "vuetify/lib/composables/theme";
 
 const $preferences = storeToRefs(usePreferences());
 const useCheeseCursor = $preferences["_eastereggs.cheeseAsCursor.value"];
+
+useTheme().change($preferences["appearance.theme.value"].value);
 
 // TODO: Translate
 useTitle("FSMI Klausurenverkauf");

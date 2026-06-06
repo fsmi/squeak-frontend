@@ -14,7 +14,6 @@
             v-model="selectedUploadStates"
             multiple
             filter
-            selected-class="text-primary"
             class="d-inline"
           >
             <v-chip

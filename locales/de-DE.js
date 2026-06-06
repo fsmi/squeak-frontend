@@ -677,6 +677,23 @@ export default {
       },
     },
     _title: "Einstellungen",
+    appearance: {
+      _title: "Erscheinungsbild",
+      theme: {
+        _description:
+          "Die benutzte Farbpalette. \n Bei 'System' passt sich die Oberfläche an die Vorschriften des Gerätes an.",
+        _entries: {
+          dark: "Dunkel",
+          "dark-high-contrast": "Dunkel (Hoher Kontrast)",
+          "dark-medium-contrast": "Dunkel (Mittlerer Kontrast)",
+          light: "Hell",
+          "light-high-contrast": "Hell (Hoher Kontrast)",
+          "light-medium-contrast": "Hell (Mittlerer Kontrast)",
+          system: "System",
+        },
+        _title: "Farben",
+      },
+    },
     cart: {
       _title: "Warenkorb",
       billing: {

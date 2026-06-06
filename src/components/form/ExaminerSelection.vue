@@ -47,10 +47,24 @@
       <template #chip="{ props: chipProps, item }">
         <v-chip
           v-bind="chipProps"
-          :color="getColorForTag({ type: SearchOptionType.Examiner })"
+          :color="
+            getColorForTag({
+              type: item.raw.validated
+                ? SearchOptionType.Examiner
+                : SearchOptionType.ExaminerUnvalidated,
+            })
+          "
           style="min-width: max-content"
         >
-          <v-icon :icon="getIconForTag({ type: SearchOptionType.Examiner })" />
+          <v-icon
+            :icon="
+              getIconForTag({
+                type: item.raw.validated
+                  ? SearchOptionType.Examiner
+                  : SearchOptionType.ExaminerUnvalidated,
+              })
+            "
+          />
           {{ item.raw.name }}
         </v-chip>
       </template>

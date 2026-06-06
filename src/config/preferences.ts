@@ -8,6 +8,9 @@ export const defaultPreferences = {
     // e.g. to change a default value and to apply it to already existinge preferences
     version: 1,
   },
+  appearance: {
+    theme: "system",
+  },
   documents: {
     separateChips: true,
   },
@@ -48,6 +51,7 @@ export const defaultPreferences = {
 };
 export const preferenceMetadata: PreferenceMetadata = {
   __ordering: [
+    "appearance",
     "user",
     "documents",
     "cart",

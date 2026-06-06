@@ -662,6 +662,23 @@ export default {
       },
     },
     _title: "Preferences",
+    appearance: {
+      _title: "Appearance",
+      theme: {
+        _description:
+          "The color palette used. \n If 'System' is selected, the interface adapts to the device settings.",
+        _entries: {
+          dark: "Dark",
+          "dark-high-contrast": "Dark (High Contrast)",
+          "dark-medium-contrast": "Dark (Medium Contrast)",
+          light: "Light",
+          "light-high-contrast": "Light (High Contrast)",
+          "light-medium-contrast": "Light (Medium Contrast)",
+          system: "System",
+        },
+        _title: "Colors",
+      },
+    },
     cart: {
       _title: "Cart",
       billing: {

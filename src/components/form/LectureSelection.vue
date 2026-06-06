@@ -49,10 +49,24 @@
       <template v-if="!single" #chip="{ props: chipProps, item }">
         <v-chip
           v-bind="chipProps"
-          :color="getColorForTag({ type: SearchOptionType.Lecture })"
+          :color="
+            getColorForTag({
+              type: item.raw.validated
+                ? SearchOptionType.Lecture
+                : SearchOptionType.LectureUnvalidated,
+            })
+          "
           style="min-width: max-content"
         >
-          <v-icon :icon="getIconForTag({ type: SearchOptionType.Lecture })" />
+          <v-icon
+            :icon="
+              getIconForTag({
+                type: item.raw.validated
+                  ? SearchOptionType.Lecture
+                  : SearchOptionType.LectureUnvalidated,
+              })
+            "
+          />
           {{
             item.raw.displayName.length > maxLectureChipLength
               ? item.raw.displayName.substring(0, maxLectureChipLength - 3) +

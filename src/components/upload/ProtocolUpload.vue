@@ -21,10 +21,7 @@
                 v-if="step.visible?.value ?? true"
                 :value="step.name"
                 :title="t('protocolUpload.steps.' + step.name)"
-                :editable="
-                  step.name !== 'validateProtocol' &&
-                  step.name !== 'landingPage'
-                "
+                :editable="step.name !== 'validateProtocol'"
                 :complete="step.valid.value === true"
                 :error="!step.valid.value"
               >
@@ -144,7 +141,6 @@
           >
             <template #prev>
               <v-btn
-                class="text-none"
                 variant="tonal"
                 :text="t('protocolUpload.previousStep')"
                 @click="prev()"
@@ -153,7 +149,6 @@
             </template>
             <template v-if="currentStep === 'validateProtocol'" #next>
               <v-btn
-                class="text-none"
                 variant="flat"
                 :text="t('protocolUpload.submit')"
                 :disabled="!isValid"
@@ -170,7 +165,6 @@
               #next
             >
               <v-btn
-                class="text-none"
                 variant="flat"
                 :text="t('protocolUpload.nextStep')"
                 :disabled="!isValid"
@@ -180,7 +174,8 @@
             </template>
             <template v-else #next>
               <v-btn
-                class="text-none"
+                variant="flat"
+                color="primary"
                 :text="t('protocolUpload.nextStep')"
                 @click="next()"
               >

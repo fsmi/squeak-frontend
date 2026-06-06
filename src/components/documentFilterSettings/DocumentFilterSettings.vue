@@ -133,7 +133,6 @@
             <v-chip-group
               filter
               column
-              selected-class="text-primary"
               class="d-inline wrap-chips"
               @update:model-value="
                 (event: TagSearchOption) => {
@@ -171,7 +170,6 @@
               multiple
               column
               filter
-              selected-class="text-primary"
               class="d-inline wrap-chips"
               @update:model-value="emitFilterValues()"
             >
@@ -196,7 +194,6 @@
               multiple
               filter
               column
-              selected-class="text-primary"
               class="d-inline wrap-chips"
               @update:model-value="emitFilterValues()"
             >
@@ -215,7 +212,6 @@
               multiple
               filter
               column
-              selected-class="text-primary"
               class="d-inline"
               @update:model-value="emitFilterValues()"
             >
@@ -268,7 +264,6 @@
               multiple
               column
               filter
-              selected-class="text-primary"
               class="d-inline wrap-chips"
               @update:model-value="emitFilterValues()"
             >

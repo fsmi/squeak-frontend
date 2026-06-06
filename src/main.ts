@@ -17,6 +17,20 @@ const luxon = new LuxonAdapter();
 
 export type vuetifyColors = "error" | "info" | "success" | "warning";
 const vuetify = createVuetify({
+  aliases: {
+    VBtnPrimary: VBtn,
+  },
+  defaults: {
+    VChip: {
+      variant: "flat",
+      selectedClass: "bg-primary text-on-primary",
+    },
+    VChipGroup: {
+      variant: "flat",
+      selectedClass: "bg-primary text-on-primary",
+    },
+    // Optional: This configures standalone chips if you use the 'selected' prop manually
+  },
   locale: {
     // @ts-ignore
     adapter: createVueI18nAdapter({ i18n: $i18n, useI18n }),
@@ -30,39 +44,9 @@ const vuetify = createVuetify({
   },
   theme: {
     // https://next.vuetifyjs.com/en/features/theme/
-    defaultTheme: "light",
-    themes: {
-      light: {
-        dark: false,
-        colors: {
-          background: "#F1F1F1",
-          surface: "#FFFFFF",
-          primary: "#000056",
-          secondary: "#03339B",
-          tertiary: "#b8d8f9",
-          quaternary: "#ebf4fe",
-          error: "#931010",
-          info: "#7CBAEE",
-          success: "#4CAF50",
-          warning: "#FF5D00",
-        },
-      },
-      dark: {
-        dark: true,
-        colors: {
-          background: "#111111",
-          surface: "#3A3A3A",
-          primary: "#000056",
-          tertiary: "#b8d8f9",
-          quaternary: "#ebf4fe",
-          secondary: "#03339B",
-          error: "#931010",
-          info: "#7CBAEE",
-          success: "#4CAF50",
-          warning: "#FF5D00",
-        },
-      },
-    },
+    defaultTheme: "dark",
+
+    themes: themes,
   },
   display: {
     mobileBreakpoint: "md",
@@ -80,7 +64,9 @@ import { DefaultApolloClient } from "@vue/apollo-composable";
 import { apolloClient, apolloProvider } from "./apollo";
 
 import { useAuth } from "@/stores/auth";
+import { VBtn } from "vuetify/lib/components/index.js";
 import { registerLogger } from "./plugins/logging";
+import { themes } from "./theme.js";
 const app = createApp({
   setup: () => {
     provide(DefaultApolloClient, apolloClient);

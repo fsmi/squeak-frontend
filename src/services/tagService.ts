@@ -94,10 +94,10 @@ export const getColorForTag = <T extends { type: SearchOptionType }>(
   tag: T,
 ) => {
   const colorFromTag: { [tagType in SearchOptionType]: string } = {
-    [SearchOptionType.Lecture]: "primary",
-    [SearchOptionType.Examiner]: "secondary",
-    [SearchOptionType.LectureUnvalidated]: "red",
-    [SearchOptionType.ExaminerUnvalidated]: "red",
+    [SearchOptionType.Lecture]: "secondary",
+    [SearchOptionType.Examiner]: "tertiary",
+    [SearchOptionType.LectureUnvalidated]: "error",
+    [SearchOptionType.ExaminerUnvalidated]: "error",
     [SearchOptionType.Faculty]: "",
   };
   return colorFromTag[tag.type];

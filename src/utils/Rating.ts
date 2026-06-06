@@ -14,7 +14,7 @@ export const RatingToLocalizationId: { [key in Rating]: string } = {
 };
 
 export const RatingToColor: { [key in Rating]: string } = {
-  [Rating.NeedsImprovement]: "red darken-2",
-  [Rating.Neutral]: "orange darken-2",
-  [Rating.Excellent]: "yellow darken-2",
+  [Rating.NeedsImprovement]: "red-darken-2",
+  [Rating.Neutral]: "orange-darken-2",
+  [Rating.Excellent]: "yellow-darken-2",
 };

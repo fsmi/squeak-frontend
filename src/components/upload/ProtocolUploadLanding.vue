@@ -4,9 +4,14 @@
       <v-col class="d-flex justify-center">
         <v-img
           class="ml-2 pointer"
-          src="/img/logo-no-text-black.svg"
-          max-width="30%"
-          min-width="250px"
+          :src="
+            useTheme().current.value.dark
+              ? '/img/logo-no-text.svg'
+              : '/img/logo-no-text-black.svg'
+          "
+          max-width="20%"
+          min-width="200px"
+          color="text-surface"
           contain
         />
       </v-col>
@@ -73,4 +78,5 @@
 </template>
 <script setup lang="ts">
 import { protocolTemplatesHref } from "@/config/constants";
+import { useTheme } from "vuetify/lib/composables/theme";
 </script>

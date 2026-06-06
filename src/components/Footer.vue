@@ -3,7 +3,6 @@
     <v-row justify="center" no-gutters>
       <v-btn
         href="https://www.fsmi.org/datenschutz/"
-        color="black"
         variant="plain"
         class="mx-2"
         rounded="xl"
@@ -13,7 +12,6 @@
       </v-btn>
       <v-btn
         href="https://www.fsmi.org/impressum/"
-        color="black"
         variant="plain"
         class="mx-2"
         rounded="xl"
@@ -21,7 +19,7 @@
       >
         {{ $t("footer.imprintLink") }}
       </v-btn>
-      <v-col class="text-center mt-4" color="accent" cols="12">
+      <v-col class="text-center mt-4" cols="12">
         &copy; {{ currentYear }} {{ $t("footer.copyrightText") }}
       </v-col>
     </v-row>
