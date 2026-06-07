@@ -6,7 +6,12 @@ import {
   type DeleteOrderMutationVariables,
   type Order,
 } from "@/model/generated/graphql";
-import { useMutation, useQueryV } from "@/utils/Apollo";
+import {
+  useMutation,
+  useQueryV,
+  type GraphqlResponseType,
+  type GraphqlVariables,
+} from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { toastError, useQueryResult } from "@/utils/ResultWrapper";
 import type { UseQueryReturn } from "@vue/apollo-composable";
@@ -22,8 +27,14 @@ const TAG = "OrderStore";
 
 // This query is on its own (without global useQuery) to support filtering at runtime
 const gqlQuery = graphql(`
-  query orders($tagString: String) {
-    orders(filters: [{ tag: $tagString }]) {
+  query orders($tagString: String, $itemsPerPage: Int!, $cursor: Cursor) {
+    orders(
+      filters: [{ tag: $tagString }]
+      count: $itemsPerPage
+      cursor: $cursor
+    ) {
+      totalAvailable
+      cursor
       results {
         id
         tag
@@ -120,6 +131,12 @@ const mutateDeleteOrder = useMutation(
   `),
 );
 
+export type OrderQueryResult = GraphqlResponseType<
+  UseQueryReturn<typeof gqlQuery, GraphqlVariables<typeof gqlQuery>>
+>;
+
+export const initialAmount = ref(20);
+
 const $auth = useAuth();
 export const useOrders = defineStore("orders", () => {
   const queryFilter = ref<string>("");
@@ -129,15 +146,20 @@ export const useOrders = defineStore("orders", () => {
         T["orders"]["results"]
       : never[]
   >([]);
-
+  const onFetchListener = ref<(result: OrderQueryResult) => void>(() => {});
+  const cursor = ref<unknown | undefined>(null);
   const query = useQueryV(gqlQuery, {
     tagString: queryFilter.value,
+    itemsPerPage: initialAmount.value,
+    cursor: cursor.value,
   });
   useQueryResult(
     query,
     (_data) => {
       info(TAG, "Successfully fetched orders");
+      onFetchListener.value(_data);
       data.value = [..._data.orders.results];
+      cursor.value = _data.orders.cursor;
     },
     false,
   );
@@ -219,28 +241,34 @@ export const useOrders = defineStore("orders", () => {
     return true;
   };
 
-  function refetch(filters?: string) {
+  function refetch(options?: {
+    filters?: string;
+    next?: boolean;
+    count?: number;
+  }) {
     if (!$auth.hasPermission(Permission.QueryDeposits)) {
       error(TAG, "attempted to refetch orders without permission").then(() =>
         debug(TAG, "refetch parameters", {
-          filters,
+          options,
           queryFilter: queryFilter.value,
         }),
       );
       return null;
     }
     info(TAG, "Refetching orders");
-    if (filters !== undefined) {
-      queryFilter.value = filters;
-    }
+    cursor.value = options?.next ? cursor.value : null;
     query.refetch({
-      tagString: queryFilter.value,
+      tagString: options?.filters ?? "",
+      cursor: cursor.value,
+      itemsPerPage: options?.count ?? initialAmount.value,
     });
   }
 
   return {
     data,
     queryFilter,
+    onFetchListener,
+    isQuerying: query.loading,
     refetch,
     createOrder,
     deleteOrder,

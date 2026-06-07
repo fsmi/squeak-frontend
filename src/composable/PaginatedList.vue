@@ -128,12 +128,7 @@
           :label="$t('documentSelection.documentTable.itemCountLabel')"
           variant="outlined"
           hide-details
-          :items="[
-            { value: 5, title: '5' },
-            { value: 10, title: '10' },
-            { value: 25, title: '25' },
-            { value: 50, title: '50' },
-          ]"
+          :items="itemsPerPage"
         />
       </v-col>
     </v-row>
@@ -144,7 +139,7 @@
 import InlineEdit from "@/components/core/inlineEdit.vue";
 import { mdiCloseCircle, mdiFilter } from "@mdi/js";
 import type { PaginatedData } from "@/utils/PaginatedData";
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, useTemplateRef } from "vue";
 
 const data = defineModel<PaginatedData<T, V, D, A>>({
   required: true,
@@ -161,6 +156,12 @@ const {
   itemDisabled = undefined,
   preconditions = [() => true],
   clearable = true,
+  itemsPerPage = [
+    { value: 5, title: "5" },
+    { value: 10, title: "10" },
+    { value: 25, title: "25" },
+    { value: 50, title: "50" },
+  ],
 } = defineProps<{
   label?: string;
   title?: string;
@@ -171,6 +172,7 @@ const {
   itemDisabled?: (item: T) => boolean;
   sorted?: boolean;
   clearable?: boolean;
+  itemsPerPage?: { value: number; title: string }[];
 }>();
 const tag = defineModel<string>("tag");
 const modelFilter = defineModel<Partial<F>>("filter");
