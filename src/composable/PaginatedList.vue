@@ -6,57 +6,60 @@
       </slot>
     </v-col>
   </v-row>
-  <v-hover>
-    <template #default="{ isHovering, props: hover }">
-      <div v-bind="hover">
-        <InlineEdit
-          ref="edit"
-          v-if="withSearch"
-          v-model="tag"
-          density="default"
-          variant="outlined"
-          :prepend-inner-icon="undefined"
-          :label="label"
-        >
-          <template #append-inner>
-            <v-fade-transition>
-              <v-icon
-                v-if="clearable && isHovering"
-                transition="fade-transition"
-                :icon="mdiCloseCircle"
-                @click="ref?.reset()"
-              />
-            </v-fade-transition>
-            <v-menu :close-on-content-click="false" v-if="modelFilter">
-              <template #activator="{ props: _props }">
-                <v-btn v-bind="_props" :icon="mdiFilter" variant="flat" />
-              </template>
-              <v-card min-width="300">
-                <v-container>
-                  <v-row>
-                    <v-col
-                      v-for="key in Object.keys(modelFilter!)"
-                      :key="key"
-                      :cols="12"
-                    >
-                      <!-- @vue-ignore It is sadly not possible to iterate over the keys of F in a type sense. We assume that users keep the types sane. -->
-                      <slot
-                        :name="`filter-${key}`"
-                        :[key]="modelFilter[key]"
-                        :update="(value: unknown) => (modelFilter[key] = value)"
-                        >{{ `filter-${key}` }}</slot
+  <slot v-if="withSearch" name="filter">
+    <v-hover>
+      <template #default="{ isHovering, props: hover }">
+        <div v-bind="hover">
+          <InlineEdit
+            ref="edit"
+            v-model="tag"
+            density="default"
+            variant="outlined"
+            :prepend-inner-icon="undefined"
+            :label="label"
+          >
+            <template #append-inner>
+              <v-fade-transition>
+                <v-icon
+                  v-if="clearable && isHovering"
+                  transition="fade-transition"
+                  :icon="mdiCloseCircle"
+                  @click="ref?.reset()"
+                />
+              </v-fade-transition>
+              <v-menu :close-on-content-click="false" v-if="modelFilter">
+                <template #activator="{ props: _props }">
+                  <v-btn v-bind="_props" :icon="mdiFilter" variant="flat" />
+                </template>
+                <v-card min-width="300">
+                  <v-container>
+                    <v-row>
+                      <v-col
+                        v-for="key in Object.keys(modelFilter!)"
+                        :key="key"
+                        :cols="12"
                       >
-                    </v-col>
-                  </v-row>
-                </v-container>
-              </v-card>
-            </v-menu>
-            <slot name="append-inner" />
-          </template>
-        </InlineEdit>
-      </div>
-    </template>
-  </v-hover>
+                        <!-- @vue-ignore It is sadly not possible to iterate over the keys of F in a type sense. We assume that users keep the types sane. -->
+                        <slot
+                          :name="`filter-${key}`"
+                          :[key]="modelFilter[key]"
+                          :update="
+                            (value: unknown) => (modelFilter[key] = value)
+                          "
+                          >{{ `filter-${key}` }}</slot
+                        >
+                      </v-col>
+                    </v-row>
+                  </v-container>
+                </v-card>
+              </v-menu>
+              <slot name="append-inner" />
+            </template>
+          </InlineEdit>
+        </div>
+      </template>
+    </v-hover>
+  </slot>
   <!-- min-height="30vh" max-height="30vh"  -->
   <v-list class="overflow-y-auto">
     <template v-if="conditionsMet !== true">
@@ -66,33 +69,38 @@
         />
       </slot>
     </template>
-    <template v-if="data.pageItems.value.length === 0">
+    <template v-else-if="data.pageItems.value.length === 0">
       <slot name="no-data">
         <v-list-item :title="noDataLabel ?? $t('paginatedList.noDataLabel')" />
       </slot>
     </template>
-    <slot
-      v-for="(item, index) in (sorted ? data.sortedPageItems : data.pageItems)
-        .value"
-      v-else
-      :key="index"
-      name="item"
-    >
-      <v-list-item
-        class="rounded-lg mb-1"
-        :disabled="itemDisabled !== undefined ? itemDisabled(item as T) : false"
+    <template v-else>
+      <slot name="prepend-first-item" />
+      <slot
+        v-for="(item, index) in (sorted ? data.sortedPageItems : data.pageItems)
+          .value"
+        :key="index"
+        name="item"
+        :item="item"
       >
-        <v-list-item-title>
-          <slot name="item-title" :item="item" />
-        </v-list-item-title>
-        <v-list-item-subtitle class="text-wrap">
-          <slot name="item-subtitle" :item="item" />
-        </v-list-item-subtitle>
-        <template #append="_props">
-          <slot name="actions" v-bind="_props" :item="item" />
-        </template>
-      </v-list-item>
-    </slot>
+        <v-list-item
+          class="rounded-lg mb-1"
+          :disabled="
+            itemDisabled !== undefined ? itemDisabled(item as T) : false
+          "
+        >
+          <v-list-item-title>
+            <slot name="item-title" :item="item" />
+          </v-list-item-title>
+          <v-list-item-subtitle class="text-wrap">
+            <slot name="item-subtitle" :item="item" />
+          </v-list-item-subtitle>
+          <template #append="_props">
+            <slot name="actions" v-bind="_props" :item="item" />
+          </template>
+        </v-list-item>
+      </slot>
+    </template>
   </v-list>
   <v-container>
     <v-row>
@@ -145,6 +153,7 @@ const data = defineModel<PaginatedData<T, V, D, A>>({
 const ref = useTemplateRef("edit");
 
 const {
+  label = undefined,
   withSearch = false,
   title = undefined,
   noDataLabel = undefined,
@@ -153,7 +162,7 @@ const {
   preconditions = [() => true],
   clearable = true,
 } = defineProps<{
-  label: string;
+  label?: string;
   title?: string;
   preconditions?: ((tag: string | undefined) => boolean)[];
   noDataLabel?: string;

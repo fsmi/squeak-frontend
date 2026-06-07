@@ -152,7 +152,11 @@
           :label="$t('depositReturn.depositFilter.label')"
           :preconditions="[
             () => selectedUpload !== undefined,
-            (tag) => tag !== undefined,
+            (tag) => tag !== undefined && tag.trim() !== '',
+            () =>
+              modelDepositFilter.after !== undefined ||
+              modelDepositFilter.before !== undefined ||
+              modelUploadFilters !== undefined,
           ]"
           :not-ready-label="$t('depositReturn.selectUploadFirstLabel')"
           :item-disabled="
