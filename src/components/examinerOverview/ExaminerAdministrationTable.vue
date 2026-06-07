@@ -104,7 +104,7 @@
               v-if="$auth[Permission.DeleteData]"
               text="Delete"
               class="d-sm-none dblock mb-2 mx-4"
-              variant="tonal"
+              variant="flat"
               color="primary"
               @click="deleteConfirmExaminer(item)"
             />

@@ -38,7 +38,7 @@
         </v-btn>
         <v-btn
           v-if="dialogProps.abortLabel"
-          color="primary"
+          color="secondary"
           @click="
             () => {
               if (!!dialogProps.abortCallback) {
