@@ -28,12 +28,14 @@ import { watch } from "vue";
 const $preferences = usePreferences();
 const preferences = storeToRefs($preferences);
 const useCheeseCursor = $preferences["_eastereggs.cheeseAsCursor.value"];
+const $theme = useTheme();
+const $i18n = useI18n();
 
 watch(
   $preferences,
   () => {
-    useTheme().change(preferences["appearance.theme.value"].value);
-    useI18n().locale.value = preferences["appearance.language.value"].value;
+    $theme.change(preferences["appearance.theme.value"].value);
+    $i18n.locale.value = preferences["appearance.language.value"].value;
   },
   { immediate: true },
 );

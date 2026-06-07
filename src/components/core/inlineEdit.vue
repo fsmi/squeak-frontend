@@ -10,13 +10,7 @@
     @focusout="save"
     @keyup.enter="save"
     @click="() => (isEditing = true)"
-    @click:clear="
-      () => {
-        isEditing = true;
-        newValue = undefined;
-        save();
-      }
-    "
+    @click:clear="() => reset()"
     @click:prepend-inner="() => (isEditing = true)"
     @update:model-value="
       ($event) => {
@@ -62,4 +56,11 @@ const save = () => {
     return;
   emit("update:modelValue", newValue.value);
 };
+const reset = () => {
+  isEditing.value = true;
+  newValue.value = undefined;
+  save();
+};
+
+defineExpose({ reset });
 </script>

@@ -168,7 +168,7 @@ const data = usePaginatedData(
   },
   10,
   filters,
-  _TAG,
+  { TAG: _TAG },
 );
 
 onMounted(() => {

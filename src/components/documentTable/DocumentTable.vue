@@ -361,7 +361,7 @@ const data = usePaginatedData(
   },
   10,
   filters,
-  "DocumentTable",
+  { TAG: "DocumentTable" },
 );
 type DocumentQueryResults = (typeof data.pageItems)["value"][0];
 </script>

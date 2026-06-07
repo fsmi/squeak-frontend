@@ -147,7 +147,7 @@ const data = usePaginatedData(
   },
   10,
   filterData,
-  TAG,
+  { TAG },
 );
 
 type DocumentQueryResults = (typeof data.data.value)[0];

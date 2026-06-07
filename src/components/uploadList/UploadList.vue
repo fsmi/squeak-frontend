@@ -4,45 +4,11 @@
       <v-col>
         <PaginatedList
           v-model:tag="uploadFilter"
+          v-model="uploadData"
+          with-search
           :title="$t('depositReturn.uploadTitle')"
-          :filter="{
-            before: undefined as DateTime | undefined,
-            after: undefined as DateTime | undefined,
-            lectureIds: undefined as Lecture['id'][] | undefined,
-          }"
           :label="$t('depositReturn.uploadFilter.label')"
-          :query="{
-            document: uploadQuery,
-            variables: (count, tag, filter) => {
-              const filters: UploadFilter[] = [
-                { tag },
-                {
-                  document: {
-                    documentType: [
-                      DocumentType.OralExam,
-                      DocumentType.OralReexam,
-                    ],
-                  },
-                },
-                { rewardAvailable: true, depositAvailable: true },
-              ];
-              if (filter.after !== undefined) {
-                filters.push({ createdAfter: filter.after.toISO() });
-              }
-              if (
-                filter.lectureIds !== undefined &&
-                filter.lectureIds.length > 0
-              ) {
-                filters.push({ document: { lectureIds: filter.lectureIds } });
-              }
-              return { count, filters };
-            },
-            data: (tag, filter, result) => {
-              return result.uploads.results;
-            },
-          }"
-          :refetch="() => refetchUpload"
-          load-initial
+          :filter="modelUploadFilters"
           :item-disabled="
             ({ id }) =>
               $cart.cart.returnDeposits.find(
@@ -117,8 +83,14 @@
                   @click="
                     () => {
                       if (selectedUpload !== undefined) {
-                        selectedUpload = undefined;
-                      } else if (item.state === UploadState.Pending) {
+                        if (selectedUpload.id === item.id) {
+                          selectUpload(undefined);
+                          return;
+                        } else {
+                          selectUpload(undefined);
+                        }
+                      }
+                      if (item.state === UploadState.Pending) {
                         $dialog.dialog = {
                           open: true,
                           title: $t('depositReturn.stateDialog.pending.title'),
@@ -171,57 +143,18 @@
     <v-row>
       <v-col>
         <PaginatedList
+          v-model="depositData"
           v-model:tag="depositFilter"
+          v-model:filter="modelDepositFilter"
+          with-search
+          sorted
           :title="$t('depositReturn.depositTitle')"
-          :filter="{
-            after: undefined as DateTime | undefined,
-            before: undefined as DateTime | undefined,
-            lectureIds: selectedUpload?.lectureIds,
-          }"
           :label="$t('depositReturn.depositFilter.label')"
           :preconditions="[
             () => selectedUpload !== undefined,
             (tag) => tag !== undefined,
           ]"
           :not-ready-label="$t('depositReturn.selectUploadFirstLabel')"
-          :query="{
-            document: depositQuery,
-            variables: (count, tag, filter) => {
-              const filters: DepositFilter[] = [];
-              if (
-                filter.lectureIds != undefined &&
-                filter.lectureIds.length > 0
-              ) {
-                filters.push({ lectureIds: filter.lectureIds });
-              }
-              if (filter.after != undefined) {
-                filters.push({ createdAfter: filter.after!.toISO() });
-              }
-              if (filter.before != undefined) {
-                filters.push({ createdBefore: filter.before!.toISO() });
-              }
-              if (tag != undefined) {
-                filters.push({ tag });
-              }
-              return { filters, count };
-            },
-            data: (tag, filter, result) => {
-              if (selectedUpload?.tag == undefined) {
-                return result.deposits.results;
-              } else {
-                let filter = tag ?? selectedUpload!.tag;
-                // Order the entries by the levenshtein distance regarding the filtered tag
-                // This ensures that if the student uses the same tag, the matching upload is first or if there was a typo, the actual upload is shown in the first entries
-                return result.deposits.results
-                  .map((deposit) => ({
-                    deposit,
-                    distance: levenshtein(deposit.tag, filter),
-                  }))
-                  .sort((a, b) => a.distance - b.distance)
-                  .map(({ deposit }) => deposit);
-              }
-            },
-          }"
           :item-disabled="
             ({ id }) =>
               $cart.cart.returnDeposits.find(
@@ -334,7 +267,7 @@ import {
   mdiLink,
   mdiLinkVariant,
 } from "@mdi/js";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import DocumentTypeIcon from "@/components/iconsWithTooltip/DocumentTypeIcon.vue";
 import UploadStateIcon from "@/components/iconsWithTooltip/UploadStateIcon.vue";
 import { graphql } from "@/model/generated";
@@ -358,11 +291,12 @@ import LectureSelection from "../form/LectureSelection.vue";
 import { storeToRefs } from "pinia";
 import { useLectures } from "@/stores/lectures";
 import { DateTime } from "luxon";
-import PaginatedList from "./PaginatedList.vue";
 import { useCart } from "@/stores/cart";
 import { useDialog } from "@/stores/dialog";
 import type { TypedDocumentNode } from "@apollo/client";
 import { usePreferences } from "@/stores/preferences";
+import PaginatedList from "@/composable/PaginatedList.vue";
+import { usePaginatedData } from "@/utils/PaginatedData.js";
 
 const $dialog = useDialog();
 
@@ -374,8 +308,8 @@ const linkSearchBoxes = ref(
   $preferences.get("depositReturn.linkSearchBoxes", true),
 );
 
-const uploadFilter = ref<string>("");
-const depositFilter = ref<string>("");
+const uploadFilter = ref<string | undefined>("");
+const depositFilter = ref<string | undefined>("");
 
 const selectedUpload = ref<
   | {
@@ -401,8 +335,14 @@ watch(uploadFilter, () => {
 });
 
 const uploadQuery = graphql(`
-  query uploads($count: Int!, $filters: [UploadFilter!]!) {
-    uploads(filters: $filters, count: $count) {
+  query uploads(
+    $itemsPerPage: Int!
+    $cursor: Cursor
+    $filters: [UploadFilter!]!
+  ) {
+    uploads(filters: $filters, cursor: $cursor, count: $itemsPerPage) {
+      totalAvailable
+      cursor
       results {
         id
         tag
@@ -428,6 +368,53 @@ const uploadQuery = graphql(`
   }
 `);
 
+const modelUploadFilters = ref({
+  before: undefined as DateTime | undefined,
+  after: undefined as DateTime | undefined,
+  lectureIds: undefined as Lecture["id"][] | undefined,
+});
+const uploadFilters = computed<UploadFilter[]>(() => {
+  const filters: UploadFilter[] = [
+    {
+      document: {
+        documentType: [DocumentType.OralExam, DocumentType.OralReexam],
+      },
+    },
+    { rewardAvailable: true, depositAvailable: true },
+  ];
+
+  if (uploadFilter.value !== undefined) {
+    filters.push({ tag: uploadFilter.value });
+  }
+
+  if (modelUploadFilters.value.after !== undefined) {
+    filters.push({ createdAfter: modelUploadFilters.value.after.toISO() });
+  }
+  if (
+    modelUploadFilters.value.lectureIds !== undefined &&
+    modelUploadFilters.value.lectureIds.length > 0
+  ) {
+    filters.push({
+      document: { lectureIds: modelUploadFilters.value.lectureIds },
+    });
+  }
+
+  return filters;
+});
+
+const uploadData = usePaginatedData(
+  {
+    query: uploadQuery,
+    additionalFetchData: () => {},
+    extractCursor: (data) => data.uploads.cursor,
+    extractData: (data) => data.uploads.results,
+    extractTotal: (data) => data.uploads.totalAvailable,
+  },
+  5,
+  uploadFilters,
+  { TAG: "UploadList" },
+);
+
 const refetchUpload = ref(false);
 const _refetch = () => {
   refetchUpload.value = true;
@@ -435,8 +422,14 @@ const _refetch = () => {
 };
 
 const depositQuery = graphql(`
-  query getDepositsToReturn($count: Int!, $filters: [DepositFilter!]!) {
-    deposits(count: $count, filters: $filters) {
+  query getDepositsToReturn(
+    $itemsPerPage: Int!
+    $cursor: Cursor
+    $filters: [DepositFilter!]!
+  ) {
+    deposits(count: $itemsPerPage, filters: $filters, cursor: $cursor) {
+      cursor
+      totalAvailable
       results {
         id
         tag
@@ -456,14 +449,81 @@ type UploadItem = (typeof uploadQuery extends TypedDocumentNode<
 >
   ? U
   : never)["uploads"]["results"][0];
-const selectUpload = (item: UploadItem) => {
-  selectedUpload.value = {
-    id: item.id,
-    tag: item.tag ?? undefined,
-    created: item.created,
-    lectureIds: item.document.lectures.map(({ id }) => id),
-    reward: item.rewardAvailable,
-    state: item.state,
+const selectUpload = (item: UploadItem | undefined) => {
+  if (item !== undefined) {
+    selectedUpload.value = {
+      id: item.id,
+      tag: item.tag ?? undefined,
+      created: item.created,
+      lectureIds: item.document.lectures.map(({ id }) => id),
+      reward: item.rewardAvailable,
+      state: item.state,
+    };
+  } else {
+    selectedUpload.value = undefined;
+  }
+  depositFilter.value = selectedUpload.value?.tag ?? "";
+  modelDepositFilter.value = {
+    after: undefined,
+    before: undefined,
+    lectureIds: selectedUpload.value?.lectureIds,
   };
+  console.log("selected", selectedUpload);
 };
+
+const modelDepositFilter = ref({
+  after: undefined as DateTime | undefined,
+  before: undefined as DateTime | undefined,
+  lectureIds: selectedUpload.value?.lectureIds,
+});
+
+const depositFilters = computed(() => {
+  const filters: DepositFilter[] = [];
+  if (
+    modelDepositFilter.value.lectureIds != undefined &&
+    modelDepositFilter.value.lectureIds.length > 0
+  ) {
+    filters.push({ lectureIds: modelDepositFilter.value.lectureIds });
+  }
+  if (modelDepositFilter.value.after != undefined) {
+    filters.push({ createdAfter: modelDepositFilter.value.after!.toISO() });
+  }
+  if (modelDepositFilter.value.before != undefined) {
+    filters.push({ createdBefore: modelDepositFilter.value.before!.toISO() });
+  }
+  if (depositFilter.value != undefined) {
+    filters.push({ tag: depositFilter.value });
+  }
+  return filters;
+});
+
+const depositData = usePaginatedData(
+  {
+    query: depositQuery,
+    additionalFetchData: () => {},
+    extractCursor: (data) => data.deposits.cursor,
+    extractData: (data) => data.deposits.results,
+    extractTotal: (data) => data.deposits.totalAvailable,
+  },
+  5,
+  depositFilters,
+  {
+    TAG: "DepositList",
+    sortby: (data, _, _new) => {
+      // Order the entries by the levenshtein distance regarding the filtered tag
+      // This ensures that if the student uses the same tag, the matching upload is first or if there was a typo, the actual upload is shown in the first entries
+
+      return data
+        .map((deposit) => ({
+          deposit,
+          distance: levenshtein(
+            deposit.tag,
+            depositFilter.value ?? selectedUpload.value?.tag ?? "",
+          ),
+        }))
+        .sort((a, b) => a.distance - b.distance)
+        .map(({ deposit }) => deposit);
+    },
+  },
+);
 </script>

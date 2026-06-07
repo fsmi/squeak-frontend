@@ -210,7 +210,7 @@ const data = usePaginatedData(
   },
   10,
   filters,
-  "ExamRequest",
+  { TAG: "ExamRequest" },
 );
 
 const { t: $t } = useI18n();

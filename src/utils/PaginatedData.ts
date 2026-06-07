@@ -22,14 +22,20 @@ type QueryHandlerOrQuery<T, V, D, A> = (
   extractTotal: (_data: D) => number;
 };
 
+type PaginateDataOptions<T> = {
+  TAG?: string;
+  sortby?: (all: T[], oldSorted: T[], _new: T[]) => T[];
+};
+
 export const usePaginatedData = <T, V, D, A = void>(
   handler: QueryHandlerOrQuery<T, V, D, A>,
   _itemsPerPage: number,
   filters: Ref<V>,
-  TAG: string | undefined = undefined,
+  options?: PaginateDataOptions<T>,
 ) => {
   const itemsPerPage = ref(_itemsPerPage);
   const data = ref<T[]>([]);
+  const sorted = ref<T[] | undefined>(undefined);
   const totalAvailable = ref(0);
   const cursor = ref<unknown>();
   const isLoadingNextPage = ref(false);
@@ -50,7 +56,7 @@ export const usePaginatedData = <T, V, D, A = void>(
       (_data) => {
         const results = handler.extractData(_data);
         const _cursor = handler.extractCursor(_data);
-        debug(TAG ?? "PaginatedData", "Successfully fetched data", {
+        debug(options?.TAG ?? "PaginatedData", "Successfully fetched data", {
           fetchedEntries: results.length,
         });
         // Skip this result as it is loaded from cache
@@ -61,10 +67,20 @@ export const usePaginatedData = <T, V, D, A = void>(
         if (isLoadingNextPage.value) {
           data.value = [...(data.value as T[]), ...results];
           isLoadingNextPage.value = false;
+          if (options?.sortby !== undefined) {
+            sorted.value = options?.sortby(
+              data.value as T[],
+              sorted.value as T[],
+              results,
+            );
+          }
         } else {
           data.value = [...results];
           page.value = 0;
           totalAvailable.value = handler.extractTotal(_data);
+          if (options?.sortby !== undefined) {
+            sorted.value = options?.sortby(data.value as T[], [], results);
+          }
         }
         cursor.value = _cursor;
       },
@@ -82,7 +98,7 @@ export const usePaginatedData = <T, V, D, A = void>(
   } else {
     handler.onFetchListener((_data, _cursor) => {
       const results = handler.extractData(_data);
-      debug(TAG ?? "PaginatedData", "Successfully fetched data", {
+      debug(options?.TAG ?? "PaginatedData", "Successfully fetched data", {
         fetchedEntries: results.length,
       });
       console.log("asfd", _cursor, cursor.value);
@@ -117,6 +133,7 @@ export const usePaginatedData = <T, V, D, A = void>(
     },
   });
   const pageItems = ref<T[]>([]);
+  const sortedPageItems = ref<T[] | undefined>([]);
 
   watch(
     [page, data, itemsPerPage],
@@ -141,6 +158,12 @@ export const usePaginatedData = <T, V, D, A = void>(
         page.value * itemsPerPage.value,
         maxNumber,
       );
+      if (sorted.value !== undefined) {
+        sortedPageItems.value = sorted.value.slice(
+          page.value * itemsPerPage.value,
+          maxNumber,
+        );
+      }
     },
     { deep: true },
   );
@@ -173,13 +196,16 @@ export const usePaginatedData = <T, V, D, A = void>(
 
   return {
     data,
+    sorted,
     pageItems,
+    sortedPageItems,
     itemsPerPage,
     totalAvailable,
     pages,
     page,
     pageOneIndexed,
     loading: loading,
+    filters,
     nextPage,
     previousPage,
     firstPage,
