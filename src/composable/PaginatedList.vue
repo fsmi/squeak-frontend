@@ -27,7 +27,7 @@
                   @click="ref?.reset()"
                 />
               </v-fade-transition>
-              <v-menu :close-on-content-click="false" v-if="modelFilter">
+              <v-menu v-if="modelFilter" :close-on-content-click="false">
                 <template #activator="{ props: _props }">
                   <v-btn v-bind="_props" :icon="mdiFilter" variant="flat" />
                 </template>
@@ -105,15 +105,15 @@
   <v-container>
     <v-row>
       <v-col
-        :cols="3"
+        :cols="6"
         :sm="2"
-        class="d-flex align-center text-body-1 text-medium-emphasis"
+        class="d-flex align-center text-body-1 text-medium-emphasis order-1"
       >
         {{ $t("documentSelection.totalAvailable") }}
         {{ data.totalAvailable.value }}
       </v-col>
       <v-spacer />
-      <v-col>
+      <v-col class="order-3 order-md-2">
         <v-pagination
           v-model="data.pageOneIndexed.value"
           :class="{ deactivate_last: data.pages.value > 5 }"
@@ -122,7 +122,7 @@
         />
       </v-col>
       <v-spacer />
-      <v-col :cols="3" :sm="2">
+      <v-col :cols="6" :sm="2" class="order-2 order-md-3">
         <v-select
           v-model="data.itemsPerPage.value"
           :label="$t('documentSelection.documentTable.itemCountLabel')"
