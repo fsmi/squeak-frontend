@@ -21,6 +21,8 @@ export default {
         tooltip:
           "Describe precisely how it came to the correction being necessary.",
       },
+      defaultAccountingPositionMismatchWarning:
+        "Based on the ip-address, the accounting position {defaultAccountingPosition} is recommended.",
       describtion:
         "Please note: An accounting correction should only be used as a last resort to rectify the cash register after an error. Whenever possible, use other, more automated and informative methods to correct the cash register, such as reverting a transaction or entering donations through the shopping cart, to save unnecessary work for the finance team.",
       isNecessaryLabel:

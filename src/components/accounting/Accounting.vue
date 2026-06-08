@@ -15,6 +15,19 @@
       }
     "
   />
+  <v-alert
+    v-if="
+      selectedAccountingPosition !== undefined &&
+      selectedAccountingPosition.id !== $accounting.defaultAccountingPosition
+    "
+    variant="tonal"
+    type="warning"
+    :text="
+      $t('accounting.defaultAccountingPositionMismatchWarning', {
+        defaultAccountingPosition: $accounting.defaultAccountingPosition?.name,
+      })
+    "
+  />
   <v-combobox
     v-if="
       selectPrinter &&

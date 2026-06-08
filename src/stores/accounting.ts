@@ -63,6 +63,17 @@ const defaultPaymentMethodQuery = useQuery(
   `),
 );
 
+const defaultAccountingPositionQuery = useQuery(
+  graphql(`
+    query defaultAccountingPosition {
+      defaultAccountingPosition {
+        id
+        name
+      }
+    }
+  `),
+);
+
 export type AccountingPrinterPosition = {
   printer: Pick<Printer, "id" | "name">;
   accounting: Pick<AccountingPosition, "id" | "name">;
@@ -119,10 +130,29 @@ export const useAccounting = defineStore({
       }
     });
 
+    const defaultAccountingPosition = ref<AccountingPosition | undefined>(
+      undefined,
+    );
+    useQueryResult(defaultAccountingPositionQuery, (result) => {
+      if (result.defaultAccountingPosition) {
+        debug(TAG, "Successfully fetched default accounting position", result);
+        defaultAccountingPosition.value = result.defaultAccountingPosition;
+        if (
+          selected.value.accounting === undefined &&
+          result.defaultAccountingPosition === undefined
+        ) {
+          selected.value.accounting = result.defaultAccountingPosition!;
+        }
+      } else {
+        debug(TAG, "Did not receive any default accounting position", result);
+      }
+    });
+
     accountingQuery.start();
     printerQuery.start();
     defaultPaymentMethodQuery.start();
     paymentMethodQuery.start();
+    defaultAccountingPositionQuery.start();
 
     useAuth().$subscribe(() => {
       accountingQuery.refetch();
@@ -137,6 +167,7 @@ export const useAccounting = defineStore({
       paymentMethods,
       defaultPaymentMethod,
       selected,
+      defaultAccountingPosition,
     };
   },
   actions: {

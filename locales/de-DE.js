@@ -21,6 +21,8 @@ export default {
         tooltip:
           "Beschreibe möglichst genau was passiert ist, weshalb die Korrektur vorgenommen wird.",
       },
+      defaultAccountingPositionMismatchWarning:
+        "Basierend auf der aktuellen IP-Adresse wird der Abrechnungsposten {defaultAccountingPosition} empfohlen.",
       describtion:
         "Bitte beachte: Eine Abrechnungskorrektur dient nur als letzter Ausweg um die Kasse nach einem Fehler zu korrigieren. Nutze bitte falls möglich andere, mehr automatisierte und aussagekräftigere Möglichkeiten um die Kasse richtigzustellen, wie z.B. eine Transaktion rückgängig machen oder Spenden über den Warenkorb einzupflegen, um Finanzen unnötige Arbeit zu sparen.",
       isNecessaryLabel:
