@@ -128,13 +128,7 @@
               :label="model.file ? model.id : undefined"
               :tooltip="$t(`documentDetail.fileUpload.tooltip`)"
               :download="
-                !!model.file
-                  ? () =>
-                      downloadDocument(
-                        model!.file!!,
-                        `squeak_exam_${props.documentId}`,
-                      )
-                  : undefined
+                !!model.file ? () => useViewDocument(model!.file!!) : undefined
               "
               hide-details="auto"
               :clearable="false"
@@ -265,7 +259,7 @@ import {
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
 import { $t } from "@/i18n";
-import { downloadDocument } from "@/utils/ViewDocument";
+import { downloadDocument, useViewDocument } from "@/utils/ViewDocument";
 import CommentForm from "../form/CommentForm.vue";
 import { useExaminers } from "@/stores/examiners";
 import { useLectures } from "@/stores/lectures";

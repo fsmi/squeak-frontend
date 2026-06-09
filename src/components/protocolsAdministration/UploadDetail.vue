@@ -125,11 +125,7 @@
           :tooltip="$t(`examAdministration.fileUpload.tooltip`)"
           :download="
             !!model!.document.file
-              ? () =>
-                  downloadDocument(
-                    model!.document.file!!,
-                    `squeak_exam_${model!.document.id}`,
-                  )
+              ? () => useViewDocument(model!.document.file!!)
               : undefined
           "
           :accepted-mimes="['application/pdf']"
@@ -345,7 +341,7 @@ import DateForm from "@/components/form/DateForm.vue";
 import { DateTime } from "luxon";
 import SemesterForm from "@/components/form/SemesterForm.vue";
 import { isSemester } from "@/utils/Semester";
-import { downloadDocument } from "@/utils/ViewDocument";
+import { downloadDocument, useViewDocument } from "@/utils/ViewDocument";
 import { useLectures } from "@/stores/lectures";
 import { useExaminers } from "@/stores/examiners";
 import CommentForm from "@/components/form/CommentForm.vue";
