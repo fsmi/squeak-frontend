@@ -15,7 +15,6 @@
       v-bind="$attrs"
       @update:model-value="model = $event"
       @blur="save()"
-      @update:focused="save()"
       @keyup.enter="save()"
       @click="() => (isEditing = true)"
       @click:prepend-inner="() => (isEditing = true)"
