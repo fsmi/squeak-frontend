@@ -43,7 +43,6 @@ export const usePaginatedData = <T, V, D, A = void>(
   let refetch: (filters: V, cursor: unknown) => void = () => {};
   let loading: Ref<boolean>;
 
-
   if ("query" in handler) {
     const query = useQueryV(handler.query, {
       itemsPerPage: itemsPerPage.value,
@@ -145,7 +144,6 @@ export const usePaginatedData = <T, V, D, A = void>(
       // reset page if itemsPerPage changed
       if (newValue[2] !== oldValue[2]) {
         page.value = 0;
-        data.value = [];
         cursor.value = undefined;
       }
       const maxNumber = Math.min(
@@ -153,6 +151,11 @@ export const usePaginatedData = <T, V, D, A = void>(
         totalAvailable.value,
       );
       if (maxNumber > data.value.length) {
+        // if itemsPerPage changed and not enough data is present to fill a new page,
+        // clear the data as the whole new page is queried.
+        if (newValue[2] !== oldValue[2]) {
+          data.value = [];
+        }
         isLoadingNextPage.value = true;
         refetch(filters.value, cursor.value);
       }
