@@ -131,7 +131,7 @@
         <FileUpload
           :tooltip="$t(`examAdministration.fileUpload.tooltip`)"
           :download="
-            !!model.document.file
+            !!model.document.file || model.document.originalFile
               ? () => useViewDocument(model.document.file!!)
               : undefined
           "
@@ -371,7 +371,7 @@ const docDownloadable = ref(model.value.document.downloadable);
 const docPublicDisabled = computed(
   () =>
     model.value.state !== RequestState.Done ||
-    !model.value.document.file ||
+    !(model.value.document.file || model.value.document.originalFile) ||
     !$examiners.allValidated(model.value.document.examiners) ||
     !$lectures.allValidated(model.value.document.lectures),
 );

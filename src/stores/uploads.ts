@@ -114,6 +114,7 @@ const queryCompleteData = graphql(`
         internalComment @include(if: $hasInternalDataPermission)
         semester
         file
+        originalFile
         language
         downloadable
         examiners {

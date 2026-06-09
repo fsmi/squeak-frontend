@@ -122,6 +122,11 @@
       </v-col>
       <v-col cols="8">
         <FileUpload
+          :label="
+            model.document.file || model.document.originalFile
+              ? model.id
+              : undefined
+          "
           :tooltip="$t(`examAdministration.fileUpload.tooltip`)"
           :download="
             !!model!.document.file
@@ -487,7 +492,7 @@ const docDownloadable = ref(model.value.document.downloadable);
 const docPublicDisabled = computed(
   () =>
     model.value!.state !== UploadState.Approved ||
-    !model.value!.document.file ||
+    !(model.value.document.file || model.value.document.originalFile) ||
     !$examiners.allValidated(model.value!.document.examiners) ||
     !$lectures.allValidated(model.value!.document.lectures),
 );

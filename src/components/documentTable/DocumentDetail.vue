@@ -125,7 +125,7 @@
           </v-col>
           <v-col cols="8">
             <FileUpload
-              :label="model.file ? model.id : undefined"
+              :label="model.file || model.originalFile ? model.id : undefined"
               :tooltip="$t(`documentDetail.fileUpload.tooltip`)"
               :download="
                 !!model.file ? () => useViewDocument(model!.file!!) : undefined
@@ -389,7 +389,7 @@ const metadatas = computed(() =>
 
 const docPublicDisabled = computed(
   () =>
-    !model.value!.file ||
+    !(model.value?.file || model.value?.originalFile) ||
     !$examiners.allValidated(model.value!.examiners) ||
     !$lectures.allValidated(model.value!.lectures),
 );
