@@ -363,7 +363,7 @@
                 :prepend-icon="mdiFloppy"
                 class="text-on-primary"
                 base-color="primary"
-                density="default"
+                :disabled="$cart.isEmpty || tagString.trim() === ''"
                 @click="$cart.saveCart(tagString)"
               >
                 {{ $t("cart.saveButton") }}
