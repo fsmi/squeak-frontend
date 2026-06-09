@@ -43,6 +43,7 @@ export const usePaginatedData = <T, V, D, A = void>(
   let refetch: (filters: V, cursor: unknown) => void = () => {};
   let loading: Ref<boolean>;
 
+
   if ("query" in handler) {
     const query = useQueryV(handler.query, {
       itemsPerPage: itemsPerPage.value,
@@ -101,7 +102,6 @@ export const usePaginatedData = <T, V, D, A = void>(
       debug(options?.TAG ?? "PaginatedData", "Successfully fetched data", {
         fetchedEntries: results.length,
       });
-      console.log("asfd", _cursor, cursor.value);
       // Skip this result as it is loaded from cache
       if (_cursor === cursor.value) {
         return;
@@ -121,6 +121,7 @@ export const usePaginatedData = <T, V, D, A = void>(
       handler.refetch(filters, itemsPerPage.value, cursor);
     };
     loading = handler.isLoading;
+    refetch(filters.value, cursor.value);
   }
 
   const page = ref(0);
@@ -144,6 +145,7 @@ export const usePaginatedData = <T, V, D, A = void>(
       // reset page if itemsPerPage changed
       if (newValue[2] !== oldValue[2]) {
         page.value = 0;
+        data.value = [];
         cursor.value = undefined;
       }
       const maxNumber = Math.min(
