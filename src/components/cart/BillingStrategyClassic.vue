@@ -5,6 +5,7 @@
         <td>{{ $t("cart.billingStrategies.classic.donationLabel") }}</td>
         <td>
           <MoneyInput
+            v-if="total >= 0"
             v-model="_donation"
             class="h-full w-50 float-right"
             :minimum="toMoneyValue(0)[0]"

@@ -103,7 +103,7 @@ export const printCartWithTag = async (
     printerId: printer.id,
     deposits,
     tag,
-    donation,
+    donation: donation ?? 0,
     documentIds,
     totalPrice,
     returnedDeposits,

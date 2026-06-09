@@ -9,6 +9,7 @@
           <v-row justify="space-around" class="ma-0 pa-0">
             <v-col class="pa-0 ma-0" cols="12" lg="8">
               <v-btn-toggle
+                v-if="total >= 0"
                 v-model="totalWithDonation"
                 class="h-full w-full"
                 divided
