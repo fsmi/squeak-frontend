@@ -26,6 +26,7 @@
       ]"
       return-object
       :items="tags"
+      :autofocus="autofocus"
       :menu-props="{ closeOnContentClick: true }"
       @update:model-value="
         (event) => {
@@ -360,6 +361,7 @@ const $auth = useAuth();
 
 const props = defineProps<{
   documentTypes?: DocumentType[];
+  autofocus?: boolean;
 }>();
 
 const search = ref("");

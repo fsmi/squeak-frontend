@@ -13,6 +13,7 @@ export const defaultPreferences = {
     language: "de-DE",
   },
   documents: {
+    searchAutofocus: false,
     separateChips: true,
   },
   cart: {

@@ -746,6 +746,10 @@ export default {
     },
     documents: {
       _title: "Documentstable",
+      searchAutofocus: {
+        _description: "Automatically focuses document filter on page load.",
+        _title: "Documentfilters Autofocus",
+      },
       separateChips: {
         _description:
           "Separate chips with and without text to improve the readability of the table",

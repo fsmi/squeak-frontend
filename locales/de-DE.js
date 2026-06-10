@@ -762,6 +762,11 @@ export default {
     },
     documents: {
       _title: "Dokumententabelle",
+      searchAutofocus: {
+        _description:
+          "Fokusiert automatisch die Suchfunktion der Dokumententabelle.",
+        _title: "Dokumentensuche-Autofokus",
+      },
       separateChips: {
         _description:
           "Trenne die Chips mit Text und die ohne voneinander, um eine bessere Übersicht zu bekommen.",
