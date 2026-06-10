@@ -1,63 +1,67 @@
 <template>
-  <v-expansion-panels>
-    <v-expansion-panel>
-      <v-expansion-panel-title
-        class="font-weight-bold d-flex justify-space-between text-h5"
-        style="font-size: large"
-      >
-        {{ $t("transactions.label") }}
-      </v-expansion-panel-title>
-      <v-expansion-panel-text>
-        <v-list v-if="$transactions.data.length == 0">
-          <v-list-item :title="$t('transactions.noTransactionAvailable')" />
-        </v-list>
-        <v-list v-else>
-          <v-list-item
-            v-for="transaction in $transactions.data"
-            :key="transaction.id"
-            :prepend-icon="transactionToIcon[transaction.transactionType]"
-            :disabled="transaction.isUndone"
-          >
-            <template #title>
-              {{
-                $t(
-                  TransactionTypeToLocalizationId[transaction.transactionType],
-                ) +
-                `&centerdot; ${$d(new Date(transaction.timestamp), "long")}` +
-                `&centerdot; ${moneyValueToString(transaction.value)}`
-              }}
-            </template>
-            <template #subtitle>
-              <span v-if="transaction.associatedTag">
-                {{ transaction.associatedTag }}
-              </span>
-              <span v-if="transaction.associatedTag && transaction.lectures">
-                &centerdot;
-              </span>
-              <span v-if="transaction.lectures">
+  <v-card elevation="5" class="pa-1 rounded-lg">
+    <v-expansion-panels elevation="0">
+      <v-expansion-panel>
+        <v-expansion-panel-title
+          class="font-weight-bold d-flex justify-space-between text-h5"
+          style="font-size: large"
+        >
+          {{ $t("transactions.label") }}
+        </v-expansion-panel-title>
+        <v-expansion-panel-text>
+          <v-list v-if="$transactions.data.length == 0">
+            <v-list-item :title="$t('transactions.noTransactionAvailable')" />
+          </v-list>
+          <v-list v-else>
+            <v-list-item
+              v-for="transaction in $transactions.data"
+              :key="transaction.id"
+              :prepend-icon="transactionToIcon[transaction.transactionType]"
+              :disabled="transaction.isUndone"
+            >
+              <template #title>
                 {{
-                  transaction.lectures
-                    .map((l) => l.displayName)
-                    .join("&centerdot;")
+                  $t(
+                    TransactionTypeToLocalizationId[
+                      transaction.transactionType
+                    ],
+                  ) +
+                  `&centerdot; ${$d(new Date(transaction.timestamp), "long")}` +
+                  `&centerdot; ${moneyValueToString(transaction.value)}`
                 }}
-              </span>
-            </template>
-            <template #append>
-              <v-list-item-action>
-                <v-btn
-                  variant="flat"
-                  :icon="mdiRestore"
-                  :disabled="$auth[Permission.UndoTransactions]"
-                  @click="$transactions.undo(transaction.id)"
-                />
-              </v-list-item-action>
-            </template>
-          </v-list-item>
-        </v-list>
-        <AccountingCorrection />
-      </v-expansion-panel-text>
-    </v-expansion-panel>
-  </v-expansion-panels>
+              </template>
+              <template #subtitle>
+                <span v-if="transaction.associatedTag">
+                  {{ transaction.associatedTag }}
+                </span>
+                <span v-if="transaction.associatedTag && transaction.lectures">
+                  &centerdot;
+                </span>
+                <span v-if="transaction.lectures">
+                  {{
+                    transaction.lectures
+                      .map((l) => l.displayName)
+                      .join("&centerdot;")
+                  }}
+                </span>
+              </template>
+              <template #append>
+                <v-list-item-action>
+                  <v-btn
+                    variant="flat"
+                    :icon="mdiRestore"
+                    :disabled="$auth[Permission.UndoTransactions]"
+                    @click="$transactions.undo(transaction.id)"
+                  />
+                </v-list-item-action>
+              </template>
+            </v-list-item>
+          </v-list>
+          <AccountingCorrection />
+        </v-expansion-panel-text>
+      </v-expansion-panel>
+    </v-expansion-panels>
+  </v-card>
 </template>
 
 <script setup lang="ts">

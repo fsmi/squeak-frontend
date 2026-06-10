@@ -268,111 +268,6 @@
         @update:lectures="$cart.replaceDeposit($event!.map(({ id }) => id))"
       />
     </v-card>
-
-    <v-card class="pa-2" elevation="0">
-      <v-card-title class="d-flex justify-space-between">
-        <span class="text-wrap font-weight-bold" style="align-self: end">
-          {{ $t("cart.billingLabel") }}
-        </span>
-      </v-card-title>
-
-      <BillingStrategy
-        v-if="prices"
-        :donation="donation"
-        :total="prices.totalWithoutDonation"
-        :exams="prices.exams"
-        :deposits="prices.deposits"
-        :protocol-payouts="prices.payoutDeposit"
-        :reward="prices.payoutReward"
-        @update:donation="
-          donation = $event;
-          $cart.setDonation($event);
-        "
-      />
-      <v-alert
-        v-if="donation && prices && donation > highDonationLimit"
-        variant="tonal"
-        type="warning"
-        :text="
-          $t('cart.donationHighWarning', {
-            donation: moneyValueToString(donation),
-          })
-        "
-      />
-
-      <v-item-group class="mt-2">
-        <v-container>
-          <v-row v-if="$hasPermission(Permission.PrintDocuments)">
-            <v-col>
-              <accounting
-                v-if="$preferences.get('cart.forceSelection', true)"
-                sync
-                select-payment-method
-                select-printer
-                force-selection
-              />
-              <accounting v-else sync select-payment-method select-printer />
-            </v-col>
-          </v-row>
-          <v-row
-            v-if="
-              $auth[Permission.PrintDocuments] || $auth[Permission.CreateOrders]
-            "
-          >
-            <v-col>
-              <v-text-field
-                v-model="tagString"
-                :label="$t('cart.tagInputLabel')"
-                variant="outlined"
-                density="compact"
-                hide-details
-                class="mr-2"
-              />
-            </v-col>
-            <v-col v-if="$auth[Permission.PrintDocuments]" class="v-col-auto">
-              <v-btn-group density="comfortable">
-                <v-btn
-                  :disabled="
-                    !$cart.checkoutProcessAllowed ||
-                    !useAccounting().accountingValid
-                  "
-                  :prepend-icon="mdiPrinter"
-                  color="primary"
-                  @click="$cart.printCart(tagString)"
-                >
-                  {{ actionButtonLabel }}
-                </v-btn>
-                <v-btn
-                  v-if="$auth[Permission.CreateOrders]"
-                  :prepend-icon="mdiFloppy"
-                  color="primary"
-                  @click="$cart.saveCart(tagString)"
-                >
-                  {{ $t("cart.saveButton") }}
-                </v-btn>
-              </v-btn-group>
-            </v-col>
-            <v-col
-              v-else-if="$auth[Permission.CreateOrders]"
-              class="d-flex justify-center align-center float-end"
-              cols="12"
-              :sm="4"
-              :md="3"
-            >
-              <v-btn
-                :prepend-icon="mdiFloppy"
-                class="text-on-primary"
-                base-color="primary"
-                :disabled="$cart.isEmpty || tagString.trim() === ''"
-                @click="$cart.saveCart(tagString)"
-              >
-                {{ $t("cart.saveButton") }}
-              </v-btn>
-            </v-col>
-          </v-row>
-        </v-container>
-      </v-item-group>
-    </v-card>
   </div>
 </template>
 
@@ -387,11 +282,7 @@ import {
   mdiDelete,
   mdiFileHidden,
   mdiFileOutline,
-  mdiFloppy,
-  mdiPrinter,
 } from "@mdi/js";
-import Accounting from "@/components/accounting/Accounting.vue";
-import { highDonationLimit } from "@/config/constants";
 import { DocumentType, Permission } from "@/model/generated/graphql";
 import {
   useCart,
@@ -401,53 +292,25 @@ import {
 import {
   getCombinedIds,
   getCombinedNameString,
-  moneyValueToString,
   uniq,
 } from "@/utils/DataParsingService";
-import BillingStrategy from "./BillingStrategy.vue";
 import { DocumentTypeToLocalizationIdPlural } from "@/utils/DocumentType";
 import { computed } from "vue";
-import type { Ref } from "vue";
-import { ref } from "vue";
-import { computedAsync } from "@vueuse/core";
 import { useAuth } from "@/stores/auth";
 import LectureSelection from "../form/LectureSelection.vue";
 import { storeToRefs } from "pinia";
 import { useLectures } from "@/stores/lectures";
 import DocumentDetail from "../documentTable/DocumentDetail.vue";
-import { usePreferences } from "@/stores/preferences";
 import { useI18n } from "vue-i18n";
-import { useAccounting } from "@/stores/accounting";
 
 const $cart = useCart();
 const $cartRef = storeToRefs($cart);
 const $lectures = useLectures();
 const $auth = useAuth();
 const $hasPermission = $auth.hasPermission;
-const $preferences = usePreferences();
 const { t: $t } = useI18n();
 
 const groupedDocuments = computed(() => $cart.groupedDocumentsByExamType);
-
-const actionButtonLabel = computed(() => {
-  if ($cart.checkoutProcess === "DepositReturn") {
-    return $t("cart.checkoutProcess.returnDeposit");
-  } else if ($cart.checkoutProcess === "Donation") {
-    return $t("cart.checkoutProcess.donation");
-  } else if ($cart.checkoutProcess === "MixedNoPrint") {
-    return $t("cart.checkoutProcess.donation");
-  } else if ($cart.checkoutProcess === "PayoutReward") {
-    return $t("cart.checkoutProcess.payoutReward");
-  } else if ($cart.checkoutProcess === "CreateDeposit") {
-    return $t("cart.checkoutProcess.createDeposit");
-  } else {
-    return $t("cart.printButton");
-  }
-});
-const tagString = ref<string>("");
-const donation: Ref<number> = ref(0);
-
-const prices = computedAsync(() => $cart.prices);
 
 const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;

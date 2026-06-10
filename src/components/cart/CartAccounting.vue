@@ -1,0 +1,145 @@
+<template>
+  <v-card class="pa-2" elevation="0">
+    <v-card-title class="d-flex justify-space-between">
+      <span class="text-wrap font-weight-bold" style="align-self: end">
+        {{ $t("cart.billingLabel") }}
+      </span>
+    </v-card-title>
+
+    <BillingStrategy
+      v-if="prices"
+      :donation="donation"
+      :total="prices.totalWithoutDonation"
+      :exams="prices.exams"
+      :deposits="prices.deposits"
+      :protocol-payouts="prices.payoutDeposit"
+      :reward="prices.payoutReward"
+      @update:donation="
+        donation = $event;
+        $cart.setDonation($event);
+      "
+    />
+    <v-alert
+      v-if="donation && prices && donation > highDonationLimit"
+      variant="tonal"
+      type="warning"
+      :text="
+        $t('cart.donationHighWarning', {
+          donation: moneyValueToString(donation),
+        })
+      "
+    />
+
+    <v-item-group class="mt-2">
+      <v-container>
+        <v-row v-if="$auth[Permission.PrintDocuments]">
+          <v-col>
+            <Accounting
+              v-if="$preferences.get('cart.forceSelection', true)"
+              sync
+              select-payment-method
+              select-printer
+              force-selection
+            />
+            <Accounting v-else sync select-payment-method select-printer />
+          </v-col>
+        </v-row>
+        <v-row
+          v-if="
+            $auth[Permission.PrintDocuments] || $auth[Permission.CreateOrders]
+          "
+        >
+          <v-col>
+            <v-text-field
+              v-model="tagString"
+              :label="$t('cart.tagInputLabel')"
+              variant="outlined"
+              density="compact"
+              hide-details
+              class="mr-2"
+            />
+          </v-col>
+          <v-col v-if="$auth[Permission.PrintDocuments]" class="v-col-auto">
+            <v-btn-group density="comfortable">
+              <v-btn
+                :disabled="
+                  !$cart.checkoutProcessAllowed ||
+                  !useAccounting().accountingValid
+                "
+                :prepend-icon="mdiPrinter"
+                color="primary"
+                @click="$cart.printCart(tagString)"
+              >
+                {{ actionButtonLabel }}
+              </v-btn>
+              <v-btn
+                v-if="$auth[Permission.CreateOrders]"
+                :prepend-icon="mdiFloppy"
+                color="primary"
+                @click="$cart.saveCart(tagString)"
+              >
+                {{ $t("cart.saveButton") }}
+              </v-btn>
+            </v-btn-group>
+          </v-col>
+          <v-col
+            v-else-if="$auth[Permission.CreateOrders]"
+            class="d-flex justify-center align-center float-end"
+            cols="12"
+            :sm="4"
+            :md="3"
+          >
+            <v-btn
+              :prepend-icon="mdiFloppy"
+              class="text-on-primary"
+              base-color="primary"
+              :disabled="$cart.isEmpty || tagString.trim() === ''"
+              @click="$cart.saveCart(tagString)"
+            >
+              {{ $t("cart.saveButton") }}
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-container>
+    </v-item-group>
+  </v-card>
+</template>
+<script setup lang="ts">
+import { mdiFloppy, mdiPrinter } from "@mdi/js";
+import { useAuth } from "@/stores/auth.js";
+import { usePreferences } from "@/stores/preferences.js";
+import { computed, ref, type Ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { useAccounting } from "@/stores/accounting.js";
+import { Permission } from "@/model/generated/graphql.js";
+import { moneyValueToString } from "@/utils/DataParsingService.js";
+import { highDonationLimit } from "@/config/constants.js";
+import Accounting from "../accounting/Accounting.vue";
+import { computedAsync } from "@vueuse/core";
+import BillingStrategy from "./BillingStrategy.vue";
+import { useCart } from "@/stores/cart/index.js";
+
+const $cart = useCart();
+const $auth = useAuth();
+const { t: $t } = useI18n();
+const $preferences = usePreferences();
+const actionButtonLabel = computed(() => {
+  if ($cart.checkoutProcess === "DepositReturn") {
+    return $t("cart.checkoutProcess.returnDeposit");
+  } else if ($cart.checkoutProcess === "Donation") {
+    return $t("cart.checkoutProcess.donation");
+  } else if ($cart.checkoutProcess === "MixedNoPrint") {
+    return $t("cart.checkoutProcess.donation");
+  } else if ($cart.checkoutProcess === "PayoutReward") {
+    return $t("cart.checkoutProcess.payoutReward");
+  } else if ($cart.checkoutProcess === "CreateDeposit") {
+    return $t("cart.checkoutProcess.createDeposit");
+  } else {
+    return $t("cart.printButton");
+  }
+});
+const tagString = ref<string>("");
+const donation: Ref<number> = ref(0);
+
+const prices = computedAsync(() => $cart.prices);
+</script>
