@@ -229,6 +229,22 @@ export default {
       loadingLabel: "Laden... Bitte warten",
       needsImprovement: "Weniger gut",
       pageCountColumnLabel: "Seiten",
+
+      rewardsAvailableBoxDesc:
+        "Für diese Prüfung gibt es Protokollbelohnungen.",
+      rewardsAvailableBoxFurtherInfo: {
+        cardTitle: "Protokollbelohnungen",
+        desc: "Die Fachschaft zahlt für Erstprotokolle eine Belohnung in Höhe von {reward} aus. Erstprotokolle sind:",
+        label: "Weitere Informationen",
+        payoutNotice:
+          "Diese Belohnung wird zustätzlich zu eventuellen Pfandeinträgen ausgezahlt.",
+        requirements1: "Die ersten fünf Protokolle zu einer Prüfung.",
+        requirements2:
+          "Protokolle, die bis 14 Tage nach den ersten fünf Protokollen hochgeladen werden.",
+        requirements3:
+          "Dabei wird zwischen Englisch und Deutsch unterschieden.",
+      },
+      rewardsAvailableBoxTitle: "Protokollbelohnungen",
       semesterColumnLabel: "Semester",
       solutionTypeLabel: "Lösung",
     },

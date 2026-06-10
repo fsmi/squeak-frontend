@@ -332,6 +332,10 @@ const data = usePaginatedData(
               id
               displayName
               comment
+              availableRewards {
+                documentType
+                language
+              }
             }
             examiners {
               displayName

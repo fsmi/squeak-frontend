@@ -45,7 +45,11 @@ const vuetify = createVuetify({
   theme: {
     // https://next.vuetifyjs.com/en/features/theme/
     defaultTheme: "dark",
-
+    variations: {
+      colors: ["primary", "secondary", "tertiary"],
+      lighten: 5,
+      darken: 5,
+    },
     themes: themes,
   },
   display: {
