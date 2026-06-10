@@ -230,79 +230,92 @@ export const useCart = defineStore("cart", () => {
       totalWithoutDonation: number;
     }
   >();
+  const priceQueryInitialized = ref(false);
   const refetchPrices = ref(() => {});
 
   const onPriceFetched = ref<(price: (typeof prices)["value"]) => void>();
-  if ($auth[Permission.QueryPrice]) {
-    const query = useQueryV(getPriceQuery, {
-      numDeposits: Object.entries(effectiveDeposits.value).length,
-      documentIds: Object.keys(cart.value.documents),
-      donation: cart.value.donation ?? 0,
-    });
-    refetchPrices.value = () => {
-      query.refetch({
-        numDeposits: Object.entries(effectiveDeposits.value).length,
-        documentIds: Object.keys(cart.value.documents),
-        donation: cart.value.donation ?? 0,
-      });
-    };
-    watch(cart, () => refetchPrices.value(), { deep: true });
-
-    useQueryResult(
-      query,
-      (result) => {
-        const resultData = result.price;
-        if (resultData.__typename === "Prices") {
-          const payoutDeposit =
-            cart.value.returnDeposits.length *
-            result.config.price.perOralExamDeposit;
-          const payouts = cart.value.returnDeposits.filter(
-            ({ upload }) =>
-              upload !== undefined &&
-              upload.rewardAvailable &&
-              upload.payoutReward,
-          );
-          const payoutReward =
-            payouts.length * result.config.price.perOralExamDeposit;
-          prices.value = {
-            ...resultData,
-            payoutDeposit,
-            payoutReward,
-            total: resultData.total - payoutDeposit - payoutReward,
-            totalWithoutDonation:
-              resultData.total -
-              payoutDeposit -
-              payoutReward -
-              resultData.donation,
-          };
-          if (onPriceFetched.value) {
-            onPriceFetched.value(prices.value);
-            onPriceFetched.value = undefined;
-          }
-          debug(TAG, `Successfully fetched prices`, { resultData });
-        } else {
-          error(TAG, `Could not fetch prices`, {
-            ...resultData,
+  watch(
+    $auth,
+    () => {
+      if (priceQueryInitialized.value) {
+        return;
+      }
+      if ($auth[Permission.QueryPrice]) {
+        const query = useQueryV(getPriceQuery, {
+          numDeposits: Object.entries(effectiveDeposits.value).length,
+          documentIds: Object.keys(cart.value.documents),
+          donation: cart.value.donation ?? 0,
+        });
+        refetchPrices.value = () => {
+          query.refetch({
+            numDeposits: Object.entries(effectiveDeposits.value).length,
+            documentIds: Object.keys(cart.value.documents),
+            donation: cart.value.donation ?? 0,
           });
-          if (onPriceFetched.value) {
-            onPriceFetched.value(undefined);
-            onPriceFetched.value = undefined;
-          }
-          if (resultData.__typename === "InvalidIdError") {
-            const document = cart.value.documents[resultData.invalidId];
-            const name =
-              document !== undefined
-                ? `${getCombinedNameString(document.lectures)} - ${document.semester}`
-                : `[id = ${resultData.invalidId}]`;
-            useToasts().error($t("cart.invalidIdError", { name }));
-          } else {
-            useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
-          }
-        }
-      },
-      false,
-    );
-  }
+        };
+        watch(cart, () => refetchPrices.value(), { deep: true });
+
+        useQueryResult(
+          query,
+          (result) => {
+            const resultData = result.price;
+            if (resultData.__typename === "Prices") {
+              const payoutDeposit =
+                cart.value.returnDeposits.length *
+                result.config.price.perOralExamDeposit;
+              const payouts = cart.value.returnDeposits.filter(
+                ({ upload }) =>
+                  upload !== undefined &&
+                  upload.rewardAvailable &&
+                  upload.payoutReward,
+              );
+              const payoutReward =
+                payouts.length * result.config.price.perOralExamDeposit;
+              prices.value = {
+                ...resultData,
+                payoutDeposit,
+                payoutReward,
+                total: resultData.total - payoutDeposit - payoutReward,
+                totalWithoutDonation:
+                  resultData.total -
+                  payoutDeposit -
+                  payoutReward -
+                  resultData.donation,
+              };
+              if (onPriceFetched.value) {
+                onPriceFetched.value(prices.value);
+                onPriceFetched.value = undefined;
+              }
+              debug(TAG, `Successfully fetched prices`, { resultData });
+            } else {
+              error(TAG, `Could not fetch prices`, {
+                ...resultData,
+              });
+              if (onPriceFetched.value) {
+                onPriceFetched.value(undefined);
+                onPriceFetched.value = undefined;
+              }
+              if (resultData.__typename === "InvalidIdError") {
+                const document = cart.value.documents[resultData.invalidId];
+                const name =
+                  document !== undefined
+                    ? `${getCombinedNameString(document.lectures)} - ${document.semester}`
+                    : `[id = ${resultData.invalidId}]`;
+                useToasts().error($t("cart.invalidIdError", { name }));
+              } else {
+                useToasts().error(
+                  `${resultData.errorCode} - ${resultData.msg}`,
+                );
+              }
+            }
+          },
+          false,
+        );
+        priceQueryInitialized.value = true;
+      }
+    },
+    { immediate: true },
+  );
 
   const state = { cart, prices };
 
