@@ -78,16 +78,14 @@
             density="compact"
             variant="text"
             :icon="mdiEye"
-            @click.stop
-            @click="useViewDocument(item.file)"
+            @click.stop="useViewDocument(item.file)"
           />
           <v-btn
             v-if="!$cart.hasDocument(item.id)"
             variant="text"
             density="compact"
             :icon="mdiCart"
-            @click="$cart.addDocument(item)"
-            @click.stop
+            @click.stop="$cart.addDocument(item)"
           />
           <v-btn
             v-else
@@ -95,8 +93,7 @@
             class="text-error"
             density="compact"
             :icon="mdiCartRemove"
-            @click="$cart.removeDocument(item.id)"
-            @click.stop
+            @click.stop="$cart.removeDocument(item.id)"
           />
         </v-card-actions>
       </v-list-item>
@@ -160,6 +157,10 @@ const data = usePaginatedData(
               id
               displayName
               comment
+              availableRewards {
+                documentType
+                language
+              }
             }
             examiners {
               displayName
