@@ -182,3 +182,11 @@ const conditionsMet = computed(() =>
 
 // const query = useQuery()
 </script>
+
+<style>
+/* Disable the last page */
+.deactivate_last li:nth-last-child(2) {
+  pointer-events: none;
+  opacity: 0.38;
+}
+</style>

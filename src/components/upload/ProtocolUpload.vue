@@ -346,8 +346,11 @@ const uploadStepIndex = computed<{ [index: string]: number }>(() => {
     entries.map(([_, group], index) => [group.name, index]),
   );
 });
-const isValid = computed(
-  () => !uploadSteps.value.some(({ valid }) => !valid.value),
+const isValid = computed(() =>
+  uploadSteps.value.reduce(
+    (acc, { valid }) => acc && valid.value === true,
+    true,
+  ),
 );
 
 const uploadMutation = useMutation(
