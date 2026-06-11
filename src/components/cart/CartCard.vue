@@ -10,7 +10,7 @@
             {{ $t("cart.title") }}
           </h3>
           <v-spacer />
-          <v-btn class="me-4" color="primary" @click="$cart.clear()">
+          <v-btn class="me-4" color="primary" @click.stop="$cart.clear()">
             <v-icon :icon="mdiCartRemove" />
           </v-btn>
         </v-expansion-panel-title>
