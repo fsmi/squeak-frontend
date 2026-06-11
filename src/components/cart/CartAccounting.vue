@@ -55,8 +55,9 @@
               :label="$t('cart.tagInputLabel')"
               variant="outlined"
               density="compact"
-              hide-details
               class="mr-2"
+              counter
+              maxlength="255"
             />
           </v-col>
           <v-col v-if="$auth[Permission.PrintDocuments]" class="v-col-auto">

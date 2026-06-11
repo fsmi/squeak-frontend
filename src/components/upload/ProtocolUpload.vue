@@ -83,6 +83,8 @@
                       variant="outlined"
                       :label="$t('uploadPage.tag.label')"
                       :rules="[(_tag: string | undefined) => !!_tag]"
+                      counter
+                      maxlength="255"
                     >
                       <v-tooltip
                         :text="$t('uploadPage.tag.tooltip')"
