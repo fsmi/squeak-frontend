@@ -228,7 +228,6 @@ export const useUploads = defineStore("uploads", () => {
       debug(TAG, "Sucessfully fetched exam requests", {
         available: result.uploads.totalAvailable,
       });
-      console.log("fetched data", result.uploads);
       onFetchListener.value(result);
       data.value = [
         ...result.uploads.results.map(
@@ -402,7 +401,6 @@ export const useUploads = defineStore("uploads", () => {
     const { uploadId, state } = updateState.value!;
     if (resultData.__typename === "DocumentUpload") {
       const index = data.value.findIndex((s) => s.data.id === resultData.id);
-      console.log("update state", resultData, index, data.value[index]);
       if (index === -1) {
         refetch();
       } else {

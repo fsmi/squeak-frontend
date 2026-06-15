@@ -407,6 +407,39 @@ export default {
     semester: "Semester",
     solution: "Solution Kind",
   },
+  informationBanner: {
+    timeRangeEndKnownFormat: "From {start} until {end}",
+    timeRangeEndUnknownFormat: "From {start}",
+  },
+  informationBannerAdministration: {
+    _headings: {
+      "#": "#",
+      startTime: "Start Time",
+      title: "Title",
+      type: "Banner Type",
+    },
+    _table: {
+      itemsPerPageLabel: "Entries per page",
+    },
+    bannerCreatedToastMessage: "Banner created successfully",
+    bannerDeletedToastMessage: "Banner deleted",
+    createInformationBannerButton: "Create",
+    createInformationBannerTitle: "Create a new information banner",
+    deleteInformationBannerButton: "Delete banner",
+    informationBannerEndTimeLabel: "Ends at",
+    informationBannerStartTimeLabel: "Starts at",
+    informationBannerTextLabel: "Text ({lang})",
+    informationBannerTitleLabel: "Title ({lang})",
+    informationBannerType: {
+      ALERT: "Warning",
+      INFO: "Information",
+      MAINTENANCE: "Maintenance",
+    },
+    informationBannerTypeSelectLabel: "Banner Type",
+    informationBannerTypeTooltip:
+      "Specify what kind of banner this is. The banner type also determines its appearance.",
+    informationBannerVisibleAfterLabel: "Visible from",
+  },
   lectureAdministration: {
     _headings: {
       aliases: "Aliases",

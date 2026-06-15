@@ -51,7 +51,9 @@ export type GraphqlResponseType<D> =
       ? T extends TypedDocumentNode<infer A, _V>
         ? A
         : T
-      : never;
+      : D extends TypedDocumentNode<infer A, infer _V>
+        ? A
+        : never;
 
 export type GraphqlVariables<D> =
   D extends UseMutationReturn<infer _T, infer V>

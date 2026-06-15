@@ -112,7 +112,6 @@ const data = usePaginatedData(
       ($orders.onFetchListener = (result) =>
         listener(result, result.orders.cursor)),
     refetch: (filters, itemsPerPage, cursor) => {
-      console.log("refetch", filters, itemsPerPage, cursor);
       $orders.refetch({
         filters: filters,
         count: itemsPerPage,

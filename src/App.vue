@@ -7,6 +7,7 @@
     <Dialog />
     <Navbar />
     <v-main>
+      <InformationBanner />
       <RouterView />
     </v-main>
     <Footer />
@@ -24,6 +25,7 @@ import { storeToRefs } from "pinia";
 import { useTheme } from "vuetify/lib/composables/theme";
 import { useI18n } from "vue-i18n";
 import { watch } from "vue";
+import InformationBanner from "@/components/informationBanner/InformationBanner.vue";
 
 const $preferences = usePreferences();
 const preferences = storeToRefs($preferences);

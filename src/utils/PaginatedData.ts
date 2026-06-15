@@ -34,7 +34,7 @@ export const usePaginatedData = <T, V, D, A = void>(
   options?: PaginateDataOptions<T>,
 ) => {
   const itemsPerPage = ref(_itemsPerPage);
-  const data = ref<T[]>([]);
+  const data: Ref<T[]> = ref([]);
   const sorted = ref<T[] | undefined>(undefined);
   const totalAvailable = ref(0);
   const cursor = ref<unknown>();
@@ -132,7 +132,7 @@ export const usePaginatedData = <T, V, D, A = void>(
       page.value = value - 1;
     },
   });
-  const pageItems = ref<T[]>([]);
+  const pageItems: Ref<T[]> = ref([]);
   const sortedPageItems = ref<T[] | undefined>([]);
 
   watch(
@@ -194,6 +194,17 @@ export const usePaginatedData = <T, V, D, A = void>(
     (data.value[actualIndex(index)] as T) = entry;
   }
 
+  function push(item: T) {
+    if ((page.value + 1) * itemsPerPage.value >= data.value.length) {
+      pageItems.value.push(item);
+    }
+    data.value.push(item);
+  }
+
+  function deleteAtPageIndex(index: number, onPage: number = page.value) {
+    data.value.splice(onPage * itemsPerPage.value + index, 1);
+  }
+
   watch(filters, () => {
     cursor.value = undefined;
     refetch(filters.value, cursor.value);
@@ -216,6 +227,8 @@ export const usePaginatedData = <T, V, D, A = void>(
     firstPage,
     actualIndex,
     updateAtPage,
+    push,
+    deleteAtPageIndex,
   };
 };
 

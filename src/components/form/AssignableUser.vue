@@ -71,7 +71,6 @@ useQueryResult(query, (result) => {
     debug(TAG, `Successfully fetched assignable users`, {
       users: result.users,
     });
-    console.log("setting items");
     items.value = result.users;
   } else {
     debug(TAG, `Failed to fetch assignable users`, result);

@@ -472,7 +472,6 @@ const selectUpload = (item: UploadItem | undefined) => {
     before: undefined,
     lectureIds: selectedUpload.value?.lectureIds,
   };
-  console.log("selected", selectedUpload);
 };
 
 const modelDepositFilter = ref({
