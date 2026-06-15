@@ -7,7 +7,7 @@
     :item-value="idKey"
     :loading="data.loading.value"
     :loading-text="$t('documentSelection.documentTable.loadingLabel')"
-    show-select
+    :show-select="selectedIds !== undefined"
     show-expand
     no-filter
     :items="data.pageItems.value"
@@ -72,10 +72,13 @@ const { t: $t } = useI18n();
 const data = defineModel<PaginatedData<T, V, D, A>>({
   required: true,
 });
-const selectedIds = defineModel<(string | number)[]>("selectedIds", {
-  required: false,
-  default: [],
-});
+const selectedIds = defineModel<(string | number)[] | undefined>(
+  "selectedIds",
+  {
+    required: false,
+    default: undefined,
+  },
+);
 const expandedIds = defineModel<string[]>("expandedIds", {
   required: false,
   default: [],

@@ -416,6 +416,39 @@ export default {
     semester: "Semester",
     solution: "Lösungsart",
   },
+  informationBanner: {
+    timeRangeEndKnownFormat: "Von {start} Uhr bis {end} Uhr",
+    timeRangeEndUnknownFormat: "Ab {start}",
+  },
+  informationBannerAdministration: {
+    _headings: {
+      "#": "#",
+      startTime: "Startzeit",
+      title: "Titel",
+      type: "Bannerart",
+    },
+    _table: {
+      itemsPerPageLabel: "Einträge pro Seite",
+    },
+    bannerCreatedToastMessage: "Banner erfolgreich erstellt",
+    bannerDeletedToastMessage: "Banner gelöscht",
+    createInformationBannerButton: "Erstellen",
+    createInformationBannerTitle: "Erstelle einen neuen Informationsbanner",
+    deleteInformationBannerButton: "Banner löschen",
+    informationBannerEndTimeLabel: "Geht bis",
+    informationBannerStartTimeLabel: "Beginnt am",
+    informationBannerTextLabel: "Text ({lang})",
+    informationBannerTitleLabel: "Titel ({lang})",
+    informationBannerType: {
+      ALERT: "Warnung",
+      INFO: "Information",
+      MAINTENANCE: "Wartung",
+    },
+    informationBannerTypeSelectLabel: "Bannertyp",
+    informationBannerTypeTooltip:
+      "Gebe an, um was für einen Banner es sich handelt. Der Typ des Banners bestimmt auch das Aussehen.",
+    informationBannerVisibleAfterLabel: "Sichtbar ab",
+  },
   lectureAdministration: {
     _headings: {
       aliases: "Aliase",

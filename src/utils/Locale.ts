@@ -51,12 +51,26 @@ export const toCustomLocaleDateString = (date: Date) => {
  * @param date Date to format
  * @returns Date.toLocaleDateString()-formatted date
  */
-export const toCustomLocaleDateTimeString = (date: Date) => {
-  return date.toLocaleDateString($t("bcp47"), {
-    minute: "2-digit",
-    hour: "2-digit",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
+export const toCustomLocaleDateTimeString = (
+  date: Date,
+  options?: { long?: boolean },
+) => {
+  if (options?.long === true) {
+    return date.toLocaleDateString($t("bcp47"), {
+      minute: "2-digit",
+      hour: "2-digit",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      weekday: "long",
+    });
+  } else {
+    return date.toLocaleDateString($t("bcp47"), {
+      minute: "2-digit",
+      hour: "2-digit",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+  }
 };

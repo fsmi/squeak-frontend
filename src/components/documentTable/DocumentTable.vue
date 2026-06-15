@@ -270,7 +270,6 @@ function isSelected(documentId: string): boolean {
 function addToCart(documentId: string): void {
   function addOne(documentId: string) {
     if (!$cart.hasDocument(documentId)) {
-      console.log(documentId, data.data.value);
       const document = data.data.value.find(
         (someDoc) => someDoc.id === documentId,
       );
@@ -287,7 +286,6 @@ function addToCart(documentId: string): void {
     }
   }
 
-  console.log(selectedDocumentsIds);
   if (isSelected(documentId)) {
     for (const selectedDocId of selectedDocumentsIds.value) {
       addOne(selectedDocId);

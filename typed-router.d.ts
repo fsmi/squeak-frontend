@@ -46,6 +46,7 @@ declare module 'vue-router/auto/routes' {
     '/orders': RouteRecordInfo<'/orders', '/orders', Record<never, never>, Record<never, never>>,
     '/preferences/[[keys]]+': RouteRecordInfo<'/preferences/[[keys]]+', '/preferences/:keys*', { keys?: ParamValueZeroOrMore<true> }, { keys?: ParamValueZeroOrMore<false> }>,
     '/report': RouteRecordInfo<'/report', '/report', Record<never, never>, Record<never, never>>,
+    '/settings/banners': RouteRecordInfo<'/settings/banners', '/settings/banners', Record<never, never>, Record<never, never>>,
     '/settings/documents': RouteRecordInfo<'/settings/documents', '/settings/documents', Record<never, never>, Record<never, never>>,
     '/settings/examiner': RouteRecordInfo<'/settings/examiner', '/settings/examiner', Record<never, never>, Record<never, never>>,
     '/settings/exams/[[faculty]]/': RouteRecordInfo<'/settings/exams/[[faculty]]/', '/settings/exams/:faculty?', { faculty?: ParamValueZeroOrOne<true> }, { faculty?: ParamValueZeroOrOne<false> }>,

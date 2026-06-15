@@ -32,6 +32,8 @@ export type Scalars = {
   ExaminerId: { input: string; output: string; }
   /** format: opaque string representation */
   FacultyId: { input: string; output: string; }
+  /** format: opaque string representation */
+  InformationBannerId: { input: string; output: string; }
   /** format: normalized language tag */
   Language: { input: string; output: string; }
   /** format: opaque string representation */
@@ -111,6 +113,8 @@ export type CreateExamRequestResult = ExamRequest | FileTooLargeError | GeneralE
 
 export type CreateExaminerResult = Examiner | GeneralError | StringTooLargeError;
 
+export type CreateInformationBannerResult = GeneralError | InformationBanner | InvalidIdError;
+
 export type CreateOrderResult = GeneralError | InvalidIdError | Order | StringTooLargeError;
 
 export type CreatePreviewResult = FileTooLargeError | GeneralError | InvalidIdError | MetadataError | Preview;
@@ -138,6 +142,7 @@ export enum DataKind {
   Examiner = 'EXAMINER',
   ExamRequest = 'EXAM_REQUEST',
   Faculty = 'FACULTY',
+  InformationBanner = 'INFORMATION_BANNER',
   Lecture = 'LECTURE',
   Order = 'ORDER',
   PaymentMethod = 'PAYMENT_METHOD',
@@ -151,6 +156,8 @@ export type DeleteBillingPointResult = BillingPoint | InvalidIdError;
 export type DeleteDocumentResult = GeneralError | InvalidIdError | OralExam | WrittenExam;
 
 export type DeleteExaminerResult = Examiner | GeneralError | InvalidIdError;
+
+export type DeleteInformationBannerResult = InformationBanner | InvalidIdError;
 
 export type DeleteLectureResult = GeneralError | InvalidIdError | Lecture;
 
@@ -609,6 +616,61 @@ export type GeneralError = Error & {
   msg: Scalars['String']['output'];
 };
 
+export type InformationBanner = {
+  __typename?: 'InformationBanner';
+  creationTime: Scalars['DateTime']['output'];
+  endTime?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['InformationBannerId']['output'];
+  startTime: Scalars['DateTime']['output'];
+  /** The texts and translations of the information banner. */
+  texts: Array<InformationBannerText>;
+  type: InformationBannerType;
+  visibleAfter?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export type InformationBannerCursor = {
+  __typename?: 'InformationBannerCursor';
+  cursor?: Maybe<Scalars['Cursor']['output']>;
+  results: Array<InformationBanner>;
+  /** Number of available results (starting with the first result). */
+  totalAvailable: Scalars['Int']['output'];
+};
+
+/**
+ * Defines a filter for information banners. The fields have OR semantic, i.e. all
+ * elements that satisfy any of the specified fields are returned.
+ * At least one field must be present.
+ */
+export type InformationBannerFilter = {
+  endsAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  endsBefore?: InputMaybe<Scalars['DateTime']['input']>;
+  startsAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  startsBefore?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+export type InformationBannerText = {
+  __typename?: 'InformationBannerText';
+  languageCode: Scalars['String']['output'];
+  text?: Maybe<Scalars['String']['output']>;
+  title: Scalars['String']['output'];
+};
+
+export type InformationBannerTextInput = {
+  languageCode: Scalars['String']['input'];
+  text?: InputMaybe<Scalars['String']['input']>;
+  title: Scalars['String']['input'];
+};
+
+/** Describes what kind of information is presented by the information banner and how it should be displayed. */
+export enum InformationBannerType {
+  /** Information Banner has an important message which should be highly visible. */
+  Alert = 'ALERT',
+  /** Information Banner has normal a normal message. */
+  Info = 'INFO',
+  /** Information Banner has a message regarding site maintenance and should be as high visible as possible. */
+  Maintenance = 'MAINTENANCE'
+}
+
 /** This error occurs if a provided UUID is not known to the server. */
 export type InvalidIdError = Error & {
   __typename?: 'InvalidIdError';
@@ -915,6 +977,12 @@ export type Mutation = {
    */
   createExaminer: CreateExaminerResult;
   /**
+   * Creates an information banner starting and optionally ending at the specified timestamps with the provided text.
+   *
+   * Returns the newly created information banner or an accoding error.
+   */
+  createInformationBanner: CreateInformationBannerResult;
+  /**
    * Creates a new lecture. A valid faculty id must be provided. The name
    * may not be empty and must be different to already existing lectures.
    *
@@ -1063,6 +1131,12 @@ export type Mutation = {
    *   INVALID_ID, EXAMINER_STILL_REFERENCED
    */
   deleteExaminer: DeleteExaminerResult;
+  /**
+   * Deletes the information banner corresponding to the provided id.
+   *
+   * Returns the deleted information banner or an accoding error.
+   */
+  deleteInformationBanner: DeleteInformationBannerResult;
   /**
    * Deletes the existing lecture with the specified id (including aliases).
    * If any document references this lecture, the lecture is not deleted
@@ -1326,6 +1400,13 @@ export type Mutation = {
    */
   updateExaminer: UpdateExaminerResult;
   /**
+   * Updates an information banner by adjusting the start or end timestamps.
+   * The provided texts will replace any existing corresponding text and will leave other texts unchanged.
+   *
+   * Returns the updated information banner or an accoding error.
+   */
+  updateInformationBanner: UpdateInformationBannerResult;
+  /**
    * Updates the data of the specified, already existing, lecture. The
    * data is subject to the same restrictions as if creating a new lecture.
    *
@@ -1509,6 +1590,15 @@ export type MutationCreateExaminerArgs = {
 };
 
 
+export type MutationCreateInformationBannerArgs = {
+  endTime?: InputMaybe<Scalars['DateTime']['input']>;
+  startTime: Scalars['DateTime']['input'];
+  texts: Array<InformationBannerTextInput>;
+  type: InformationBannerType;
+  visibleAfter?: InputMaybe<Scalars['DateTime']['input']>;
+};
+
+
 export type MutationCreateLectureArgs = {
   data: LectureInput;
   validated?: Scalars['Boolean']['input'];
@@ -1567,6 +1657,11 @@ export type MutationDeleteDocumentArgs = {
 
 export type MutationDeleteExaminerArgs = {
   examinerId: Scalars['ExaminerId']['input'];
+};
+
+
+export type MutationDeleteInformationBannerArgs = {
+  id: Scalars['InformationBannerId']['input'];
 };
 
 
@@ -1632,6 +1727,7 @@ export type MutationPrintDocumentsArgs = {
 export type MutationRecordAccountingCorrectionArgs = {
   accountingPositionId: Scalars['AccountingPositionId']['input'];
   amount: Scalars['Money']['input'];
+  comment?: InputMaybe<Scalars['String']['input']>;
   paymentMethodId: Scalars['PaymentMethodId']['input'];
 };
 
@@ -1684,6 +1780,16 @@ export type MutationUpdateExamRequestStateArgs = {
 export type MutationUpdateExaminerArgs = {
   data: ExaminerUpdateInput;
   examinerId: Scalars['ExaminerId']['input'];
+};
+
+
+export type MutationUpdateInformationBannerArgs = {
+  endTime?: InputMaybe<Scalars['DateTime']['input']>;
+  id: Scalars['InformationBannerId']['input'];
+  startTime?: InputMaybe<Scalars['DateTime']['input']>;
+  texts?: Array<InformationBannerTextInput>;
+  type?: InputMaybe<InformationBannerType>;
+  visibleAfter?: InputMaybe<Scalars['DateTime']['input']>;
 };
 
 
@@ -1911,10 +2017,12 @@ export enum Permission {
   CreateData = 'CREATE_DATA',
   CreateDeposits = 'CREATE_DEPOSITS',
   CreateExamRequests = 'CREATE_EXAM_REQUESTS',
+  CreateInformationBanners = 'CREATE_INFORMATION_BANNERS',
   CreateOrders = 'CREATE_ORDERS',
   CreateUnvalidatedData = 'CREATE_UNVALIDATED_DATA',
   CreateUploads = 'CREATE_UPLOADS',
   DeleteData = 'DELETE_DATA',
+  DeleteInformationBanners = 'DELETE_INFORMATION_BANNERS',
   DeleteOrders = 'DELETE_ORDERS',
   DeleteUploads = 'DELETE_UPLOADS',
   ModifyFinanceData = 'MODIFY_FINANCE_DATA',
@@ -1926,6 +2034,7 @@ export enum Permission {
   QueryDocumentsById = 'QUERY_DOCUMENTS_BY_ID',
   QueryFinanceData = 'QUERY_FINANCE_DATA',
   QueryFinanceDataById = 'QUERY_FINANCE_DATA_BY_ID',
+  QueryInformationBanners = 'QUERY_INFORMATION_BANNERS',
   QueryNonPublicDocuments = 'QUERY_NON_PUBLIC_DOCUMENTS',
   QueryOrders = 'QUERY_ORDERS',
   QueryOrdersById = 'QUERY_ORDERS_BY_ID',
@@ -1941,6 +2050,7 @@ export enum Permission {
   UpdateData = 'UPDATE_DATA',
   UpdateDeposits = 'UPDATE_DEPOSITS',
   UpdateExamRequests = 'UPDATE_EXAM_REQUESTS',
+  UpdateInformationBanners = 'UPDATE_INFORMATION_BANNERS',
   UpdateOrders = 'UPDATE_ORDERS',
   UpdateUploads = 'UPDATE_UPLOADS',
   ValidateData = 'VALIDATE_DATA',
@@ -1996,7 +2106,21 @@ export type Query = {
   __typename?: 'Query';
   /** Returns a list of all available accounting positions. */
   accountingPositions: Array<AccountingPosition>;
+  /** Returns all currently active information banner, which should be shown. */
+  activeInformationBanners: Array<InformationBanner>;
+  /**
+   * Returns all information banner.
+   *
+   * The endpoint is paginated, i.e. it returns at most 100 results at once.
+   * If there are more values available, the result contains a cursor object
+   * that can be used to query subsequent values. The client can
+   * additionally provide a number to further limit the number of returned
+   * results.
+   */
+  allInformationBanners: InformationBannerCursor;
   config: Config;
+  /** Returns none or the default payment method the client should use. */
+  defaultAccountingPosition?: Maybe<AccountingPosition>;
   /** Return none or the default payment method. */
   defaultPaymentMethod?: Maybe<PaymentMethod>;
   /**
@@ -2174,6 +2298,13 @@ export type Query = {
    * provided as count, but limits to 100 per default.
    */
   users: Array<UserData>;
+};
+
+
+export type QueryAllInformationBannersArgs = {
+  count?: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
+  filters: Array<InformationBannerFilter>;
 };
 
 
@@ -2461,6 +2592,7 @@ export type Transaction = {
   accountingPosition: AccountingPosition;
   /** Tag of the order or deposit that is associated to the transaction. */
   associatedTag?: Maybe<Scalars['String']['output']>;
+  comment?: Maybe<Scalars['String']['output']>;
   id: Scalars['TransactionId']['output'];
   /**
    * True if this is a storno transaction, i.e. a transaction that undoes
@@ -2585,6 +2717,8 @@ export type UpdateDocumentDataResult = GeneralError | InvalidIdError | MetadataE
 export type UpdateDocumentFileResult = FileTooLargeError | GeneralError | InvalidIdError | OralExam | WrittenExam;
 
 export type UpdateExaminerResult = Examiner | GeneralError | InvalidIdError | StringTooLargeError;
+
+export type UpdateInformationBannerResult = GeneralError | InformationBanner | InvalidIdError;
 
 export type UpdateOrderResult = GeneralError | InvalidIdError | Order;
 
@@ -2865,6 +2999,38 @@ export type GetAssignableUserQueryVariables = Exact<{
 
 
 export type GetAssignableUserQuery = { __typename?: 'Query', users: Array<{ __typename?: 'UserData', username: string, displayName: string }> };
+
+export type CreateInformationBannerMutationVariables = Exact<{
+  startTime: Scalars['DateTime']['input'];
+  endTime?: InputMaybe<Scalars['DateTime']['input']>;
+  texts: Array<InformationBannerTextInput> | InformationBannerTextInput;
+  visibleAfter?: InputMaybe<Scalars['DateTime']['input']>;
+  type: InformationBannerType;
+}>;
+
+
+export type CreateInformationBannerMutation = { __typename?: 'Mutation', createInformationBanner: { __typename?: 'GeneralError', errorCode: string, msg: string } | { __typename?: 'InformationBanner', creationTime: string, endTime?: string | null, id: string, startTime: string, type: InformationBannerType, visibleAfter?: string | null, texts: Array<{ __typename?: 'InformationBannerText', languageCode: string, title: string, text?: string | null }> } | { __typename?: 'InvalidIdError', dataKind: DataKind, errorCode: string, invalidId: string, msg: string } };
+
+export type ActiveInformationBannersQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ActiveInformationBannersQuery = { __typename?: 'Query', activeInformationBanners: Array<{ __typename?: 'InformationBanner', id: string, type: InformationBannerType, startTime: string, endTime?: string | null, texts: Array<{ __typename?: 'InformationBannerText', languageCode: string, title: string, text?: string | null }> }> };
+
+export type AllInformationBannersQueryQueryVariables = Exact<{
+  filters: Array<InformationBannerFilter> | InformationBannerFilter;
+  itemsPerPage: Scalars['Int']['input'];
+  cursor?: InputMaybe<Scalars['Cursor']['input']>;
+}>;
+
+
+export type AllInformationBannersQueryQuery = { __typename?: 'Query', allInformationBanners: { __typename?: 'InformationBannerCursor', totalAvailable: number, cursor?: unknown | null, results: Array<{ __typename?: 'InformationBanner', creationTime: string, endTime?: string | null, id: string, type: InformationBannerType, startTime: string, visibleAfter?: string | null, texts: Array<{ __typename?: 'InformationBannerText', languageCode: string, text?: string | null, title: string }> }> } };
+
+export type DeleteInformationBannerMutationVariables = Exact<{
+  deleteInformationBannerId: Scalars['InformationBannerId']['input'];
+}>;
+
+
+export type DeleteInformationBannerMutation = { __typename?: 'Mutation', deleteInformationBanner: { __typename?: 'InformationBanner', id: string } | { __typename?: 'InvalidIdError', invalidId: string, msg: string, errorCode: string, dataKind: DataKind } };
 
 export type GetMetadataForUploadQueryVariables = Exact<{
   documentId: Scalars['DocumentId']['input'];
@@ -3253,6 +3419,10 @@ export const FetchDocumentDataDocument = {"kind":"Document","definitions":[{"kin
 export const GetMetadataForExamRequestDetailDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getMetadataForExamRequestDetail"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"documentsById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"ids"},"value":{"kind":"ListValue","values":[{"kind":"Variable","name":{"kind":"Name","value":"documentId"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"metadata"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"key"}},{"kind":"Field","name":{"kind":"Name","value":"value"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"json"}}]}},{"kind":"Field","name":{"kind":"Name","value":"type"}}]}}]}}]}}]} as unknown as DocumentNode<GetMetadataForExamRequestDetailQuery, GetMetadataForExamRequestDetailQueryVariables>;
 export const GetExamRequestsForKanbanDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getExamRequestsForKanban"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filters"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ExamRequestFilter"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"count"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"examRequests"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filters"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filters"}}},{"kind":"Argument","name":{"kind":"Name","value":"count"},"value":{"kind":"Variable","name":{"kind":"Name","value":"count"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"results"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"created"}},{"kind":"Field","name":{"kind":"Name","value":"assignedUser"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"username"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"document"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"semester"}},{"kind":"Field","name":{"kind":"Name","value":"examiners"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetExamRequestsForKanbanQuery, GetExamRequestsForKanbanQueryVariables>;
 export const GetAssignableUserDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getAssignableUser"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filters"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UserFilter"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"users"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filters"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filters"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"username"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}}]}}]} as unknown as DocumentNode<GetAssignableUserQuery, GetAssignableUserQueryVariables>;
+export const CreateInformationBannerDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateInformationBanner"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"startTime"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DateTime"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"endTime"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"DateTime"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"texts"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"InformationBannerTextInput"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"visibleAfter"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"DateTime"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"type"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"InformationBannerType"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createInformationBanner"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"startTime"},"value":{"kind":"Variable","name":{"kind":"Name","value":"startTime"}}},{"kind":"Argument","name":{"kind":"Name","value":"endTime"},"value":{"kind":"Variable","name":{"kind":"Name","value":"endTime"}}},{"kind":"Argument","name":{"kind":"Name","value":"texts"},"value":{"kind":"Variable","name":{"kind":"Name","value":"texts"}}},{"kind":"Argument","name":{"kind":"Name","value":"visibleAfter"},"value":{"kind":"Variable","name":{"kind":"Name","value":"visibleAfter"}}},{"kind":"Argument","name":{"kind":"Name","value":"type"},"value":{"kind":"Variable","name":{"kind":"Name","value":"type"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"InformationBanner"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"creationTime"}},{"kind":"Field","name":{"kind":"Name","value":"endTime"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"startTime"}},{"kind":"Field","name":{"kind":"Name","value":"texts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"languageCode"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"text"}}]}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"visibleAfter"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"InvalidIdError"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dataKind"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"invalidId"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"GeneralError"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<CreateInformationBannerMutation, CreateInformationBannerMutationVariables>;
+export const ActiveInformationBannersDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"ActiveInformationBanners"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"activeInformationBanners"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"startTime"}},{"kind":"Field","name":{"kind":"Name","value":"endTime"}},{"kind":"Field","name":{"kind":"Name","value":"texts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"languageCode"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"text"}}]}}]}}]}}]} as unknown as DocumentNode<ActiveInformationBannersQuery, ActiveInformationBannersQueryVariables>;
+export const AllInformationBannersQueryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"allInformationBannersQuery"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"filters"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"InformationBannerFilter"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"itemsPerPage"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"cursor"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Cursor"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"allInformationBanners"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filters"},"value":{"kind":"Variable","name":{"kind":"Name","value":"filters"}}},{"kind":"Argument","name":{"kind":"Name","value":"cursor"},"value":{"kind":"Variable","name":{"kind":"Name","value":"cursor"}}},{"kind":"Argument","name":{"kind":"Name","value":"count"},"value":{"kind":"Variable","name":{"kind":"Name","value":"itemsPerPage"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"totalAvailable"}},{"kind":"Field","name":{"kind":"Name","value":"cursor"}},{"kind":"Field","name":{"kind":"Name","value":"results"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"texts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"languageCode"}},{"kind":"Field","name":{"kind":"Name","value":"text"}},{"kind":"Field","name":{"kind":"Name","value":"title"}}]}},{"kind":"Field","name":{"kind":"Name","value":"creationTime"}},{"kind":"Field","name":{"kind":"Name","value":"endTime"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"startTime"}},{"kind":"Field","name":{"kind":"Name","value":"visibleAfter"}}]}}]}}]}}]} as unknown as DocumentNode<AllInformationBannersQueryQuery, AllInformationBannersQueryQueryVariables>;
+export const DeleteInformationBannerDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteInformationBanner"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"deleteInformationBannerId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"InformationBannerId"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteInformationBanner"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"deleteInformationBannerId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"InformationBanner"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"InvalidIdError"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"invalidId"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"dataKind"}}]}}]}}]}}]} as unknown as DocumentNode<DeleteInformationBannerMutation, DeleteInformationBannerMutationVariables>;
 export const GetMetadataForUploadDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getMetadataForUpload"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"documentsById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"ids"},"value":{"kind":"ListValue","values":[{"kind":"Variable","name":{"kind":"Name","value":"documentId"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"metadata"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"key"}},{"kind":"Field","name":{"kind":"Name","value":"value"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"json"}}]}},{"kind":"Field","name":{"kind":"Name","value":"type"}}]}}]}}]}}]} as unknown as DocumentNode<GetMetadataForUploadQuery, GetMetadataForUploadQueryVariables>;
 export const UploadProtocolDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"uploadProtocol"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"tag"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"RestrictedDocumentInput"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"file"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Upload"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createUploadForTag"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"tag"},"value":{"kind":"Variable","name":{"kind":"Name","value":"tag"}}},{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}},{"kind":"Argument","name":{"kind":"Name","value":"file"},"value":{"kind":"Variable","name":{"kind":"Name","value":"file"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentUpload"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"rewardAvailable"}},{"kind":"Field","name":{"kind":"Name","value":"tag"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"InvalidIdError"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FileTooLargeError"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"StringTooLargeError"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"GeneralError"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<UploadProtocolMutation, UploadProtocolMutationVariables>;
 export const CreatePreviewDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPreview"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"RestrictedDocumentInput"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"file"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Upload"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPreview"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}},{"kind":"Argument","name":{"kind":"Name","value":"file"},"value":{"kind":"Variable","name":{"kind":"Name","value":"file"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Preview"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"file"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"InvalidIdError"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FileTooLargeError"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"GeneralError"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"errorCode"}},{"kind":"Field","name":{"kind":"Name","value":"msg"}}]}}]}}]}}]} as unknown as DocumentNode<CreatePreviewMutation, CreatePreviewMutationVariables>;

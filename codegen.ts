@@ -21,6 +21,7 @@ const config: CodegenConfig = {
           DocumentId: "string",
           ExaminerId: "string",
           FacultyId: "string",
+          InformationBannerId: "string",
           Language: "string",
           LectureId: "string",
           Money: "number",
