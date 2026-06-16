@@ -5,13 +5,12 @@
     :filtering="filtering"
   >
     <template #default="{ update }">
-      <MetadataBooleanVue
+      <MetadataYesNo
         v-model="metadata"
         :label="metadata.key"
         :tooltip="tooltip"
         :rules="rules"
         :validate-on="validateOn"
-        :checkbox="checkbox"
         :density="density"
         :disabled="displayOnly"
         :readonly="readonly"
@@ -27,7 +26,7 @@
         <template #title="_props">
           <slot name="title" v-bind="_props" />
         </template>
-      </MetadataBooleanVue>
+      </MetadataYesNo>
     </template>
   </GenericMetadataForm>
 </template>
@@ -42,10 +41,10 @@ import {
 } from "@/utils/MetadataOperation";
 import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
-import MetadataBooleanVue from "../metadata/MetadataBoolean.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
 import { ref } from "vue";
 import { watch } from "vue";
+import MetadataYesNo from "../metadata/MetadataYesNo.vue";
 
 const props = withDefaults(
   defineProps<
