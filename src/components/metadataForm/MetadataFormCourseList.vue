@@ -89,6 +89,11 @@
                 color="secondary"
                 width="100%"
                 density="default"
+                :disabled="
+                  newCourse.attendance.value.trim() === '' ||
+                  newCourse.instructor.value.trim() === '' ||
+                  newCourse.course.value.trim() === ''
+                "
                 @click="
                   update();
                   addCourse();
@@ -119,7 +124,11 @@
                   `${$t("metadata.course_list._fields.attendance.label")}: ${
                     // If we supply the values and only display the entries given by the backend, we already retrieved the attendance as string and not as key for translations
                     // TODO: This should be removed in the future iff the backend has changed the type of the metadata.
-                    course.value[3].value
+                    $t(
+                      displayOnly
+                        ? course.value[3].value
+                        : `metadata.course_list._fields.attendance.values.${course.value[3].value}`,
+                    )
                   }`
                 }}
               </template>
@@ -159,7 +168,12 @@ import {
   type MetadataNumber,
   type MetadataTuple,
 } from "@/utils/MetadataOperation";
-import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
+import {
+  DocumentType,
+  type Examiner,
+  type Lecture,
+  type MetadataInput,
+} from "@/model/generated/graphql";
 import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
 import MetadataStringVue from "../metadata/MetadataString.vue";
 import MetadataNumberVue from "../metadata/MetadataNumber.vue";
@@ -180,6 +194,11 @@ const props = defineProps<
       type: DocumentType;
     };
     multiple?: boolean;
+    data?: {
+      course?: Pick<Lecture, "id" | "displayName">;
+      instructor?: Pick<Examiner, "id" | "displayName">;
+      year?: number;
+    };
   } & Omit<CommonMetadataDiplay<string>, "labels" | "label" | "items">
 >();
 const emit = defineEmits<{
@@ -212,6 +231,27 @@ const def = () => {
 };
 
 const newCourse = ref(def());
+watch(props, () => {
+  if (props.data) {
+    const index = courseList.value.value.findIndex(
+      ({ value }) =>
+        value[0].model === props.data?.course &&
+        value[1].model === props.data?.instructor &&
+        value[2].value === props.data?.year,
+    );
+    if (index < 1) {
+      if (props.data.course) {
+        newCourse.value.course.model = props.data.course.id;
+        newCourse.value.course.value = props.data.course.displayName;
+      }
+      if (props.data.instructor) {
+        newCourse.value.instructor.model = props.data.instructor.id;
+        newCourse.value.instructor.value = props.data.instructor.displayName;
+      }
+      newCourse.value.year.value = props.data.year ?? new Date().getFullYear();
+    }
+  }
+});
 type CourseListValue = Omit<MetadataTuple, "value"> & {
   value: [
     (typeof newCourse)["value"]["course"],

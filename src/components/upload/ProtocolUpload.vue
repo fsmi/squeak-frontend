@@ -100,6 +100,7 @@
                   create-unvalidated
                   autofocus
                   :rules="[(_: unknown) => lectureIds.length > 0]"
+                  @update:lectures="selectedLecture = ($event ?? [])[0]"
                 />
                 <ExaminerSelection
                   v-model="examinerIds"
@@ -107,6 +108,7 @@
                   create-unvalidated
                   autofocus
                   :rules="[(_: unknown) => examinerIds.length > 0]"
+                  @update:examiners="selectedExaminer = ($event ?? [])[0]"
                 />
                 <FileUploadArea
                   :rules="[(_file: File | undefined) => !!_file]"
@@ -120,6 +122,13 @@
               :manual-validity-listener="
                 (checker) => (manualValidityChecker = checker)
               "
+              :data="{
+                course_list: {
+                  course: selectedLecture,
+                  instructor: selectedExaminer,
+                  year: date.year,
+                },
+              }"
               @update:show-missing-section="(show) => (showMissing = show)"
               @update:section-is-valid="
                 (group, valid) =>
@@ -257,6 +266,9 @@ const currentStep = ref("landingPage");
 const lastStep = ref("");
 const showMissing = ref(false);
 const manualValidityChecker = ref<(group: string) => void>(() => {});
+
+const selectedExaminer = ref();
+const selectedLecture = ref();
 
 const uploadSteps = computed<FormStep[]>(() => {
   switch (type.value) {

@@ -18,6 +18,7 @@
           :sizes="{ sm: 12, cols: 12 }"
           :multiple="key === 'course_list'"
           density="default"
+          :data="data[key]"
           edit
           :rules="[
             (data: unknown) => {
@@ -135,8 +136,9 @@ Object.values(DocumentType).forEach((type) => {
     ?.filter((value) => !Object.hasOwn(components, value))
     .forEach((key) => console.warn("Forgot to implement key", key));
 });
-const props = defineProps<{
+const { data = {}, ...props } = defineProps<{
   type: DocumentType;
+  data?: { [key: string]: { [key: string]: unknown } };
   // We use this listener acceptor as prop to give the parent component the option to validate a specific stepper item form.
   manualValidityListener?: (validChecker: (group: string) => void) => void;
 }>();
