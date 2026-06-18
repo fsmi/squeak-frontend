@@ -23,7 +23,10 @@
         v-for="[code, data] in Object.entries(Language)"
         :key="code"
         :active="highlight && language == code"
-        @click="language = code"
+        @click="
+          language = code;
+          value = code;
+        "
       >
         <template #prepend>
           {{ data.icon }}
@@ -40,7 +43,11 @@
 import { mdiChevronDown } from "@mdi/js";
 import { useI18n } from "vue-i18n";
 import { Language, type LanguageKeys } from "@/utils/Locale";
+import { storeToRefs } from "pinia";
+import { usePreferences } from "@/stores/preferences";
 const { locale: defaultLocale } = useI18n();
+const $preferences = usePreferences();
+const value = storeToRefs($preferences)["appearance.language.value"];
 
 const language = defaultLocale;
 defineProps<{

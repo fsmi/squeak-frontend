@@ -14,19 +14,27 @@
         :key="key"
         :prepend-icon="item.icon"
         :title="item.title"
-        :active="highlight && item.value == $theme.name.value"
-        @click="$theme.change(item.value)"
+        :active="highlight && item.value == value"
+        @click="
+          value = item.value;
+          $theme.change(item.value);
+        "
       />
     </v-list>
   </v-menu>
 </template>
 
 <script lang="ts" setup>
+import { usePreferences } from "@/stores/preferences";
 import { mdiLaptop, mdiWeatherNight, mdiWeatherSunny } from "@mdi/js";
+import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTheme } from "vuetify/lib/composables/theme";
 const $theme = useTheme();
+const $preferences = usePreferences();
+const value = storeToRefs($preferences)["appearance.theme.value"];
+
 const { t: $t } = useI18n();
 
 const themes = computed(() => {
