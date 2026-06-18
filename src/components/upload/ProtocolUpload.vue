@@ -11,7 +11,7 @@
         @update:model-value="
           manualValidityChecker(lastStep);
           lastStep = currentStep;
-          seenSteps.add(currentStep);
+          seenSteps[currentStep] = currentStep;
         "
       >
         <template #default="{ next, prev }">
@@ -23,7 +23,7 @@
                 :value="step.name"
                 :title="t('protocolUpload.steps.' + step.name)"
                 :editable="
-                  step.name !== 'validateProtocol' && seenSteps.has(step.name)
+                  step.name !== 'validateProtocol' && step.name in seenSteps
                 "
                 :complete="step.valid.value === true"
                 :error="!step.valid.value"
@@ -263,7 +263,7 @@ const metadataInputs = ref<Map<string, MetadataInput>>();
 
 const currentStep = ref("landingPage");
 const lastStep = ref("");
-const seenSteps = reactive(new Set<String>());
+const seenSteps = ref<{ [key: string]: string }>({});
 const showMissing = ref(false);
 const manualValidityChecker = ref<(group: string) => void>(() => {});
 
@@ -353,7 +353,7 @@ const uploadSteps = computed<FormStep[]>(() => {
   }
 });
 
-seenSteps.add(uploadSteps.value[0].name);
+seenSteps.value[uploadSteps.value[0].name] = uploadSteps.value[0].name;
 
 const uploadStepIndex = computed<{ [index: string]: number }>(() => {
   const entries = Object.entries(uploadSteps.value);
