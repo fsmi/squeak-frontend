@@ -30,12 +30,13 @@
           {{ $t("documentSelection.documentTable.pageCountColumnLabel") }}
         </v-list-item-subtitle>
         <v-card-actions>
-          <v-row class="d-flex flex-wrap ga-1">
+          <v-row class="d-flex flex-wrap ga-1 ps-1">
             <v-chip
               v-if="item.rating === Rating.Excellent"
               label
+              size="small"
+              density="comfortable"
               variant="tonal"
-              large
               color="yellow-darken-2"
               :text="$t('documentSelection.documentTable.excellent')"
               :prepend-icon="mdiSeal"
@@ -43,7 +44,8 @@
             <v-chip
               v-else-if="item.rating === Rating.NeedsImprovement"
               label
-              large
+              size="small"
+              density="comfortable"
               color="red-darken-2"
               :prepend-icon="mdiThumbDown"
               :text="$t('documentSelection.documentTable.needsImprovement')"
