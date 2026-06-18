@@ -11,6 +11,7 @@
         @update:model-value="
           manualValidityChecker(lastStep);
           lastStep = currentStep;
+          seenSteps.add(currentStep);
         "
       >
         <template #default="{ next, prev }">
@@ -21,16 +22,14 @@
                 v-if="step.visible?.value ?? true"
                 :value="step.name"
                 :title="t('protocolUpload.steps.' + step.name)"
-                :editable="step.name !== 'validateProtocol'"
+                :editable="
+                  step.name !== 'validateProtocol' && seenSteps.has(step.name)
+                "
                 :complete="step.valid.value === true"
                 :error="!step.valid.value"
               >
                 <template #icon>
-                  <v-icon
-                    v-if="true /*validate current step here*/"
-                    :icon="step.icon"
-                  />
-                  <v-icon v-else color="error" :icon="mdiAlertCircleOutline" />
+                  <v-icon :icon="step.icon" />
                 </template>
               </v-stepper-item>
             </template>
@@ -200,7 +199,7 @@ import {
 import { currentSemester, type Semester } from "@/utils/Semester";
 import { useMutation } from "@vue/apollo-composable";
 import { DateTime } from "luxon";
-import { computed, ref, watchEffect, type Ref } from "vue";
+import { computed, ref, watchEffect, type Ref, reactive } from "vue";
 import SemesterForm from "@/components/form/SemesterForm.vue";
 import DateForm from "@/components/form/DateForm.vue";
 import LectureSelection from "@/components/form/LectureSelection.vue";
@@ -255,6 +254,7 @@ const metadataInputs = ref<Map<string, MetadataInput>>();
 
 const currentStep = ref("landingPage");
 const lastStep = ref("");
+const seenSteps = reactive(new Set<String>());
 const showMissing = ref(false);
 const manualValidityChecker = ref<(group: string) => void>(() => {});
 
@@ -340,6 +340,9 @@ const uploadSteps = computed<FormStep[]>(() => {
       return [];
   }
 });
+
+seenSteps.add(uploadSteps.value[0].name);
+
 const uploadStepIndex = computed<{ [index: string]: number }>(() => {
   const entries = Object.entries(uploadSteps.value);
   return Object.fromEntries(
