@@ -1,13 +1,15 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import type {
-  PrintDocumentsMutationVariables,
-  ReturnDepositInput,
+import {
+  Permission,
+  type PrintDocumentsMutationVariables,
+  type ReturnDepositInput,
 } from "@/model/generated/graphql";
 import { useMutation } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { toastError } from "@/utils/ResultWrapper";
 import { useAccounting } from "../accounting";
+import { useAuth } from "../auth";
 import { useOwnTransactions } from "../ownTransactions";
 import { useToasts } from "../toasts";
 
@@ -24,6 +26,7 @@ const printCartMutation = useMutation(
       $totalPrice: Money!
       $forceDepositsAndRewards: Boolean!
       $returnedDeposits: [ReturnDepositInput!]!
+      $canQueryFinanceData: Boolean!
     ) {
       printDocuments(
         paymentMethodId: $paymentMethodId
@@ -60,7 +63,7 @@ const printCartMutation = useMutation(
               displayName
             }
             netValue
-            serialId
+            serialId @include(if: $canQueryFinanceData)
             username
             taxes
             timestamp
@@ -83,6 +86,7 @@ export const printCartWithTag = async (
   returnedDeposits: ReturnDepositInput[],
 ) => {
   const $toast = useToasts();
+  const $auth = useAuth();
   const { accounting, printer, paymentMethod } = useAccounting().selected!;
 
   if (accounting === undefined) {
@@ -108,6 +112,7 @@ export const printCartWithTag = async (
     totalPrice,
     returnedDeposits,
     forceDepositsAndRewards,
+    canQueryFinanceData: $auth[Permission.QueryFinanceData],
   });
 
   const data = toastError(result);
