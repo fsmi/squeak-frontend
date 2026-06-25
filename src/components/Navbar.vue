@@ -78,6 +78,21 @@
             >
               {{ $t("settings.examsPageLink") }}
             </v-list-item>
+            <v-list-item
+              v-if="
+                $auth.hasAnyPermission(
+                  Permission.CreateInformationBanners,
+                  Permission.UpdateInformationBanners,
+                  Permission.DeleteInformationBanners,
+                )
+              "
+              @click="
+                navigateTo('/settings/banners/');
+                closeDrawer();
+              "
+            >
+              {{ $t("settings.informationBannersLink") }}
+            </v-list-item>
           </v-list>
         </v-menu>
       </v-btn>
@@ -258,12 +273,29 @@
       >
         {{ $t("settings.examsPageLink") }}
       </v-list-item>
+      <v-list-item
+        v-if="
+          $auth.hasAnyPermission(
+            Permission.CreateInformationBanners,
+            Permission.UpdateInformationBanners,
+            Permission.DeleteInformationBanners,
+          )
+        "
+        :prepend-icon="mdiAlertCircleOutline"
+        @click="
+          navigateTo('/settings/banners/');
+          closeDrawer();
+        "
+      >
+        {{ $t("settings.informationBannersLink") }}
+      </v-list-item>
     </v-list>
   </v-navigation-drawer>
 </template>
 
 <script setup lang="ts">
 import {
+  mdiAlertCircleOutline,
   mdiBookmarkOutline,
   mdiClose,
   mdiFileDocumentOutline,

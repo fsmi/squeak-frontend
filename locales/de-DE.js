@@ -961,6 +961,7 @@ export default {
       },
     },
     examsPageLink: "Klausuren",
+    informationBannersLink: "Banner",
     lecturePageLink: "Vorlesungen",
     lectures: {
       createLectureLabel: "Neue Vorlesung hinzufügen",
