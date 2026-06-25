@@ -130,9 +130,9 @@ export const useAccounting = defineStore({
       }
     });
 
-    const defaultAccountingPosition = ref<AccountingPosition | undefined>(
-      undefined,
-    );
+    const defaultAccountingPosition = ref<
+      Pick<AccountingPosition, "id" | "name"> | undefined
+    >(undefined);
     useQueryResult(defaultAccountingPositionQuery, (result) => {
       if (result.defaultAccountingPosition) {
         debug(TAG, "Successfully fetched default accounting position", result);

@@ -18,7 +18,8 @@
   <v-alert
     v-if="
       selectedAccountingPosition !== undefined &&
-      selectedAccountingPosition.id !== $accounting.defaultAccountingPosition
+      selectedAccountingPosition.id !==
+        $accounting.defaultAccountingPosition?.id
     "
     variant="tonal"
     type="warning"
