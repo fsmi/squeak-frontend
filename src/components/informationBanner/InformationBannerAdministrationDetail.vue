@@ -165,12 +165,16 @@ import { useToasts } from "@/stores/toasts.js";
 import { useI18n } from "vue-i18n";
 import { mdiDelete } from "@mdi/js";
 import { useAuth } from "@/stores/auth.js";
+import { watch } from "vue";
 
 const TAG = "InformationBannerAdministrationDetail";
 const { t: $t } = useI18n();
 const $auth = useAuth();
 const { banner } = defineProps<{ banner: Banner }>();
-const emit = defineEmits<{ (e: "onDelete"): void }>();
+const emit = defineEmits<{
+  (e: "onDelete"): void;
+  (e: "onUpdate", banner: Banner): void;
+}>();
 const defaultTexts = Object.fromEntries(
   Object.keys(Language).map((lang) => [
     toAPILanguageCode(lang as LanguageKeys),
@@ -226,7 +230,96 @@ useMutationResult(deleteMutation, (result) => {
   }
 });
 
+const updateMutation = useMutation(
+  graphql(`
+    mutation UpdateInformationBanner(
+      $updateInformationBannerId: InformationBannerId!
+      $type: InformationBannerType
+      $texts: [InformationBannerTextInput!]!
+      $startTime: DateTime
+      $endTime: DateTime
+      $visibleAfter: DateTime
+    ) {
+      updateInformationBanner(
+        id: $updateInformationBannerId
+        type: $type
+        texts: $texts
+        startTime: $startTime
+        endTime: $endTime
+        visibleAfter: $visibleAfter
+      ) {
+        ... on InformationBanner {
+          id
+          creationTime
+          startTime
+          endTime
+          visibleAfter
+          type
+          texts {
+            languageCode
+            text
+            title
+          }
+        }
+        ... on InvalidIdError {
+          errorCode
+          msg
+          dataKind
+          invalidId
+        }
+        ... on GeneralError {
+          errorCode
+          msg
+        }
+      }
+    }
+  `),
+);
+
+useMutationResult(updateMutation, (result) => {
+  const resultData = result.updateInformationBanner;
+
+  if (resultData.__typename === "InformationBanner") {
+    debug(TAG, `Successfully updated information banner ${resultData.id}`);
+    useToasts().success(
+      $t("informationBannerAdministration.bannerUpdatedToastMessage"),
+    );
+    emit("onUpdate", {
+      ...resultData,
+      texts: Object.fromEntries(
+        resultData.texts.map(({ languageCode, title, text }) => [
+          languageCode,
+          { title, text },
+        ]),
+      ) as Banner["texts"],
+    });
+  } else if (
+    resultData.__typename === "InvalidIdError" ||
+    resultData.__typename === "GeneralError"
+  ) {
+    error(TAG, `Could not update banner`, resultData);
+    useToasts().error(`${resultData.errorCode} - ${resultData.msg}`);
+  }
+});
+
 const deleteBanner = () => {
   deleteMutation.mutate({ deleteInformationBannerId: banner.id });
 };
+
+const updateBanner = () => {
+  updateMutation.mutate({
+    updateInformationBannerId: banner.id,
+    ...model.value,
+    startTime: model.value.startTime.toISO(),
+    endTime: model.value.endTime?.toISO(),
+    visibleAfter: model.value.visibleAfter?.toISO(),
+    type: model.value.type,
+    texts: Object.entries(model.value.texts).map(([languageCode, texts]) => ({
+      languageCode,
+      ...texts,
+    })),
+  });
+};
+
+watch(model, () => updateBanner(), { deep: true });
 </script>

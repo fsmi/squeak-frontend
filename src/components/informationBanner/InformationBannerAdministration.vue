@@ -84,12 +84,21 @@
             />
           </template>
 
+          <!-- eslint-disable-next-line vue/valid-v-slot -->
+          <template #item.type="{ item }">
+            {{
+              $t(
+                `informationBannerAdministration.informationBannerType.${item.type}`,
+              )
+            }}
+          </template>
           <template #expanded-row="{ item, columns, index }">
             <tr>
               <td :colspan="columns.length">
                 <InformationBannerAdministrationDetail
                   :banner="item"
                   @on-delete="data.deleteAtPageIndex(index)"
+                  @on-update="data.updateAtPage(index, $event)"
                 />
               </td>
             </tr>
