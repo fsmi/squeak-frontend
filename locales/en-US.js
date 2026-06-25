@@ -944,6 +944,7 @@ export default {
       },
     },
     examsPageLink: "Exams",
+    informationBannersLink: "Banner",
     lecturePageLink: "Lectures",
     lectures: {
       createLectureLabel: "Add new lecture",
