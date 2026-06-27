@@ -2,19 +2,26 @@
   <template v-if="translatedBanners.length > 0">
     <v-alert
       v-for="banner in translatedBanners"
-      :key="banner!.id"
+      :key="banner.id"
       :type="bannerTypeToAlertType(banner.type)"
-      class="ma-0"
-      density="compact"
+      variant="tonal"
+      density="comfortable"
       closable
-      :title="banner.texts.title"
+      class="mb-2"
     >
-      <v-card-title class="ma-0 pa-0">
-        {{ formatTimeRange(banner.startTime, banner.endTime ?? undefined) }}
-      </v-card-title>
-      <v-card-subtitle class="text-primary">
+      <div class="d-flex justify-space-between align-center">
+        <div class="text-h6 font-weight-medium">
+          {{ banner.texts.title }}
+        </div>
+
+        <div class="text-caption text-medium-emphasis text-no-wrap">
+          {{ formatTimeRange(banner.startTime, banner.endTime ?? undefined) }}
+        </div>
+      </div>
+
+      <div class="mt-2">
         {{ banner.texts.text }}
-      </v-card-subtitle>
+      </div>
     </v-alert>
   </template>
 </template>
