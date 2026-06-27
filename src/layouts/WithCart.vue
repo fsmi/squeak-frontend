@@ -68,6 +68,6 @@ const { mobile } = useDisplay();
 <style lang="css" scoped>
 .sticky {
   position: sticky;
-  top: 24px;
+  top: -1em;
 }
 </style>
