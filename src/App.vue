@@ -6,6 +6,7 @@
     <Toast />
     <Dialog />
     <Navbar />
+    <ErrorViewer />
     <v-main>
       <InformationBanner />
       <RouterView />
@@ -26,6 +27,7 @@ import { useTheme } from "vuetify/lib/composables/theme";
 import { useI18n } from "vue-i18n";
 import { watch } from "vue";
 import InformationBanner from "@/components/informationBanner/InformationBanner.vue";
+import ErrorViewer from "./components/logViewer/logViewer.vue";
 
 const $preferences = usePreferences();
 const preferences = storeToRefs($preferences);

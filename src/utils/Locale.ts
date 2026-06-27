@@ -53,7 +53,7 @@ export const toCustomLocaleDateString = (date: Date) => {
  */
 export const toCustomLocaleDateTimeString = (
   date: Date,
-  options?: { long?: boolean },
+  options?: { long?: boolean } & Parameters<typeof date.toLocaleDateString>[1],
 ) => {
   if (options?.long === true) {
     return date.toLocaleDateString($t("bcp47"), {
@@ -64,6 +64,11 @@ export const toCustomLocaleDateTimeString = (
       year: "numeric",
       weekday: "long",
     });
+  } else if (
+    options !== undefined &&
+    Object.keys(options).filter((k) => k !== "long").length > 0
+  ) {
+    return date.toLocaleDateString($t("bcp47"), options);
   } else {
     return date.toLocaleDateString($t("bcp47"), {
       minute: "2-digit",

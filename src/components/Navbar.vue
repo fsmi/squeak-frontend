@@ -117,6 +117,12 @@
     </div>
     <QuickAccessSettings />
     <v-btn
+      variant="text"
+      :icon="mdiBug"
+      :active="logger.open.value"
+      @click="logger.open.value = !logger.open.value"
+    />
+    <v-btn
       class="d-lg-none"
       variant="text"
       :icon="drawer ? mdiClose : mdiMenu"
@@ -297,6 +303,7 @@
 import {
   mdiAlertCircleOutline,
   mdiBookmarkOutline,
+  mdiBug,
   mdiClose,
   mdiFileDocumentOutline,
   mdiFileUploadOutline,
@@ -314,6 +321,7 @@ import { Permission } from "@/model/generated/graphql";
 import { getIconForTag, SearchOptionType } from "@/services/tagService";
 import { DocumentTypeToIcon } from "@/utils/DocumentType";
 import QuickAccessSettings from "./QuickAccessSettings.vue";
+import { logger } from "@/stores/logging.js";
 
 const $auth = useAuth();
 const { isAuthenticated } = storeToRefs($auth);

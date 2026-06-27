@@ -2,6 +2,7 @@ import { useSessionStorage } from "@vueuse/core";
 import { DateTime } from "luxon";
 import StackTraceGPS from "stacktrace-gps";
 import StackTrace from "stacktrace-js";
+import { ref } from "vue";
 import { usePreferences } from "./preferences";
 
 export type LogLevel = "info" | "warn" | "error" | "debug";
@@ -17,7 +18,7 @@ export type Trace = {
   stacktrace?: StackTrace.StackFrame[];
 };
 
-type LogEntry = {
+export type LogEntry = {
   level: LogLevel;
   tag: string;
   message: string;
@@ -103,6 +104,7 @@ function shouldGetStacktrace(level: LogLevel): boolean {
 
 export const logger = {
   logs: useSessionStorage("log", [] as LogEntry[]),
+  open: ref(false),
   async addLogEntry(log: Omit<LogEntry, "timestamp">) {
     if (shouldLog(log.level)) {
       const entry = Object.assign(log, { timestamp: DateTime.now() });
