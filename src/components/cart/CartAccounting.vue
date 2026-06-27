@@ -48,60 +48,57 @@
           v-if="
             $auth[Permission.PrintDocuments] || $auth[Permission.CreateOrders]
           "
+          class="ga-0"
         >
-          <v-col>
+          <v-col class="align-top">
             <v-text-field
               v-model="tagString"
               :label="$t('cart.tagInputLabel')"
               variant="outlined"
               density="compact"
-              class="mr-2"
               counter
               maxlength="255"
-            />
-          </v-col>
-          <v-col v-if="$auth[Permission.PrintDocuments]" class="v-col-auto">
-            <v-btn-group density="comfortable">
-              <v-btn
-                :disabled="
-                  !$cart.checkoutProcessAllowed ||
-                  !useAccounting().accountingValid
-                "
-                :loading="$cart.isPrinting"
-                :prepend-icon="mdiPrinter"
-                color="primary"
-                @click="$cart.printCart(tagString)"
-              >
-                {{ actionButtonLabel }}
-              </v-btn>
-              <v-btn
-                v-if="$auth[Permission.CreateOrders]"
-                :loading="$cart.isSaving"
-                :prepend-icon="mdiFloppy"
-                color="primary"
-                @click="$cart.saveCart(tagString)"
-              >
-                {{ $t("cart.saveButton") }}
-              </v-btn>
-            </v-btn-group>
-          </v-col>
-          <v-col
-            v-else-if="$auth[Permission.CreateOrders]"
-            class="d-flex justify-center align-center float-end"
-            cols="12"
-            :sm="4"
-            :md="3"
-          >
-            <v-btn
-              :loading="$cart.isSaving"
-              :prepend-icon="mdiFloppy"
-              class="text-on-primary"
-              base-color="primary"
-              :disabled="$cart.isEmpty || tagString.trim() === ''"
-              @click="$cart.saveCart(tagString)"
             >
-              {{ $t("cart.saveButton") }}
-            </v-btn>
+              <template #append>
+                <v-btn-group
+                  density="comfortable"
+                  v-if="$auth[Permission.PrintDocuments]"
+                >
+                  <v-btn
+                    :disabled="
+                      !$cart.checkoutProcessAllowed ||
+                      !useAccounting().accountingValid
+                    "
+                    :loading="$cart.isPrinting"
+                    :prepend-icon="mdiPrinter"
+                    color="primary"
+                    @click="$cart.printCart(tagString)"
+                  >
+                    {{ actionButtonLabel }}
+                  </v-btn>
+                  <v-btn
+                    v-if="$auth[Permission.CreateOrders]"
+                    :loading="$cart.isSaving"
+                    :prepend-icon="mdiFloppy"
+                    color="primary"
+                    @click="$cart.saveCart(tagString)"
+                  >
+                    {{ $t("cart.saveButton") }}
+                  </v-btn>
+                </v-btn-group>
+                <v-btn
+                  v-else-if="$auth[Permission.CreateOrders]"
+                  :loading="$cart.isSaving"
+                  :prepend-icon="mdiFloppy"
+                  class="text-on-primary text-none"
+                  base-color="primary"
+                  :disabled="$cart.isEmpty || tagString.trim() === ''"
+                  @click="$cart.saveCart(tagString)"
+                >
+                  {{ $t("cart.saveButton") }}
+                </v-btn>
+              </template>
+            </v-text-field>
           </v-col>
         </v-row>
       </v-container>
