@@ -17,7 +17,8 @@
   />
   <v-alert
     v-if="
-      selectedAccountingPosition !== undefined &&
+      !!selectedAccountingPosition &&
+      !!$accounting.defaultAccountingPosition &&
       selectedAccountingPosition.id !==
         $accounting.defaultAccountingPosition?.id
     "
