@@ -117,7 +117,7 @@
         </v-col>
         <v-col cols="12">
           <CommentForm
-            :text="
+            :comment="
               model.texts[toAPILanguageCode(language as LanguageKeys)].text
             "
             hide-details
