@@ -2,7 +2,9 @@
   <div>
     <div v-if="useCart().hasNoDocuments" class="mb-16">
       <div class="d-flex justify-center mt-12 ma-2">
-        <div class="rounded-circle bg-grey-lighten-3"><v-icon :icon="mdiBee" size="2.5em"></v-icon></div>
+        <div class="rounded-circle bg-grey-lighten-3">
+          <v-icon :icon="mdiBee" size="2.5em"></v-icon>
+        </div>
       </div>
       <div class="d-flex justify-center text-h5 ma-2">
         {{ $t("cart.empty") }}
