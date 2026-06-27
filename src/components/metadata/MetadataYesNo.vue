@@ -33,6 +33,7 @@
       :hide-details="hideDetails"
       :density="density"
       :clearable="clearable"
+      :manual-error="manualError"
       @click:clear="
         model.value = undefined;
         emit('update:clear');

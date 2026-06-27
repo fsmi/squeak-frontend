@@ -1,5 +1,10 @@
 <template>
-  <v-input v-model="courseList.value" :rules="props.rules">
+  <v-input
+    v-model="courseList.value"
+    :rules="props.rules"
+    :readonly="props.readonly"
+    :hide-details="props.hideDetails"
+  >
     <template #default="{ isValid, isPristine, validate }">
       <GenericMetadataForm
         :metadata="courseList"
@@ -326,26 +331,28 @@ const addCourse = () => {
   };
   courseList.value.value.push(tuple);
   newCourse.value = def();
+  const courses = {
+    ...courseList.value,
+    value: courseList.value.value.map((course) => ({
+      ...course,
+      value: [
+        course.value[0],
+        course.value[1],
+        course.value[2],
+        {
+          ...course.value[3],
+          value: $t(
+            `metadata.course_list._fields.attendance.values.${course.value[3].value}`,
+          ),
+        },
+      ],
+    })),
+  };
+  emit("update:metadata", courses);
   emit(
     "update:input",
     // Transform the attendancy key to the localized value
-    metadataToInput({
-      ...courseList.value,
-      value: courseList.value.value.map((course) => ({
-        ...course,
-        value: [
-          course.value[0],
-          course.value[1],
-          course.value[2],
-          {
-            ...course.value[3],
-            value: $t(
-              `metadata.course_list._fields.attendance.values.${course.value[3].value}`,
-            ),
-          },
-        ],
-      })),
-    }),
+    metadataToInput(courses),
   );
 };
 

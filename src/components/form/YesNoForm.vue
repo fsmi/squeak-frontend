@@ -13,14 +13,14 @@
           <div v-bind="hover">
             <v-radio-group
               v-model="selection"
-              variant="outlined"
               :label="label"
               :density="density"
+              :error="error"
               inline
               v-bind="$attrs"
-              @click:clear="emit('click:clear')"
               @update:model-value="
                 if (selection != undefined) {
+                  error = false;
                   emit('update:model-value', selection);
                 }
               "
@@ -34,6 +34,9 @@
                     @click="
                       reset();
                       emit('click:clear');
+                      if (manualError) {
+                        error = true;
+                      }
                     "
                   />
                 </v-fade-transition>
@@ -51,13 +54,19 @@
 import { mdiCloseCircle } from "@mdi/js";
 import { ref } from "vue";
 
-defineProps<{
+const props = defineProps<{
   label: string | undefined;
   tooltip?: string;
   density?: "default" | "compact" | "comfortable";
   clearable?: boolean;
+  manualError?: boolean;
 }>();
 const selection = ref(null);
+const error = ref(false);
+
+if (props.manualError) {
+  error.value = selection.value === null || selection.value === undefined;
+}
 
 const emit = defineEmits<{
   (e: "update:model-value", v: boolean): void;

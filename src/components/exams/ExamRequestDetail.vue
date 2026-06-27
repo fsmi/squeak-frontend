@@ -185,49 +185,18 @@
       </v-col>
     </v-row>
   </v-container>
-  <v-container v-if="metadata.length > 0">
+  <v-container v-if="$metadata.metadatas.value[model.document.type].length > 0">
     <v-row>
       <v-col class="font-weight-bold text-h6">{{
         $t("uploadAdministration.uploadDetail.metadataTitle")
       }}</v-col>
-    </v-row>
-    <v-row>
-      <template
-        v-for="{ key, sm, md } in documentDetailMetadataOrder[
-          model.document.type
-        ]"
-        :key="key"
-      >
-        <v-col
-          v-if="(metadataByKey ?? {})[key]"
-          class="d-flex justify-center align-center ma-0 px-2 pt-2"
-          :sm="sm"
-          :md="md"
-        >
-          <component
-            :is="metadataFormComponents[key]"
-            v-if="(metadataByKey ?? {})[key]"
-            class="mt-2"
-            :metadata="metadataByKey[key]"
-            :sizes="{ sm: 12, cols: 12 }"
-            :multiple="key === 'course_list'"
-            density="compact"
-            clearable
-            simple
-            hide-details
-            @update:metadata="
-              () => {
-                updateDocumentData({
-                  metadata: metadata.map((m) => ({
-                    key: m.key,
-                    value: metadataToInput(m),
-                  })),
-                });
-              }
-            "
-          />
-        </v-col>
-      </template>
+      <v-col class="ma-0 pa-0" cols="12">
+        <MetadataAdministration
+          :metadata="metadata"
+          :type="model!.document.type"
+          @update="updateDocumentData({ metadata: $event })"
+        />
+      </v-col>
     </v-row>
   </v-container>
   <v-container>
@@ -308,7 +277,6 @@ import {
   RequestState,
   type DocumentUpdateInput,
   DocumentType,
-  Rating,
   SolutionType,
   type WrittenExam,
   type User,
@@ -322,7 +290,7 @@ import DateForm from "@/components/form/DateForm.vue";
 import { DateTime } from "luxon";
 import SemesterForm from "@/components/form/SemesterForm.vue";
 import { isSemester } from "@/utils/Semester";
-import { downloadDocument, useViewDocument } from "@/utils/ViewDocument";
+import { useViewDocument } from "@/utils/ViewDocument";
 import { useLectures } from "@/stores/lectures";
 import { useExaminers } from "@/stores/examiners";
 import CommentForm from "@/components/form/CommentForm.vue";
@@ -336,29 +304,21 @@ import AssignableUser from "../form/AssignableUser.vue";
 import { useAuth } from "@/stores/auth";
 import { validOtherOptionRequestState } from "@/utils/ExamRequest";
 import LanguageForm from "../form/LanguageForm.vue";
-import { useI18n } from "vue-i18n";
 import {
   fromAPILanguageCode,
   type LanguageCodes,
-  type LanguageKeys,
   toAPILanguageCode,
 } from "@/utils/Locale";
 import { useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
 import { useQueryResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
-import {
-  metadataToInput,
-  parseMetadataPair,
-  type Metadata,
-  type WithValue,
-} from "@/utils/MetadataOperation";
+import { metadataToInput, parseMetadataPair } from "@/utils/MetadataOperation";
 import type { GraphqlResponseType } from "@/utils/Apollo";
 import { storeToRefs } from "pinia";
 import { useMetadata } from "@/stores/metadata";
 import ChangeDocumentTypeDialog from "../changeDocumentTypeDialog/ChangeDocumentTypeDialog.vue";
-import { documentDetailMetadataOrder } from "@/config/constants";
-import { metadataFormComponents } from "@/utils/MetadataFormComponents";
+import MetadataAdministration from "../metadataAdministration/MetadataAdministration.vue";
 
 const props = defineProps<{
   request: ExamRequestPart;
@@ -480,15 +440,6 @@ const metadata = computed(() => {
       result,
       $metadata.metadatas.value[model.value.document.type],
     ),
-  );
-});
-const metadataByKey = computed(() => {
-  return metadata.value.reduce(
-    (acc, cur) => {
-      acc[cur.key] = cur;
-      return acc;
-    },
-    {} as { [key: string]: WithValue<Metadata> },
   );
 });
 </script>

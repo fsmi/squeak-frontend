@@ -17,6 +17,7 @@
         :readonly="readonly"
         :hide-details="hideDetails"
         :clearable="clearable"
+        v-bind="$attrs"
         custom
         @update:clear="emit('update:clear')"
         @update:metadata="

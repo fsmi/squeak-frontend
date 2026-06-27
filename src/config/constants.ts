@@ -11,44 +11,96 @@ export const protocolTemplatesHref =
 export const maxLectureChipLength = 30;
 export const defaultAbbreviationLength = 20;
 
-export const documentDetailMetadataOrder: PerDocument<
-  { key: string; sm?: number; md?: number }[]
+export const metadataAdministrationDisplaySize: PerDocument<{
+  [key: string]: { sm?: number; md?: number };
+}> = {
+  ORAL_EXAM: {
+    grade: { sm: 12, md: 4 },
+    result_appropriate: { sm: 12, md: 6 },
+    result_appropriate_reason: { sm: 12, md: 6 },
+    degree: { sm: 12, md: 6 },
+    exam_kind: { sm: 12, md: 6 },
+    duration_minutes: { sm: 12, md: 4 },
+    assessor: { sm: 12, md: 4 },
+    recommendation_examiner: { sm: 12, md: 6 },
+    recommendation_lecture: { sm: 12, md: 6 },
+    recommendation_reason: { sm: 12, md: 12 },
+    course_list: { sm: 12, md: 12 },
+    recommendation: { sm: 12, md: 12 },
+    participation: { sm: 12, md: 12 },
+    examination_style: { sm: 12, md: 6 },
+    preparation: { sm: 12, md: 6 },
+    hints_preparation: { sm: 12, md: 6 },
+    hints_behavior: { sm: 12, md: 6 },
+  },
+  ORAL_REEXAM: {
+    degree: { sm: 12, md: 6 },
+    exam_kind: { sm: 12, md: 6 },
+    duration_minutes: { sm: 12, md: 6 },
+    assessor: { sm: 12, md: 6 },
+    arrangements: { sm: 12, md: 12 },
+    recommendation_examiner: { sm: 12, md: 4 },
+    course_list: { sm: 12, md: 12 },
+    recommendation: { sm: 12, md: 12 },
+    participation: { sm: 12, md: 12 },
+    examination_style: { sm: 12, md: 6 },
+    preparation: { sm: 12, md: 6 },
+    hints_preparation: { sm: 12, md: 6 },
+    hints_behavior: { sm: 12, md: 6 },
+    materials_preparation: { sm: 12, md: 12 },
+    passed: { sm: 12, md: 6 },
+    result_appropriate: { sm: 6, md: 6 },
+    result_appropriate_reason: { sm: 12, md: 12 },
+  },
+  WRITTEN_EXAM: {},
+  WRITTEN_MOCK: {},
+  WRITTEN_TRANSCRIPT: {},
+};
+
+export const metadataAdministrationGroupedOrder: Partial<
+  PerDocument<[string, string[]][]>
 > = {
-  ORAL_EXAM: [
-    { key: "grade", sm: 6, md: 4 },
-    { key: "result_appropriate", sm: 6, md: 4 },
-    { key: "degree", sm: 6, md: 4 },
-    { key: "examKind", sm: 6, md: 4 },
-    { key: "duration_minutes", sm: 6, md: 4 },
-    { key: "assessor", sm: 6, md: 4 },
-    { key: "recommendation_examiner", sm: 6, md: 4 },
-    { key: "course_list", sm: 12, md: 12 },
-    { key: "recommendation", sm: 12, md: 12 },
-    { key: "participation", sm: 12, md: 12 },
-    { key: "examination_style", sm: 12, md: 12 },
-    { key: "preparation", sm: 12, md: 12 },
-    { key: "hints_preparation", sm: 12, md: 12 },
-    { key: "hints_behavior", sm: 12, md: 12 },
+  [DocumentType.OralExam]: [
+    ["personalOralExam", ["degree", "exam_kind"]],
+    ["courseInformationOralExam", ["participation", "course_list"]],
+    ["preparationOralExam", ["preparation", "hints_preparation"]],
+    [
+      "examInformationOralExam",
+      [
+        "duration_minutes",
+        "grade",
+        "assessor",
+        "result_appropriate",
+        "result_appropriate_reason",
+        "hints_behavior",
+        "examination_style",
+        "recommendation_examiner",
+        "recommendation_lecture",
+        "recommendation_reason",
+      ],
+    ],
   ],
-  ORAL_REEXAM: [
-    { key: "grade", sm: 6, md: 4 },
-    { key: "result_appropriate", sm: 6, md: 4 },
-    { key: "degree", sm: 6, md: 4 },
-    { key: "examKind", sm: 6, md: 4 },
-    { key: "duration_minutes", sm: 6, md: 4 },
-    { key: "assessor", sm: 6, md: 4 },
-    { key: "recommendation_examiner", sm: 6, md: 4 },
-    { key: "course_list", sm: 12, md: 12 },
-    { key: "recommendation", sm: 12, md: 12 },
-    { key: "participation", sm: 12, md: 12 },
-    { key: "examination_style", sm: 12, md: 12 },
-    { key: "preparation", sm: 12, md: 12 },
-    { key: "hints_preparation", sm: 12, md: 12 },
-    { key: "hints_behavior", sm: 12, md: 12 },
+  [DocumentType.OralReexam]: [
+    ["personalOralReExam", ["degree", "exam_kind"]],
+    [
+      "courseInformationOralReExam",
+      ["course_list", "examination_style", "hints_behavior", "arrangements"],
+    ],
+    [
+      "preparationOralReExam",
+      ["preparation", "hints_preparation", "materials_preparation"],
+    ],
+    [
+      "examInformationOralReExam",
+      [
+        "duration_minutes",
+        "assessor",
+        "passed",
+        "result_appropriate",
+        "result_appropriate_reason",
+      ],
+    ],
   ],
-  WRITTEN_EXAM: [],
-  WRITTEN_MOCK: [],
-  WRITTEN_TRANSCRIPT: [],
 };
 
 export const metadataGroupedOrder: Partial<PerDocument<[string, string[]][]>> =

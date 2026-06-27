@@ -184,42 +184,19 @@
         </v-row>
       </v-container>
     </template>
-    <v-container v-if="model.metadata.length > 0">
+    <v-container v-if="$metadata.metadatas.value[model.type].length > 0">
       <v-row>
-        <v-col class="font-weight-bold text-h6">{{
-          $t("documentSelection.documentDetail.metadataTitle")
+        <v-col class="font-weight-bold text-h6" cols="12">{{
+          $t("uploadAdministration.uploadDetail.metadataTitle")
         }}</v-col>
-      </v-row>
-      <v-row>
-        <template
-          v-for="{ key, sm, md } in documentDetailMetadataOrder[model.type]"
-          :key="key"
-        >
-          <v-col
-            v-if="(metadatas ?? {})[key]"
-            class="d-flex justify-center align-center ma-0 px-2 pt-2"
-            :sm="sm"
-            :md="md"
-          >
-            <component
-              :is="metadataFormComponents[key]"
-              v-if="(metadatas ?? {})[key]"
-              class="mt-2"
-              :metadata="
-                parseMetadataPair(
-                  metadatas![key],
-                  $metadata.metadatas.value[model.type],
-                )
-              "
-              :sizes="{ sm: 12, cols: 12 }"
-              :multiple="key === 'course_list'"
-              density="compact"
-              readonly
-              simple
-              hide-details
-            />
-          </v-col>
-        </template>
+        <v-col class="ma-0 pa-0" cols="12">
+          <MetadataAdministration
+            :metadata="metadatas ?? []"
+            :type="model.type"
+            :readonly="!edit"
+            @update="updateDocumentData({ metadata: $event })"
+          />
+        </v-col>
       </v-row>
     </v-container>
   </div>
@@ -233,14 +210,11 @@ import {
   Permission,
   type Document,
   type DocumentUpdateInput,
-  type MetadataPair,
   type WrittenExam,
 } from "@/model/generated/graphql";
 import { parseMetadataPair } from "@/utils/MetadataOperation";
 import { storeToRefs } from "pinia";
 import { useMetadata } from "@/stores/metadata";
-import { metadataFormComponents } from "@/utils/MetadataFormComponents";
-import { documentDetailMetadataOrder } from "@/config/constants";
 import { DateTime } from "luxon";
 import SemesterForm from "../form/SemesterForm.vue";
 import DateForm from "../form/DateForm.vue";
@@ -259,7 +233,7 @@ import {
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
 import { $t } from "@/i18n";
-import { downloadDocument, useViewDocument } from "@/utils/ViewDocument";
+import { useViewDocument } from "@/utils/ViewDocument";
 import CommentForm from "../form/CommentForm.vue";
 import { useExaminers } from "@/stores/examiners";
 import { useLectures } from "@/stores/lectures";
@@ -272,6 +246,7 @@ import {
   type LanguageCodes,
   toAPILanguageCode,
 } from "@/utils/Locale";
+import MetadataAdministration from "../metadataAdministration/MetadataAdministration.vue";
 
 const TAG = "DocumentDetail";
 
@@ -378,12 +353,8 @@ useQueryResult(
   false,
 );
 const metadatas = computed(() =>
-  model.value?.metadata.reduce(
-    (acc, cur) => {
-      acc[cur.key] = cur;
-      return acc;
-    },
-    {} as { [key: string]: MetadataPair },
+  model.value?.metadata.map((m) =>
+    parseMetadataPair(m, $metadata.metadatas.value[model.value!.type]),
   ),
 );
 
