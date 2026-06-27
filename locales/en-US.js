@@ -340,11 +340,14 @@ export default {
     requestUploadedDocumentToastMessage: "Exam successfully uploaded.",
   },
   examRequest: {
+    allFacultiesLink: "All faculties",
     kanban: {
+      backToOverviewLink: "Back to administration",
       navigation: {
         title: "Semester",
       },
     },
+    kanbanBoardLink: "Kanban-Board",
   },
   examinerAdministration: {
     _headings: {

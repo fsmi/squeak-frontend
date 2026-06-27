@@ -1,18 +1,32 @@
 <template v-if="!isAwaiting">
   <DefaultLayout>
-    <RouteProvideFaculty
-      preference-key="examRequest.defaultFaculty"
-      redirect-on-error
-      select-on-undefined
-    >
-      <template #default="{ faculty }">
-        <RouteProvideSemester redirect-on-error :required="false">
-          <template #default="{ semester }">
+    <RouteProvideSemester redirect-on-error :required="false">
+      <template #default="{ semester }">
+        <RouteProvideFaculty
+          v-model="selectedFaculty"
+          preference-key="examRequest.defaultFaculty"
+          redirect-on-error
+          select-on-undefined
+          :redirect-on-select-to="
+            (faculty) =>
+              `/settings/exams/${selectedFaculty ? useFaculties().byId[selectedFaculty].displayName + '/' : ''}overview/${semester ? trimSpaceSemester(semester) : ''}`
+          "
+        >
+          <template #prepend-header="{ faculty }">
+            <v-btn
+              :text="$t('examRequest.kanban.backToOverviewLink')"
+              :prepend-icon="mdiChevronLeft"
+              :to="`/settings/exams/${faculty ? `${useFaculties().byId[faculty].displayName}/` : ''}`"
+              :active="false"
+              variant="text"
+            />
+          </template>
+          <template #default="{ faculty }">
             <ExamRequestsKanbanBoard :semester="semester" :faculty="faculty" />
           </template>
-        </RouteProvideSemester>
+        </RouteProvideFaculty>
       </template>
-    </RouteProvideFaculty>
+    </RouteProvideSemester>
   </DefaultLayout>
   <v-navigation-drawer
     class="pt-8"
@@ -31,7 +45,7 @@
         :key="sem"
         link
         :to="{
-          path: `/settings/exams/overview/edit/${trimSpaceSemester(sem)}`,
+          path: `/settings/exams/${selectedFaculty ? useFaculties().byId[selectedFaculty].displayName + '/' : ''}overview/${trimSpaceSemester(sem)}`,
         }"
         :title="sem"
         color="primary"
@@ -51,10 +65,13 @@ import {
   addSpaceToSemester,
   validSemesters,
 } from "@/utils/Semester";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useDisplay } from "vuetify/lib/composables/display";
 import RouteProvideFaculty from "@/composable/RouteProvideFaculty.vue";
 import RouteProvideSemester from "@/composable/RouteProvideSemester.vue";
+import { mdiChevronLeft } from "@mdi/js";
+import { useFaculties } from "@/stores/faculties";
+import type { Faculty } from "@/model/generated/graphql";
 
 const $route = useRoute();
 const params = computed(
@@ -65,6 +82,7 @@ const params = computed(
     },
 );
 const { mobile } = useDisplay();
+const selectedFaculty = ref<Faculty["id"]>();
 
 definePage({
   meta: {

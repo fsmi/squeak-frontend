@@ -42,8 +42,12 @@
               @end="() => (draggedRequest = undefined)"
               @change="onStateChanged"
             >
+              <v-list-item v-if="isLoading">
+                <v-skeleton-loader :loading="isLoading" type="card" />
+              </v-list-item>
               <v-list-item
                 v-for="request in examRequests[state]"
+                v-else
                 :key="request.id"
               >
                 <v-card class="ma-0 pa-0" variant="tonal">
@@ -61,7 +65,7 @@
                     <v-spacer />
                     <v-btn
                       :icon="mdiPencil"
-                      :to="`/settings/exams/${request.id}`"
+                      :to="`/settings/exams/edit/${request.id}`"
                     />
                   </v-card-actions>
                 </v-card>
@@ -178,6 +182,7 @@ const query = useQuery(
   `),
   { filters: getFilters(), count: count.value },
 );
+const isLoading = query.loading;
 useQueryResult(
   query,
   (result) => {

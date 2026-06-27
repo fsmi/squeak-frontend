@@ -4,7 +4,30 @@
       preference-key="examRequest.defaultFaculty"
       redirect-on-error
       select-on-undefined
+      :redirect-on-select-to="
+        (faculty) => `exams/${useFaculties().byId[faculty].displayName}/`
+      "
     >
+      <template #prepend-header="{ faculty, updateFaculty }">
+        <v-btn
+          v-if="faculty !== undefined"
+          :text="$t('examRequest.allFacultiesLink')"
+          :prepend-icon="mdiChevronLeft"
+          to="/settings/exams"
+          :active="false"
+          variant="text"
+          @click="updateFaculty(undefined)"
+        />
+      </template>
+      <template #append-header="{ faculty }">
+        <v-spacer class="flex-grow-1" />
+        <v-btn
+          variant="text"
+          :text="$t('examRequest.kanbanBoardLink')"
+          :append-icon="mdiChevronRight"
+          :to="`/settings/exams/${faculty ? `${useFaculties().byId[faculty].displayName}/` : ''}overview`"
+        />
+      </template>
       <template #default="{ faculty }">
         <ExamRequests :faculty="faculty" />
       </template>
@@ -17,6 +40,8 @@ import { definePage } from "vue-router/auto";
 import ExamRequests from "@/components/exams/ExamRequests.vue";
 import FilePreviewLayout from "@/layouts/FilePreviewLayout.vue";
 import RouteProvideFaculty from "@/composable/RouteProvideFaculty.vue";
+import { mdiChevronLeft, mdiChevronRight } from "@mdi/js";
+import { useFaculties } from "@/stores/faculties";
 
 definePage({
   meta: {

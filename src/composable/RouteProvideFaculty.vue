@@ -1,16 +1,29 @@
 <template>
-  <v-chip-group
-    v-if="selectedFaculty === undefined && selectOnUndefined"
-    v-model="selectedFaculty"
-    color="primary"
-  >
-    <v-chip
-      v-for="{ id, displayName } in useFaculties().data"
-      :key="id"
-      :text="displayName"
-      :value="id"
+  <v-row class="d-flex align-center">
+    <slot
+      name="prepend-header"
+      :faculty="selectedFaculty"
+      :update-faculty="
+        (faculty: Faculty['id'] | undefined) => (selectedFaculty = faculty)
+      "
     />
-  </v-chip-group>
+    <v-btn-group v-if="selectedFaculty === undefined && selectOnUndefined">
+      <v-btn
+        v-for="{ id, displayName } in useFaculties().data"
+        :key="id"
+        :text="displayName"
+        @click="
+          () => {
+            selectedFaculty = id;
+            if (redirectOnSelectTo) {
+              $router.push(redirectOnSelectTo(selectedFaculty));
+            }
+          }
+        "
+      />
+    </v-btn-group>
+    <slot name="append-header" :faculty="selectedFaculty" />
+  </v-row>
   <slot v-if="!isAwaiting" :faculty="selectedFaculty" />
 </template>
 <script
@@ -28,11 +41,16 @@ const {
   preferenceKey = "examRequest.defaultFaculty",
   redirectOnError = false,
   selectOnUndefined = true,
+  redirectOnSelectTo = undefined,
 } = defineProps<{
   preferenceKey?: K | null;
   redirectOnError?: boolean;
   selectOnUndefined?: boolean;
+  redirectOnSelectTo?: (
+    faculty: Faculty["id"],
+  ) => Parameters<typeof $router.push>[0];
 }>();
+const selectedFaculty = defineModel<Faculty["id"]>({ required: false });
 
 const $route = useRoute();
 const $preferences = usePreferences();
@@ -45,7 +63,6 @@ const params = computed(
 const $router = useRouter();
 
 const isAwaiting = ref(true);
-const selectedFaculty = ref<Faculty["id"]>();
 const faculty = computed(() =>
   preferenceKey === null
     ? undefined

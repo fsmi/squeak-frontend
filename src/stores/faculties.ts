@@ -3,7 +3,7 @@ import type { Faculty } from "@/model/generated/graphql";
 import { useQueryResult } from "@/utils/ResultWrapper";
 import { useQuery } from "@vue/apollo-composable";
 import { defineStore } from "pinia";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 
 export const useFaculties = defineStore("faculties", () => {
   // Using a setup store allows using setup-composables like useQuery
@@ -39,5 +39,9 @@ export const useFaculties = defineStore("faculties", () => {
   });
   query.start();
 
-  return { data, refetch: query.refetch, finished };
+  const byId = computed(() =>
+    Object.fromEntries(data.value.map((value) => [value.id, value])),
+  );
+
+  return { data, refetch: query.refetch, finished, byId };
 });
