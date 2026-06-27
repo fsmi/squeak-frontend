@@ -269,6 +269,7 @@ export const useOrders = defineStore("orders", () => {
     queryFilter,
     onFetchListener,
     isQuerying: query.loading,
+    isCreatingOrder: createOrderMutation.loading,
     refetch,
     createOrder,
     deleteOrder,

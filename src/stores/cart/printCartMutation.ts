@@ -76,6 +76,8 @@ const printCartMutation = useMutation(
   `),
 );
 
+export const isPrinting = printCartMutation.loading;
+
 export const printCartWithTag = async (
   tag: string,
   deposits: string[][],
@@ -90,15 +92,15 @@ export const printCartWithTag = async (
   const { accounting, printer, paymentMethod } = useAccounting().selected!;
 
   if (accounting === undefined) {
-    $toast.error($t("accounting.noAccountingPositionSelectedMessage"));
+    $toast.userError($t("accounting.noAccountingPositionSelectedMessage"));
     return false;
   }
   if (printer === undefined) {
-    $toast.error($t("accounting.noPrinterSelectedMessage"));
+    $toast.userError($t("accounting.noPrinterSelectedMessage"));
     return false;
   }
   if (paymentMethod === undefined) {
-    $toast.error($t("accounting.noPaymentMethodSelectedMessage"));
+    $toast.userError($t("accounting.noPaymentMethodSelectedMessage"));
     return false;
   }
   const result = await printCartMutation.mutate({
@@ -118,9 +120,15 @@ export const printCartWithTag = async (
   const data = toastError(result);
   if (!data) return false;
   if (data.printDocuments.__typename !== "TransactionList") {
-    $toast.error(
-      `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
-    );
+    if (data.printDocuments.errorCode === "EMPTY_TAG") {
+      $toast.userError(
+        `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
+      );
+    } else {
+      $toast.error(
+        `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
+      );
+    }
     return false;
   }
 

@@ -22,7 +22,7 @@ import { useOrders } from "../orders";
 import { useToasts } from "../toasts";
 import { createDeposit } from "./createDeposit";
 import { groupDocuments } from "./groupDocuments";
-import { printCartWithTag } from "./printCartMutation";
+import { isPrinting, printCartWithTag } from "./printCartMutation";
 import { recordDonation } from "./recordDonation";
 import { payoutReward, returnDeposit } from "./returnDeposit";
 import { CART_DEFAULT, verifyAndCompleteCartInterior } from "./validateCart";
@@ -797,6 +797,8 @@ export const useCart = defineStore("cart", () => {
     }
   });
 
+  const isSaving = computed(() => useOrders().isCreatingOrder);
+
   const getters = {
     deposits,
     depositsByDocument,
@@ -808,6 +810,8 @@ export const useCart = defineStore("cart", () => {
     checkoutProcess,
     rewards,
     checkoutProcessAllowed,
+    isPrinting: isPrinting,
+    isSaving,
   };
 
   return {

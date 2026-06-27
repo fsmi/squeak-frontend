@@ -67,6 +67,7 @@
                   !$cart.checkoutProcessAllowed ||
                   !useAccounting().accountingValid
                 "
+                :loading="$cart.isPrinting"
                 :prepend-icon="mdiPrinter"
                 color="primary"
                 @click="$cart.printCart(tagString)"
@@ -75,6 +76,7 @@
               </v-btn>
               <v-btn
                 v-if="$auth[Permission.CreateOrders]"
+                :loading="$cart.isSaving"
                 :prepend-icon="mdiFloppy"
                 color="primary"
                 @click="$cart.saveCart(tagString)"
@@ -91,6 +93,7 @@
             :md="3"
           >
             <v-btn
+              :loading="$cart.isSaving"
               :prepend-icon="mdiFloppy"
               class="text-on-primary"
               base-color="primary"
