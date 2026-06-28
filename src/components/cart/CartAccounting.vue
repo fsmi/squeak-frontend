@@ -48,57 +48,57 @@
           v-if="
             $auth[Permission.PrintDocuments] || $auth[Permission.CreateOrders]
           "
-          class="ga-0"
+          class="ga-0 flex-wrap align-content-start"
         >
-          <v-col class="align-top">
+          <v-col>
             <v-text-field
+              min-width="10rem"
               v-model="tagString"
               :label="$t('cart.tagInputLabel')"
               variant="outlined"
               density="compact"
               counter
               maxlength="255"
+            ></v-text-field>
+          </v-col>
+          <v-col cols="auto">
+            <v-btn-group
+              density="comfortable"
+              v-if="$auth[Permission.PrintDocuments]"
             >
-              <template #append>
-                <v-btn-group
-                  density="comfortable"
-                  v-if="$auth[Permission.PrintDocuments]"
-                >
-                  <v-btn
-                    :disabled="
-                      !$cart.checkoutProcessAllowed ||
-                      !useAccounting().accountingValid
-                    "
-                    :loading="$cart.isPrinting"
-                    :prepend-icon="mdiPrinter"
-                    color="primary"
-                    @click="$cart.printCart(tagString)"
-                  >
-                    {{ actionButtonLabel }}
-                  </v-btn>
-                  <v-btn
-                    v-if="$auth[Permission.CreateOrders]"
-                    :loading="$cart.isSaving"
-                    :prepend-icon="mdiFloppy"
-                    color="primary"
-                    @click="$cart.saveCart(tagString)"
-                  >
-                    {{ $t("cart.saveButton") }}
-                  </v-btn>
-                </v-btn-group>
-                <v-btn
-                  v-else-if="$auth[Permission.CreateOrders]"
-                  :loading="$cart.isSaving"
-                  :prepend-icon="mdiFloppy"
-                  class="text-on-primary text-none"
-                  base-color="primary"
-                  :disabled="$cart.isEmpty || tagString.trim() === ''"
-                  @click="$cart.saveCart(tagString)"
-                >
-                  {{ $t("cart.saveButton") }}
-                </v-btn>
-              </template>
-            </v-text-field>
+              <v-btn
+                :disabled="
+                  !$cart.checkoutProcessAllowed ||
+                  !useAccounting().accountingValid
+                "
+                :loading="$cart.isPrinting"
+                :prepend-icon="mdiPrinter"
+                color="primary"
+                @click="$cart.printCart(tagString)"
+              >
+                {{ actionButtonLabel }}
+              </v-btn>
+              <v-btn
+                v-if="$auth[Permission.CreateOrders]"
+                :loading="$cart.isSaving"
+                :prepend-icon="mdiFloppy"
+                color="primary"
+                @click="$cart.saveCart(tagString)"
+              >
+                {{ $t("cart.saveButton") }}
+              </v-btn>
+            </v-btn-group>
+            <v-btn
+              v-else-if="$auth[Permission.CreateOrders]"
+              :loading="$cart.isSaving"
+              :prepend-icon="mdiFloppy"
+              class="text-on-primary text-none"
+              base-color="primary"
+              :disabled="$cart.isEmpty || tagString.trim() === ''"
+              @click="$cart.saveCart(tagString)"
+            >
+              {{ $t("cart.saveButton") }}
+            </v-btn>
           </v-col>
         </v-row>
       </v-container>
@@ -119,11 +119,13 @@ import Accounting from "../accounting/Accounting.vue";
 import { computedAsync } from "@vueuse/core";
 import BillingStrategy from "./BillingStrategy.vue";
 import { useCart } from "@/stores/cart/index.js";
+import { useDisplay } from "vuetify";
 
 const $cart = useCart();
 const $auth = useAuth();
 const { t: $t } = useI18n();
 const $preferences = usePreferences();
+const $mobile = useDisplay().mobile;
 const actionButtonLabel = computed(() => {
   if ($cart.checkoutProcess === "DepositReturn") {
     return $t("cart.checkoutProcess.returnDeposit");
