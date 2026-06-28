@@ -64,7 +64,7 @@
           <v-col cols="auto">
             <v-btn-group
               density="comfortable"
-              v-if="true || $auth[Permission.PrintDocuments]"
+              v-if="$auth[Permission.PrintDocuments]"
             >
               <v-btn
                 :disabled="
