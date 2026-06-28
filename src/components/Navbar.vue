@@ -192,9 +192,16 @@
         {{ $t("navbar.administration") }}
       </v-list-item>
       <v-list-item
+        :prepend-icon="mdiBug"
+        :active="logger.open.value"
+        @click="logger.open.value = !logger.open.value"
+      >
+        Logs
+      </v-list-item>
+      <v-list-item
         v-if="!$auth.actor"
         :title="$t('navbar.loginBtn')"
-        variant="tonal"
+        variant="flat"
         :prepend-icon="mdiLogin"
         color="primary"
         active

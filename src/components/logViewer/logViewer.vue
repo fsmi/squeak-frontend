@@ -2,9 +2,17 @@
   <v-navigation-drawer v-model="logger.open.value" location="end" width="450">
     <template #prepend>
       <div class="pa-2">
-        <v-chip-group selected-class="text-primary" multiple>
-          <v-chip value="error"> {{ $t("logView.filters.error") }} </v-chip>
-          <v-chip value="warning">{{ $t("logView.filters.warning") }}</v-chip>
+        <v-chip-group
+          v-model="logFilter"
+          selected-class="text-primary"
+          multiple
+          variant="flat"
+          color="secondary"
+        >
+          <v-chip value="error">
+            {{ $t("logView.filters.error") }}
+          </v-chip>
+          <v-chip value="warn">{{ $t("logView.filters.warning") }}</v-chip>
           <v-chip value="info">{{ $t("logView.filters.info") }}</v-chip>
           <v-chip value="debug">{{ $t("logView.filters.debug") }}</v-chip>
         </v-chip-group>
@@ -19,17 +27,19 @@
         :prepend-icon="mdiSend"
         class="text-on-primary"
         base-color="primary"
-        @click="
-          console.log('click');
-          downloadReport();
-        "
+        :to="`/report`"
       >
         {{ $t("logView.reportAll") }}
       </v-btn>
     </template>
 
-    <v-expansion-panels variant="accordion" class="pa-2" :elevation="0">
-      <v-expansion-panel v-for="(log, i) in logs" :key="i">
+    <v-expansion-panels
+      v-if="logger.open.value"
+      variant="accordion"
+      class="pa-2"
+      :elevation="0"
+    >
+      <v-expansion-panel v-for="{ index: i, entry: log } in logs" :key="i">
         <v-expansion-panel-title class="ma-0 pa-2">
           <template #actions />
           <template #default="{ expanded }">
@@ -121,7 +131,7 @@
           </div>
 
           <div v-if="Object.keys(log.other ?? {}).length > 0" class="mt-4">
-            <div class="text-subtitle-2 mb-1">{{ $t("logView.orhter") }}</div>
+            <div class="text-subtitle-2 mb-1">{{ $t("logView.other") }}</div>
 
             <v-card variant="outlined" class="pa-2">
               <pre class="text-caption mb-0">{{
@@ -146,7 +156,7 @@
             <v-btn
               prepend-icon="mdi-send"
               color="primary"
-              @click="downloadReport(log)"
+              :to="{ path: `/report`, query: { index: i } }"
             >
               {{ $t("logView.report") }}
             </v-btn>
@@ -160,14 +170,13 @@
         type="success"
         variant="tonal"
       >
-        {{ $t("viewLog.noEntries") }}
+        {{ $t("logView.noEntries") }}
       </v-alert>
     </v-expansion-panels>
   </v-navigation-drawer>
 </template>
 <script setup lang="ts">
 import { logger, type LogLevel } from "@/stores/logging";
-import { downloadReport } from "@/utils/DownloadLogs";
 import { toCustomLocaleDateTimeString } from "@/utils/Locale";
 import {
   mdiAlert,
@@ -178,11 +187,21 @@ import {
   mdiSend,
 } from "@mdi/js";
 import { DateTime } from "luxon";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
-const logs = computed(() => logger.logs.value);
+const logFilter = ref<string[]>([]);
+const logs = computed(() => {
+  let i = 0;
+  const enumerated = logger.logs.value.map((entry) => ({ index: i++, entry }));
+  if (logFilter.value.length === 0) {
+    return enumerated;
+  }
+  return enumerated.filter(({ entry }) =>
+    logFilter.value.includes(entry.level),
+  );
+});
 const formatDateTime = (time: DateTime) => {
-  if (time === undefined) {
+  if (time === undefined || !time.isValid || time.toJSDate === undefined) {
     return;
   }
   if (time.day == DateTime.now().day) {
