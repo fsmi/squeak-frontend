@@ -14,9 +14,18 @@
           {{ banner.texts.title }}
         </div>
 
-        <div class="text-caption text-medium-emphasis text-no-wrap">
+        <div
+          v-if="!$mobile"
+          class="text-caption text-medium-emphasis text-no-wrap"
+        >
           {{ formatTimeRange(banner.startTime, banner.endTime ?? undefined) }}
         </div>
+      </div>
+      <div
+        v-if="$mobile"
+        class="text-caption text-medium-emphasis text-no-wrap"
+      >
+        {{ formatTimeRange(banner.startTime, banner.endTime ?? undefined) }}
       </div>
 
       <div class="mt-2">
@@ -39,9 +48,11 @@ import { useQueryResult } from "@/utils/ResultWrapper";
 import { useQuery } from "@vue/apollo-composable";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { useDisplay } from "vuetify/lib/composables/display";
 
 const TAG = "InformationBanners";
 const { locale, t: $t } = useI18n();
+const $mobile = useDisplay().mobile;
 
 const activeInformationBanners = graphql(`
   query ActiveInformationBanners {
