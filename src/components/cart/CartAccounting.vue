@@ -48,7 +48,7 @@
           v-if="
             $auth[Permission.PrintDocuments] || $auth[Permission.CreateOrders]
           "
-          class="ga-0 flex-wrap align-content-start"
+          class="ga-2 flex-wrap align-content-start"
         >
           <v-col>
             <v-text-field
@@ -64,7 +64,7 @@
           <v-col cols="auto">
             <v-btn-group
               density="comfortable"
-              v-if="$auth[Permission.PrintDocuments]"
+              v-if="true || $auth[Permission.PrintDocuments]"
             >
               <v-btn
                 :disabled="

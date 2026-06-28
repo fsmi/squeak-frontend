@@ -11,7 +11,7 @@
     <v-app-bar-title class="pointer" @click="navigateTo('/')">
       {{ $t("navbar.title") }}
     </v-app-bar-title>
-    <div class="mr-2 d-none d-lg-inline">
+    <div class="flex-row ga-2 justify-end mr-2 d-none d-lg-flex">
       <v-btn to="/" :prepend-icon="mdiFileDocumentOutline">
         {{ $t("navbar.examSelectionLink") }}
       </v-btn>
