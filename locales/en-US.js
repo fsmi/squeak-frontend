@@ -392,6 +392,7 @@ export default {
   },
   form: {
     assignableUser: "User",
+    createUnvalidatedButton: "Create new",
     createUnvalidatedExaminer: {
       create: "Create",
       institute: "Institute",
@@ -409,6 +410,7 @@ export default {
     examiners: "Examiners",
     language: "Language",
     lectures: "Lectures",
+    noDataAvailable: "No data available",
     semester: "Semester",
     solution: "Solution Kind",
   },

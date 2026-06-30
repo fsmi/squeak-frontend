@@ -28,6 +28,19 @@
       :variant="variant"
       :prepend-inner-icon="model ? mdiPencil : mdiPlus"
       v-bind="$attrs"
+      @keyup.enter="
+        () => {
+          const value = (autocompleteRef?.filteredItems ?? [])[0];
+          if (value !== undefined) {
+            if (Array.isArray(model)) {
+              model = newUniqueArrayWith(model, value.raw.id);
+            } else {
+              model = value.raw.id;
+            }
+          }
+        }
+      "
+      @update:menu="() => (showNewForm = false)"
       @update:model-value="
         if (Array.isArray($event)) {
           emit(
@@ -68,13 +81,23 @@
           {{ item.raw.name }}
         </v-chip>
       </template>
-      <!-- needed as hide-no-data also hides the menu header -->
-      <template #no-data />
+      <template #no-data>
+        <v-list-item :title="$t('form.noDataAvailable')" />
+      </template>
       <template
         v-if="createUnvalidated && $auth[Permission.CreateUnvalidatedData]"
-        #menu-header="{ filteredItems }"
+        #menu-footer
       >
-        <v-list v-if="filteredItems.length == 0">
+        <v-btn
+          v-if="!showNewForm"
+          :text="$t('form.createUnvalidatedButton')"
+          variant="flat"
+          color="primary"
+          :prepend-icon="mdiPlus"
+          class="w-100 pa-2"
+          @click="showNewForm = true"
+        />
+        <v-list v-if="showNewForm">
           <v-list-item>
             <v-form v-model="valid" @submit.prevent>
               <v-col>
@@ -163,6 +186,7 @@ import inlineEdit from "@/components/core/inlineEdit.vue";
 import { computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useAuth } from "@/stores/auth";
+import { newUniqueArrayWith } from "@/utils/AddArrayUniq";
 
 type ExaminerSelectionEvent = T extends Array<unknown> ? Examiner[] : Examiner;
 
@@ -200,4 +224,5 @@ const single = computed(() => !Array.isArray(model.value));
 
 const unvalidated = ref<Partial<CreateExaminer["data"]>>({});
 const valid = ref(false);
+const showNewForm = ref(false);
 </script>
