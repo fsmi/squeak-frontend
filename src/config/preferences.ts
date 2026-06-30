@@ -73,7 +73,7 @@ export const preferenceMetadata: PreferenceMetadata = {
     },
     billing: {
       permission: Permission.PrintDocuments,
-    }
+    },
   },
   preorder: {
     permission: Permission.QueryOrders,

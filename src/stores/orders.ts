@@ -163,6 +163,7 @@ export const useOrders = defineStore("orders", () => {
     },
     false,
   );
+
   if ($auth.hasPermission(Permission.QueryDeposits)) {
     info(TAG, "initial query for orders as permission granted");
     query.start();
