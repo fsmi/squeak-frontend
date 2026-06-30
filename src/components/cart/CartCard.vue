@@ -1,5 +1,5 @@
 <template>
-  <v-card elevation="5" min-height="100" class="pa-1 rounded-lg">
+  <v-card elevation="5" min-height="100" class="pa-1 rounded-lg" :class="{'unstuck': !sticky}">
     <v-expansion-panels v-model="cartExpanded" class="ma-0 pa-0">
       <v-expansion-panel class="ma-0 pa-0" :elevation="0" value="cart">
         <v-hover>
@@ -51,3 +51,16 @@ const cartExpanded = ref("cart");
 const { "cart.sticky.value": sticky } = storeToRefs(usePreferences());
 const pinIcon = computed(() => (sticky.value ? mdiPinOff : mdiPin));
 </script>
+<style scoped>
+@keyframes bounce {
+  0%, 20%, 53%, 80%, 100% { transform: translateY(0); }
+  40%, 43% { transform: translateY(20px); }
+  70% { transform: translateY(10px); }
+  90% { transform: translateY(4px); }
+}
+
+.unstuck {
+  animation: bounce 2s ease 0s 1;
+}
+</style>
+
