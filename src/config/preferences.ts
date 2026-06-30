@@ -68,7 +68,12 @@ export const preferenceMetadata: PreferenceMetadata = {
     permission: Permission.QueryOrders,
   },
   cart: {
-    permission: Permission.PrintDocuments,
+    forceSelection: {
+      permission: Permission.PrintDocuments,
+    },
+    billing: {
+      permission: Permission.PrintDocuments,
+    }
   },
   preorder: {
     permission: Permission.QueryOrders,
