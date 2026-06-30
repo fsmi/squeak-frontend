@@ -31,7 +31,7 @@ import LogViewer from "./components/logViewer/logViewer.vue";
 
 const $preferences = usePreferences();
 const preferences = storeToRefs($preferences);
-const useCheeseCursor = $preferences["_eastereggs.cheeseAsCursor.value"];
+const useCheeseCursor = preferences["_eastereggs.cheeseAsCursor.value"];
 const $theme = useTheme();
 const $i18n = useI18n();
 

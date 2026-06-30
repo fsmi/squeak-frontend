@@ -49,6 +49,7 @@ export const defaultPreferences = {
   },
   _eastereggs: {
     cheeseAsCursor: false,
+    bouncyCart: false,
   },
 };
 export const preferenceMetadata: PreferenceMetadata = {

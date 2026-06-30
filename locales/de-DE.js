@@ -749,6 +749,11 @@ export default {
   },
   preferences: {
     _eastereggs: {
+      bouncyCart: {
+        _description:
+          "Wenn der Warenkorb nicht mehr klebt, dann springt er gemächlich wie eine Feder zurück!",
+        _title: "Warenkorb mit Stoßdämpfer",
+      },
       cheeseAsCursor: {
         _description:
           "Die Maus braucht eine Pause und versteckt sich hinter einem Käse!",

@@ -1,5 +1,12 @@
 <template>
-  <v-card elevation="5" min-height="100" class="pa-1 rounded-lg" :class="{'unstuck': !sticky}">
+  <v-card
+    ref="card"
+    elevation="5"
+    min-height="100"
+    class="pa-1 rounded-lg"
+    :class="{ bouncy: bouncyCart && !sticky }"
+    :style="`--bounce-height: ${Math.max(scrollY - (cardRef?.$el?.offsetTop ?? 0), 0)}px`"
+  >
     <v-expansion-panels v-model="cartExpanded" class="ma-0 pa-0">
       <v-expansion-panel class="ma-0 pa-0" :elevation="0" value="cart">
         <v-hover>
@@ -42,25 +49,47 @@ import { useCart } from "@/stores/cart";
 import { mdiCartRemove, mdiPin, mdiPinOff } from "@mdi/js";
 import Cart from "./Cart.vue";
 import CartAccounting from "./CartAccounting.vue";
-import { computed, ref } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import { usePreferences } from "@/stores/preferences";
 import { storeToRefs } from "pinia";
+import { useWindowScroll } from "@vueuse/core";
+import type { VCard } from "vuetify/lib/components/index.js";
+import { watch } from "vue";
 
 const $cart = useCart();
 const cartExpanded = ref("cart");
-const { "cart.sticky.value": sticky } = storeToRefs(usePreferences());
+const {
+  "cart.sticky.value": sticky,
+  "_eastereggs.bouncyCart.value": bouncyCart,
+} = storeToRefs(usePreferences());
 const pinIcon = computed(() => (sticky.value ? mdiPinOff : mdiPin));
+
+const { y: scrollY } = useWindowScroll();
+const cardRef = useTemplateRef<VCard>("card");
+watch(cardRef, () => console.log("sdfs", cardRef.value?.$el));
 </script>
 <style scoped>
 @keyframes bounce {
-  0%, 20%, 53%, 80%, 100% { transform: translateY(0); }
-  40%, 43% { transform: translateY(20px); }
-  70% { transform: translateY(10px); }
-  90% { transform: translateY(4px); }
+  /* prettier-ignore */
+  10%, 40%, 80%, 100% {
+    transform: translateY(0);
+  }
+  0% {
+    transform: translateY(var(--bounce-height));
+  }
+  /* prettier-ignore */
+  25%, 55% {
+    transform: translateY(calc(0.5 * var(--bounce-height)));
+  }
+  70% {
+    transform: translateY(calc(0.35 * var(--bounce-height)));
+  }
+  90% {
+    transform: translateY(calc(0.15 * var(--bounce-height)));
+  }
 }
 
-.unstuck {
+.bouncy {
   animation: bounce 2s ease 0s 1;
 }
 </style>
-

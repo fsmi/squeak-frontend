@@ -733,6 +733,11 @@ export default {
   },
   preferences: {
     _eastereggs: {
+      bouncyCart: {
+        _description:
+          "When the shopping cart stops sticking, it gently bounces back like it's on springs!",
+        _title: "Shopping Cart with Shock Absorbers",
+      },
       cheeseAsCursor: {
         _description:
           "The mouse needs a break and hides behind it's favorite snack — cheese!",
