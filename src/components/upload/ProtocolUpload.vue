@@ -159,6 +159,7 @@
             </template>
             <template v-if="currentStep === 'validateProtocol'" #next>
               <v-btn
+                id="upload-next"
                 variant="flat"
                 :text="t('protocolUpload.submit')"
                 :disabled="!isValid"
@@ -175,6 +176,7 @@
               #next
             >
               <v-btn
+                id="preview-next"
                 variant="flat"
                 :text="t('protocolUpload.nextStep')"
                 :disabled="!isValid"
@@ -184,8 +186,15 @@
             </template>
             <template v-else #next>
               <v-btn
+                id="normal-next"
                 variant="flat"
                 color="primary"
+                :disabled="
+                  // This is a bug with vue if
+                  // Temp fix: negated condition for the disabled such that vue does not optimize the disabled prop
+                  (currentStep.startsWith('examInformation') && !showMissing) ||
+                  currentStep.startsWith('other')
+                "
                 :text="t('protocolUpload.nextStep')"
                 @click="next()"
               >
