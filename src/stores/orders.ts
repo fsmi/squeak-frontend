@@ -164,7 +164,7 @@ export const useOrders = defineStore("orders", () => {
     false,
   );
 
-  if ($auth.hasPermission(Permission.QueryDeposits)) {
+  if ($auth.hasPermission(Permission.QueryOrders)) {
     info(TAG, "initial query for orders as permission granted");
     query.start();
     $auth.$subscribe(() => query.refetch());
