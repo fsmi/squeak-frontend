@@ -482,6 +482,8 @@ export default {
     },
   },
   logView: {
+    clear: "Clear",
+    errorMessage: "Error message",
     filters: {
       debug: "Debug",
       error: "Error",

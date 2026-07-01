@@ -103,7 +103,13 @@ function shouldGetStacktrace(level: LogLevel): boolean {
 }
 
 export const logger = {
-  logs: useSessionStorage("log", [] as LogEntry[]),
+  logs: useSessionStorage("log", [] as LogEntry[], {
+    mergeDefaults: (value) =>
+      value.map((entry) => ({
+        ...entry,
+        timestamp: DateTime.fromISO(entry.timestamp as unknown as string),
+      })),
+  }),
   open: ref(false),
   async addLogEntry(log: Omit<LogEntry, "timestamp">) {
     if (shouldLog(log.level)) {
@@ -179,5 +185,8 @@ export const logger = {
       other,
       error: error,
     });
+  },
+  clear() {
+    this.logs.value = [];
   },
 };

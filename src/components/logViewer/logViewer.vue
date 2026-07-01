@@ -25,11 +25,19 @@
 
       <v-btn
         :prepend-icon="mdiSend"
-        class="text-on-primary"
+        class="text-on-primary ma-2"
         base-color="primary"
         :to="`/report`"
       >
         {{ $t("logView.reportAll") }}
+      </v-btn>
+      <v-btn
+        :prepend-icon="mdiTrashCan"
+        class="text-on-primary ma-2"
+        base-color="primary"
+        @click="() => logger.clear()"
+      >
+        {{ $t("logView.clear") }}
       </v-btn>
     </template>
 
@@ -39,8 +47,16 @@
       class="pa-2"
       :elevation="0"
     >
-      <v-virtual-scroll :items="logs" height="100vh">
-        <template #default="{ index, item: { entry: log } }">
+      <v-alert
+        v-if="logs.length === 0"
+        class="ma-2"
+        type="success"
+        variant="tonal"
+      >
+        {{ $t("logView.noEntries") }}
+      </v-alert>
+      <v-virtual-scroll v-else :items="logs" height="100vh" :item-height="200">
+        <template #default="{ item: { index, entry: log } }">
           <v-expansion-panel>
             <v-expansion-panel-title class="ma-0 pa-2">
               <template #actions />
@@ -118,7 +134,7 @@
 
               <div v-if="log.error" class="mt-4">
                 <div class="text-subtitle-2 mb-1">
-                  {{ $t("logView.message") }}
+                  {{ $t("logView.errorMessage") }}
                 </div>
 
                 <v-alert density="compact" type="error" variant="tonal" s>
@@ -126,12 +142,25 @@
                 </v-alert>
               </div>
 
+              <div class="mt-4">
+                <div class="text-subtitle-2 mb-1">
+                  {{ $t("logView.message") }}
+                </div>
+
+                <v-card variant="outlined" class="pa-2 overflow-x-scroll">
+                  <pre class="text-caption mb-0">{{ log.message }}</pre>
+                </v-card>
+              </div>
+
               <div v-if="log.source" class="mt-4">
                 <div class="text-subtitle-2 mb-1">
                   {{ $t("logView.source") }}
                 </div>
 
-                <v-card variant="outlined" class="pa-2 text-caption">
+                <v-card
+                  variant="outlined"
+                  class="pa-2 text-caption overflow-x-scroll"
+                >
                   {{ log.source.file }}
                   <template v-if="log.source.line">
                     :{{ log.source.line }}
@@ -144,19 +173,19 @@
                   {{ $t("logView.other") }}
                 </div>
 
-                <v-card variant="outlined" class="pa-2">
+                <v-card variant="outlined" class="pa-2 overflow-x-scroll">
                   <pre class="text-caption mb-0">{{
                     JSON.stringify(log.other)
                   }}</pre>
                 </v-card>
               </div>
 
-              <div v-if="log.stacktrace?.length" class="mt-4">
+              <div v-if="log.stacktrace?.length" class="mt-4 overflow-x-scroll">
                 <div class="text-subtitle-2 mb-1">
                   {{ $t("logView.stacktrace") }}
                 </div>
 
-                <v-card variant="outlined" class="pa-2">
+                <v-card variant="outlined" class="pa-2 overflow-x-scroll">
                   <pre class="text-caption mb-0">{{
                     formatStacktrace(log.stacktrace)
                   }}</pre>
@@ -165,7 +194,7 @@
 
               <div class="d-flex justify-end ga-2 mt-4">
                 <v-btn
-                  prepend-icon="mdi-send"
+                  :prepend-icon="mdiSend"
                   color="primary"
                   :to="{ path: `/report`, query: { index } }"
                 >
@@ -176,15 +205,6 @@
           </v-expansion-panel>
         </template>
       </v-virtual-scroll>
-
-      <v-alert
-        v-if="logs.length === 0"
-        class="ma-2"
-        type="success"
-        variant="tonal"
-      >
-        {{ $t("logView.noEntries") }}
-      </v-alert>
     </v-expansion-panels>
   </v-navigation-drawer>
 </template>
@@ -198,6 +218,7 @@ import {
   mdiChevronDown,
   mdiInformation,
   mdiSend,
+  mdiTrashCan,
 } from "@mdi/js";
 import { DateTime } from "luxon";
 import { computed, ref } from "vue";
@@ -205,7 +226,9 @@ import { computed, ref } from "vue";
 const logFilter = ref<string[]>([]);
 const logs = computed(() => {
   let i = 0;
-  const enumerated = logger.logs.value.map((entry) => ({ index: i++, entry }));
+  const enumerated = logger.logs.value
+    .map((entry) => ({ index: i++, entry }))
+    .reverse();
   if (logFilter.value.length === 0) {
     return enumerated;
   }
