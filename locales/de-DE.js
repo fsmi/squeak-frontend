@@ -398,6 +398,7 @@ export default {
     appVersion: "Version {version}",
     copyrightText: "Fachschaft Mathematik/Informatik am KIT",
     imprintLink: "Impressum",
+    licensesLink: "Lizenzen",
     privacyLink: "Datenschutz",
   },
   form: {
@@ -490,6 +491,17 @@ export default {
       tooltip:
         "Eine Vorlesung ist nur dann verifiziert, wenn sie existiert und die zugehörigen Informationen korrekt sind.",
     },
+  },
+  licenses: {
+    acknowledgement:
+      "Dieses Klausurenverkaufssystem wurde liebevoll mit viel Mühe mit Hilfe von Vue 3 und Vuetify 3 erstellt. \n Dabei wurden die folgenden Bibliotheken und Programme verwendet:",
+    heading: "Verwendete Open-Source-Software",
+    license: "License",
+    name: "Name",
+    url: "Quelle",
+    vendorname: "Entwickler",
+    vendorurl: "Webseite",
+    version: "Version",
   },
   logView: {
     clear: "Leeren",

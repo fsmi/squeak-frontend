@@ -389,6 +389,7 @@ export default {
     appVersion: "Version {version}",
     copyrightText: "Fachschaft Mathematik/Informatik at KIT",
     imprintLink: "Imprint",
+    licensesLink: "Licenes",
     privacyLink: "Privacy",
   },
   form: {
@@ -481,6 +482,17 @@ export default {
       tooltip:
         "A lecture is verified iff it exists and the given information is checked.",
     },
+  },
+  licenses: {
+    acknowledgement:
+      "This exam sales system was lovingly created with great care using Vue 3 and Vuetify 3.\nThe following libraries and software were used:",
+    heading: "Open Source Software Used",
+    license: "License",
+    name: "Name",
+    url: "Source",
+    vendorname: "Developer",
+    vendorurl: "Website",
+    version: "Version",
   },
   logView: {
     clear: "Clear",

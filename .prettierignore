@@ -7,6 +7,7 @@
 .env
 .idea
 .gitea/workflows
+licenses/
 
 node_modules
 dist

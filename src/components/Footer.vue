@@ -19,6 +19,15 @@
       >
         {{ $t("footer.imprintLink") }}
       </v-btn>
+      <v-btn
+        to="/licenses"
+        variant="plain"
+        class="mx-2"
+        rounded="xl"
+        target="_blank"
+      >
+        {{ $t("footer.licensesLink") }}
+      </v-btn>
       <v-col class="text-center mt-4" cols="12">
         &copy; {{ currentYear }} {{ $t("footer.copyrightText") }}
       </v-col>
