@@ -182,7 +182,7 @@
     >
       <v-row>
         <v-col class="font-weight-bold text-h6" cols="12">{{
-          $t("uploadAdministration.uploadDetail.metadataTitle")
+          $t("documentSelection.documentDetail.metadataTitle")
         }}</v-col>
         <v-col class="ma-0 pa-0" cols="12">
           <MetadataAdministration

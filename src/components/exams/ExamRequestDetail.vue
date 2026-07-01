@@ -188,7 +188,7 @@
   <v-container v-if="$metadata.metadatas.value[model.document.type].length > 0">
     <v-row>
       <v-col class="font-weight-bold text-h6">{{
-        $t("uploadAdministration.uploadDetail.metadataTitle")
+        $t("documentSelection.documentDetail.metadataTitle")
       }}</v-col>
       <v-col class="ma-0 pa-0" cols="12">
         <MetadataAdministration
