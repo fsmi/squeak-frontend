@@ -8,7 +8,7 @@ import {
 } from "@/model/generated/graphql";
 import {
   useMutation,
-  useQueryV,
+  useQueryVOptions,
   type GraphqlResponseType,
   type GraphqlVariables,
 } from "@/utils/Apollo";
@@ -140,19 +140,21 @@ export const initialAmount = ref(20);
 const $auth = useAuth();
 export const useOrders = defineStore("orders", () => {
   const queryFilter = ref<string>("");
-  const data = ref<
-    typeof query extends UseQueryReturn<infer T, infer _U>
-      ? // @ts-ignore
-        T["orders"]["results"]
-      : never[]
-  >([]);
+  const data = ref<GraphqlResponseType<typeof gqlQuery>["orders"]["results"]>(
+    [],
+  );
   const onFetchListener = ref<(result: OrderQueryResult) => void>(() => {});
   const cursor = ref<unknown | undefined>(null);
-  const query = useQueryV(gqlQuery, {
-    tagString: queryFilter.value,
-    itemsPerPage: initialAmount.value,
-    cursor: cursor.value,
-  });
+  const queryEnabled = ref(false);
+  const query = useQueryVOptions(
+    gqlQuery,
+    {
+      tagString: queryFilter.value,
+      itemsPerPage: initialAmount.value,
+      cursor: cursor.value,
+    },
+    { enabled: queryEnabled },
+  );
   useQueryResult(
     query,
     (_data) => {
@@ -166,6 +168,7 @@ export const useOrders = defineStore("orders", () => {
 
   if ($auth.hasPermission(Permission.QueryOrders)) {
     info(TAG, "initial query for orders as permission granted");
+    queryEnabled.value = true;
     query.start();
     $auth.$subscribe(() => query.refetch());
   }
@@ -247,7 +250,7 @@ export const useOrders = defineStore("orders", () => {
     next?: boolean;
     count?: number;
   }) {
-    if (!$auth.hasPermission(Permission.QueryDeposits)) {
+    if (!$auth.hasPermission(Permission.QueryOrders)) {
       error(TAG, "attempted to refetch orders without permission").then(() =>
         debug(TAG, "refetch parameters", {
           options,

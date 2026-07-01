@@ -11,7 +11,10 @@ import {
   type UseMutationReturn,
   type UseQueryReturn,
 } from "@vue/apollo-composable";
-import type { VariablesParameter } from "@vue/apollo-composable/dist/useQuery";
+import type {
+  OptionsParameter,
+  VariablesParameter,
+} from "@vue/apollo-composable/dist/useQuery";
 
 export const useMutation: <
   TResult,
@@ -40,6 +43,19 @@ export const useQueryV: <
   variables: VariablesParameter<TVariables>,
 ) => UseQueryReturn<TResult, TVariables> = (document, variables) => {
   return provideApolloClient(apolloClient)(() => uQ(document, variables));
+};
+
+export const useQueryVOptions: <
+  TResult,
+  TVariables extends OperationVariables = OperationVariables,
+>(
+  document: TypedDocumentNode<TResult, TVariables>,
+  variables: VariablesParameter<TVariables>,
+  options: OptionsParameter<TResult, TVariables>,
+) => UseQueryReturn<TResult, TVariables> = (document, variables, options) => {
+  return provideApolloClient(apolloClient)(() =>
+    uQ(document, variables, options),
+  );
 };
 
 export type GraphqlResponseType<D> =
