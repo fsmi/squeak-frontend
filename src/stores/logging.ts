@@ -27,6 +27,10 @@ export type LogEntry = {
   source?: SourceSpan;
   error?: Error;
   stacktrace?: StackTrace.StackFrame[];
+  version?: {
+    commit?: string;
+    version?: string;
+  };
 };
 
 export async function getTrace(stackLevel = 3): Promise<Trace | undefined> {
@@ -114,6 +118,11 @@ export const logger = {
   async addLogEntry(log: Omit<LogEntry, "timestamp">) {
     if (shouldLog(log.level)) {
       const entry = Object.assign(log, { timestamp: DateTime.now() });
+      entry.version = {
+        ...(entry.version ?? {}),
+        commit: __COMMIT_HASH__,
+        version: __APP_VERSION__,
+      };
       if (shouldGetStacktrace(entry.level)) {
         const trace = await getTrace(4);
         if (trace) {

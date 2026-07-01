@@ -28,4 +28,6 @@ declare global {
     other?: { error?: Error; [key: string]: unknown },
     trace?: Trace,
   ) => Promise<void>;
+  var __COMMIT_HASH__: string;
+  var __APP_VERSION__: string;
 }

@@ -395,6 +395,7 @@ export default {
     other: "Andere",
   },
   footer: {
+    appVersion: "Version {version}",
     copyrightText: "Fachschaft Mathematik/Informatik am KIT",
     imprintLink: "Impressum",
     privacyLink: "Datenschutz",

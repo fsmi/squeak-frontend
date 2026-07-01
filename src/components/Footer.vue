@@ -22,6 +22,9 @@
       <v-col class="text-center mt-4" cols="12">
         &copy; {{ currentYear }} {{ $t("footer.copyrightText") }}
       </v-col>
+      <v-col class="text-center" cols="12">
+        {{ $t("footer.appVersion", { version }) }}
+      </v-col>
     </v-row>
   </v-footer>
 </template>
@@ -30,4 +33,5 @@
 import { computed } from "vue";
 
 const currentYear = computed(() => new Date().getFullYear());
+const version = __APP_VERSION__;
 </script>
