@@ -70,25 +70,46 @@ watch(cardRef, () => console.log("sdfs", cardRef.value?.$el));
 </script>
 <style scoped>
 @keyframes bounce {
-  /* prettier-ignore */
-  10%, 40%, 80%, 100% {
-    transform: translateY(0);
-  }
   0% {
     transform: translateY(var(--bounce-height));
   }
-  /* prettier-ignore */
-  25%, 55% {
-    transform: translateY(calc(0.5 * var(--bounce-height)));
+
+  18% {
+    transform: translateY(0);
   }
-  70% {
-    transform: translateY(calc(0.35 * var(--bounce-height)));
+
+  32% {
+    transform: translateY(calc(0.56 * var(--bounce-height)));
   }
-  90% {
-    transform: translateY(calc(0.15 * var(--bounce-height)));
+
+  46% {
+    transform: translateY(0);
+  }
+
+  58% {
+    transform: translateY(calc(0.31 * var(--bounce-height)));
+  }
+
+  69% {
+    transform: translateY(0);
+  }
+
+  78% {
+    transform: translateY(calc(0.17 * var(--bounce-height)));
+  }
+
+  86% {
+    transform: translateY(0);
+  }
+
+  93% {
+    transform: translateY(calc(0.09 * var(--bounce-height)));
+  }
+
+  100% {
+    transform: translateY(0);
   }
 }
-
 .bouncy {
   animation: bounce 2s ease 0s 1;
 }
