@@ -680,9 +680,9 @@ export default {
     },
     result_appropriate_reason: {
       description:
-        "Gib bitte an, warum du das Ergebnis der Prüfung angemessen findest.",
+        "Gib bitte an, warum du das Ergebnis der Prüfung angemessen/nicht angemessen findest.",
       label: "Begründung",
-      question: "Wieso empfandes du das Ergebnis der Prüfung als angemessen?",
+      question: "Wieso empfandes du das Ergebnis der Prüfung als angemessen/nicht angemessen?",
     },
   },
   metadataFilter: {
