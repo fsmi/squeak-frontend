@@ -57,11 +57,11 @@ import CartCard from "@/components/cart/CartCard.vue";
 import ShowCartButton from "@/components/cart/ShowCartButton.vue";
 import { Permission } from "@/model/generated/graphql";
 import TransactionOverview from "@/components/transaction/transactionOverview.vue";
-import { useStores } from "@/stores";
 import { usePreferences } from "@/stores/preferences";
 import { storeToRefs } from "pinia";
+import { useAuth } from "@/stores/auth";
 
-const { $auth } = useStores();
+const $auth = useAuth();
 const sticky = storeToRefs(usePreferences())["cart.sticky.value"];
 const { mobile } = useDisplay();
 </script>
