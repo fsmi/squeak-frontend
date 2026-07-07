@@ -15,6 +15,7 @@
           <LanguageIcon
             v-if="value.language in Language"
             :language="Language[value.language as LanguageKeys]"
+            :code="useLanguageCode"
           />
           <RatingIcon
             v-if="value.rating !== Rating.Neutral"
@@ -65,8 +66,14 @@ import SolutionTypeIcon from "@/components/iconsWithTooltip/SolutionTypeIcon.vue
 import { usePaginatedData } from "@/utils/PaginatedData";
 import PaginatedTable from "@/composable/PaginatedTable.vue";
 import { useI18n } from "vue-i18n";
+import { storeToRefs } from "pinia";
+import { usePreferences } from "@/stores/preferences";
 
 const TAG = "DocumentAdministration";
+
+const $preferences = storeToRefs(usePreferences());
+const useLanguageCode =
+  $preferences["documents.languageCodeInsteadOfFlags.value"];
 
 const filterData = ref<DocumentFilter[]>([]);
 const manuallyFiltered = ref(false);

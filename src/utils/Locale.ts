@@ -7,15 +7,18 @@ export type LanguageCodes = LanguageKeys extends `${infer T}-${infer _U}`
 export type LanguageData = {
   icon: string;
   translation: string;
+  code: string;
 };
 export const Language: { [Key in LanguageKeys]: LanguageData } = {
   "de-DE": {
     icon: "🇩🇪",
     translation: "Deutsch",
+    code: "de",
   },
   "en-US": {
     icon: "🇬🇧",
     translation: "English",
+    code: "en",
   },
 };
 

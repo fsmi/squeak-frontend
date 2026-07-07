@@ -10,6 +10,13 @@
           'bg-surface-container': !item.public,
           'bg-inverse-primary': $cart.hasDocument(item.id),
         },
+        style: !useFlagAsBackground
+          ? ''
+          : `
+          background-image: url('/img/flags/${fromAPILanguageCode(item.language as LanguageCodes)}.webp');
+          background-size: contain;
+          background-repeat: initial;
+        `,
       })
     "
     :headers="headers"
@@ -21,6 +28,7 @@
         <LanguageIcon
           v-if="fromAPILanguageCode(value.language) in Language"
           :language="Language[fromAPILanguageCode(value.language)]"
+          :code="useLanguageCode"
         />
         <RatingIcon
           v-if="value.rating !== Rating.Neutral"
@@ -153,7 +161,11 @@ import { useI18n } from "vue-i18n";
 import { useCart } from "@/stores/cart";
 import { useViewDocument } from "@/utils/ViewDocument";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
-import { fromAPILanguageCode, Language } from "@/utils/Locale";
+import {
+  fromAPILanguageCode,
+  Language,
+  type LanguageCodes,
+} from "@/utils/Locale";
 import LanguageIcon from "../iconsWithTooltip/LanguageIcon.vue";
 import { usePaginatedData } from "@/utils/PaginatedData.js";
 import PaginatedTable from "@/composable/PaginatedTable.vue";
@@ -168,6 +180,11 @@ const $cart = useCart();
 const $preferences = storeToRefs(usePreferences());
 const $auth = useAuth();
 type MutableArray<T> = T extends readonly (infer U)[] ? U[] : T;
+
+const useLanguageCode =
+  $preferences["documents.languageCodeInsteadOfFlags.value"];
+const useFlagAsBackground =
+  $preferences["_eastereggs.documentRowsFlagsBackground.value"];
 
 const headers = computed<VDataTable["$props"]["headers"]>(() => {
   const headers: MutableArray<
@@ -376,5 +393,10 @@ type DocumentQueryResults = (typeof data.pageItems)["value"][0];
 /* TODO: Resolve to same color as list-item variant tonal */
 #document-table .selected-doc {
   background-color: #e4e4e4 !important;
+}
+
+.bg-flag {
+  background-image: var(--flag);
+  background-size: contain;
 }
 </style>

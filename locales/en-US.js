@@ -758,6 +758,11 @@ export default {
           "The mouse needs a break and hides behind it's favorite snack — cheese!",
         _title: "Cheesy Cursor",
       },
+      documentRowsFlagsBackground: {
+        _description:
+          "Because it's hard to see the language of the documents (and because flags are cool!), the rows are displayed with the corresponding flags in the background.",
+        _title: "Tilo likes flags",
+      },
     },
     _title: "Preferences",
     appearance: {
@@ -824,6 +829,11 @@ export default {
     },
     documents: {
       _title: "Documentstable",
+      languageCodeInsteadOfFlags: {
+        _description:
+          "Displays the country code instead of Unicode flags. In case you find the colors distracting :)",
+        _title: "Country codes instead of flags",
+      },
       searchAutofocus: {
         _description: "Automatically focuses document filter on page load.",
         _title: "Documentfilters Autofocus",

@@ -15,6 +15,7 @@ export const defaultPreferences = {
   documents: {
     searchAutofocus: false,
     separateChips: true,
+    languageCodeInsteadOfFlags: false,
   },
   cart: {
     billing: {
@@ -50,6 +51,7 @@ export const defaultPreferences = {
   _eastereggs: {
     cheeseAsCursor: false,
     bouncyCart: false,
+    documentRowsFlagsBackground: false,
   },
 };
 export const preferenceMetadata: PreferenceMetadata = {

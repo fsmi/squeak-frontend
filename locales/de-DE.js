@@ -774,6 +774,11 @@ export default {
           "Die Maus braucht eine Pause und versteckt sich hinter einem Käse!",
         _title: "Cursor à la Käse",
       },
+      documentRowsFlagsBackground: {
+        _description:
+          "Weil man die Sprache der Dokumente so schlecht sehen kann (und weil Flaggen cool sind!), werden die Zeilen mit den Flaggen im Hintergrund dargestellt.",
+        _title: "Tilo mag Flaggen",
+      },
     },
     _title: "Einstellungen",
     appearance: {
@@ -840,6 +845,11 @@ export default {
     },
     documents: {
       _title: "Dokumententabelle",
+      languageCodeInsteadOfFlags: {
+        _description:
+          "Zeigt anstelle der Unicode-Flaggen nur das Länderkürzel an. Falls die Farben stören :)",
+        _title: "Länderkürzel statt Flaggen.",
+      },
       searchAutofocus: {
         _description:
           "Fokusiert automatisch die Suchfunktion der Dokumententabelle.",
