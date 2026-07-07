@@ -10,11 +10,12 @@
     "build-only": "vite build",
     "typecheck": "vue-tsc --build --force",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-pattern .gitignore",
+    "log": "node scripts/licenses.ts",
     "format": "prettier --write .",
     "gql": "graphql-codegen --config codegen.ts",
     "gql:prod": "cross-env yarn gql",
     "gql:watch": "graphql-codegen --config codegen.ts --watch",
-    "verify": "yarn gql && yarn typecheck && yarn lint && yarn prettier -c . && yarn test:run",
+    "verify": "yarn gql && yarn typecheck && yarn lint && yarn prettier -c . && yarn test:run && yarn log",
     "test": "vitest",
     "test:run": "vitest run"
   },
