@@ -40,7 +40,7 @@ jobs:
           [[ ${{github.ref}} == "refs/heads/release" ]] && yarn gql:prod
           [[ ${{github.ref}} == "refs/heads/main" ]] && yarn gql
       - name: Generate licenses json
-        run: yarn log
+        run: yarn run generate-licenses
       - name: Build static html for test-webserver
         if: github.ref == 'refs/heads/main'
         run: yarn build-testing
