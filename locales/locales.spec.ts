@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import DE from "./de-DE.js";
-import EN from "./en-US.js";
+import EN from "./en-GB.js";
 
 const translationsDE = Object.fromEntries(
   Object.entries(DE).filter(([key]) => !key.startsWith("$")),

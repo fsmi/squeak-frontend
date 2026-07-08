@@ -5,9 +5,9 @@ import { computed } from "vue";
 export const $t = $i18n.global.t;
 export { $i18n } from "@/../i18n.config";
 
-function determineLocale(): "de-DE" | "en-US" | undefined {
+function determineLocale(): "de-DE" | "en-GB" | undefined {
   const locale = navigator.language;
-  if (locale === "de-DE" || locale === "en-US") {
+  if (locale === "de-DE" || locale === "en-GB") {
     return locale;
   } else {
     return undefined;

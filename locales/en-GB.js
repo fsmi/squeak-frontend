@@ -41,7 +41,7 @@ export default {
       printerLabel: "Printer",
     },
   },
-  bcp47: "en-US",
+  bcp47: "en-GB",
   cart: {
     addDepositLabel: "Addditional deposits",
     backToSelection: "Go shopping!",

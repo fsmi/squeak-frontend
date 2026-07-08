@@ -8,7 +8,7 @@
     "./*.config.ts",
     "typed-router.d.ts",
     "locales/de-DE.js",
-    "locales/en-US.js"
+    "locales/en-GB.js"
   ],
   "exclude": ["src/**/__tests__/*"],
   "compilerOptions": {

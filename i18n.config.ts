@@ -1,12 +1,12 @@
 import { createI18n } from "vue-i18n";
 import translationsDe from "./locales/de-DE.js";
-import translationsEn from "./locales/en-US.js";
+import translationsEn from "./locales/en-GB.js";
 
 export const $i18n = createI18n({
   legacy: false,
-  fallbackLocale: "en-US",
+  fallbackLocale: "en-GB",
   messages: {
-    "en-US": translationsEn,
+    "en-GB": translationsEn,
     "de-DE": translationsDe,
   },
   missing: (locale, key) => {
@@ -32,7 +32,7 @@ export const $i18n = createI18n({
         minute: "numeric",
       },
     },
-    "en-US": {
+    "en-GB": {
       short: {
         year: "numeric",
         month: "short",

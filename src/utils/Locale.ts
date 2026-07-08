@@ -1,6 +1,6 @@
 import { $t } from "@/i18n";
 
-export type LanguageKeys = "de-DE" | "en-US";
+export type LanguageKeys = "de-DE" | "en-GB";
 export type LanguageCodes = LanguageKeys extends `${infer T}-${infer _U}`
   ? T
   : never;
@@ -15,7 +15,7 @@ export const Language: { [Key in LanguageKeys]: LanguageData } = {
     translation: "Deutsch",
     code: "de",
   },
-  "en-US": {
+  "en-GB": {
     icon: "🇬🇧",
     translation: "English",
     code: "en",
