@@ -79,7 +79,7 @@
         </v-card-text>
         <v-card-actions>
           <v-btn
-            :text="$t('examAdministration.createExamRequestButton')"
+            :text="$t('changeDocumentType.changeBtnLabel')"
             color="primary"
             :disabled="!isValid"
             variant="tonal"

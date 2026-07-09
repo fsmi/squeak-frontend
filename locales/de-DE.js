@@ -99,6 +99,9 @@ export default {
     totalCostsLabel: "Gesamtkosten",
     totalLabel: "Gesamt:",
   },
+  changeDocumentType: {
+    changeBtnLabel: "Dokumentenart ändern",
+  },
   checkout: {
     recordDonationSuccessfull:
       "Spende in Höhe von {donation} erfolgreich vermerkt",

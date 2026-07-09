@@ -93,11 +93,32 @@
             />
           </v-col>
           <v-col cols="4">
-            <DocumentTypeSelect
-              v-model="model.type"
-              hide-details="auto"
-              readonly
-            />
+            <ChangeDocumentTypeDialog
+              :from-document-type="model.type"
+              :current-metadata="metadatas ?? []"
+              @on:abort="model.type = $event"
+              @on:submit="
+                (type, metadata) => {
+                  updateDocumentData({
+                    type,
+                    // Adding the solutionType allows to correctly change the documentType and solutionType
+                    metadata: metadata.map((m) => ({
+                      key: m.key,
+                      value: metadataToInput(m),
+                    })),
+                  });
+                }
+              "
+            >
+              <template #activator="{ activate }">
+                <DocumentTypeSelect
+                  :model-value="model.type"
+                  hide-details="auto"
+                  :readonly="!edit"
+                  @update:model-value="activate($event)"
+                />
+              </template>
+            </ChangeDocumentTypeDialog>
           </v-col>
           <v-col cols="4">
             <LanguageForm
@@ -212,7 +233,7 @@ import {
   type DocumentUpdateInput,
   type WrittenExam,
 } from "@/model/generated/graphql";
-import { parseMetadataPair } from "@/utils/MetadataOperation";
+import { metadataToInput, parseMetadataPair } from "@/utils/MetadataOperation";
 import { storeToRefs } from "pinia";
 import { useMetadata } from "@/stores/metadata";
 import { DateTime } from "luxon";
@@ -246,7 +267,8 @@ import {
   type LanguageCodes,
   toAPILanguageCode,
 } from "@/utils/Locale";
-import MetadataAdministration from "../metadataAdministration/MetadataAdministration.vue";
+import MetadataAdministration from "@/components/metadataAdministration/MetadataAdministration.vue";
+import ChangeDocumentTypeDialog from "@/components/changeDocumentTypeDialog/ChangeDocumentTypeDialog.vue";
 
 const TAG = "DocumentDetail";
 

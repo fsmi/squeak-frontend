@@ -97,6 +97,9 @@ export default {
     totalCostsLabel: "Total costs",
     totalLabel: "Total:",
   },
+  changeDocumentType: {
+    changeBtnLabel: "Change document type",
+  },
   checkout: {
     recordDonationSuccessfull: "Donation of {donation} successfully recorded",
   },
