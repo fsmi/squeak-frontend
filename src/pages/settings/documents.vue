@@ -25,8 +25,13 @@
         <v-row v-if="value.solution">
           <SolutionTypeIcon :solution="value.solution" />
         </v-row>
-        <v-row> </v-row>
       </template>
+      <!-- eslint-disable -->
+      <template
+        v-if="!$auth[Permission.QueryDocumentsById]"
+        #item.data-table-expand
+      />
+      <!-- eslint-enable -->
       <template #expanded-row="{ columns, item, index }">
         <tr>
           <td :colspan="columns.length">
@@ -46,6 +51,7 @@
 <script setup lang="ts">
 import { graphql } from "@/model/generated/gql";
 import {
+  Permission,
   Rating,
   type DocumentFilter,
   type WrittenExam,
@@ -68,9 +74,11 @@ import PaginatedTable from "@/composable/PaginatedTable.vue";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { usePreferences } from "@/stores/preferences";
+import { useAuth } from "@/stores/auth";
 
 const TAG = "DocumentAdministration";
 
+const $auth = storeToRefs(useAuth());
 const $preferences = storeToRefs(usePreferences());
 const useLanguageCode =
   $preferences["documents.languageCodeInsteadOfFlags.value"];

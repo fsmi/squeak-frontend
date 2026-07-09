@@ -125,6 +125,13 @@
         />
       </div>
     </template>
+
+    <!-- eslint-disable -->
+    <template
+      v-if="!$auth[Permission.QueryDocumentsById]"
+      #item.data-table-expand
+    />
+    <!-- eslint-enable -->
     <template #expanded-row="{ columns, item }">
       <tr>
         <td :colspan="columns.length">
@@ -151,6 +158,7 @@ import SolutionTypeIcon from "@/components/iconsWithTooltip/SolutionTypeIcon.vue
 import RatingIcon from "@/components/iconsWithTooltip/RatingIcon.vue";
 import { graphql } from "@/model/generated";
 import {
+  Permission,
   Rating,
   type Document,
   type DocumentFilter,

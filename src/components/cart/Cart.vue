@@ -118,6 +118,7 @@
                       "
                     />
                     <v-btn
+                      v-if="$auth[Permission.QueryDocumentsById]"
                       class="animate"
                       :icon="mdiChevronDown"
                       :class="expanded ? 'rotate' : ''"
