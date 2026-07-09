@@ -111,10 +111,10 @@
         <v-btn
           v-if="value.file && value.downloadable"
           :icon="mdiDownload"
-          :href="value.file"
           variant="text"
           rounded="pill"
           target="_blank"
+          @click="downloadDocument(value.file, 'document')"
         />
         <v-btn
           v-else-if="value.file && !value.downloadable"
@@ -159,7 +159,7 @@ import {
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { useI18n } from "vue-i18n";
 import { useCart } from "@/stores/cart";
-import { useViewDocument } from "@/utils/ViewDocument";
+import { downloadDocument, useViewDocument } from "@/utils/ViewDocument";
 import DocumentDetail from "@/components/documentTable/DocumentDetail.vue";
 import {
   fromAPILanguageCode,
