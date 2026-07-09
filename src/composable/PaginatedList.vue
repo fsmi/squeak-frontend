@@ -17,6 +17,7 @@
             variant="outlined"
             :prepend-inner-icon="undefined"
             :label="label"
+            @update:editted-value="tag = $event"
           >
             <template #append-inner>
               <v-fade-transition>
