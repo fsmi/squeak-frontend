@@ -157,35 +157,26 @@
               >
               </v-btn>
             </template>
-            <template v-if="currentStep === 'validateProtocol'" #next>
+            <template #next>
               <v-btn
-                id="upload-next"
                 variant="flat"
-                :text="t('protocolUpload.submit')"
-                :disabled="!isValid"
+                :text="nextLabel"
+                :disabled="isDisabled"
                 :loading="isUploading"
-                @click="submit()"
-              >
-              </v-btn>
-            </template>
-            <template
-              v-else-if="
-                (currentStep.startsWith('examInformation') && !showMissing) ||
-                currentStep.startsWith('other')
-              "
-              #next
-            >
-              <v-btn
+                @click="() => handleNext(next)"
+              />
+              <!-- <v-btn
+                v-else-if="
+
+                "
                 id="preview-next"
                 variant="flat"
-                :text="t('protocolUpload.nextStep')"
+                :text=""
                 :disabled="!isValid"
                 @click="next()"
-              >
-              </v-btn>
-            </template>
-            <template v-else #next>
+              />
               <v-btn
+                v-else
                 id="normal-next"
                 variant="flat"
                 color="primary"
@@ -195,10 +186,9 @@
                   (currentStep.startsWith('examInformation') && !showMissing) ||
                   currentStep.startsWith('other')
                 "
-                :text="t('protocolUpload.nextStep')"
+                :text=""
                 @click="next()"
-              >
-              </v-btn>
+              /> -->
             </template>
           </v-stepper-actions>
         </template>
@@ -214,10 +204,10 @@ import {
   type MetadataInput,
   type Scalars,
 } from "@/model/generated/graphql";
-import { currentSemester, type Semester } from "@/utils/Semester";
+import { currentSemester } from "@/utils/Semester";
 import { useMutation } from "@vue/apollo-composable";
 import { DateTime } from "luxon";
-import { computed, ref, watchEffect, type Ref, reactive } from "vue";
+import { computed, ref, type Ref } from "vue";
 import SemesterForm from "@/components/form/SemesterForm.vue";
 import DateForm from "@/components/form/DateForm.vue";
 import LectureSelection from "@/components/form/LectureSelection.vue";
@@ -228,8 +218,6 @@ import { useMutationResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
 import {
   mdiAccountSchoolOutline,
-  mdiAlertCircleOutline,
-  mdiCheck,
   mdiDeskLamp,
   mdiFile,
   mdiForumOutline,
@@ -246,7 +234,6 @@ import FilePreview from "../FilePreview.vue";
 import ProtocolUploadLanding from "./ProtocolUploadLanding.vue";
 import LanguageForm from "../form/LanguageForm.vue";
 import { toAPILanguageCode, type LanguageKeys } from "@/utils/Locale";
-import { useMetadata } from "@/stores/metadata.js";
 
 const TAG = "ProtocolUpload";
 
@@ -376,6 +363,48 @@ const isValid = computed(() =>
     true,
   ),
 );
+
+const { t: $t } = useI18n();
+const nextLabel = computed(() => {
+  if (currentStep.value === "validateProtocol") {
+    return $t("protocolUpload.submit");
+  } else if (
+    (currentStep.value.startsWith("examInformation") && !showMissing.value) ||
+    currentStep.value.startsWith("other")
+  ) {
+    return $t("protocolUpload.nextStep");
+  } else {
+    return $t("protocolUpload.nextStep");
+  }
+});
+const handleNext = (next: () => void) => {
+  if (currentStep.value === "validateProtocol") {
+    submit();
+  } else if (
+    (currentStep.value.startsWith("examInformation") && !showMissing.value) ||
+    currentStep.value.startsWith("other")
+  ) {
+    next();
+  } else {
+    next();
+  }
+};
+
+const isDisabled = computed(() => {
+  if (
+    currentStep.value === "validateProtocol" ||
+    (currentStep.value.startsWith("examInformation") && !showMissing.value) ||
+    currentStep.value.startsWith("other") ||
+    currentStep.value === "examType"
+  ) {
+    return !isValid.value;
+  } else {
+    return (
+      (currentStep.value.startsWith("examInformation") && !showMissing.value) ||
+      currentStep.value.startsWith("other")
+    );
+  }
+});
 
 const uploadMutation = useMutation(
   graphql(`
