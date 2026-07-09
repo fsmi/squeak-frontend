@@ -165,30 +165,6 @@
                 :loading="isUploading"
                 @click="() => handleNext(next)"
               />
-              <!-- <v-btn
-                v-else-if="
-
-                "
-                id="preview-next"
-                variant="flat"
-                :text=""
-                :disabled="!isValid"
-                @click="next()"
-              />
-              <v-btn
-                v-else
-                id="normal-next"
-                variant="flat"
-                color="primary"
-                :disabled="
-                  // This is a bug with vue if
-                  // Temp fix: negated condition for the disabled such that vue does not optimize the disabled prop
-                  (currentStep.startsWith('examInformation') && !showMissing) ||
-                  currentStep.startsWith('other')
-                "
-                :text=""
-                @click="next()"
-              /> -->
             </template>
           </v-stepper-actions>
         </template>
