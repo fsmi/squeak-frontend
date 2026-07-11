@@ -100,7 +100,11 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
     data.value = [...result.ownTransactions.results];
     cursor.value = result.ownTransactions;
   });
-  if ($auth.hasPermission(Permission.QueryFinanceDataById)) {
+  // The ownTransactions api is only accessible to authenticated users, even if the permission is granted.
+  if (
+    $auth.hasPermission(Permission.QueryFinanceDataById) &&
+    $auth.isAuthenticated
+  ) {
     info(TAG, "initial ownTransactions query as permission granted");
     query.start();
   } else {
