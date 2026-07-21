@@ -82,6 +82,7 @@ export default {
     payoutReturnDeposits: "Payout deposit",
     printButton: "Print",
     printLabel: "Print:",
+    printLabelWithPages: "Print ({numPages} pages):",
     printedOrderToastMessage: "Printed order {tag} ({price})",
     printingErrorNoPricesToastMessage:
       "The price couldn't be fetched for printing",

@@ -17,7 +17,10 @@
         <v-table>
           <tbody>
             <tr>
-              <td class="pr-2">{{ $t("cart.printLabel") }}</td>
+              <td v-if="numPages" class="pr-2">
+                {{ $t("cart.printLabelWithPages", { numPages }) }}
+              </td>
+              <td v-else class="pr-2">{{ $t("cart.printLabel") }}</td>
               <td class="text-right">
                 {{
                   !$cart.prices
@@ -94,6 +97,7 @@ defineProps<{
   donation?: number;
   protocolPayouts?: number;
   reward?: number;
+  numPages?: number;
 }>();
 const emit = defineEmits<{
   (e: "update:donation", v: number): void;

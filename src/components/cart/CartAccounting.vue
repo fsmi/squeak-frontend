@@ -14,6 +14,7 @@
       :deposits="prices.deposits"
       :protocol-payouts="prices.payoutDeposit"
       :reward="prices.payoutReward"
+      :num-pages="numPages"
       @update:donation="
         donation = $event;
         $cart.setDonation($event);
@@ -120,8 +121,10 @@ import { computedAsync } from "@vueuse/core";
 import BillingStrategy from "./BillingStrategy.vue";
 import { useCart } from "@/stores/cart/index.js";
 import { useDisplay } from "vuetify";
+import { storeToRefs } from "pinia";
 
 const $cart = useCart();
+const numPages = storeToRefs($cart).numPages;
 const $auth = useAuth();
 const { t: $t } = useI18n();
 const $preferences = usePreferences();

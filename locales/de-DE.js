@@ -84,6 +84,7 @@ export default {
     payoutReturnDeposits: "Pfand auszahlen",
     printButton: "Drucken",
     printLabel: "Druck:",
+    printLabelWithPages: "Druck ({numPages} Seiten):",
     printedOrderToastMessage: "Bestellung {tag} gedruckt ({price})",
     printingErrorNoPricesToastMessage:
       "Die Kosten konnten für das Drucken nicht ermittelt werden",

@@ -799,6 +799,13 @@ export const useCart = defineStore("cart", () => {
 
   const isSaving = computed(() => useOrders().isCreatingOrder);
 
+  const numPages = computed(() =>
+    Object.values(cart.value.documents).reduce(
+      (acc, { numPages }) => acc + (numPages ?? 0),
+      0,
+    ),
+  );
+
   const getters = {
     deposits,
     depositsByDocument,
@@ -812,6 +819,7 @@ export const useCart = defineStore("cart", () => {
     checkoutProcessAllowed,
     isPrinting: isPrinting,
     isSaving,
+    numPages,
   };
 
   return {
