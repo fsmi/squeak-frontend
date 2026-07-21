@@ -250,7 +250,8 @@ export default {
           "Dabei wird zwischen Englisch und Deutsch unterschieden.",
       },
       rewardsAvailableBoxTitle: "Protokollbelohnungen",
-      selectAllTooltip: "Umschalt + Links-Klick wählt alle Elemente aus, die zwischen dem vorherigen Klick und dem aktuellen Klick liegen.",
+      selectAllTooltip:
+        "Umschalt + Links-Klick wählt alle Elemente aus, die zwischen dem vorherigen Klick und dem aktuellen Klick liegen.",
       semesterColumnLabel: "Semester",
       solutionTypeLabel: "Lösung",
     },

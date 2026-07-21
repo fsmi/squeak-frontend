@@ -48,7 +48,7 @@
                 (value: string) =>
                   value?.trim().length > 0 || 'Provide an explanation',
               ]"
-              @update="comment = $event"
+              @update:model-value="comment = $event"
             />
           </v-col>
         </v-row>

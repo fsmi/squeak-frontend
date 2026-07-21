@@ -68,6 +68,7 @@
                 $accounting.paymentObjectByID[$event!];
             }
             selectedPaymentMethod = $event!;
+            update();
           }
         "
       >

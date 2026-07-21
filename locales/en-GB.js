@@ -243,7 +243,8 @@ export default {
           "Dabei wird zwischen Englisch und Deutsch unterschieden.",
       },
       rewardsAvailableBoxTitle: "Protokollbelohnungen",
-      selectAllTooltip: "Shift + left-click selects all items between the previous click and the current click.",
+      selectAllTooltip:
+        "Shift + left-click selects all items between the previous click and the current click.",
       semesterColumnLabel: "Semester",
       solutionTypeLabel: "Solution",
     },
