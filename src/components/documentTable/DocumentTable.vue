@@ -131,6 +131,17 @@
       v-if="!$auth[Permission.QueryDocumentsById]"
       #item.data-table-expand
     />
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template
+      #header.data-table-select="{ allSelected, someSelected, selectAll }"
+    >
+      <v-checkbox-btn
+        v-tooltip="$t('documentSelection.documentTable.selectAllTooltip')"
+        :model-value="allSelected"
+        :indeterminate="someSelected && !allSelected"
+        @update:model-value="selectAll(!allSelected)"
+      />
+    </template>
     <!-- eslint-enable -->
     <template #expanded-row="{ columns, item }">
       <tr>
