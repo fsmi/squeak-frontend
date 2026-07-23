@@ -17,6 +17,7 @@
           density="compact"
           hide-spin-buttons
           hide-details
+          clearable
         />
       </v-list-item-action>
     </template>

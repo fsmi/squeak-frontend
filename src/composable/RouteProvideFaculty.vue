@@ -34,16 +34,17 @@
 import type { Faculty } from "@/model/generated/graphql";
 import { useFaculties } from "@/stores/faculties";
 import { usePreferences, type KeysOfType } from "@/stores/preferences";
+import { storeToRefs } from "pinia";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 const {
-  preferenceKey = "examRequest.defaultFaculty",
+  preferenceKey,
   redirectOnError = false,
   selectOnUndefined = true,
   redirectOnSelectTo = undefined,
 } = defineProps<{
-  preferenceKey?: K | null;
+  preferenceKey: K;
   redirectOnError?: boolean;
   selectOnUndefined?: boolean;
   redirectOnSelectTo?: (
@@ -63,10 +64,9 @@ const params = computed(
 const $router = useRouter();
 
 const isAwaiting = ref(true);
+const facultyPref = storeToRefs($preferences)[`${preferenceKey}.value`];
 const faculty = computed(() =>
-  preferenceKey === null
-    ? undefined
-    : ($preferences[`${preferenceKey}.value`] ?? params.value.faculty),
+  preferenceKey === null ? undefined : params.value.faculty,
 );
 
 onMounted(async () => {
@@ -78,6 +78,8 @@ onMounted(async () => {
         faculties.length === 0
       ) {
         return true;
+      } else if (facultyPref.value !== undefined) {
+        return faculties.find(({ id }) => faculty.value === id);
       } else {
         return faculties.find(
           ({ displayName }) =>
