@@ -5,6 +5,9 @@
     :label="$t('orders.filterLabel')"
     with-search
   >
+    <template #loading>
+      <v-skeleton-loader v-for="i in 5" :key="i" type="list-item-two-line" />
+    </template>
     <template #item="{ item: order }">
       <v-list-item
         :key="order.id"

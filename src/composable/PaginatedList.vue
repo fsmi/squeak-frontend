@@ -70,6 +70,11 @@
         />
       </slot>
     </template>
+    <template v-else-if="data.loading.value">
+      <slot name="loading">
+        <v-progress-linear indeterminate />
+      </slot>
+    </template>
     <template v-else-if="data.pageItems.value.length === 0">
       <slot name="no-data">
         <v-list-item :title="noDataLabel ?? $t('paginatedList.noDataLabel')" />
