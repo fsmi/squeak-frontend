@@ -19,8 +19,7 @@
       />
       <v-text-field
         v-if="
-          model.internalComment &&
-          $auth.hasPermission(Permission.AccessInternalDocumentData)
+          model.internalComment && $auth[Permission.AccessInternalDocumentData]
         "
         :label="$t('documentSelection.documentDetail.internalCommentLabel')"
         :model-value="model.internalComment"
@@ -181,7 +180,7 @@
           </v-col>
           <v-col cols="12">
             <CommentForm
-              v-if="$auth.hasPermission(Permission.AccessInternalDocumentData)"
+              v-if="$auth[Permission.AccessInternalDocumentData]"
               :label="$t(`documentDetail.internalComment.label`)"
               :tooltip="$t(`documentDetail.internalComment.tooltip`)"
               :comment="model.internalComment"

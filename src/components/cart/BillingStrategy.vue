@@ -64,7 +64,7 @@
           s.title === (strategy ?? $preferences['cart.billing.strategy.value']),
       )!!.value
     "
-    v-if="useAuth().hasPermission(Permission.PrintDocuments)"
+    v-if="useAuth()[Permission.PrintDocuments]"
     :total="total"
     :donation="donation"
     @update:donation="emit('update:donation', $event)"

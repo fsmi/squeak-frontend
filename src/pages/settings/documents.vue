@@ -35,7 +35,6 @@
       <template #expanded-row="{ columns, item, index }">
         <tr>
           <td :colspan="columns.length">
-            <!-- v-if="$auth.hasPermission(Permission.AccessDocumentMetadata)" -->
             <DocumentDetail
               :document-id="item.id"
               edit

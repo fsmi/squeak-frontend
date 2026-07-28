@@ -1,5 +1,6 @@
 <template>
   <v-text-field
+    v-if="type === undefined || type === 'text'"
     :model-value="init"
     hide-details
     density="compact"
@@ -30,6 +31,38 @@
       <slot :name="name" v-bind="slotData" />
     </template>
   </v-text-field>
+  <v-number-input
+    v-else
+    :model-value="Number(init)"
+    hide-details
+    density="compact"
+    :variant="isEditing ? undefined : 'plain'"
+    v-bind="$attrs"
+    @keydown.stop
+    @focusin="() => (isEditing = true)"
+    @focusout="save"
+    @keyup.enter="save"
+    @click="() => (isEditing = true)"
+    @click:clear="() => reset()"
+    @click:prepend-inner="() => (isEditing = true)"
+    @update:model-value="
+      ($event) => {
+        newValue = `${$event}`;
+        emit('update:edittedValue', `${$event}`);
+      }
+    "
+  >
+    <template
+      v-if="!$slots.prependInner && !('prepend-inner-icon' in $attrs)"
+      #prepend-inner
+    >
+      <v-icon :icon="modelValue ? mdiPencil : mdiPlus" tabindex="-1" />
+    </template>
+    <!-- @vue-skip `#[name]` is an implictly typed any. This is intended as we cannot infer anything on this type -->
+    <template v-for="(_, name) in $slots" #[name]="slotData">
+      <slot :name="name" v-bind="slotData" />
+    </template>
+  </v-number-input>
 </template>
 
 <script setup lang="ts">
@@ -40,6 +73,7 @@ import { ref } from "vue";
 const isEditing = ref<boolean>(false);
 const props = defineProps<{
   modelValue: string | undefined;
+  type?: "number" | "text";
 }>();
 
 // This needs to be this way, maybe a two-way computed ref. init -> react to language changes, newValue -> model value

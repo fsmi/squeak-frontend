@@ -64,7 +64,6 @@
       <template #expanded-row="{ columns, item }">
         <tr>
           <td :colspan="columns.length">
-            <!-- v-if="$auth.hasPermission(Permission.AccessDocumentMetadata)" -->
             <Suspense>
               <ProtocolDetail
                 :upload-id="item.id"

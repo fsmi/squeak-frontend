@@ -8,9 +8,7 @@
         >
           <v-container class="ma-0 pa-0" fluid>
             <v-row
-              v-if="
-                mobile && $auth.hasPermission(Permission.RecordTransactions)
-              "
+              v-if="mobile && $auth[Permission.RecordTransactions]"
               class="ma-0 pa-0"
             >
               <v-col class="mb-4 pa-0">
@@ -33,7 +31,7 @@
           <v-container class="ma-0 pa-0" fluid>
             <v-row class="ma-0 pa-0">
               <v-col
-                v-if="$auth.hasPermission(Permission.RecordTransactions)"
+                v-if="$auth[Permission.RecordTransactions]"
                 class="mb-4 pa-0"
               >
                 <TransactionOverview />

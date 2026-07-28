@@ -217,7 +217,7 @@
               @update:model-value="emitFilterValues()"
             >
               <v-chip
-                v-if="$auth.hasPermission(Permission.QueryNonPublicDocuments)"
+                v-if="$auth[Permission.QueryNonPublicDocuments]"
                 key="hidden"
                 :value="OtherFilters.ShowHidden"
                 hide-details

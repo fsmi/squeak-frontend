@@ -293,7 +293,7 @@
             hide-details="auto"
             variant="outlined"
             :disabled="
-              !$auth.hasPermission(Permission.AssignUsers) ||
+              !$auth[Permission.AssignUsers] ||
               model!.state !== UploadState.Pending
             "
             @update:user="updateAssignedUser($event.username)"

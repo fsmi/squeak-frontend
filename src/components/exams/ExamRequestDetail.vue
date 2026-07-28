@@ -259,8 +259,7 @@
           hide-details="auto"
           variant="outlined"
           :disabled="
-            !$auth.hasPermission(Permission.AssignUsers) ||
-            model.state === RequestState.Done
+            !$auth[Permission.AssignUsers] || model.state === RequestState.Done
           "
           @update:user="updateAssignedUser($event.username)"
           @clear="updateAssignedUser(undefined)"

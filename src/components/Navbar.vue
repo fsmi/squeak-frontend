@@ -36,15 +36,7 @@
       >
         {{ $t("navbar.protocolReturnLink") }}
       </v-btn>
-      <v-btn
-        v-if="
-          $auth.hasAnyPermission(
-            Permission.UpdateData,
-            Permission.UpdateExamRequests,
-            Permission.UpdateUploads,
-          )
-        "
-      >
+      <v-btn v-if="mayAccessAdministration">
         {{ $t("navbar.administration") }}
         <v-menu activator="parent">
           <v-list>
@@ -79,13 +71,7 @@
               {{ $t("settings.examsPageLink") }}
             </v-list-item>
             <v-list-item
-              v-if="
-                $auth.hasAnyPermission(
-                  Permission.CreateInformationBanners,
-                  Permission.UpdateInformationBanners,
-                  Permission.DeleteInformationBanners,
-                )
-              "
+              v-if="mayAccessInformationBannerAdministration"
               @click="
                 navigateTo('/settings/banners/');
                 closeDrawer();
@@ -179,13 +165,7 @@
         {{ $t("navbar.protocolReturnLink") }}
       </v-list-item>
       <v-list-item
-        v-if="
-          $auth.hasAnyPermission(
-            Permission.UpdateData,
-            Permission.UpdateExamRequests,
-            Permission.UpdateUploads,
-          )
-        "
+        v-if="mayAccessAdministration"
         :prepend-icon="mdiTools"
         @click="subDrawer = !subDrawer"
       >
@@ -223,13 +203,7 @@
     </v-list>
   </v-navigation-drawer>
   <v-navigation-drawer
-    v-if="
-      $auth.hasAnyPermission(
-        Permission.UpdateData,
-        Permission.UpdateExamRequests,
-        Permission.UpdateUploads,
-      )
-    "
+    v-if="mayAccessAdministration"
     v-model="subDrawer"
     class="h-auto d-lg-none"
     location="right"
@@ -336,6 +310,21 @@ const navigateTo = useRouter().push;
 
 const drawer = ref(false);
 const subDrawer = ref(false);
+
+const mayAccessAdministration = ref(
+  $auth.hasAnyPermission(
+    Permission.UpdateData,
+    Permission.UpdateExamRequests,
+    Permission.UpdateUploads,
+  ),
+);
+const mayAccessInformationBannerAdministration = ref(
+  $auth.hasAnyPermission(
+    Permission.CreateInformationBanners,
+    Permission.UpdateInformationBanners,
+    Permission.DeleteInformationBanners,
+  ),
+);
 
 watchEffect(() => {
   if (drawer.value === false) {

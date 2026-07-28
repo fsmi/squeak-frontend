@@ -128,17 +128,14 @@
                 </v-expansion-panel-title>
                 <v-expansion-panel-text>
                   <DocumentDetail
-                    v-if="$hasPermission(Permission.AccessDocumentMetadata)"
+                    v-if="$auth[Permission.AccessDocumentMetadata]"
                     :document-id="document.id"
                   />
                 </v-expansion-panel-text>
               </v-expansion-panel>
             </v-expansion-panels>
             <v-autocomplete
-              v-if="
-                !isWrittenExam(group) &&
-                $hasPermission(Permission.PrintDocuments)
-              "
+              v-if="!isWrittenExam(group) && $auth[Permission.PrintDocuments]"
               :label="$t('cart.depositCheckbox')"
               :model-value="
                 uniq(
@@ -252,7 +249,7 @@
       </v-list>
     </v-card>
     <v-card
-      v-if="$hasPermission(Permission.PrintDocuments)"
+      v-if="$auth[Permission.PrintDocuments]"
       class="ma-2 rounded-lg"
       elevation="0"
     >
@@ -310,7 +307,6 @@ const $cart = useCart();
 const $cartRef = storeToRefs($cart);
 const $lectures = useLectures();
 const $auth = useAuth();
-const $hasPermission = $auth.hasPermission;
 const { t: $t } = useI18n();
 
 const groupedDocuments = computed(() => $cart.groupedDocumentsByExamType);
