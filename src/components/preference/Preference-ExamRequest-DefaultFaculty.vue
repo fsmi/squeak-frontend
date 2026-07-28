@@ -11,13 +11,17 @@
         <FacultySelection
           v-model="value"
           :label="$t('form.createUnvalidatedLecture.faculty')"
-          :rules="[(value: string) => !!value]"
           variant="outlined"
           tabindex="3"
           density="compact"
           hide-spin-buttons
           hide-details
           clearable
+          @update:model-value="
+            if ($event === null) {
+              value = undefined;
+            }
+          "
         />
       </v-list-item-action>
     </template>
