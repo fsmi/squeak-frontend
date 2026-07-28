@@ -179,7 +179,8 @@
                         model.assignedUser.username,
                       );
                     }
-                  });
+                  })
+                  .then(() => resetData());
                 isActive.value = false;
               }
             "
@@ -255,4 +256,24 @@ const docPublicDisabled = computed(
     !$examiners.allValidated(model.value.examinerIds) ||
     !$lectures.allValidated(model.value.lectureIds),
 );
+
+const resetData = () => {
+  model.value.date = props.date ? DateTime.fromISO(props.date) : DateTime.now();
+  model.value.downloadable = props.downloadable ?? false;
+  model.value.file = undefined as File | undefined;
+  model.value.examinerIds = props.examinerIds ?? [];
+  model.value.internalComment = props.internalComment;
+  model.value.lectureIds = props.lectureIds ?? [];
+  model.value.public = props.public ?? false;
+  model.value.publicComment = props.publicComment;
+  model.value.rating = props.rating ?? Rating.Neutral;
+  model.value.semester = (props.semester as Semester) ?? currentSemester();
+  model.value.type = props.type ?? DocumentType.WrittenExam;
+  model.value.language = props.language ?? useI18n().locale.value;
+  model.value.writtenExamData = {
+    solutionType: props.writtenExamData?.solutionType ?? SolutionType.None,
+  };
+  model.value.state = RequestState.New;
+  model.value.assignedUser = undefined as ExamRequest["assignedUser"];
+};
 </script>
