@@ -261,13 +261,7 @@
         {{ $t("settings.examsPageLink") }}
       </v-list-item>
       <v-list-item
-        v-if="
-          $auth.hasAnyPermission(
-            Permission.CreateInformationBanners,
-            Permission.UpdateInformationBanners,
-            Permission.DeleteInformationBanners,
-          )
-        "
+        v-if="mayAccessInformationBannerAdministration"
         :prepend-icon="mdiAlertCircleOutline"
         @click="
           navigateTo('/settings/banners/');
@@ -303,6 +297,7 @@ import { getIconForTag, SearchOptionType } from "@/services/tagService";
 import { DocumentTypeToIcon } from "@/utils/DocumentType";
 import QuickAccessSettings from "./QuickAccessSettings.vue";
 import { logger } from "@/stores/logging.js";
+import { computed } from "vue";
 
 const $auth = useAuth();
 const { isAuthenticated } = storeToRefs($auth);
@@ -311,19 +306,17 @@ const navigateTo = useRouter().push;
 const drawer = ref(false);
 const subDrawer = ref(false);
 
-const mayAccessAdministration = ref(
-  $auth.hasAnyPermission(
-    Permission.UpdateData,
-    Permission.UpdateExamRequests,
-    Permission.UpdateUploads,
-  ),
+const mayAccessAdministration = computed(
+  () =>
+    $auth[Permission.UpdateData] ||
+    $auth[Permission.UpdateExamRequests] ||
+    $auth[Permission.UpdateUploads],
 );
-const mayAccessInformationBannerAdministration = ref(
-  $auth.hasAnyPermission(
-    Permission.CreateInformationBanners,
-    Permission.UpdateInformationBanners,
-    Permission.DeleteInformationBanners,
-  ),
+const mayAccessInformationBannerAdministration = computed(
+  () =>
+    $auth[Permission.CreateInformationBanners] ||
+    $auth[Permission.UpdateInformationBanners] ||
+    $auth[Permission.DeleteInformationBanners],
 );
 
 watchEffect(() => {
