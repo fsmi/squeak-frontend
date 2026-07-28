@@ -17,6 +17,8 @@
           hide-spin-buttons
           hide-details
           clearable
+          min-width="5em"
+          :prepend-inner-icon="undefined"
           @update:model-value="
             if ($event === null) {
               value = undefined;
