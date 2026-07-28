@@ -9,14 +9,13 @@
     <template #append>
       <v-list-item-action>
         <v-select
-          :model-value="value"
+          v-model="value"
           type="number"
           :items="['info', 'debug', 'error', 'warn']"
           hide-spin-buttons
           hide-details
           @update:model-value="
             if ($event !== null) {
-              $preferences.set(address, $event);
               value = $event;
             }
           "
@@ -27,8 +26,9 @@
 </template>
 <script setup lang="ts">
 import { usePreferences } from "@/stores/preferences";
+import { storeToRefs } from "pinia";
 const $preferences = usePreferences();
 
 const address = "logging.logLevel";
-const value = $preferences[`${address}.value`];
+const value = storeToRefs($preferences)[`${address}.value`];
 </script>
