@@ -427,6 +427,12 @@ export default {
     timeRangeEndUnknownFormat: "From {start}",
   },
   informationBannerAdministration: {
+    _filter: {
+      endsAfter: "Ends after",
+      endsBefore: "Ends before",
+      startsAfter: "Starts after",
+      startsBefore: "Starts before",
+    },
     _headings: {
       "#": "#",
       startTime: "Start Time",
@@ -438,6 +444,7 @@ export default {
     },
     bannerCreatedToastMessage: "Banner created successfully",
     bannerDeletedToastMessage: "Banner deleted",
+    bannerUpdatedToastMessage: "Banner updated successfully",
     createInformationBannerButton: "Create",
     createInformationBannerTitle: "Create a new information banner",
     deleteInformationBannerButton: "Delete banner",

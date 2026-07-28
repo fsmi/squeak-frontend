@@ -27,10 +27,13 @@
           "
           type="datetime"
           variant="outlined"
+          clearable
           hide-details
           @update:model-value="
             if ($event) {
               model.endTime = $event;
+            } else {
+              model.endTime = undefined;
             }
           "
         />
@@ -45,10 +48,13 @@
           "
           type="datetime"
           variant="outlined"
+          clearable
           hide-details
           @update:model-value="
             if ($event) {
               model.visibleAfter = $event;
+            } else {
+              model.visibleAfter = undefined;
             }
           "
         />

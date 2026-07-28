@@ -26,7 +26,11 @@
                     <v-list-item>
                       <DateForm
                         v-model="startsBefore"
-                        :label="$t('examAdministration._filter.startsBefore')"
+                        :label="
+                          $t(
+                            'informationBannerAdministration._filter.startsBefore',
+                          )
+                        "
                         clearable
                         hide-details="auto"
                       />
@@ -34,7 +38,11 @@
                     <v-list-item>
                       <DateForm
                         v-model="startsAfter"
-                        :label="$t('examAdministration._filter.startsAfter')"
+                        :label="
+                          $t(
+                            'informationBannerAdministration._filter.startsAfter',
+                          )
+                        "
                         clearable
                         hide-details="auto"
                       />
@@ -42,7 +50,11 @@
                     <v-list-item>
                       <DateForm
                         v-model="endsBefore"
-                        :label="$t('examAdministration._filter.endsBefore')"
+                        :label="
+                          $t(
+                            'informationBannerAdministration._filter.endsBefore',
+                          )
+                        "
                         clearable
                         hide-details="auto"
                       />
@@ -50,7 +62,11 @@
                     <v-list-item>
                       <DateForm
                         v-model="endsAfter"
-                        :label="$t('examAdministration._filter.endsAfter')"
+                        :label="
+                          $t(
+                            'informationBannerAdministration._filter.endsAfter',
+                          )
+                        "
                         clearable
                         hide-details="auto"
                       />

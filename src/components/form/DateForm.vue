@@ -17,6 +17,7 @@
           variant="outlined"
           :disabled="disabled"
           :density="density"
+          :clearable="clearable"
           v-bind="$attrs"
           @update:model-value="update"
         >
@@ -84,6 +85,7 @@ const props = withDefaults(
     tooltip?: string;
     disabled?: boolean;
     density?: "compact" | "comfortable";
+    clearable?: boolean;
     allowUndefined?: boolean;
   }>(),
   {
@@ -141,6 +143,10 @@ const modelValue = computed(() => {
 
 const update = (date: string | DateTime | undefined) => {
   if (date === undefined) {
+    if (props.clearable) {
+      emit("update:model-value", undefined);
+      emit("update:iso", undefined);
+    }
     return;
   }
   if (model.value !== undefined) {

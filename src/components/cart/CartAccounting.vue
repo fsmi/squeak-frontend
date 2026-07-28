@@ -53,8 +53,8 @@
         >
           <v-col>
             <v-text-field
-              min-width="10rem"
               v-model="tagString"
+              min-width="10rem"
               :label="$t('cart.tagInputLabel')"
               variant="outlined"
               density="compact"
@@ -64,8 +64,8 @@
           </v-col>
           <v-col cols="auto">
             <v-btn-group
-              density="comfortable"
               v-if="$auth[Permission.PrintDocuments]"
+              density="comfortable"
             >
               <v-btn
                 :disabled="
