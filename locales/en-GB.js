@@ -92,7 +92,6 @@ export default {
       "Payout an additional bounty for first protocols",
     returnDepositTitle: "Payouts",
     saveButton: "Save",
-    saveDisabledHint: "No Documents in cart",
     showCartButtonText: "View cart",
     tagInputLabel: "Tag",
     title: "Cart",
