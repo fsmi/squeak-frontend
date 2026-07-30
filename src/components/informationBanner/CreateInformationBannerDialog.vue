@@ -168,8 +168,8 @@
                 'informationBannerAdministration.createInformationBannerButton',
               )
             "
-            color="primary"
-            variant="tonal"
+            color="inverse-primary"
+            variant="flat"
             :disabled="
               !$auth[Permission.CreateInformationBanners] ||
               model.type === undefined ||

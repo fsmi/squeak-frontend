@@ -9,6 +9,7 @@
       closable
       class="ma-4"
     >
+
       <div class="d-flex mt-n1 justify-space-between align-center">
         <div class="text-h6 font-weight-medium">
           {{ banner.texts.title }}
