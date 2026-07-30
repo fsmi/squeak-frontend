@@ -85,6 +85,7 @@
                 :prepend-icon="mdiFloppy"
                 color="primary"
                 @click="$cart.saveCart(tagString)"
+                :disabled="$cart.isEmpty"
               >
                 {{ $t("cart.saveButton") }}
               </v-btn>

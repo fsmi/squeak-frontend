@@ -94,6 +94,7 @@ export default {
       "Zahle zusätzlich eine Erstprotokollentlohnung aus",
     returnDepositTitle: "Auszahlungen",
     saveButton: "Speichern",
+    saveDisabledHint: "Keine Dokumente im Warenkorb",
     showCartButtonText: "Warenkorb öffnen",
     tagInputLabel: "Bezeichner",
     title: "Warenkorb",
