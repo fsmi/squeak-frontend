@@ -59,7 +59,7 @@
         v-model="selectedPaymentMethod"
         mandatory
         variant="tonal"
-        color="primary"
+        color="inverse-primary"
         item-title="name"
         @update:model-value="
           ($event) => {
@@ -77,6 +77,7 @@
           :key="method.id"
           :value="method.id"
           :text="method.name"
+          :variant="selectedPaymentMethod === method.id ? 'flat' : 'tonal'"
         />
       </v-btn-toggle>
     </v-card-text>
