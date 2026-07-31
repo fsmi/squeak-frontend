@@ -7,7 +7,7 @@
           <MoneyInput
             v-if="total >= 0"
             v-model="_donation"
-            class="h-full w-50 float-right"
+            class="h-full w-100 float-right"
             :minimum="toMoneyValue(0)[0]"
             @update:model-value="emit('update:donation', _donation)"
           />

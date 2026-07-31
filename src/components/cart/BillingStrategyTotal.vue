@@ -7,14 +7,16 @@
       <v-col class="px-0 mx-0" cols="8">
         <v-container v-if="total" class="ma-0 pa-0" fluid>
           <v-row justify="space-around" class="ma-0 pa-0">
-            <v-col class="pa-0 ma-0" cols="12" lg="8">
+            <v-col class="pa-0 ma-0" cols="12" xl="8">
               <v-btn-toggle
                 v-if="total >= 0"
                 v-model="totalWithDonation"
-                class="h-full w-full"
+                class="h-full w-100"
                 divided
                 variant="outlined"
-                @update:model-value="emit('update:donation', $event - total)"
+                @update:model-value="
+                  emit('update:donation', ($event ?? total) - total)
+                "
               >
                 <v-btn
                   v-for="value in moneyValueCeil(total, [1, 2, 5])"
@@ -26,11 +28,13 @@
                 </v-btn>
               </v-btn-toggle>
             </v-col>
-            <v-col class="pa-0 ma-0" cols="12" lg="4">
+            <v-col class="pa-0 ma-0" cols="12" xl="4">
               <MoneyInput
                 v-model="totalWithDonation"
                 :minimum="total"
-                @update:model-value="emit('update:donation', $event - total)"
+                @update:model-value="
+                  emit('update:donation', ($event ?? total) - total)
+                "
               />
             </v-col>
           </v-row>

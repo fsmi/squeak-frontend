@@ -7,15 +7,18 @@
       <v-col class="px-0 mx-0" cols="8">
         <v-container v-if="total" class="ma-0 pa-0" fluid>
           <v-row justify="space-around" class="ma-0 pa-0">
-            <v-col class="pa-0 ma-0" cols="12" lg="8">
+            <v-col class="pa-0 ma-0" cols="12" xl="8">
               <v-btn-toggle
                 v-model="given"
                 divided
                 variant="outlined"
-                class="h-full"
+                class="h-full w-100"
                 @update:model-value="
                   givenText = moneyValueToHumanReadableString($event);
-                  returned = given - total;
+                  if (Number.isNaN(given - total)) returned = -total;
+                  else {
+                    returned = given - total;
+                  }
                 "
               >
                 <v-btn
@@ -28,11 +31,14 @@
                 </v-btn>
               </v-btn-toggle>
             </v-col>
-            <v-col class="pa-0 ma-0" cols="12" lg="4">
+            <v-col class="pa-0 ma-0" cols="12" xl="4">
               <MoneyInput
                 v-model="given"
                 :minimum="total"
-                @update:model-value="returned = given - total"
+                @update:model-value="
+                  returned = (given ?? 0) - total;
+                  console.log(returned);
+                "
               />
             </v-col>
           </v-row>
@@ -44,7 +50,7 @@
         {{ $t("cart.billingStrategies.register.changeLabel") }}
       </v-col>
       <v-col class="px-0 mx-0 text-right" cols="8">
-        {{ moneyValueToString(given - total) }}
+        {{ moneyValueToString((given ?? 0) - total) }}
       </v-col>
     </v-row>
     <v-row v-if="given" justify="space-around" class="ma-0 pa-0">
@@ -54,11 +60,11 @@
       <v-col class="px-0 mx-0" cols="8">
         <MoneyInput
           v-model="returned"
-          class="h-full w-50 float-right"
-          :maximum="given - total"
+          class="h-full w-100 float-right"
+          :maximum="(given ?? 0) - total"
           :minimum="0"
           @update:model-value="
-            emit('update:donation', given - total - returned)
+            emit('update:donation', (given ?? 0) - total - (returned ?? 0))
           "
         />
       </v-col>
@@ -72,7 +78,7 @@
         {{ $t("cart.donationLabel") }}
       </v-col>
       <v-col class="px-0 mx-0 text-right" cols="8">
-        {{ moneyValueToString(given - total - returned) }}
+        {{ moneyValueToString((given ?? 0) - total - returned) }}
       </v-col>
     </v-row>
   </v-container>

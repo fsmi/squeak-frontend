@@ -12,15 +12,15 @@
       class="h-full"
       variant="outlined"
       type="number"
-      step="0.1"
+      :step="0.1"
       pattern="[0-9]+\.[0-9]{2}"
       hide-spin-buttons
       density="comfortable"
       suffix="€"
       hide-details="auto"
       :rules="rules"
-      :min="min"
-      :max="max"
+      :min="Number(min)"
+      :max="Number(max)"
       v-bind="$attrs"
       center-affix
       @update:model-value="

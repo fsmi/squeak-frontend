@@ -54,7 +54,6 @@ import { usePreferences } from "@/stores/preferences";
 import { storeToRefs } from "pinia";
 import { useWindowScroll } from "@vueuse/core";
 import type { VCard } from "vuetify/lib/components/index.js";
-import { watch } from "vue";
 
 const $cart = useCart();
 const cartExpanded = ref("cart");
@@ -66,7 +65,6 @@ const pinIcon = computed(() => (sticky.value ? mdiPinOff : mdiPin));
 
 const { y: scrollY } = useWindowScroll();
 const cardRef = useTemplateRef<VCard>("card");
-watch(cardRef, () => console.log("sdfs", cardRef.value?.$el));
 </script>
 <style scoped>
 @keyframes bounce {
