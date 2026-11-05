@@ -1,5 +1,10 @@
 <template>
-  <v-navigation-drawer v-model="logger.open.value" location="end" width="450">
+  <v-navigation-drawer
+    v-model="logger.open.value"
+    location="end"
+    width="450"
+    temporary
+  >
     <template #prepend>
       <div class="pa-2">
         <v-chip-group
