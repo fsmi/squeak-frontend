@@ -18,6 +18,7 @@ const { mutate: mutateReturnDeposit } = useMutation(
       $depositId: DepositId!
       $force: Boolean!
       $uploadId: UploadId
+      $customerId: CustomerId
     ) {
       returnDeposit(
         paymentMethodId: $paymentMethodId
@@ -25,6 +26,7 @@ const { mutate: mutateReturnDeposit } = useMutation(
         depositId: $depositId
         force: $force
         uploadId: $uploadId
+        customerId: $customerId
       ) {
         __typename
         ... on Transaction {
@@ -66,12 +68,14 @@ const { mutate: mutatePayoutReward } = useMutation(
       $accountingPositionId: AccountingPositionId!
       $uploadId: UploadId!
       $force: Boolean!
+      $customerId: CustomerId
     ) {
       payoutReward(
         paymentMethodId: $paymentMethodId
         accountingPositionId: $accountingPositionId
         uploadId: $uploadId
         force: $force
+        customerId: $customerId
       ) {
         __typename
         ... on Transaction {
@@ -109,7 +113,7 @@ const { mutate: mutatePayoutReward } = useMutation(
 const $accounting = useAccounting();
 const $transactions = useOwnTransactions();
 
-export const payoutReward = async (uploadId: string) => {
+export const payoutReward = async (uploadId: string, customerId?: string) => {
   const { accounting, paymentMethod } = $accounting.selected;
   const $toast = useToasts();
   if (accounting === undefined || paymentMethod === undefined) {
@@ -121,6 +125,7 @@ export const payoutReward = async (uploadId: string) => {
     force: false,
     accountingPositionId: accounting.id,
     paymentMethodId: paymentMethod.id,
+    customerId: customerId
   });
   return (await useCatchErrorResult(result, (data) => {
     if (data.payoutReward.__typename === "Transaction") {
@@ -143,6 +148,7 @@ export const returnDeposit = async (
   depositId: string,
   uploadId: string | null,
   force = false,
+  customerId?: string
 ) => {
   const { accounting, paymentMethod } = $accounting.selected;
   const $toast = useToasts();
@@ -156,6 +162,7 @@ export const returnDeposit = async (
     force,
     accountingPositionId: accounting?.id,
     paymentMethodId: paymentMethod.id,
+    customerId
   });
   return (await useCatchErrorResult(result, (data) => {
     if (data.returnDeposit.__typename === "Transaction") {

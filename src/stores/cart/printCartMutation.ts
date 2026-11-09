@@ -2,6 +2,7 @@ import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import {
   Permission,
+  type Customer,
   type PrintDocumentsMutationVariables,
   type ReturnDepositInput,
 } from "@/model/generated/graphql";
@@ -27,6 +28,7 @@ const printCartMutation = useMutation(
       $forceDepositsAndRewards: Boolean!
       $returnedDeposits: [ReturnDepositInput!]!
       $canQueryFinanceData: Boolean!
+      $customerId: CustomerId
     ) {
       printDocuments(
         paymentMethodId: $paymentMethodId
@@ -39,6 +41,7 @@ const printCartMutation = useMutation(
         totalPrice: $totalPrice
         forceDepositsAndRewards: $forceDepositsAndRewards
         returnedDeposits: $returnedDeposits
+        customerId: $customerId
       ) {
         __typename
         ... on Error {
@@ -86,6 +89,7 @@ export const printCartWithTag = async (
   totalPrice: number,
   forceDepositsAndRewards: boolean,
   returnedDeposits: ReturnDepositInput[],
+  customerId?: Customer['identifier']
 ) => {
   const $toast = useToasts();
   const $auth = useAuth();
@@ -115,6 +119,7 @@ export const printCartWithTag = async (
     returnedDeposits,
     forceDepositsAndRewards,
     canQueryFinanceData: $auth[Permission.QueryFinanceData],
+    customerId
   });
 
   const data = toastError(result);

@@ -13,11 +13,13 @@ export const recordDonationMutation = useMutation(
       $donation: Money!
       $paymentMethodId: PaymentMethodId!
       $accountingPositionId: AccountingPositionId!
+      $customerId: CustomerId
     ) {
       recordDonation(
         amount: $donation
         paymentMethodId: $paymentMethodId
         accountingPositionId: $accountingPositionId
+        customerId: $customerId
       ) {
         __typename
         ... on Error {
@@ -84,7 +86,7 @@ useMutationResult(recordDonationMutation, (result) => {
   }
 });
 
-export const recordDonation = async (donation: number) => {
+export const recordDonation = async (donation: number, customerId?: string) => {
   const { accounting, paymentMethod } = useAccounting().selected;
   const $toast = useToasts();
   const { t } = useI18n();
@@ -104,6 +106,7 @@ export const recordDonation = async (donation: number) => {
     accountingPositionId: accounting.id,
     paymentMethodId: paymentMethod.id,
     donation: donation,
+    customerId: customerId
   });
 
   return promise;

@@ -7,6 +7,7 @@ import type {
 import { isObject } from "@/utils/DataParsingService";
 
 export const CART_DEFAULT: CartInterior = {
+  customerId: undefined,
   documents: {},
   excludeDeposits: {},
   extraDeposits: [],
@@ -111,5 +112,9 @@ export const verifyAndCompleteCartInterior = (value: unknown): CartInterior => {
       "returnDeposits" in value && Array.isArray(value.returnDeposits)
         ? value.returnDeposits.filter(isReturnDeposit)
         : CART_DEFAULT.returnDeposits,
+    customerId:
+      "customerId" in value && typeof value.customerId === "string"
+        ? value.customerId
+        : undefined
   };
 };

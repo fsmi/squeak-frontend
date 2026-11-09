@@ -51,7 +51,10 @@
           >
             <v-btn
               :disabled="
-                $cart.hasDocument(...order.documents.map((doc) => doc.id))
+                $cart.hasDocument(...order.documents.map((doc) => doc.id)) ||
+                (order.customerId !== undefined &&
+                  $cart.customerId !== undefined &&
+                  order.customerId !== $cart.customerId)
               "
               :icon="mdiCart"
               variant="text"
@@ -133,6 +136,7 @@ const addOrderToCart = (orderId: string) => {
   const order = $orders.data.find((order) => order.id == orderId);
   if (order) {
     $cart.addDocument(...order.documents);
+    $cart.setCustomerId(order.customerId);
   }
 };
 

@@ -37,6 +37,7 @@ const gqlQuery = graphql(`
       cursor
       results {
         id
+        customerId
         tag
         state
         created
@@ -75,6 +76,7 @@ const createOrderMutation = useMutation(
         __typename
         ... on Order {
           id
+          customerId
           tag
           state
           created
@@ -143,6 +145,7 @@ export const useOrders = defineStore("orders", () => {
   const data = ref<GraphqlResponseType<typeof gqlQuery>["orders"]["results"]>(
     [],
   );
+
   const onFetchListener = ref<(result: OrderQueryResult) => void>(() => {});
   const cursor = ref<unknown | undefined>(null);
   const queryEnabled = ref(false);

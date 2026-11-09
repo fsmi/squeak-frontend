@@ -6,6 +6,7 @@ import {
   type Document,
   type DocumentUpload,
   type Lecture,
+  type Order,
   type Prices,
   type Scalars,
 } from "@/model/generated/graphql";
@@ -51,6 +52,7 @@ export type ReturnDeposit = {
   };
 };
 export interface CartInterior {
+  customerId: Order['customerId'];
   documents: Documents;
   returnDeposits: ReturnDeposit[];
   donation: Scalars["Money"]["output"];
@@ -659,6 +661,10 @@ export const useCart = defineStore("cart", () => {
     return $orders.createOrder(Object.keys(cart.value.documents), tag);
   }
 
+  function setCustomerId(customerId: Order['customerId']) {
+    cart.value.customerId = customerId;
+  }
+
   const actions = {
     setDonation,
     clear,
@@ -674,6 +680,7 @@ export const useCart = defineStore("cart", () => {
     togglePayoutReward,
     addReturnDeposit,
     hasDocument,
+    setCustomerId
   };
 
   const documentKeys = computed(() => Object.keys(cart.value.documents));
@@ -798,6 +805,7 @@ export const useCart = defineStore("cart", () => {
   });
 
   const isSaving = computed(() => useOrders().isCreatingOrder);
+  const customerId = computed(() => cart.value.customerId)
 
   const numPages = computed(() =>
     Object.values(cart.value.documents).reduce(
@@ -807,6 +815,7 @@ export const useCart = defineStore("cart", () => {
   );
 
   const getters = {
+    customerId: customerId,
     deposits,
     depositsByDocument,
     effectiveDeposits,
