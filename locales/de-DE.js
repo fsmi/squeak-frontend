@@ -812,6 +812,7 @@ export default {
           light: "Hell",
           "light-high-contrast": "Hell (Hoher Kontrast)",
           "light-medium-contrast": "Hell (Mittlerer Kontrast)",
+          "light-monochrome": "Graustufen",
           system: "System",
         },
         _title: "Farben",

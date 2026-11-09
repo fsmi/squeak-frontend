@@ -795,6 +795,7 @@ export default {
           light: "Light",
           "light-high-contrast": "Light (High Contrast)",
           "light-medium-contrast": "Light (Medium Contrast)",
+          "light-monochrome": "Monochrome",
           system: "System",
         },
         _title: "Colors",
