@@ -83,7 +83,7 @@
         </v-menu>
       </v-btn>
       <v-btn
-        v-if="!isAuthenticated || !$auth.actor"
+        v-if="!isUser || !$auth.actor"
         to="/login"
         variant="tonal"
         :prepend-icon="mdiLogin"
@@ -300,7 +300,7 @@ import { logger } from "@/stores/logging.js";
 import { computed } from "vue";
 
 const $auth = useAuth();
-const { isAuthenticated } = storeToRefs($auth);
+const { isUser } = storeToRefs($auth);
 const navigateTo = useRouter().push;
 
 const drawer = ref(false);

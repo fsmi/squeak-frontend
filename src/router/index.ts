@@ -16,7 +16,7 @@ router.beforeEach(async (to) => {
       .then(async (required) =>
         accessGranted(required, await $auth.allPermissions()),
       );
-    if (!access && !$auth.isAuthenticated) {
+    if (!access && !$auth.isUser) {
       return {
         path: "/login",
         query: { next: to.path },
