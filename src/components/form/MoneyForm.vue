@@ -14,7 +14,7 @@
       type="number"
       :step="0.1"
       pattern="[0-9]+\.[0-9]{2}"
-      hide-spin-buttons
+      control-variant="hidden"
       density="comfortable"
       suffix="€"
       hide-details="auto"
