@@ -17,7 +17,7 @@ export const defaultPreferences = {
     language: "de-DE",
   },
   auth: {
-    defaultAuthProvider: undefined as AuthProviderInfo['id'] | undefined,
+    defaultAuthProvider: undefined as AuthProviderInfo["id"] | undefined,
   },
   documents: {
     searchAutofocus: false,
