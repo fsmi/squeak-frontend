@@ -1,4 +1,8 @@
-import { type Faculty, Permission } from "@/model/generated/graphql";
+import {
+  type AuthProviderInfo,
+  type Faculty,
+  Permission,
+} from "@/model/generated/graphql";
 import type { LogLevel } from "../stores/logging";
 import type { PreferenceMetadata, Preferences } from "../stores/preferences";
 
@@ -11,6 +15,9 @@ export const defaultPreferences = {
   appearance: {
     theme: "system",
     language: "de-DE",
+  },
+  auth: {
+    defaultAuthProvider: undefined as AuthProviderInfo['id'] | undefined,
   },
   documents: {
     searchAutofocus: false,
@@ -57,6 +64,7 @@ export const defaultPreferences = {
 export const preferenceMetadata: PreferenceMetadata = {
   __ordering: [
     "appearance",
+    "auth",
     "user",
     "documents",
     "cart",
