@@ -1,11 +1,18 @@
 import { $t } from "@/i18n";
+import { graphql } from "@/model/generated";
 import {
   Permission,
+  UserRoles,
+  type AuthProviderInfo,
+  type BasicUser,
   type Credentials,
   type MutationLoginArgs,
+  type User,
 } from "@/model/generated/graphql";
 import router from "@/router";
 import { fetchCurrentActor, login } from "@/services/AuthService";
+import { useQuery } from "@/utils/Apollo";
+import { useQueryResult } from "@/utils/ResultWrapper";
 import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { computed, ref, type ComputedRef } from "vue";
@@ -20,11 +27,27 @@ export const useAuth = defineStore("auth", () => {
       "auth",
       undefined as Credentials["token"] | undefined,
     ),
-    actor: ref(
-      undefined as Omit<Credentials["user"], "__typename"> | undefined,
-    ),
+    actor: ref(undefined as BasicUser | User | undefined),
     permissions: ref([] as Credentials["permissions"]),
   };
+
+  const authProviderQuery = useQuery(
+    graphql(`
+      query allAuthProviders {
+        authProviders {
+          flowType
+          id
+        }
+      }
+    `),
+  );
+
+  const providers = ref<AuthProviderInfo[]>([]);
+  useQueryResult(authProviderQuery, (result) => {
+    if (result.authProviders !== undefined) {
+      providers.value = result.authProviders;
+    }
+  });
 
   // actions
   async function _login(data: MutationLoginArgs) {
@@ -35,8 +58,8 @@ export const useAuth = defineStore("auth", () => {
         state.token.value = result.token;
         state.permissions.value = result.permissions;
 
-        info(TAG, `login: ${result.user.username}`);
-        debug(TAG, `Successfully logged in as user ${result.user.username}`, {
+        info(TAG, `login`);
+        debug(TAG, `Successfully logged in as user`, {
           user: result.user,
           permissions: result.permissions,
         });
@@ -52,8 +75,9 @@ export const useAuth = defineStore("auth", () => {
     const { user, permissions } = await fetchCurrentActor();
     state.actor.value = user ?? undefined;
     state.permissions.value = permissions;
-    debug(TAG, `Fetched current user ${user?.displayName}`, {
+    debug(TAG, `Fetched current user`, {
       permissions: permissions,
+      user,
     });
   }
   async function logout() {
@@ -125,6 +149,10 @@ export const useAuth = defineStore("auth", () => {
   const token = computed(() => state.token.value);
   const permissions = computed(() => state.permissions.value);
   const isAuthenticated = computed(() => state.token.value !== undefined);
+  const isUser = computed(() => state.actor.value?.role === UserRoles.User);
+  const isCustomer = computed(
+    () => state.actor.value?.role === UserRoles.Customer,
+  );
 
   // getters for permissions
   // These are an alternative to the hasPermission action as:
@@ -147,6 +175,9 @@ export const useAuth = defineStore("auth", () => {
 
   const displayName = computed(() => {
     const pref = usePreferences()["user.username.value"];
+    if (actor.value === undefined || !("displayName" in actor.value)) {
+      return undefined;
+    }
     if (pref === "fullName") {
       return actor.value?.displayName;
     } else if (pref === "firstName") {
@@ -164,9 +195,12 @@ export const useAuth = defineStore("auth", () => {
 
   const getters = {
     actor,
+    providers,
     token,
     permissions,
     isAuthenticated,
+    isUser,
+    isCustomer,
     displayName,
     ...permissionGetters,
   };

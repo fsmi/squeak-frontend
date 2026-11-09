@@ -41,6 +41,19 @@ export default {
       printerLabel: "Printer",
     },
   },
+  auth: {
+    providers: {
+      fsmi: {
+        title: "Login for Department Student Council Members",
+        text: "Sign in with your FSMI account as a department student council member.",
+      },
+      kit: {
+        title: "Login for Students",
+        text: "Use your KIT account to sign in as a student.",
+      },
+    },
+    selectProviderHeading: "Please choose how you would like to sign in:",
+  },
   bcp47: "en-GB",
   cart: {
     addDepositLabel: "Addditional deposits",
