@@ -75,7 +75,7 @@
                 :loading="$cart.isPrinting"
                 :prepend-icon="mdiPrinter"
                 color="primary"
-                @click="$cart.printCart(tagString)"
+                @click="() => printCart()"
               >
                 {{ actionButtonLabel }}
               </v-btn>
@@ -83,8 +83,8 @@
                 v-if="$auth[Permission.CreateOrders]"
                 :loading="$cart.isSaving"
                 :prepend-icon="mdiFloppy"
-                color="primary"
                 :disabled="$cart.isEmpty"
+                color="primary"
                 @click="$cart.saveCart(tagString)"
               >
                 {{ $t("cart.saveButton") }}
@@ -111,7 +111,7 @@
 import { mdiFloppy, mdiPrinter } from "@mdi/js";
 import { useAuth } from "@/stores/auth.js";
 import { usePreferences } from "@/stores/preferences.js";
-import { computed, ref, type Ref } from "vue";
+import { computed, defineAsyncComponent, ref, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAccounting } from "@/stores/accounting.js";
 import { Permission } from "@/model/generated/graphql.js";
@@ -123,6 +123,8 @@ import BillingStrategy from "./BillingStrategy.vue";
 import { useCart } from "@/stores/cart/index.js";
 import { useDisplay } from "vuetify";
 import { storeToRefs } from "pinia";
+import { useDialog } from "@/stores/dialog.js";
+import type { PrintDocumentsMutationErrors } from "@/stores/cart/printCartMutation.js";
 
 const $cart = useCart();
 const numPages = storeToRefs($cart).numPages;
@@ -149,4 +151,39 @@ const tagString = ref<string>("");
 const donation: Ref<number> = ref(0);
 
 const prices = computedAsync(() => $cart.prices);
+
+const printCart = async () => {
+  // TODO: should be replaced by corresponding capabilities check once implemented in backend
+  // TODO: Change to card
+  if (
+    useAccounting()
+      .selected.paymentMethod?.name.toLocaleLowerCase()
+      .includes("bar")
+  ) {
+    const loading = ref(true);
+    const errors = ref<PrintDocumentsMutationErrors[]>([]);
+    const closeDialog = useDialog().show({
+      title: $t("cart.print.paymentProcessing.title"),
+      callbackFn: () => {},
+      confirmLabel: $t("cart.print.paymentProcessing.confirmLabel"),
+      content: {
+        component: defineAsyncComponent(
+          () => import("@/components/cart/CartPaymentLoading.vue"),
+        ),
+        props: {
+          loading,
+          errors,
+        },
+      },
+    });
+
+    $cart
+      .printCart(tagString.value, (error) => errors.value.push(error))
+      .finally(() => {
+        loading.value = false;
+      });
+  } else {
+    $cart.printCart(tagString.value);
+  }
+};
 </script>

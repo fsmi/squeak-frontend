@@ -2,12 +2,14 @@ import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import {
   Permission,
+  type PrintDocumentsMutation,
   type PrintDocumentsMutationVariables,
   type ReturnDepositInput,
 } from "@/model/generated/graphql";
 import { useMutation } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
-import { toastError } from "@/utils/ResultWrapper";
+import { handleError } from "@/utils/ResultWrapper";
+import type { GraphQLError } from "graphql";
 import { useAccounting } from "../accounting";
 import { useAuth } from "../auth";
 import { useOwnTransactions } from "../ownTransactions";
@@ -78,6 +80,12 @@ const printCartMutation = useMutation(
 
 export const isPrinting = printCartMutation.loading;
 
+export type PrintDocumentsMutationErrors =
+  | GraphQLError
+  | Extract<
+      PrintDocumentsMutation["printDocuments"],
+      { __typename: `${string}Error` }
+    >;
 export const printCartWithTag = async (
   tag: string,
   deposits: string[][],
@@ -86,6 +94,7 @@ export const printCartWithTag = async (
   totalPrice: number,
   forceDepositsAndRewards: boolean,
   returnedDeposits: ReturnDepositInput[],
+  errorListener?: (error: PrintDocumentsMutationErrors) => void,
 ) => {
   const $toast = useToasts();
   const $auth = useAuth();
@@ -117,17 +126,26 @@ export const printCartWithTag = async (
     canQueryFinanceData: $auth[Permission.QueryFinanceData],
   });
 
-  const data = toastError(result);
+  const data = handleError(result, errorListener);
+
   if (!data) return false;
   if (data.printDocuments.__typename !== "TransactionList") {
     if (data.printDocuments.errorCode === "EMPTY_TAG") {
-      $toast.userError(
-        `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
-      );
+      if (errorListener === undefined) {
+        $toast.userError(
+          `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
+        );
+      } else {
+        errorListener(data.printDocuments);
+      }
     } else {
-      $toast.error(
-        `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
-      );
+      if (errorListener === undefined) {
+        $toast.error(
+          `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
+        );
+      } else {
+        errorListener(data.printDocuments);
+      }
     }
     return false;
   }

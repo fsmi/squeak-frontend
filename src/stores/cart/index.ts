@@ -22,7 +22,11 @@ import { useOrders } from "../orders";
 import { useToasts } from "../toasts";
 import { createDeposit } from "./createDeposit";
 import { groupDocuments } from "./groupDocuments";
-import { isPrinting, printCartWithTag } from "./printCartMutation";
+import {
+  isPrinting,
+  printCartWithTag,
+  type PrintDocumentsMutationErrors,
+} from "./printCartMutation";
 import { recordDonation } from "./recordDonation";
 import { payoutReward, returnDeposit } from "./returnDeposit";
 import { CART_DEFAULT, verifyAndCompleteCartInterior } from "./validateCart";
@@ -485,7 +489,21 @@ export const useCart = defineStore("cart", () => {
     },
   };
 
-  async function printCart(tag: string) {
+  /**
+   * Print the selected documents.
+   * This will submit the calculated price and create corresponding transactions.
+   * If any user errors are found prior to trying to finish the print mutation, toasts are shown to inform the user.
+   *
+   * To simplify the usage of the cart with mixed interiors, it also handles all other cases even if no document gets printed.
+   *
+   * @param tag The identifier for the customer
+   * @param errorListener Optional listener on an error response in the final print mutation. If provided, no toast is shown.
+   * @returns boolean indicating if everything worked.
+   */
+  async function printCart(
+    tag: string,
+    errorListener?: (error: PrintDocumentsMutationErrors) => void,
+  ) {
     return new Promise<void>((resolve, reject) => {
       if (checkoutProcess.value !== "Print") {
         // There is no print action, but gracefully handle the cart
@@ -595,7 +613,9 @@ export const useCart = defineStore("cart", () => {
             depositId: deposit.deposit.id,
             uploadId: deposit.upload?.id,
           })),
+          errorListener,
         );
+
         if (result) {
           resolve();
         } else {

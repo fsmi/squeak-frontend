@@ -13,7 +13,7 @@ import {
   type GraphqlVariables,
 } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
-import { toastError, useQueryResult } from "@/utils/ResultWrapper";
+import { handleError, useQueryResult } from "@/utils/ResultWrapper";
 import type { UseQueryReturn } from "@vue/apollo-composable";
 import { defineStore } from "pinia";
 import { ref } from "vue";
@@ -183,7 +183,7 @@ export const useOrders = defineStore("orders", () => {
       documentIds,
       tag,
     });
-    const createData = toastError(result);
+    const createData = handleError(result);
     if (!createData) return false;
 
     if (createData.createOrder.__typename !== "Order") {
@@ -218,7 +218,7 @@ export const useOrders = defineStore("orders", () => {
     const result = await mutateDeleteOrder.mutate({
       orderId,
     });
-    const deleteData = toastError(result);
+    const deleteData = handleError(result);
     if (!deleteData) return false;
 
     if (deleteData.deleteOrder.__typename !== "Order") {

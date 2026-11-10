@@ -6,6 +6,7 @@ import type {
 } from "@apollo/client";
 import type { UseMutationReturn, UseQueryReturn } from "@vue/apollo-composable";
 import type { OnResultContext } from "@vue/apollo-composable/dist/useQuery";
+import type { GraphQLError } from "graphql";
 
 export const useQueryResult = <T, V extends OperationVariables, R = void>(
   query: UseQueryReturn<T, V>,
@@ -86,7 +87,7 @@ export const useCatchErrorResult = <T, V>(
     data: NonNullable<FetchResult<T>["data"]>,
   ) => Promise<V> | undefined,
 ) => {
-  toastError(result);
+  handleError(result);
 
   if (result?.data) {
     return callback(result.data);
@@ -97,20 +98,27 @@ export const useCatchError = <T>(
   result: FetchResult<T> | QueryResult<T> | null,
   callback: (data: NonNullable<FetchResult<T>["data"]>) => void,
 ) => {
-  toastError(result);
+  handleError(result);
 
   if (result?.data) {
     callback(result.data);
   }
 };
 
-export const toastError = <T>(result: FetchResult<T> | null) => {
+export const handleError = <T>(
+  result: FetchResult<T> | null,
+  handler?: (error: GraphQLError) => void,
+) => {
   if (!result) return;
   if (result.errors) {
-    const $toast = useToasts();
-    result.errors.forEach((e) => {
-      $toast.error(e.name + ": " + e.message);
-    });
+    if (handler === undefined) {
+      const $toast = useToasts();
+      result.errors.forEach((e) => {
+        $toast.error(e.name + ": " + e.message);
+      });
+    } else {
+      result.errors.forEach((e) => handleError(e));
+    }
   }
   return result.data;
 };
