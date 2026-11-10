@@ -50,7 +50,10 @@
                   <v-btn
                     variant="flat"
                     :icon="mdiRestore"
-                    :disabled="$auth[Permission.UndoTransactions]"
+                    :disabled="
+                      !$auth[Permission.UndoTransactions] ||
+                      transaction.isUndone
+                    "
                     @click="$transactions.undo(transaction.id)"
                   />
                 </v-list-item-action>

@@ -478,7 +478,7 @@ export const useCart = defineStore("cart", () => {
     },
     returnDeposit(): Promise<boolean | void>[] {
       return cart.value.returnDeposits.map((dep) =>
-        returnDeposit(dep.deposit.id, dep.upload?.id ?? null, false),
+        returnDeposit(dep.deposit.id, dep.upload?.id ?? null, !dep.upload),
       );
     },
     payoutReward(): Promise<boolean | void>[] {

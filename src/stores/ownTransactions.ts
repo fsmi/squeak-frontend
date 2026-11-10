@@ -134,15 +134,13 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
     const { transactionId } = undoTransaction.value!;
 
     if (resultData.__typename === "Transaction") {
-      const transaction = data.value.find(
-        (trans) => trans.id === transactionId,
-      );
-      if (transaction !== undefined) {
-        transaction.isUndone = true;
+      const index = data.value.findIndex((trans) => trans.id === transactionId);
+      if (index >= 0) {
+        data.value[index] = { ...data.value[index], isUndone: true };
       }
 
       info(TAG, `transaction ${transactionId} undone`);
-      debug(TAG, `transaction data`, { transaction });
+      debug(TAG, `transaction data`, { transaction: data.value[index] });
       useToasts().success(
         $t("transactions.transactionUndoneToastMessage", {
           transactionType: $t(

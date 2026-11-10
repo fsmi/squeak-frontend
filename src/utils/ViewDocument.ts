@@ -41,9 +41,6 @@ export const getDocumentData = async (document: string) => {
 
 export const downloadDocument = async (document: string, name: string) => {
   const token = (await useAuth().user()).token.value;
-  if (token === undefined) {
-    return Promise.reject();
-  }
   const response = await fetch(document, {
     headers: {
       "Content-Type": "application/pdf",

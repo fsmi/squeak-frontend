@@ -31,10 +31,6 @@ const { mutate: mutateReturnDeposit } = useMutation(
           accountingPosition {
             id
             name
-            billingPoints {
-              id
-              timestamp
-            }
           }
           associatedTag
           id
@@ -44,7 +40,6 @@ const { mutate: mutateReturnDeposit } = useMutation(
             displayName
           }
           netValue
-          serialId
           taxes
           timestamp
           transactionType
@@ -78,10 +73,6 @@ const { mutate: mutatePayoutReward } = useMutation(
           accountingPosition {
             id
             name
-            billingPoints {
-              id
-              timestamp
-            }
           }
           associatedTag
           id
@@ -91,7 +82,6 @@ const { mutate: mutatePayoutReward } = useMutation(
             displayName
           }
           netValue
-          serialId
           taxes
           timestamp
           transactionType
@@ -150,6 +140,7 @@ export const returnDeposit = async (
     $toast.error($t("accounting.noAccountingPositionSelectedMessage"));
     return false;
   }
+  console.log("debug returnDeposit", depositId, uploadId);
   const result = await mutateReturnDeposit({
     depositId,
     uploadId,
