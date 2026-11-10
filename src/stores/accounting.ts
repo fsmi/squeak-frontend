@@ -47,6 +47,8 @@ const paymentMethodQuery = useQuery(
       paymentMethods {
         id
         name
+        canPayout
+        failureProne
       }
     }
   `),
@@ -58,6 +60,8 @@ const defaultPaymentMethodQuery = useQuery(
       defaultPaymentMethod {
         id
         name
+        canPayout
+        failureProne
       }
     }
   `),
@@ -77,7 +81,10 @@ const defaultAccountingPositionQuery = useQuery(
 export type AccountingPrinterPosition = {
   printer: Pick<Printer, "id" | "name">;
   accounting: Pick<AccountingPosition, "id" | "name">;
-  paymentMethod: Pick<PaymentMethod, "id" | "name">;
+  paymentMethod: Pick<
+    PaymentMethod,
+    "id" | "name" | "canPayout" | "failureProne"
+  >;
 };
 
 export const useAccounting = defineStore({

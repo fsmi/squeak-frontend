@@ -153,13 +153,7 @@ const donation: Ref<number> = ref(0);
 const prices = computedAsync(() => $cart.prices);
 
 const printCart = async () => {
-  // TODO: should be replaced by corresponding capabilities check once implemented in backend
-  // TODO: Change to card
-  if (
-    useAccounting()
-      .selected.paymentMethod?.name.toLocaleLowerCase()
-      .includes("bar")
-  ) {
+  if (useAccounting().selected.paymentMethod?.failureProne) {
     const loading = ref(true);
     const errors = ref<PrintDocumentsMutationErrors[]>([]);
     const closeDialogAction = ref(() => {});

@@ -38,8 +38,8 @@ const documents = {
     "\n  query getCurrentActor {\n    __typename\n    me {\n      user {\n        displayName\n        username\n        userSpecificData {\n          key\n          value\n        }\n      }\n      permissions\n    }\n  }\n": types.GetCurrentActorDocument,
     "\n    query accountingPositions {\n      accountingPositions {\n        id\n        name\n      }\n    }\n  ": types.AccountingPositionsDocument,
     "\n    query printersAndAccoutingPositions {\n      config {\n        printers {\n          id\n          name\n          accountingPositions {\n            id\n          }\n        }\n      }\n    }\n  ": types.PrintersAndAccoutingPositionsDocument,
-    "\n    query paymentMethod {\n      paymentMethods {\n        id\n        name\n      }\n    }\n  ": types.PaymentMethodDocument,
-    "\n    query defaultPaymentMethod {\n      defaultPaymentMethod {\n        id\n        name\n      }\n    }\n  ": types.DefaultPaymentMethodDocument,
+    "\n    query paymentMethod {\n      paymentMethods {\n        id\n        name\n        canPayout\n        failureProne\n      }\n    }\n  ": types.PaymentMethodDocument,
+    "\n    query defaultPaymentMethod {\n      defaultPaymentMethod {\n        id\n        name\n        canPayout\n        failureProne\n      }\n    }\n  ": types.DefaultPaymentMethodDocument,
     "\n    query defaultAccountingPosition {\n      defaultAccountingPosition {\n        id\n        name\n      }\n    }\n  ": types.DefaultAccountingPositionDocument,
     "\n    mutation createDeposit(\n      $data: DepositInput!\n      $paymentMethodId: PaymentMethodId!\n      $accountingPositionId: AccountingPositionId!\n    ) {\n      createDeposit(\n        data: $data\n        paymentMethodId: $paymentMethodId\n        accountingPositionId: $accountingPositionId\n      ) {\n        __typename\n        ... on Error {\n          msg\n          errorCode\n        }\n        ... on Transaction {\n          accountingPosition {\n            id\n            name\n            billingPoints {\n              id\n              timestamp\n            }\n          }\n          associatedTag\n          id\n          isUndone\n          isStorno\n          lectures {\n            displayName\n          }\n          netValue\n          serialId\n          username\n          taxes\n          timestamp\n          transactionType\n          value\n        }\n      }\n    }\n  ": types.CreateDepositDocument,
     "\n  query getPrice(\n    $numDeposits: Int!\n    $documentIds: [DocumentId!]!\n    $donation: Money!\n  ) {\n    config {\n      price {\n        perOralExamDeposit\n      }\n    }\n    price(\n      numOralExamDeposits: $numDeposits\n      documentIds: $documentIds\n      donation: $donation\n    ) {\n      __typename\n      ... on Prices {\n        exams\n        deposits\n        donation\n        total\n      }\n      ... on InvalidIdError {\n        invalidId\n      }\n      ... on Error {\n        msg\n        errorCode\n      }\n    }\n  }\n": types.GetPriceDocument,
@@ -194,11 +194,11 @@ export function graphql(source: "\n    query printersAndAccoutingPositions {\n  
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query paymentMethod {\n      paymentMethods {\n        id\n        name\n      }\n    }\n  "): (typeof documents)["\n    query paymentMethod {\n      paymentMethods {\n        id\n        name\n      }\n    }\n  "];
+export function graphql(source: "\n    query paymentMethod {\n      paymentMethods {\n        id\n        name\n        canPayout\n        failureProne\n      }\n    }\n  "): (typeof documents)["\n    query paymentMethod {\n      paymentMethods {\n        id\n        name\n        canPayout\n        failureProne\n      }\n    }\n  "];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query defaultPaymentMethod {\n      defaultPaymentMethod {\n        id\n        name\n      }\n    }\n  "): (typeof documents)["\n    query defaultPaymentMethod {\n      defaultPaymentMethod {\n        id\n        name\n      }\n    }\n  "];
+export function graphql(source: "\n    query defaultPaymentMethod {\n      defaultPaymentMethod {\n        id\n        name\n        canPayout\n        failureProne\n      }\n    }\n  "): (typeof documents)["\n    query defaultPaymentMethod {\n      defaultPaymentMethod {\n        id\n        name\n        canPayout\n        failureProne\n      }\n    }\n  "];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

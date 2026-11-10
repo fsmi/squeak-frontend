@@ -1,4 +1,4 @@
- 
+/* eslint-disable */
 import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -1228,7 +1228,7 @@ export type Mutation = {
    *
    * Possible errors:
    *   INVALID_ID, REWARD_INVALID, PAYMENT_METHOD_NOT_AVAILABLE,
-   *   CASH_REGISTER_UNAVAILABLE
+   *   PAYMENT_METHOD_NEGATIVE_PRICE, CASH_REGISTER_UNAVAILABLE
    */
   payoutReward: ReturnDepositResult;
   /**
@@ -1263,8 +1263,8 @@ export type Mutation = {
    *   EMPTY_TAG, NO_LECTURE_PROVIDED, INVALID_ID, DUPLICATE_ID, REWARD_INVALID,
    *   DEPOSIT_RETURN_INVALID, UPLOAD_DEPOSIT_MISMATCH, INVALID_MONETARY_VALUE,
    *   STRING_TOO_LARGE, ACCOUNTING_POSITION_NOT_AVAILABLE,
-   *   PAYMENT_METHOD_NOT_AVAILABLE, INCORRECT_PRICE, FILE_DOES_NOT_EXIST,
-   *   PRINTER_UNAVAILABLE, CASH_REGISTER_UNAVAILABLE
+   *   PAYMENT_METHOD_NOT_AVAILABLE, INCORRECT_PRICE, PAYMENT_METHOD_NEGATIVE_PRICE,
+   *   FILE_DOES_NOT_EXIST, PRINTER_UNAVAILABLE, CASH_REGISTER_UNAVAILABLE
    */
   printDocuments: PrintResult;
   /**
@@ -1314,7 +1314,8 @@ export type Mutation = {
    *
    * Possible errors:
    *   INVALID_ID, DEPOSIT_RETURN_INVALID, UPLOAD_DEPOSIT_MISMATCH,
-   *   PAYMENT_METHOD_NOT_AVAILABLE, CASH_REGISTER_UNAVAILABLE
+   *   PAYMENT_METHOD_NOT_AVAILABLE, CASH_REGISTER_UNAVAILABLE,
+   *   PAYMENT_METHOD_NEGATIVE_PRICE
    */
   returnDeposit: ReturnDepositResult;
   /**
@@ -2004,8 +2005,17 @@ export enum OrderState {
 /** Represents the payment method which is used in a transaction. */
 export type PaymentMethod = {
   __typename?: 'PaymentMethod';
+  canPayout: Scalars['Boolean']['output'];
+  failureProne: Scalars['Boolean']['output'];
   id: Scalars['PaymentMethodId']['output'];
   name: Scalars['String']['output'];
+};
+
+/** Returned by print endpoints if the used payment method cannot handle negative prices and the price is negative. */
+export type PaymentMethodNegativePriceError = Error & {
+  __typename?: 'PaymentMethodNegativePriceError';
+  errorCode: Scalars['String']['output'];
+  msg: Scalars['String']['output'];
 };
 
 /** Set of available permissions for users. */
@@ -2092,7 +2102,7 @@ export type Prices = {
   total: Scalars['Money']['output'];
 };
 
-export type PrintResult = GeneralError | InvalidIdError | PriceError | StringTooLargeError | TransactionList;
+export type PrintResult = GeneralError | InvalidIdError | PaymentMethodNegativePriceError | PriceError | StringTooLargeError | TransactionList;
 
 export type Printer = {
   __typename?: 'Printer';
@@ -2496,7 +2506,7 @@ export type ReturnDepositInput = {
   uploadId?: InputMaybe<Scalars['UploadId']['input']>;
 };
 
-export type ReturnDepositResult = GeneralError | InvalidIdError | Transaction;
+export type ReturnDepositResult = GeneralError | InvalidIdError | PaymentMethodNegativePriceError | Transaction;
 
 /**
  * Specifies a category of exams (for a specific lecture)
@@ -3130,12 +3140,12 @@ export type PrintersAndAccoutingPositionsQuery = { __typename?: 'Query', config:
 export type PaymentMethodQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type PaymentMethodQuery = { __typename?: 'Query', paymentMethods: Array<{ __typename?: 'PaymentMethod', id: string, name: string }> };
+export type PaymentMethodQuery = { __typename?: 'Query', paymentMethods: Array<{ __typename?: 'PaymentMethod', id: string, name: string, canPayout: boolean, failureProne: boolean }> };
 
 export type DefaultPaymentMethodQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type DefaultPaymentMethodQuery = { __typename?: 'Query', defaultPaymentMethod?: { __typename?: 'PaymentMethod', id: string, name: string } | null };
+export type DefaultPaymentMethodQuery = { __typename?: 'Query', defaultPaymentMethod?: { __typename?: 'PaymentMethod', id: string, name: string, canPayout: boolean, failureProne: boolean } | null };
 
 export type DefaultAccountingPositionQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3175,7 +3185,7 @@ export type PrintDocumentsMutationVariables = Exact<{
 }>;
 
 
-export type PrintDocumentsMutation = { __typename?: 'Mutation', printDocuments: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'PriceError', msg: string, errorCode: string } | { __typename: 'StringTooLargeError', msg: string, errorCode: string } | { __typename: 'TransactionList', transactions: Array<{ __typename?: 'Transaction', associatedTag?: string | null, id: string, isUndone: boolean, isStorno: boolean, netValue: number, serialId?: number, username?: string | null, taxes: number, timestamp: string, transactionType: TransactionType, value: number, accountingPosition: { __typename?: 'AccountingPosition', id: string, name: string, billingPoints: Array<{ __typename?: 'BillingPoint', id: string, timestamp: string }> }, lectures?: Array<{ __typename?: 'Lecture', displayName: string }> | null }> } };
+export type PrintDocumentsMutation = { __typename?: 'Mutation', printDocuments: { __typename: 'GeneralError', msg: string, errorCode: string } | { __typename: 'InvalidIdError', msg: string, errorCode: string } | { __typename: 'PaymentMethodNegativePriceError', msg: string, errorCode: string } | { __typename: 'PriceError', msg: string, errorCode: string } | { __typename: 'StringTooLargeError', msg: string, errorCode: string } | { __typename: 'TransactionList', transactions: Array<{ __typename?: 'Transaction', associatedTag?: string | null, id: string, isUndone: boolean, isStorno: boolean, netValue: number, serialId?: number, username?: string | null, taxes: number, timestamp: string, transactionType: TransactionType, value: number, accountingPosition: { __typename?: 'AccountingPosition', id: string, name: string, billingPoints: Array<{ __typename?: 'BillingPoint', id: string, timestamp: string }> }, lectures?: Array<{ __typename?: 'Lecture', displayName: string }> | null }> } };
 
 export type RecordDonationMutationVariables = Exact<{
   donation: Scalars['Money']['input'];
@@ -3195,7 +3205,7 @@ export type ReturnDepositMutationVariables = Exact<{
 }>;
 
 
-export type ReturnDepositMutation = { __typename?: 'Mutation', returnDeposit: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Transaction', associatedTag?: string | null, id: string, isUndone: boolean, isStorno: boolean, netValue: number, serialId: number, taxes: number, timestamp: string, transactionType: TransactionType, value: number, accountingPosition: { __typename?: 'AccountingPosition', id: string, name: string, billingPoints: Array<{ __typename?: 'BillingPoint', id: string, timestamp: string }> }, lectures?: Array<{ __typename?: 'Lecture', displayName: string }> | null } };
+export type ReturnDepositMutation = { __typename?: 'Mutation', returnDeposit: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'PaymentMethodNegativePriceError', errorCode: string, msg: string } | { __typename: 'Transaction', associatedTag?: string | null, id: string, isUndone: boolean, isStorno: boolean, netValue: number, serialId: number, taxes: number, timestamp: string, transactionType: TransactionType, value: number, accountingPosition: { __typename?: 'AccountingPosition', id: string, name: string, billingPoints: Array<{ __typename?: 'BillingPoint', id: string, timestamp: string }> }, lectures?: Array<{ __typename?: 'Lecture', displayName: string }> | null } };
 
 export type PayoutRewardMutationVariables = Exact<{
   paymentMethodId: Scalars['PaymentMethodId']['input'];
@@ -3205,7 +3215,7 @@ export type PayoutRewardMutationVariables = Exact<{
 }>;
 
 
-export type PayoutRewardMutation = { __typename?: 'Mutation', payoutReward: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'Transaction', associatedTag?: string | null, id: string, isUndone: boolean, isStorno: boolean, netValue: number, serialId: number, taxes: number, timestamp: string, transactionType: TransactionType, value: number, accountingPosition: { __typename?: 'AccountingPosition', id: string, name: string, billingPoints: Array<{ __typename?: 'BillingPoint', id: string, timestamp: string }> }, lectures?: Array<{ __typename?: 'Lecture', displayName: string }> | null } };
+export type PayoutRewardMutation = { __typename?: 'Mutation', payoutReward: { __typename: 'GeneralError', errorCode: string, msg: string } | { __typename: 'InvalidIdError', errorCode: string, msg: string } | { __typename: 'PaymentMethodNegativePriceError', errorCode: string, msg: string } | { __typename: 'Transaction', associatedTag?: string | null, id: string, isUndone: boolean, isStorno: boolean, netValue: number, serialId: number, taxes: number, timestamp: string, transactionType: TransactionType, value: number, accountingPosition: { __typename?: 'AccountingPosition', id: string, name: string, billingPoints: Array<{ __typename?: 'BillingPoint', id: string, timestamp: string }> }, lectures?: Array<{ __typename?: 'Lecture', displayName: string }> | null } };
 
 export type GetExamRequestsQueryVariables = Exact<{
   filters: Array<ExamRequestFilter> | ExamRequestFilter;
@@ -3453,8 +3463,8 @@ export const LoginDocument = {"kind":"Document","definitions":[{"kind":"Operatio
 export const GetCurrentActorDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getCurrentActor"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"Field","name":{"kind":"Name","value":"me"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"username"}},{"kind":"Field","name":{"kind":"Name","value":"userSpecificData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"key"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"permissions"}}]}}]}}]} as unknown as DocumentNode<GetCurrentActorQuery, GetCurrentActorQueryVariables>;
 export const AccountingPositionsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"accountingPositions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"accountingPositions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<AccountingPositionsQuery, AccountingPositionsQueryVariables>;
 export const PrintersAndAccoutingPositionsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"printersAndAccoutingPositions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"config"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"printers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"accountingPositions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]}}]}}]} as unknown as DocumentNode<PrintersAndAccoutingPositionsQuery, PrintersAndAccoutingPositionsQueryVariables>;
-export const PaymentMethodDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"paymentMethod"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"paymentMethods"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<PaymentMethodQuery, PaymentMethodQueryVariables>;
-export const DefaultPaymentMethodDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"defaultPaymentMethod"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"defaultPaymentMethod"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<DefaultPaymentMethodQuery, DefaultPaymentMethodQueryVariables>;
+export const PaymentMethodDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"paymentMethod"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"paymentMethods"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"canPayout"}},{"kind":"Field","name":{"kind":"Name","value":"failureProne"}}]}}]}}]} as unknown as DocumentNode<PaymentMethodQuery, PaymentMethodQueryVariables>;
+export const DefaultPaymentMethodDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"defaultPaymentMethod"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"defaultPaymentMethod"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"canPayout"}},{"kind":"Field","name":{"kind":"Name","value":"failureProne"}}]}}]}}]} as unknown as DocumentNode<DefaultPaymentMethodQuery, DefaultPaymentMethodQueryVariables>;
 export const DefaultAccountingPositionDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"defaultAccountingPosition"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"defaultAccountingPosition"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<DefaultAccountingPositionQuery, DefaultAccountingPositionQueryVariables>;
 export const CreateDepositDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createDeposit"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DepositInput"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"paymentMethodId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PaymentMethodId"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"accountingPositionId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"AccountingPositionId"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createDeposit"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"data"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}},{"kind":"Argument","name":{"kind":"Name","value":"paymentMethodId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"paymentMethodId"}}},{"kind":"Argument","name":{"kind":"Name","value":"accountingPositionId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"accountingPositionId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Transaction"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"accountingPosition"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"billingPoints"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"timestamp"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"associatedTag"}},{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"isUndone"}},{"kind":"Field","name":{"kind":"Name","value":"isStorno"}},{"kind":"Field","name":{"kind":"Name","value":"lectures"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"netValue"}},{"kind":"Field","name":{"kind":"Name","value":"serialId"}},{"kind":"Field","name":{"kind":"Name","value":"username"}},{"kind":"Field","name":{"kind":"Name","value":"taxes"}},{"kind":"Field","name":{"kind":"Name","value":"timestamp"}},{"kind":"Field","name":{"kind":"Name","value":"transactionType"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}}]}}]}}]} as unknown as DocumentNode<CreateDepositMutation, CreateDepositMutationVariables>;
 export const GetPriceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPrice"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"numDeposits"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DocumentId"}}}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"donation"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Money"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"config"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"price"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"perOralExamDeposit"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"price"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"numOralExamDeposits"},"value":{"kind":"Variable","name":{"kind":"Name","value":"numDeposits"}}},{"kind":"Argument","name":{"kind":"Name","value":"documentIds"},"value":{"kind":"Variable","name":{"kind":"Name","value":"documentIds"}}},{"kind":"Argument","name":{"kind":"Name","value":"donation"},"value":{"kind":"Variable","name":{"kind":"Name","value":"donation"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Prices"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"exams"}},{"kind":"Field","name":{"kind":"Name","value":"deposits"}},{"kind":"Field","name":{"kind":"Name","value":"donation"}},{"kind":"Field","name":{"kind":"Name","value":"total"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"InvalidIdError"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"invalidId"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Error"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"msg"}},{"kind":"Field","name":{"kind":"Name","value":"errorCode"}}]}}]}}]}}]} as unknown as DocumentNode<GetPriceQuery, GetPriceQueryVariables>;
