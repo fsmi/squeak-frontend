@@ -4,23 +4,25 @@
       <v-col v-if="loading" cols="12">
         <v-progress-circular indeterminate />
       </v-col>
-      <v-col v-else-if="props.finished && (errors ?? []).length == 0" cols="12">
-        <v-alert type="success" variant="tonal" density="comfortable">
-          <div class="d-flex mt-n1 justify-space-between align-center">
-            <div class="font-weight-medium">
-              {{ $t("cart.print.paymentProcessing.successfull") }}
+      <template v-else-if="props.finished && (errors ?? []).length == 0">
+        <v-col cols="12">
+          <v-alert type="success" variant="tonal" density="comfortable">
+            <div class="d-flex mt-n1 justify-space-between align-center">
+              <div class="font-weight-medium">
+                {{ $t("cart.print.paymentProcessing.successfull") }}
+              </div>
             </div>
-          </div>
-        </v-alert>
-      </v-col>
-      <v-col cols="12">
-        {{
-          $t("cart.print.paymentProcessing.willCloseInText", {
-            seconds: Math.round(remainingTime / 1000),
-          })
-        }}
-        <v-progress-linear :model-value="countdown" :max="duration" />
-      </v-col>
+          </v-alert>
+        </v-col>
+        <v-col cols="12">
+          {{
+            $t("cart.print.paymentProcessing.willCloseInText", {
+              seconds: Math.round(remainingTime / 1000),
+            })
+          }}
+          <v-progress-linear :model-value="countdown" :max="duration" />
+        </v-col>
+      </template>
     </v-row>
     <v-row v-if="errors && errors.length > 0">
       <v-col cols="12">{{
