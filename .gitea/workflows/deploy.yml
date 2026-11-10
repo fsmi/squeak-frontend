@@ -52,19 +52,19 @@ jobs:
       - name: Prepare deployment
         run: |
           apt-get update && apt-get install -y rsync
-          curl -o known_hosts.txt https://fsmi-dev.fsmi.org/ssh_known_hosts
+          echo "fsmi-www1.fsmi.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL5wtfMwvLFTr8N9cg+LI3TPtB/0eSp0Qc1KWFcfMtqg" > known_hosts.txt
 
       - name: Deploy new version to test-webserver
         if: github.ref == 'refs/heads/main'
         run: |
-          echo "${{ secrets.SSH_TEST_DEPLOY_KEY }}" | base64 -d > id_ed25519-upload
-          chmod g-rwx,o-rwx id_ed25519-upload
-          rsync -a -e "ssh -l squeak-frontend -o GlobalKnownHostsFile=known_hosts.txt -i id_ed25519-upload" --delete dist/ fsmi-www-test.fsmi.org:/var/www/test.squeak.fsmi.org/webroot/
+          #echo "${{ secrets.SSH_TEST_DEPLOY_KEY }}" | base64 -d > id_ed25519-upload
+          #chmod g-rwx,o-rwx id_ed25519-upload
+          #rsync -a -e "ssh -l squeak-frontend -o GlobalKnownHostsFile=known_hosts.txt -i id_ed25519-upload" --delete dist/ fsmi-www-test.fsmi.org:/var/www/test.squeak.fsmi.org/webroot/
 
       - name: Deploy new version to production-webserver
         if: github.ref == 'refs/heads/release'
         run: |
           echo "Not yet implemented on the server!"
-          # echo "${{ secrets.SSH_DEPLOY_KEY }}" | base64 -d > id_ed25519-upload
-          # chmod g-rwx,o-rwx id_ed25519-upload
-          # rsync -a -e "ssh -l squeak-frontend -o GlobalKnownHostsFile=known_hosts.txt -i id_ed25519-upload" --delete dist/ www-test1:/var/www/squeak.fsmi.org/webroot/
+          echo "${{ secrets.SSH_DEPLOY_KEY }}" | base64 -d > id_ed25519-upload
+          chmod g-rwx,o-rwx id_ed25519-upload
+          rsync -a -e "ssh -l squeak-frontend -o GlobalKnownHostsFile=known_hosts.txt -i id_ed25519-upload" --delete dist/ fsmi-www1.fsmi.org:/
