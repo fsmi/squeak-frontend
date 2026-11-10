@@ -64,6 +64,6 @@ jobs:
         if: github.ref == 'refs/heads/release'
         run: |
           echo "Not yet implemented on the server!"
-          echo "${{ secrets.SSH_DEPLOY_KEY }}" | base64 -d > id_ed25519-upload
+          echo "${{ secrets.SSH_TEST_DEPLOY_KEY }}" | base64 -d > id_ed25519-upload
           chmod g-rwx,o-rwx id_ed25519-upload
           rsync -a -e "ssh -l squeak-frontend -o GlobalKnownHostsFile=known_hosts.txt -i id_ed25519-upload" --delete dist/ fsmi-www1.fsmi.org:/
