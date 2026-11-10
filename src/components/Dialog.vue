@@ -1,6 +1,7 @@
 <template>
   <v-dialog
     v-model="dialogProps.open"
+    :persistent="(dialogProps as DialogProps).forceUsage ?? false"
     width="auto"
     @update:model-value="
       if (
@@ -38,6 +39,7 @@
         <v-btn
           variant="elevated"
           color="primary"
+          :disabled="!confirmEnabled()"
           @click="
             dialogProps.callbackFn();
             dialogProps = { open: false };
@@ -65,8 +67,17 @@
 </template>
 
 <script setup lang="ts">
-import { useDialog } from "@/stores/dialog";
-import { ref } from "vue";
+import { useDialog, type DialogProps } from "@/stores/dialog";
+import { computed, ref } from "vue";
 const dialogProps = ref(useDialog().dialog);
+const confirmEnabled = computed(() => {
+  return () => {
+    if ((dialogProps.value as DialogProps).confirmEnabled) {
+      return (dialogProps.value as DialogProps).confirmEnabled!();
+    } else {
+      return false;
+    }
+  };
+});
 useDialog().$subscribe(() => (dialogProps.value = useDialog().dialog));
 </script>

@@ -82,6 +82,16 @@ export default {
     loadingPricesLabel: "lade...",
     noEmptyTagToastMessage: "Die Bestellung hat keinen Bezeichner",
     payoutReturnDeposits: "Pfand auszahlen",
+    print: {
+      paymentProcessing: {
+        confirmLabel: "Schließen",
+        failedText:
+          "Bei der Zahlungsverarbeitung ist mindestens ein Fehler aufgetreten. Versuche es erneut oder wende dich an einen Administrator.",
+        successfull: "Zahlungsvorang erfolgreich abgeschlossen",
+        title: "Zahlungsvorgang in Bearbeitung",
+        willCloseInText: "Dialog schließt automatisch in {seconds} Sekunden...",
+      },
+    },
     printButton: "Drucken",
     printLabel: "Druck:",
     printLabelWithPages: "Druck ({numPages} Seiten):",

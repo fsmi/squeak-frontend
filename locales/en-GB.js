@@ -80,6 +80,17 @@ export default {
     loadingPricesLabel: "loading...",
     noEmptyTagToastMessage: "The order has no Tag",
     payoutReturnDeposits: "Payout deposit",
+    print: {
+      paymentProcessing: {
+        confirmLabel: "Close",
+        failedText:
+          "At least one error occurred during payment processing. Please try again or contact an administrator.",
+        successfull: "Payment completed successfully",
+        title: "Payment in Progress",
+        willCloseInText:
+          "Dialog will close automatically in {seconds} seconds...",
+      },
+    },
     printButton: "Print",
     printLabel: "Print:",
     printLabelWithPages: "Print ({numPages} pages):",

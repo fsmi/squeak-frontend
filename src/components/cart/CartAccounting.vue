@@ -162,10 +162,13 @@ const printCart = async () => {
   ) {
     const loading = ref(true);
     const errors = ref<PrintDocumentsMutationErrors[]>([]);
-    const closeDialog = useDialog().show({
+    const closeDialogAction = ref(() => {});
+    closeDialogAction.value = useDialog().show({
       title: $t("cart.print.paymentProcessing.title"),
       callbackFn: () => {},
       confirmLabel: $t("cart.print.paymentProcessing.confirmLabel"),
+      confirmEnabled: () => !loading.value,
+      forceUsage: true,
       content: {
         component: defineAsyncComponent(
           () => import("@/components/cart/CartPaymentLoading.vue"),
@@ -173,6 +176,7 @@ const printCart = async () => {
         props: {
           loading,
           errors,
+          finished: () => closeDialogAction.value(),
         },
       },
     });
