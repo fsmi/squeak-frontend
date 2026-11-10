@@ -24,7 +24,16 @@
       <v-card-subtitle v-if="dialogProps.subtitle">
         {{ dialogProps.subtitle }}
       </v-card-subtitle>
-      <v-card-text>{{ dialogProps.message }}</v-card-text>
+      <v-card-text>
+        <template v-if="dialogProps.message">
+          {{ dialogProps.message }}
+        </template>
+        <component
+          :is="dialogProps.content.component"
+          v-bind="dialogProps.content.props ?? {}"
+          v-else-if="dialogProps.content"
+        />
+      </v-card-text>
       <v-card-actions>
         <v-btn
           variant="elevated"

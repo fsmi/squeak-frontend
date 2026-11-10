@@ -1,19 +1,24 @@
 import { defineStore } from "pinia";
+import type { Component } from "vue";
 
-export interface DialogProps {
+export type DialogProps = {
   title?: string;
   subtitle?: string;
-  message: string;
   confirmLabel: string;
   abortLabel?: string;
   callbackFn: () => void;
   abortCallback?: () => void;
   handleDismissAsAbort?: boolean;
+  message?: string;
+  content?: {
+    component: Component;
+    props?: Record<string | number | symbol, unknown>;
+  };
   width?: {
     min?: string;
     max?: string;
   };
-}
+};
 
 type DialogVars =
   | ({
@@ -32,6 +37,9 @@ export const useDialog = defineStore({
   actions: {
     show(data: DialogProps) {
       this.dialog = { ...data, open: true };
+      return () => {
+        this.dialog.open = false;
+      };
     },
   },
 });
