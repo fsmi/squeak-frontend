@@ -1,4 +1,4 @@
-/* eslint-disable */
+ 
 import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -928,7 +928,7 @@ export type Mutation = {
    *
    * Possible errors:
    *   EMPTY_TAG, NO_LECTURE_PROVIDED, INVALID_ID, DUPLICATE_ID, STRING_TOO_LARGE,
-   *   PAYMENT_METHOD_NOT_AVAILABLE, CASH_REGISTER_UNAVAILABLE
+   *   PAYMENT_METHOD_NOT_AVAILABLE, CASH_REGISTER_UNAVAILABLE, CASH_REGISTER_FAIL
    */
   createDeposit: CreateDepositResult;
   /**
@@ -1228,7 +1228,7 @@ export type Mutation = {
    *
    * Possible errors:
    *   INVALID_ID, REWARD_INVALID, PAYMENT_METHOD_NOT_AVAILABLE,
-   *   PAYMENT_METHOD_NEGATIVE_PRICE, CASH_REGISTER_UNAVAILABLE
+   *   CASH_REGISTER_UNAVAILABLE, CASH_REGISTER_FAIL, PAYMENT_METHOD_NEGATIVE_PRICE
    */
   payoutReward: ReturnDepositResult;
   /**
@@ -1263,8 +1263,8 @@ export type Mutation = {
    *   EMPTY_TAG, NO_LECTURE_PROVIDED, INVALID_ID, DUPLICATE_ID, REWARD_INVALID,
    *   DEPOSIT_RETURN_INVALID, UPLOAD_DEPOSIT_MISMATCH, INVALID_MONETARY_VALUE,
    *   STRING_TOO_LARGE, ACCOUNTING_POSITION_NOT_AVAILABLE,
-   *   PAYMENT_METHOD_NOT_AVAILABLE, INCORRECT_PRICE, PAYMENT_METHOD_NEGATIVE_PRICE,
-   *   FILE_DOES_NOT_EXIST, PRINTER_UNAVAILABLE, CASH_REGISTER_UNAVAILABLE
+   *   PAYMENT_METHOD_NOT_AVAILABLE, INCORRECT_PRICE, FILE_DOES_NOT_EXIST,
+   *   PRINTER_UNAVAILABLE, CASH_REGISTER_UNAVAILABLE, CASH_REGISTER_FAIL
    */
   printDocuments: PrintResult;
   /**
@@ -1278,7 +1278,7 @@ export type Mutation = {
    *
    * Possible errors:
    *   INVALID_MONETARY_VALUE, PAYMENT_METHOD_NOT_AVAILABLE,
-   *   CASH_REGISTER_UNAVAILABLE
+   *   CASH_REGISTER_UNAVAILABLE, CASH_REGISTER_FAIL
    */
   recordAccountingCorrection: TransactionResult;
   /**
@@ -1289,7 +1289,7 @@ export type Mutation = {
    *
    * Possible errors:
    *   INVALID_MONETARY_VALUE, PAYMENT_METHOD_NOT_AVAILABLE,
-   *   CASH_REGISTER_UNAVAILABLE
+   *   CASH_REGISTER_UNAVAILABLE, CASH_REGISTER_FAIL
    */
   recordDonation: TransactionResult;
   /**
@@ -1314,7 +1314,7 @@ export type Mutation = {
    *
    * Possible errors:
    *   INVALID_ID, DEPOSIT_RETURN_INVALID, UPLOAD_DEPOSIT_MISMATCH,
-   *   PAYMENT_METHOD_NOT_AVAILABLE, CASH_REGISTER_UNAVAILABLE,
+   *   PAYMENT_METHOD_NOT_AVAILABLE, CASH_REGISTER_UNAVAILABLE, CASH_REGISTER_FAIL,
    *   PAYMENT_METHOD_NEGATIVE_PRICE
    */
   returnDeposit: ReturnDepositResult;
@@ -1335,7 +1335,8 @@ export type Mutation = {
    * Returns the new transaction or an according error.
    *
    * Possible errors:
-   *   DOUBLE_UNDO, UNDO_TRANSACTION_FAILED, CASH_REGISTER_UNAVAILABLE
+   *   DOUBLE_UNDO, UNDO_TRANSACTION_FAILED, CASH_REGISTER_UNAVAILABLE,
+   *   CASH_REGISTER_FAIL
    */
   undoTransaction: TransactionResult;
   /**
