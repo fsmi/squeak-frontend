@@ -10,6 +10,8 @@ export type DialogProps = {
   abortCallback?: () => void;
   handleDismissAsAbort?: boolean;
   message?: string;
+  forceUsage?: boolean;
+  confirmEnabled?: () => boolean;
   content?: {
     component: Component;
     props?: Record<string | number | symbol, unknown>;
