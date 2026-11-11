@@ -731,7 +731,7 @@ export default {
     loginBtn: "Sign in",
     logoutBtn: "Sign out",
     preorderLink: "Pre-orders",
-    protocolReturnLink: "Return protocol",
+    protocolReturnLink: "Return deposit",
     quickSettings: {
       language: "Language",
       preferences: "Preferences",

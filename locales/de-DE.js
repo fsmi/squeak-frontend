@@ -747,7 +747,7 @@ export default {
     loginBtn: "Anmelden",
     logoutBtn: "Abmelden",
     preorderLink: "Vorauswahl",
-    protocolReturnLink: "Protokollrückgabe",
+    protocolReturnLink: "Pfandrückgabe",
     quickSettings: {
       language: "Sprache",
       preferences: "Einstellungen",
