@@ -16,6 +16,13 @@
                     type="date"
                     variant="outlined"
                     hide-details
+                    @update:model-value="
+                      ($event) => {
+                        if ($event) {
+                          model.date = $event as DateTime<false>;
+                        }
+                      }
+                    "
                   />
                 </v-col>
                 <v-col sm="6" cols="12">
