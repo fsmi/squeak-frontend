@@ -1,5 +1,6 @@
 import { useToasts } from "@/stores/toasts";
 import type {
+  ApolloError,
   FetchResult,
   OperationVariables,
   QueryResult,
@@ -106,19 +107,28 @@ export const useCatchError = <T>(
 };
 
 export const handleError = <T>(
-  result: FetchResult<T> | null,
-  handler?: (error: GraphQLError) => void,
+  result: FetchResult<T> | ApolloError | null,
+  handler?: (error: GraphQLError | ApolloError) => void,
 ) => {
   if (!result) return;
-  if (result.errors) {
+  if ("errors" in result) {
     if (handler === undefined) {
       const $toast = useToasts();
-      result.errors.forEach((e) => {
+      result.errors!.forEach((e) => {
         $toast.error(e.name + ": " + e.message);
       });
     } else {
-      result.errors.forEach((e) => handleError(e));
+      result.errors!.forEach((e) => handleError(e));
+    }
+  } else if ("data" in result) {
+    return result.data;
+  } else {
+    const error = result as ApolloError;
+    if (handler === undefined) {
+      const $toast = useToasts();
+      $toast.error(error.name + ": " + error.message);
+    } else {
+      handler(error);
     }
   }
-  return result.data;
 };

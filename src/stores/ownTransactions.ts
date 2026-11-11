@@ -66,7 +66,22 @@ const undoMutation = useMutation(
         __typename
         ... on Transaction {
           id
+          value
+          netValue
+          taxes
+          associatedTag
           transactionType
+          timestamp
+          username
+          isUndone
+          isStorno
+          lectures {
+            displayName
+          }
+          accountingPosition {
+            id
+            name
+          }
         }
         ... on Error {
           errorCode
@@ -138,6 +153,7 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
       if (index >= 0) {
         data.value[index] = { ...data.value[index], isUndone: true };
       }
+      data.value.push(resultData);
 
       info(TAG, `transaction ${transactionId} undone`);
       debug(TAG, `transaction data`, { transaction: data.value[index] });

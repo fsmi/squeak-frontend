@@ -9,6 +9,7 @@ import {
 import { useMutation } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { handleError } from "@/utils/ResultWrapper";
+import type { ApolloError } from "@apollo/client";
 import type { GraphQLError } from "graphql";
 import { useAccounting } from "../accounting";
 import { useAuth } from "../auth";
@@ -81,6 +82,7 @@ const printCartMutation = useMutation(
 export const isPrinting = printCartMutation.loading;
 
 export type PrintDocumentsMutationErrors =
+  | ApolloError
   | GraphQLError
   | Extract<
       PrintDocumentsMutation["printDocuments"],
@@ -112,6 +114,7 @@ export const printCartWithTag = async (
     $toast.userError($t("accounting.noPaymentMethodSelectedMessage"));
     return false;
   }
+  printCartMutation.onError((error) => handleError(error, errorListener));
   const result = await printCartMutation.mutate({
     paymentMethodId: paymentMethod.id,
     accountingPositionId: accounting.id,
