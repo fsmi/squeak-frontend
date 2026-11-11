@@ -5,7 +5,7 @@
       redirect-on-error
       select-on-undefined
       :redirect-on-select-to="
-        (faculty) => `exams/${useFaculties().byId[faculty].displayName}/`
+        (faculty) => `/admin/exams/${useFaculties().byId[faculty].displayName}/`
       "
     >
       <template #prepend-header="{ faculty, updateFaculty }">
@@ -13,7 +13,7 @@
           v-if="faculty !== undefined"
           :text="$t('examRequest.allFacultiesLink')"
           :prepend-icon="mdiChevronLeft"
-          to="/settings/exams"
+          to="/admin/exams"
           :active="false"
           variant="text"
           @click="updateFaculty(undefined)"
@@ -25,7 +25,7 @@
           variant="text"
           :text="$t('examRequest.kanbanBoardLink')"
           :append-icon="mdiChevronRight"
-          :to="`/settings/exams/${faculty ? `${useFaculties().byId[faculty].displayName}/` : ''}overview`"
+          :to="`/admin/exams/${faculty ? `${useFaculties().byId[faculty].displayName}/` : ''}overview`"
         />
       </template>
       <template #default="{ faculty }">

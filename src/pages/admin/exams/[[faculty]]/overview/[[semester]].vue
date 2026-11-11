@@ -9,14 +9,14 @@
           select-on-undefined
           :redirect-on-select-to="
             (faculty) =>
-              `/settings/exams/${selectedFaculty ? useFaculties().byId[selectedFaculty].displayName + '/' : ''}overview/${semester ? trimSpaceSemester(semester) : ''}`
+              `/admin/exams/${selectedFaculty ? useFaculties().byId[selectedFaculty].displayName + '/' : ''}overview/${semester ? trimSpaceSemester(semester) : ''}`
           "
         >
           <template #prepend-header="{ faculty }">
             <v-btn
               :text="$t('examRequest.kanban.backToOverviewLink')"
               :prepend-icon="mdiChevronLeft"
-              :to="`/settings/exams/${faculty ? `${useFaculties().byId[faculty].displayName}/` : ''}`"
+              :to="`/admin/exams/${faculty ? `${useFaculties().byId[faculty].displayName}/` : ''}`"
               :active="false"
               variant="text"
             />
@@ -45,7 +45,7 @@
         :key="sem"
         link
         :to="{
-          path: `/settings/exams/${selectedFaculty ? useFaculties().byId[selectedFaculty].displayName + '/' : ''}overview/${trimSpaceSemester(sem)}`,
+          path: `/admin/exams/${selectedFaculty ? useFaculties().byId[selectedFaculty].displayName + '/' : ''}overview/${trimSpaceSemester(sem)}`,
         }"
         :title="sem"
         color="primary"
