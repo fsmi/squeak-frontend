@@ -277,15 +277,19 @@ export const useExamRequests = defineStore("examRequests", () => {
     () => {},
   );
 
-  useQueryResult(query, (result) => {
-    debug(TAG, "Sucessfully fetched exam requests", {
-      available: result.examRequests.totalAvailable,
-    });
-    onFetchListener.value(result);
-    data.value = [...result.examRequests.results];
-    cursor.value = result.examRequests.cursor;
-    total.value = result.examRequests.totalAvailable;
-  });
+  useQueryResult(
+    query,
+    (result) => {
+      debug(TAG, "Sucessfully fetched exam requests", {
+        available: result.examRequests.totalAvailable,
+      });
+      onFetchListener.value(result);
+      data.value = [...result.examRequests.results];
+      cursor.value = result.examRequests.cursor;
+      total.value = result.examRequests.totalAvailable;
+    },
+    false,
+  );
   if ($auth.hasPermission(Permission.QueryRequests)) {
     info(TAG, "initial query for exam requests as permission granted");
     query.start();
