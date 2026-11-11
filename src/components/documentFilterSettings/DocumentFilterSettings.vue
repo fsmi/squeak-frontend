@@ -371,13 +371,13 @@ const emit = defineEmits<{
   (e: "manualFiltered", filtered: boolean): void;
 }>();
 const TagQuery = graphql(`
-  query tagData {
-    examiners {
+  query tagData($validatedFilter: Boolean) {
+    examiners(validated: $validatedFilter) {
       id
       displayName
       validated
     }
-    lectures {
+    lectures(validated: $validatedFilter) {
       id
       displayName
       aliases
@@ -480,7 +480,10 @@ const metadatas: ComputedRef<Partial<PerDocument<Metadata[]>>> = computed(
   },
 );
 
-const { result, loading } = useQuery(TagQuery);
+const { result, loading } = useQuery(TagQuery, {
+  // null -> no filter applied
+  validatedFilter: $auth.isAuthenticated ? null : true,
+});
 const tags: ComputedRef<MetadataTagSearchOption[]> = computed(() =>
   result.value
     ? getTagsFromData(result.value).map((t) => {
