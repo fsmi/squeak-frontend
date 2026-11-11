@@ -75,7 +75,7 @@ const confirmEnabled = computed(() => {
     if ((dialogProps.value as DialogProps).confirmEnabled) {
       return (dialogProps.value as DialogProps).confirmEnabled!();
     } else {
-      return false;
+      return true;
     }
   };
 });
