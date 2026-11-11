@@ -49,18 +49,12 @@ declare module 'vue-router/auto/routes' {
     '/admin/exams/edit/[request]': RouteRecordInfo<'/admin/exams/edit/[request]', '/admin/exams/edit/:request', { request: ParamValue<true> }, { request: ParamValue<false> }>,
     '/admin/lectures': RouteRecordInfo<'/admin/lectures', '/admin/lectures', Record<never, never>, Record<never, never>>,
     '/admin/protocols': RouteRecordInfo<'/admin/protocols', '/admin/protocols', Record<never, never>, Record<never, never>>,
-    '/administration/exams/[[faculty]]/': RouteRecordInfo<'/administration/exams/[[faculty]]/', '/administration/exams/:faculty?', { faculty?: ParamValueZeroOrOne<true> }, { faculty?: ParamValueZeroOrOne<false> }>,
-    '/administration/exams/[[faculty]]/overview/[[semester]]': RouteRecordInfo<'/administration/exams/[[faculty]]/overview/[[semester]]', '/administration/exams/:faculty?/overview/:semester?', { faculty?: ParamValueZeroOrOne<true>, semester?: ParamValueZeroOrOne<true> }, { faculty?: ParamValueZeroOrOne<false>, semester?: ParamValueZeroOrOne<false> }>,
-    '/administration/exams/edit/[request]': RouteRecordInfo<'/administration/exams/edit/[request]', '/administration/exams/edit/:request', { request: ParamValue<true> }, { request: ParamValue<false> }>,
     '/deposits': RouteRecordInfo<'/deposits', '/deposits', Record<never, never>, Record<never, never>>,
     '/licenses': RouteRecordInfo<'/licenses', '/licenses', Record<never, never>, Record<never, never>>,
     '/login': RouteRecordInfo<'/login', '/login', Record<never, never>, Record<never, never>>,
     '/orders': RouteRecordInfo<'/orders', '/orders', Record<never, never>, Record<never, never>>,
     '/preferences/[[keys]]+': RouteRecordInfo<'/preferences/[[keys]]+', '/preferences/:keys*', { keys?: ParamValueZeroOrMore<true> }, { keys?: ParamValueZeroOrMore<false> }>,
     '/report': RouteRecordInfo<'/report', '/report', Record<never, never>, Record<never, never>>,
-    '/settings/exams/[[faculty]]/': RouteRecordInfo<'/settings/exams/[[faculty]]/', '/settings/exams/:faculty?', { faculty?: ParamValueZeroOrOne<true> }, { faculty?: ParamValueZeroOrOne<false> }>,
-    '/settings/exams/[[faculty]]/overview/[[semester]]': RouteRecordInfo<'/settings/exams/[[faculty]]/overview/[[semester]]', '/settings/exams/:faculty?/overview/:semester?', { faculty?: ParamValueZeroOrOne<true>, semester?: ParamValueZeroOrOne<true> }, { faculty?: ParamValueZeroOrOne<false>, semester?: ParamValueZeroOrOne<false> }>,
-    '/settings/exams/edit/[request]': RouteRecordInfo<'/settings/exams/edit/[request]', '/settings/exams/edit/:request', { request: ParamValue<true> }, { request: ParamValue<false> }>,
     '/upload': RouteRecordInfo<'/upload', '/upload', Record<never, never>, Record<never, never>>,
   }
 }
