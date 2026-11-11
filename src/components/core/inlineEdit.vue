@@ -85,15 +85,13 @@ const props = defineProps<{
 // This needs to be this way, maybe a two-way computed ref. init -> react to language changes, newValue -> model value
 const newValue = ref(props.modelValue);
 const init = computed(() => props.modelValue);
-// Keep the intermediate editing value in sync with the prop whenever the
-// input is not being edited, so the number input's model-value stays stable
-// across save/blur (no stale re-emits) while external changes are reflected.
+
+// Update NumberInput inner value to modelValue when input is focussed
 watch(init, (value) => {
   if (!isEditing.value) newValue.value = value;
 });
-// While editing, the intermediate value (newValue) drives the number input,
-// so consecutive +/- control clicks accumulate. Otherwise the (formatted)
-// prop value is used.
+
+// reflects the inner value unless it's null, in which case it uses the ref to the modelValue.
 const numberInputValue = computed(() => Number(newValue.value ?? init.value));
 const emit = defineEmits<{
   (e: "update:modelValue", v: string | undefined): void;
