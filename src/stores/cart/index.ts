@@ -595,12 +595,12 @@ export const useCart = defineStore("cart", () => {
         }
 
         const documents = Object.keys(cart.value.documents);
-        const deposits = documents
-          .map((doc) => depositsByDocument.value[doc])
-          .filter((x) => !!x);
+        const depositList = Object.values(effectiveDeposits.value).map(
+          ({ lectures }) => lectures,
+        );
         const result = await printCartWithTag(
           tag,
-          deposits,
+          depositList,
           cart.value.donation,
           documents,
           price.total -

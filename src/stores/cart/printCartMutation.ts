@@ -48,6 +48,11 @@ const printCartMutation = useMutation(
           msg
           errorCode
         }
+        ... on PriceError {
+          msg
+          errorCode
+          correctPrice
+        }
         ... on TransactionList {
           transactions {
             accountingPosition {
@@ -137,6 +142,14 @@ export const printCartWithTag = async (
       if (errorListener === undefined) {
         $toast.userError(
           `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
+        );
+      } else {
+        errorListener(data.printDocuments);
+      }
+    } else if (data.printDocuments.__typename === "PriceError") {
+      if (errorListener === undefined) {
+        $toast.userError(
+          `${data.printDocuments.errorCode} - ${data.printDocuments.msg} \n ${data.printDocuments.correctPrice}`,
         );
       } else {
         errorListener(data.printDocuments);
