@@ -42,38 +42,38 @@
           <v-list>
             <v-list-item
               v-if="$auth[Permission.UpdateData]"
-              to="/settings/examiner"
+              to="/admin/examiner"
             >
               {{ $t("settings.examinerPageLink") }}
             </v-list-item>
             <v-list-item
               v-if="$auth[Permission.UpdateData]"
-              to="/settings/lectures"
+              to="/admin/lectures"
             >
               {{ $t("settings.lecturePageLink") }}
             </v-list-item>
             <v-list-item
               v-if="$auth[Permission.UpdateUploads]"
-              to="/settings/protocols"
+              to="/admin/protocols"
             >
               {{ $t("settings.protocolPageLink") }}
             </v-list-item>
             <v-list-item
               v-if="$auth[Permission.UpdateData]"
-              to="/settings/documents"
+              to="/admin/documents"
             >
               {{ $t("settings.writtenExamsPageLink") }}
             </v-list-item>
             <v-list-item
               v-if="$auth[Permission.UpdateExamRequests]"
-              to="/settings/exams"
+              to="/admin/exams"
             >
               {{ $t("settings.examsPageLink") }}
             </v-list-item>
             <v-list-item
               v-if="mayAccessInformationBannerAdministration"
               @click="
-                navigateTo('/settings/banners/');
+                navigateTo('/admin/banners/');
                 closeDrawer();
               "
             >
@@ -214,7 +214,7 @@
         v-if="$auth[Permission.UpdateData]"
         :prepend-icon="getIconForTag({ type: SearchOptionType.Examiner })"
         @click="
-          navigateTo('/settings/examiner');
+          navigateTo('/admin/examiner');
           closeDrawer();
         "
       >
@@ -224,7 +224,7 @@
         v-if="$auth[Permission.UpdateData]"
         :prepend-icon="getIconForTag({ type: SearchOptionType.Lecture })"
         @click="
-          navigateTo('/settings/lectures');
+          navigateTo('/admin/lectures');
           closeDrawer();
         "
       >
@@ -234,7 +234,7 @@
         v-if="$auth[Permission.UpdateUploads]"
         :prepend-icon="DocumentTypeToIcon.ORAL_EXAM"
         @click="
-          navigateTo('/settings/protocols');
+          navigateTo('/admin/protocols');
           closeDrawer();
         "
       >
@@ -244,7 +244,7 @@
         v-if="$auth[Permission.UpdateData]"
         :prepend-icon="DocumentTypeToIcon.WRITTEN_EXAM"
         @click="
-          navigateTo('/settings/documents');
+          navigateTo('/admin/documents');
           closeDrawer();
         "
       >
@@ -254,7 +254,7 @@
         v-if="$auth[Permission.UpdateExamRequests]"
         :prepend-icon="DocumentTypeToIcon.WRITTEN_MOCK"
         @click="
-          navigateTo('/settings/exams/');
+          navigateTo('/admin/exams/');
           closeDrawer();
         "
       >
@@ -264,7 +264,7 @@
         v-if="mayAccessInformationBannerAdministration"
         :prepend-icon="mdiAlertCircleOutline"
         @click="
-          navigateTo('/settings/banners/');
+          navigateTo('/admin/banners/');
           closeDrawer();
         "
       >
