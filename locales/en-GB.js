@@ -1079,6 +1079,7 @@ export default {
       undoButtonLabel: "Undo transaction",
       valueLabel: "Amount",
     },
+    itemsPerPageLabel: "Amount of transactions",
     label: "Transactions & Accounting",
     noTransactionAvailable: "You haven't made any transaction yet.",
     transactionUndoneToastMessage: "{transactionType} transaction undone",

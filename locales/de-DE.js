@@ -1095,6 +1095,7 @@ export default {
       undoButtonLabel: "Rückgängig machen",
       valueLabel: "Betrag",
     },
+    itemsPerPageLabel: "Anzahl Transaktionen",
     label: "Transaktionen & Abrechnung",
     noTransactionAvailable: "Du hast bisher keine Transaktion getätigt.",
     transactionUndoneToastMessage:

@@ -8,10 +8,15 @@ import {
   type Transaction,
   type TransactionFilter,
 } from "@/model/generated/graphql";
-import { useMutation, useQueryV } from "@/utils/Apollo";
+import {
+  useMutation,
+  useQueryVOptions,
+  type GraphqlResponseType,
+  type GraphqlVariables,
+} from "@/utils/Apollo";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
-import type { UseMutationReturn } from "@vue/apollo-composable";
+import type { UseMutationReturn, UseQueryReturn } from "@vue/apollo-composable";
 import { defineStore } from "pinia";
 import { ref, watch } from "vue";
 import { useAuth } from "./auth";
@@ -92,6 +97,13 @@ const undoMutation = useMutation(
   `),
 );
 
+export type OwnTransactionQueryResult = GraphqlResponseType<
+  UseQueryReturn<
+    typeof queryTransactions,
+    GraphqlVariables<typeof queryTransactions>
+  >
+>;
+
 export const initialFilter = ref<TransactionFilter[]>([]);
 export const initialAmount = ref(10);
 
@@ -102,28 +114,39 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
   const cursor = ref<unknown>(null);
 
   const state = { data, cursor, isUndoing: undoMutation.loading };
+  const onFetchListener = ref<(result: OwnTransactionQueryResult) => void>(
+    () => {},
+  );
+  const queryEnabled = ref(false);
 
   // query setup
-  const query = useQueryV(queryTransactions, {
-    filters: initialFilter.value,
-    count: initialAmount.value,
-  });
-  useQueryResult(query, (result) => {
-    debug(TAG, `retreived own transactions`, {
-      length: result.ownTransactions.results.length,
-    });
-    data.value = [...result.ownTransactions.results];
-    cursor.value = result.ownTransactions;
-  });
+  const query = useQueryVOptions(
+    queryTransactions,
+    {
+      cursor: undefined as unknown,
+      filters: initialFilter.value,
+      count: initialAmount.value,
+    },
+    { enabled: queryEnabled },
+  );
+  useQueryResult(
+    query,
+    (result) => {
+      debug(TAG, `retreived own transactions`, {
+        length: result.ownTransactions.results.length,
+      });
+      onFetchListener.value(result);
+      data.value = [...result.ownTransactions.results];
+      cursor.value = result.ownTransactions.cursor;
+    },
+    false,
+  );
   // The ownTransactions api is only accessible to authenticated users, even if the permission is granted.
-  if (
-    $auth.hasPermission(Permission.QueryFinanceDataById) &&
-    $auth.isAuthenticated
-  ) {
+  if ($auth.hasPermission(Permission.QueryFinanceDataById)) {
     info(TAG, "initial ownTransactions query as permission granted");
+    queryEnabled.value = true;
     query.start();
-  } else {
-    query.stop();
+    $auth.$subscribe(() => query.refetch());
   }
 
   // --------------- mutation setup --------------------
@@ -198,7 +221,32 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
     data.value = [];
   }
 
-  const actions = { undo, add, clear };
+  function refetch(options?: {
+    filters?: TransactionFilter[];
+    next?: boolean;
+    count?: number;
+  }) {
+    if (!$auth.hasPermission(Permission.QueryFinanceDataById)) {
+      error(
+        TAG,
+        "attempted to refetch own transactions without permission",
+      ).then(() =>
+        debug(TAG, "refetch parameters", {
+          options,
+        }),
+      );
+      return null;
+    }
+    info(TAG, "Refetching own transactions");
+    cursor.value = options?.next ? cursor.value : null;
+    query.refetch({
+      filters: options?.filters ?? [],
+      cursor: cursor.value,
+      count: options?.count ?? initialAmount.value,
+    });
+  }
 
-  return { ...state, ...actions };
+  const actions = { undo, add, clear, refetch };
+
+  return { ...state, ...actions, isQuerying: query.loading, onFetchListener };
 });

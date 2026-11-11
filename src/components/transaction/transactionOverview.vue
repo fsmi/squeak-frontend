@@ -9,57 +9,71 @@
           {{ $t("transactions.label") }}
         </v-expansion-panel-title>
         <v-expansion-panel-text>
-          <v-list v-if="$transactions.data.length == 0">
-            <v-list-item :title="$t('transactions.noTransactionAvailable')" />
-          </v-list>
-          <v-list v-else>
-            <v-list-item
-              v-for="transaction in $transactions.data"
-              :key="transaction.id"
-              :prepend-icon="transactionToIcon[transaction.transactionType]"
-              :disabled="transaction.isUndone"
-            >
-              <template #title>
-                {{
-                  $t(
-                    TransactionTypeToLocalizationId[
-                      transaction.transactionType
-                    ],
-                  ) +
-                  `&centerdot; ${$d(new Date(transaction.timestamp), "long")}` +
-                  `&centerdot; ${moneyValueToString(transaction.value)}`
-                }}
-              </template>
-              <template #subtitle>
-                <span v-if="transaction.associatedTag">
-                  {{ transaction.associatedTag }}
-                </span>
-                <span v-if="transaction.associatedTag && transaction.lectures">
-                  &centerdot;
-                </span>
-                <span v-if="transaction.lectures">
+          <paginated-list
+            v-model="data"
+            mobile-pagination
+            :items-per-page-label="'transactions.itemsPerPageLabel'"
+          >
+            <template #loading>
+              <v-skeleton-loader
+                v-for="i in 5"
+                :key="i"
+                type="list-item-two-line"
+              />
+            </template>
+            <template #no-data>
+              <v-list-item :title="$t('transactions.noTransactionAvailable')" />
+            </template>
+            <template #item="{ item: transaction }">
+              <v-list-item
+                :key="transaction.id"
+                :prepend-icon="transactionToIcon[transaction.transactionType]"
+                :disabled="transaction.isUndone"
+              >
+                <template #title>
                   {{
-                    transaction.lectures
-                      .map((l) => l.displayName)
-                      .join("&centerdot;")
+                    $t(
+                      TransactionTypeToLocalizationId[
+                        transaction.transactionType
+                      ],
+                    ) +
+                    `&centerdot; ${$d(new Date(transaction.timestamp), "long")}` +
+                    `&centerdot; ${moneyValueToString(transaction.value)}`
                   }}
-                </span>
-              </template>
-              <template #append>
-                <v-list-item-action>
-                  <v-btn
-                    variant="flat"
-                    :icon="mdiRestore"
-                    :disabled="
-                      !$auth[Permission.UndoTransactions] ||
-                      transaction.isUndone
-                    "
-                    @click="$transactions.undo(transaction.id)"
-                  />
-                </v-list-item-action>
-              </template>
-            </v-list-item>
-          </v-list>
+                </template>
+                <template #subtitle>
+                  <span v-if="transaction.associatedTag">
+                    {{ transaction.associatedTag }}
+                  </span>
+                  <span
+                    v-if="transaction.associatedTag && transaction.lectures"
+                  >
+                    &centerdot;
+                  </span>
+                  <span v-if="transaction.lectures">
+                    {{
+                      transaction.lectures
+                        .map((l) => l.displayName)
+                        .join("&centerdot;")
+                    }}
+                  </span>
+                </template>
+                <template #append>
+                  <v-list-item-action>
+                    <v-btn
+                      variant="flat"
+                      :icon="mdiRestore"
+                      :disabled="
+                        !$auth[Permission.UndoTransactions] ||
+                        transaction.isUndone
+                      "
+                      @click="$transactions.undo(transaction.id)"
+                    />
+                  </v-list-item-action>
+                </template>
+              </v-list-item>
+            </template>
+          </paginated-list>
           <AccountingCorrection />
         </v-expansion-panel-text>
       </v-expansion-panel>
@@ -80,12 +94,43 @@ import {
 import { Permission, TransactionType } from "@/model/generated/graphql";
 import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
 import { moneyValueToString } from "@/utils/DataParsingService";
-import { useOwnTransactions } from "@/stores/ownTransactions";
+import {
+  initialAmount,
+  initialFilter,
+  useOwnTransactions,
+  type OwnTransactionQueryResult,
+} from "@/stores/ownTransactions";
 import AccountingCorrection from "@/components/accounting/AccountingCorrection.vue";
 import { useAuth } from "@/stores/auth";
+import { storeToRefs } from "pinia";
+import { usePaginatedData } from "@/utils/PaginatedData";
+import PaginatedList from "@/composable/PaginatedList.vue";
 
 const $auth = useAuth();
 const $transactions = useOwnTransactions();
+
+const data = usePaginatedData(
+  {
+    isLoading: storeToRefs($transactions).isQuerying,
+    onFetchListener: (listener) =>
+      ($transactions.onFetchListener = (result) =>
+        listener(result, result.ownTransactions.cursor)),
+    refetch: (filters, itemsPerPage, cursor) => {
+      $transactions.refetch({
+        filters: [],
+        count: itemsPerPage,
+        next: cursor !== undefined,
+      });
+    },
+    extractData: (_data: OwnTransactionQueryResult) =>
+      _data.ownTransactions.results,
+    extractTotal: (_data: OwnTransactionQueryResult) =>
+      _data.ownTransactions.totalAvailable,
+  },
+  initialAmount.value,
+  initialFilter,
+  { TAG: "OwnTransactionOverview" },
+);
 
 const transactionToIcon: { [key in TransactionType]: string } = {
   [TransactionType.AccountingCorrection]: mdiPrinterPosWrench,

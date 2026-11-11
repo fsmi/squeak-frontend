@@ -109,7 +109,7 @@
     </template>
   </v-list>
   <v-container>
-    <v-row>
+    <v-row v-if="mobilePagination === false">
       <v-col
         :cols="6"
         :sm="2"
@@ -131,13 +131,45 @@
       <v-col :cols="6" :sm="2" class="order-2 order-md-3">
         <v-select
           v-model="data.itemsPerPage.value"
-          :label="$t('documentSelection.documentTable.itemCountLabel')"
+          :label="$t(itemsPerPageLabel)"
           variant="outlined"
           hide-details
           :items="itemsPerPage"
         />
       </v-col>
     </v-row>
+    <template v-else>
+      <v-row>
+        <v-col>
+          <v-select
+            v-model="data.itemsPerPage.value"
+            :label="$t(itemsPerPageLabel)"
+            variant="outlined"
+            hide-details
+            :items="itemsPerPage"
+          />
+        </v-col>
+        <v-spacer />
+        <v-col
+          class="d-flex align-center text-body-1 text-medium-emphasis order-1"
+        >
+          {{ $t("documentSelection.totalAvailable") }}
+          {{ data.totalAvailable.value }}
+        </v-col>
+      </v-row>
+      <v-row>
+        <v-spacer />
+        <v-col>
+          <v-pagination
+            v-model="data.pageOneIndexed.value"
+            :class="{ deactivate_last: data.pages.value > 5 }"
+            :total-visible="7"
+            :length="data.pages.value"
+          />
+        </v-col>
+        <v-spacer />
+      </v-row>
+    </template>
   </v-container>
 </template>
 
@@ -168,6 +200,8 @@ const {
     { value: 25, title: "25" },
     { value: 50, title: "50" },
   ],
+  mobilePagination = false,
+  itemsPerPageLabel = "documentSelection.documentTable.itemCountLabel",
 } = defineProps<{
   label?: string;
   title?: string;
@@ -179,6 +213,8 @@ const {
   sorted?: boolean;
   clearable?: boolean;
   itemsPerPage?: { value: number; title: string }[];
+  mobilePagination?: boolean;
+  itemsPerPageLabel?: string;
 }>();
 const tag = defineModel<string>("tag");
 const modelFilter = defineModel<Partial<F>>("filter");
