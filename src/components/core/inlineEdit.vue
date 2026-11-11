@@ -49,7 +49,7 @@
       ($event) => {
         if ($event != null) {
           if (!isEditing && newValue != `${$event}`) {
-            emit('update:modelValue', newValue);
+            emit('update:modelValue', `${$event}`);
           }
           newValue = `${$event}`;
           emit('update:edittedValue', `${$event}`);

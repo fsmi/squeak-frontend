@@ -14,10 +14,12 @@
                 variant="outlined"
                 class="h-full w-100"
                 @update:model-value="
-                  givenText = moneyValueToHumanReadableString($event);
-                  if (Number.isNaN(given - total)) returned = -total;
-                  else {
-                    returned = given - total;
+                  ($event: number) => {
+                    givenText = moneyValueToHumanReadableString($event);
+                    if (Number.isNaN(given - total)) returned = -total;
+                    else {
+                      returned = given - total;
+                    }
                   }
                 "
               >
@@ -110,10 +112,13 @@ const emit = defineEmits<{
   (e: "update:donation", deposit: number): void;
 }>();
 emit("update:donation", 0);
-watch(props, () => {
-  given.value = props.total;
-  returned.value = 0;
-});
+watch(
+  () => props.total,
+  () => {
+    given.value = props.total;
+    returned.value = 0;
+  },
+);
 
 const givenText: Ref<string | undefined> = ref(
   moneyValueToHumanReadableString(props.total),

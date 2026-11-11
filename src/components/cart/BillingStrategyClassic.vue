@@ -40,9 +40,12 @@ const emit = defineEmits<{
   (e: "update:donation", deposit: number): void;
 }>();
 emit("update:donation", 0);
-watch(props, () => {
-  _donation.value = 0;
-});
+watch(
+  () => props.total,
+  () => {
+    _donation.value = 0;
+  },
+);
 
 const _donation: Ref<number> = ref(0);
 </script>
