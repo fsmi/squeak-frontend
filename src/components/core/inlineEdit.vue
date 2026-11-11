@@ -33,7 +33,7 @@
   </v-text-field>
   <v-number-input
     v-else
-    :model-value="Number(init)"
+    :model-value="numberInputValue"
     hide-details
     density="compact"
     :variant="isEditing ? undefined : 'plain'"
@@ -47,8 +47,13 @@
     @click:prepend-inner="() => (isEditing = true)"
     @update:model-value="
       ($event) => {
-        newValue = `${$event}`;
-        emit('update:edittedValue', `${$event}`);
+        if ($event != null) {
+          if (!isEditing && newValue != `${$event}`) {
+            emit('update:modelValue', newValue);
+          }
+          newValue = `${$event}`;
+          emit('update:edittedValue', `${$event}`);
+        }
       }
     "
   >
@@ -67,8 +72,7 @@
 
 <script setup lang="ts">
 import { mdiPencil, mdiPlus } from "@mdi/js";
-import { computed } from "vue";
-import { ref } from "vue";
+import { computed, ref, watch } from "vue";
 
 const isEditing = ref<boolean>(false);
 const props = defineProps<{
@@ -79,6 +83,16 @@ const props = defineProps<{
 // This needs to be this way, maybe a two-way computed ref. init -> react to language changes, newValue -> model value
 const newValue = ref(props.modelValue);
 const init = computed(() => props.modelValue);
+// Keep the intermediate editing value in sync with the prop whenever the
+// input is not being edited, so the number input's model-value stays stable
+// across save/blur (no stale re-emits) while external changes are reflected.
+watch(init, (value) => {
+  if (!isEditing.value) newValue.value = value;
+});
+// While editing, the intermediate value (newValue) drives the number input,
+// so consecutive +/- control clicks accumulate. Otherwise the (formatted)
+// prop value is used.
+const numberInputValue = computed(() => Number(newValue.value ?? init.value));
 const emit = defineEmits<{
   (e: "update:modelValue", v: string | undefined): void;
   (e: "update:edittedValue", v: string | undefined): void;

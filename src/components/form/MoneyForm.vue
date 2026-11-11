@@ -14,22 +14,24 @@
       type="number"
       :step="0.1"
       pattern="[0-9]+\.[0-9]{2}"
-      control-variant="hidden"
+      control-variant="stacked"
       density="comfortable"
       suffix="€"
       hide-details="auto"
       :rules="rules"
       :min="Number(min)"
       :max="Number(max)"
+      :precision="2"
       v-bind="$attrs"
       center-affix
       @update:model-value="
-        {
+        ($event: string | undefined) => {
           const value = Number($event);
           if (value >= Number(min) && value <= Number(max)) {
+            const moneyValue = Math.round(toMoneyValue(value)[0]);
             // TODO: Currently those two lines need to be this way.. Otherwise the model is not updated as expected
-            model = toMoneyValue(value)[0];
-            emit('update:model-value', toMoneyValue(value)[0]);
+            model = moneyValue;
+            emit('update:model-value', moneyValue);
           }
         }
       "
