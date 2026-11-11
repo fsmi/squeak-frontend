@@ -3,6 +3,7 @@
     v-model="examinerFilter"
     :label="$t('settings.examiners.filterLabel')"
     clearable
+    @click:clear="examinerFilter = ''"
   />
   <v-data-table
     :headers="[

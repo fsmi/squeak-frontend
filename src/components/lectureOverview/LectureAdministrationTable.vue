@@ -3,6 +3,7 @@
     v-model="lectureFilter"
     :label="$t('settings.lectures.filterLabel')"
     clearable
+    @click:clear="lectureFilter = ''"
   />
   <v-data-table
     :headers="[
