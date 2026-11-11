@@ -13,6 +13,7 @@
           v-model="value"
           :disabled="!enabled"
           hide-details
+          color="inverse-primary"
           @update:model-value="
             if ($event !== null) {
               value = $event;
