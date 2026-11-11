@@ -48,6 +48,8 @@
     @update:model-value="
       ($event) => {
         if ($event != null) {
+
+          // Only send model-value update when not editing (only triggered by spinner buttons)
           if (!isEditing && newValue != `${$event}`) {
             emit('update:modelValue', `${$event}`);
           }
