@@ -246,7 +246,7 @@ export default {
       loadingLabel: "Laden... Bitte warten",
       needsImprovement: "Weniger gut",
       noPermisson:
-        "Fehler: Du musst dich im KIT Netz befinden, oder angemeldet sein um Dokumente herunterzuladen.",
+        "Achtung: Du musst dich im KIT Netz befinden, oder angemeldet sein um Dokumente herunterzuladen.",
       pageCountColumnLabel: "Seiten",
       rewardsAvailableBoxDesc:
         "Für diese Prüfung gibt es Protokollbelohnungen.",
