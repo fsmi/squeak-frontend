@@ -84,6 +84,11 @@
               <v-expansion-panel
                 v-for="(document, index) in group.documents"
                 :key="index"
+                :readonly="!$auth[Permission.QueryDocumentsById]"
+                :ripple="$auth[Permission.QueryDocumentsById]"
+                :class="{
+                  'not-clickable': !$auth[Permission.QueryDocumentsById],
+                }"
               >
                 <v-expansion-panel-title class="text-wrap pe-0">
                   <v-list-item class="ma-0 pa-0">
@@ -319,3 +324,14 @@ const sumPages = (docs: PartialDocument[]) => {
   return docs.map((d) => d.numPages ?? 0).reduce((acc, val) => acc + val, 0);
 };
 </script>
+<style lang="scss">
+.not-clickable {
+  cursor: default !important;
+  & .v-expansion-panel-title {
+    cursor: default !important;
+  }
+  & .v-expansion-panel-title__overlay {
+    opacity: 0 !important;
+  }
+}
+</style>
