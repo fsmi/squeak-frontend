@@ -63,8 +63,12 @@ export const useAuth = defineStore("auth", () => {
     info(TAG, `logout`);
     await _fetchCurrentActor();
     router.push({ force: true, path: "/", replace: true });
-    const $toast = useToasts();
-    $toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
+    // temporary fix
+    // forces a reload and therefore resets ui according to permissions
+    // UI does not recover if one opens squeak and is already authenticated.
+    window.location.reload();
+    // const $toast = useToasts();
+    // $toast.success($t("page.loginFlow.logoutSuccessfulMessage"));
   }
   async function user() {
     if (state.permissions.value.length === 0) {
