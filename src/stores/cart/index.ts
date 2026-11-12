@@ -60,6 +60,7 @@ export interface CartInterior {
   donation: Scalars["Money"]["output"];
   excludeDeposits: { [document: Document["id"]]: Lecture["id"][] };
   extraDeposits: Lecture["id"][];
+  tag: string;
 }
 export type PartialDocument = DeepPick<
   Document,
@@ -134,6 +135,8 @@ export const useCart = defineStore("cart", () => {
       return verifyAndCompleteCartInterior(storageValue);
     },
   });
+
+  const tag = ref<string>("");
 
   /**
    * The deposits available for this cart.
@@ -331,7 +334,8 @@ export const useCart = defineStore("cart", () => {
    * Clear the entire cart.
    */
   function clear() {
-    cart.value = def();
+    // Use Object::assign to keep any refs alive.
+    Object.assign(cart.value, def());
   }
 
   /**

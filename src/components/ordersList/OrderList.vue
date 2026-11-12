@@ -133,6 +133,9 @@ const addOrderToCart = (orderId: string) => {
   const order = $orders.data.find((order) => order.id == orderId);
   if (order) {
     $cart.addDocument(...order.documents);
+    if (($cart.cart.tag?.trim() ?? "") === "") {
+      $cart.cart.tag = order!.tag ?? "";
+    }
   }
 };
 

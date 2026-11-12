@@ -12,6 +12,7 @@ export const CART_DEFAULT: CartInterior = {
   extraDeposits: [],
   donation: 0,
   returnDeposits: [],
+  tag: "",
 };
 
 const isExludeDeposit = (
@@ -111,5 +112,9 @@ export const verifyAndCompleteCartInterior = (value: unknown): CartInterior => {
       "returnDeposits" in value && Array.isArray(value.returnDeposits)
         ? value.returnDeposits.filter(isReturnDeposit)
         : CART_DEFAULT.returnDeposits,
+    tag:
+      "tag" in value && typeof value.tag === "string"
+        ? value.tag
+        : CART_DEFAULT.tag,
   };
 };

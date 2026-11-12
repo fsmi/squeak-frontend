@@ -121,7 +121,6 @@ import Accounting from "../accounting/Accounting.vue";
 import { computedAsync } from "@vueuse/core";
 import BillingStrategy from "./BillingStrategy.vue";
 import { useCart } from "@/stores/cart/index.js";
-import { useDisplay } from "vuetify";
 import { storeToRefs } from "pinia";
 import { useDialog } from "@/stores/dialog.js";
 import type { PrintDocumentsMutationErrors } from "@/stores/cart/printCartMutation.js";
@@ -131,7 +130,6 @@ const numPages = storeToRefs($cart).numPages;
 const $auth = useAuth();
 const { t: $t } = useI18n();
 const $preferences = usePreferences();
-const $mobile = useDisplay().mobile;
 const actionButtonLabel = computed(() => {
   if ($cart.checkoutProcess === "DepositReturn") {
     return $t("cart.checkoutProcess.returnDeposit");
@@ -147,7 +145,14 @@ const actionButtonLabel = computed(() => {
     return $t("cart.printButton");
   }
 });
-const tagString = ref<string>("");
+const tagString = computed({
+  get() {
+    return $cart.cart.tag;
+  },
+  set(value: string) {
+    $cart.cart.tag = value;
+  },
+});
 const donation: Ref<number> = ref(0);
 
 const prices = computedAsync(() => $cart.prices);
