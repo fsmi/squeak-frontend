@@ -1,4 +1,6 @@
 import { useAuth } from "@/stores/auth";
+import { useToasts } from "@/stores/toasts";
+import { $t } from "@/i18n";
 
 export const useViewDocument = async (document: string) => {
   const token = (await useAuth().user()).token.value;
@@ -40,6 +42,7 @@ export const getDocumentData = async (document: string) => {
 };
 
 export const downloadDocument = async (document: string, name: string) => {
+  const $toast = useToasts();
   const token = (await useAuth().user()).token.value;
   const response = await fetch(document, {
     headers: {
@@ -48,6 +51,7 @@ export const downloadDocument = async (document: string, name: string) => {
     },
   });
   if (!response.ok) {
+    $toast.warning($t("documentSelection.documentTable.noPermisson"));
     return Promise.reject();
   }
 

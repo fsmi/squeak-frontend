@@ -69,8 +69,8 @@
             density="compact"
             variant="text"
             :icon="mdiDownload"
-            :href="item.file"
             target="_blank"
+            @click="downloadDocument(item.file, 'document')"
             @click.stop
           />
           <v-btn
@@ -125,7 +125,7 @@ import type { PartialDocument } from "@/stores/cart";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { DocumentTypeToIcon } from "@/utils/DocumentType";
 import { useCart } from "@/stores/cart";
-import { useViewDocument } from "@/utils/ViewDocument";
+import { downloadDocument, useViewDocument } from "@/utils/ViewDocument";
 import { useAuth } from "@/stores/auth";
 import CommentIcon from "../iconsWithTooltip/CommentIcon.vue";
 import PaginatedList from "@/composable/PaginatedList.vue";

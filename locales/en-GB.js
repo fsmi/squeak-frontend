@@ -240,6 +240,8 @@ export default {
       lecturesColumnLabel: "Lecture(s)",
       loadingLabel: "Loading... Please wait",
       needsImprovement: "Needs improvement",
+      noPermisson:
+        "Error: You have to be connected to the KIT Network or be logged in to download documents.",
       pageCountColumnLabel: "Pages",
       rewardsAvailableBoxDesc:
         "Für diese Prüfung gibt es Protokollbelohnungen.",
