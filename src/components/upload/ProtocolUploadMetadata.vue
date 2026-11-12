@@ -37,7 +37,7 @@
           ]"
           @update:input="
             inputs.set(key, $event);
-            emit('update:degree', inputs);
+            emit('update:model-value', inputs);
           "
         >
           <template #title="{ question }">
@@ -143,7 +143,7 @@ const { data = {}, ...props } = defineProps<{
   manualValidityListener?: (validChecker: (group: string) => void) => void;
 }>();
 const emit = defineEmits<{
-  (e: "update:degree", v: Map<string, MetadataInput>): void;
+  (e: "update:model-value", v: Map<string, MetadataInput>): void;
   (e: "update:show-missing-section", show: boolean): void;
   (e: "update:section-is-valid", group: string, valid: boolean | null): void;
 }>();
