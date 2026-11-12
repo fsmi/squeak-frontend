@@ -1108,6 +1108,7 @@ export default {
       ExamPrinted: "Druck",
       Reward: "Erstprotokollentlohnung",
     },
+    undoTooltip: "Mach diese Transaktion rückgängig",
   },
   uploadPage: {
     fileUploadArea: {

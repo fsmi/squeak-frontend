@@ -140,6 +140,10 @@
     </v-row>
     <template v-else>
       <v-row>
+        <v-col class="d-flex align-center text-body-1 text-medium-emphasis">
+          {{ $t("documentSelection.totalAvailable") }}
+          {{ data.totalAvailable.value }}
+        </v-col>
         <v-col>
           <v-select
             v-model="data.itemsPerPage.value"
@@ -148,13 +152,6 @@
             hide-details
             :items="itemsPerPage"
           />
-        </v-col>
-        <v-spacer />
-        <v-col
-          class="d-flex align-center text-body-1 text-medium-emphasis order-1"
-        >
-          {{ $t("documentSelection.totalAvailable") }}
-          {{ data.totalAvailable.value }}
         </v-col>
       </v-row>
       <v-row>

@@ -1091,6 +1091,7 @@ export default {
       ExamPrinted: "Exam printed",
       Reward: "Reward",
     },
+    undoTooltip: "Undo this transaction"
   },
   uploadPage: {
     fileUploadArea: {

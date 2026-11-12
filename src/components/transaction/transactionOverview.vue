@@ -61,6 +61,7 @@
                 <template #append>
                   <v-list-item-action>
                     <v-btn
+                      v-tooltip="$t('transactions.undoTooltip')"
                       variant="flat"
                       :icon="mdiRestore"
                       :disabled="
