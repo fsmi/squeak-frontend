@@ -205,6 +205,11 @@ export const usePaginatedData = <T, V, D, A = void>(
     data.value.splice(onPage * itemsPerPage.value + index, 1);
   }
 
+  function reloadData() {
+    page.value = 0;
+    refetch(filters.value, undefined);
+  }
+
   watch(filters, () => {
     cursor.value = undefined;
     refetch(filters.value, cursor.value);
@@ -229,6 +234,7 @@ export const usePaginatedData = <T, V, D, A = void>(
     updateAtPage,
     push,
     deleteAtPageIndex,
+    reloadData,
   };
 };
 

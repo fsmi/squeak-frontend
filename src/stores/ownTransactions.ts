@@ -117,6 +117,7 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
   const onFetchListener = ref<(result: OwnTransactionQueryResult) => void>(
     () => {},
   );
+  const onNewLocalTransaction = ref<() => void>(() => {});
   const queryEnabled = ref(false);
 
   // query setup
@@ -176,7 +177,8 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
       if (index >= 0) {
         data.value[index] = { ...data.value[index], isUndone: true };
       }
-      data.value.push(resultData);
+      data.value = [resultData, ...data.value];
+      onNewLocalTransaction.value();
 
       info(TAG, `transaction ${transactionId} undone`);
       debug(TAG, `transaction data`, { transaction: data.value[index] });
@@ -206,15 +208,15 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
   }
 
   function add(...transaction: Omit<StoredTransaction, "undone">[]) {
-    data.value.push(
-      ...transaction.map((trans) => ({
-        ...trans,
-        undone: false,
-        lectures: trans.lectures?.map((lecture) => {
-          return { displayName: lecture.displayName };
-        }),
-      })),
-    );
+    const newTransactions = transaction.map((trans) => ({
+      ...trans,
+      undone: false,
+      lectures: trans.lectures?.map((lecture) => {
+        return { displayName: lecture.displayName };
+      }),
+    }));
+    data.value = [...newTransactions, ...data.value];
+    onNewLocalTransaction.value();
   }
 
   function clear() {
@@ -248,5 +250,11 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
 
   const actions = { undo, add, clear, refetch };
 
-  return { ...state, ...actions, isQuerying: query.loading, onFetchListener };
+  return {
+    ...state,
+    ...actions,
+    isQuerying: query.loading,
+    onFetchListener,
+    onNewLocalTransaction,
+  };
 });

@@ -132,6 +132,10 @@ const data = usePaginatedData(
   initialFilter,
   { TAG: "OwnTransactionOverview" },
 );
+// always reset the paginated list ff there is a new local entry added
+$transactions.onNewLocalTransaction = () => {
+  data.reloadData();
+};
 
 const transactionToIcon: { [key in TransactionType]: string } = {
   [TransactionType.AccountingCorrection]: mdiPrinterPosWrench,
