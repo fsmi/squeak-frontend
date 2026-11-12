@@ -1,6 +1,6 @@
+import { $t } from "@/i18n";
 import { useAuth } from "@/stores/auth";
 import { useToasts } from "@/stores/toasts";
-import { $t } from "@/i18n";
 
 export const useViewDocument = async (document: string) => {
   const token = (await useAuth().user()).token.value;
