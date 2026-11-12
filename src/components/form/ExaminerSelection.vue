@@ -12,7 +12,7 @@
       v-model:search="search"
       :label="label ?? $t('form.examiners')"
       :items="examiners"
-      item-title="name"
+      item-title="displayName"
       item-value="id"
       :filter-keys="[
         'raw.name',

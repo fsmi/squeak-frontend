@@ -63,7 +63,7 @@ export const useAuth = defineStore("auth", () => {
     info(TAG, `logout`);
     await _fetchCurrentActor();
     router.push({ force: true, path: "/", replace: true });
-    // temporary fix
+    // TODO: temporary fix
     // forces a reload and therefore resets ui according to permissions
     // UI does not recover if one opens squeak and is already authenticated.
     window.location.reload();
