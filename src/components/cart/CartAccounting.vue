@@ -85,7 +85,7 @@
                 :prepend-icon="mdiFloppy"
                 :disabled="$cart.isEmpty"
                 color="primary"
-                @click="$cart.saveCart(tagString)"
+                @click="async () => await saveCart()"
               >
                 {{ $t("cart.saveButton") }}
               </v-btn>
@@ -97,7 +97,7 @@
               class="text-on-primary text-none"
               base-color="primary"
               :disabled="$cart.isEmpty || tagString.trim() === ''"
-              @click="$cart.saveCart(tagString)"
+              @click="async () => await saveCart()"
             >
               {{ $t("cart.saveButton") }}
             </v-btn>
@@ -188,5 +188,10 @@ const printCart = async () => {
   } else {
     $cart.printCart(tagString.value);
   }
+};
+
+const saveCart = async () => {
+  await $cart.saveCart(tagString.value);
+  $cart.clear();
 };
 </script>

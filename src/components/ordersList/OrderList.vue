@@ -62,7 +62,7 @@
             v-if="$auth[Permission.DeleteOrders]"
             :icon="mdiDelete"
             variant="text"
-            @click="() => deleteConfirmOrder(order)"
+            @click.stop="() => deleteConfirmOrder(order)"
           />
         </template>
       </v-list-item>
