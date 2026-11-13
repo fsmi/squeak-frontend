@@ -7,6 +7,17 @@ declare module "@vue/runtime-core" {
   }
 }
 
+const getErrorInfos = (error: Error | unknown) => {
+  if (error instanceof Error) {
+    return {
+      name: error.name,
+      message: error.message,
+      stack: error.stack,
+    };
+  }
+  return undefined;
+};
+
 export function registerLogger(app: App) {
   globalThis.info = async (
     tag: string,
@@ -47,12 +58,28 @@ export function registerLogger(app: App) {
   });
 
   app.config.errorHandler = (err, instance, info) => {
-    error("", `Vue error:`, { error: err as Error, info });
+    error("", `Vue error:`, {
+      error: err as Error,
+      info,
+      other: getErrorInfos(err),
+    });
   };
   window.addEventListener("unhandledrejection", (event) => {
-    error("", "Unhandled rejection", { reason: event.reason });
+    error("", "Unhandled rejection", {
+      reason: event.reason,
+      other: getErrorInfos(event.reason),
+    });
   });
   window.addEventListener("error", (err) => {
-    error("", "Global JS Error", { error: err.error, err });
+    error("", "Global JS Error", {
+      error: err.error,
+      message: err.message,
+      other: {
+        ...getErrorInfos(err.error),
+        filename: err.filename,
+        line: err.lineno,
+        column: err.colno,
+      },
+    });
   });
 }
