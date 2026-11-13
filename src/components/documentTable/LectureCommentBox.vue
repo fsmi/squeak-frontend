@@ -153,7 +153,10 @@ import LanguageIcon from "../iconsWithTooltip/LanguageIcon.vue";
 const lectures = computed(() => {
   const entries = props.documents
     .flatMap((document) => document.lectures)
-    .filter((lecture) => lecture.comment !== undefined)
+    .filter(
+      (lecture) =>
+        lecture.comment !== undefined && lecture.comment!.trim() !== "",
+    )
     .map((lecture) => [lecture.id, lecture]);
   // Construct an object to remove duplicates
   return Object.values(Object.fromEntries(entries)) as LectureBoxInfo[];
