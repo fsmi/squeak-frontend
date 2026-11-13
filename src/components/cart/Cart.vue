@@ -27,11 +27,11 @@
         </span>
       </v-card-title>
       <v-expansion-panels
+        v-model="groupExpansionPanels[documentType as DocumentType]"
         class="rounded-lg pa-0"
         elevation="0"
         multiple
         variant="accordion"
-        :model-value="groups.length == 1 ? [0] : [-1]"
       >
         <v-expansion-panel
           v-for="(group, i) in groups"
@@ -299,8 +299,12 @@ import {
   getCombinedNameString,
   uniq,
 } from "@/utils/DataParsingService";
-import { DocumentTypeToLocalizationIdPlural } from "@/utils/DocumentType";
-import { computed } from "vue";
+import {
+  defaultPerDocument,
+  DocumentTypeToLocalizationIdPlural,
+  type PerDocument,
+} from "@/utils/DocumentType";
+import { computed, ref, watch, type Ref } from "vue";
 import { useAuth } from "@/stores/auth";
 import LectureSelection from "../form/LectureSelection.vue";
 import { storeToRefs } from "pinia";
@@ -314,8 +318,20 @@ const $lectures = useLectures();
 const $auth = useAuth();
 const { t: $t } = useI18n();
 
-const groupedDocuments = computed(() => $cart.groupedDocumentsByExamType);
+const groupExpansionPanels: Ref<PerDocument<number[]>> = ref(
+  defaultPerDocument([]),
+);
 
+const groupedDocuments = computed(() => $cart.groupedDocumentsByExamType);
+watch(groupedDocuments, (cur, old) => {
+  for (const type of Object.values(DocumentType)) {
+    if (cur[type]?.length === 1) {
+      groupExpansionPanels.value[type] = [0];
+    } else if (old[type]?.length === 1) {
+      groupExpansionPanels.value[type] = [-1];
+    }
+  }
+});
 const isWrittenExam = (group: DocumentGroup): boolean => {
   return group.type === DocumentType.WrittenExam;
 };
