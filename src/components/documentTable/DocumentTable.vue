@@ -109,6 +109,13 @@
           @click="() => removeFromCart(value.id)"
         />
         <v-btn
+          v-tooltip="$t('documentSelection.documentTable.editDocumentTooltip')"
+          :icon="mdiPencil"
+          variant="text"
+          rounded="pill"
+          :to="`/admin/documents/edit/${value.id}`"
+        />
+        <v-btn
           v-if="value.file && value.downloadable"
           :icon="mdiDownload"
           variant="text"
@@ -161,6 +168,7 @@ import {
   mdiCommentAlertOutline,
   mdiDownload,
   mdiEye,
+  mdiPencil,
 } from "@mdi/js";
 import { computed, ref, toRef } from "vue";
 import LectureCommentBox from "@/components/documentTable/LectureCommentBox.vue";

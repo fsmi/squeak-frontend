@@ -232,6 +232,7 @@ export default {
       commentBoxTitle: "Notes on the lectures displayed:",
       documentSelectedNotAvailable:
         "Document with id={documentId} is selected but unavailable!",
+      editDocumentTooltip: "Edit",
       enumerationColumnLabel: "#",
       examinersColumnLabel: "Examiner(s)",
       excellent: "Excellent",

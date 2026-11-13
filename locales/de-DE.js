@@ -237,6 +237,7 @@ export default {
       commentBoxTitle: "Hinweise zu den angezeigten Vorlesungen:",
       documentSelectedNotAvailable:
         "Dokument mit id={documentId} ist ausgewählt aber nicht verfügbar!",
+      editDocumentTooltip: "Bearbeiten",
       enumerationColumnLabel: "#",
       examinersColumnLabel: "Prüfer",
       excellent: "Sehr gut",
