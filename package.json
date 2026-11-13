@@ -1,7 +1,7 @@
 {
   "private": true,
   "type": "module",
-  "version": "v1.0.4",
+  "version": "v1.0.5",
   "scripts": {
     "dev": "vite",
     "build": "run-p typecheck \"build-only {@}\" --",
