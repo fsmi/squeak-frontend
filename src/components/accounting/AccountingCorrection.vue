@@ -64,7 +64,7 @@
           color="primary"
           :disabled="
             !accountingInfo ||
-            (comment?.trim().length ?? 0) === 0 ||
+            (comment?.trim()?.length ?? 0) === 0 ||
             !isNecessary
           "
           @click="submit"
@@ -87,6 +87,8 @@ import { useMutationResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
 import { useI18n } from "vue-i18n";
 import { moneyValueToHumanReadableString } from "@/utils/DataParsingService";
+import { Permission } from "@/model/generated/graphql.js";
+import { useAuth } from "@/stores/auth.js";
 
 const TAG = "AccountingCorrection";
 
@@ -106,6 +108,7 @@ const mutation = useMutation(
       $amount: Money!
       $accountingPositionId: AccountingPositionId!
       $paymentMethodId: PaymentMethodId!
+      $canQueryFinanceData: Boolean!
     ) {
       recordAccountingCorrection(
         amount: $amount
@@ -178,6 +181,7 @@ const submit = () => {
     accountingPositionId: accountingInfo.value!.accounting.id,
     // TODO: Use correct paymentMethod id.
     paymentMethodId: accountingInfo.value!.paymentMethod.id,
+    canQueryFinanceData: useAuth()[Permission.QueryFinanceData],
   });
 };
 </script>

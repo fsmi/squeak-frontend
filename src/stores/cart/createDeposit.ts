@@ -1,10 +1,11 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import type { Lecture } from "@/model/generated/graphql";
+import { Permission, type Lecture } from "@/model/generated/graphql";
 import { useMutation } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { useMutationResult } from "@/utils/ResultWrapper";
 import { useAccounting } from "../accounting";
+import { useAuth } from "../auth";
 import { useOwnTransactions } from "../ownTransactions";
 import { useToasts } from "../toasts";
 
@@ -14,6 +15,7 @@ export const createDepositMutation = useMutation(
       $data: DepositInput!
       $paymentMethodId: PaymentMethodId!
       $accountingPositionId: AccountingPositionId!
+      $canQueryFinanceData: Boolean!
     ) {
       createDeposit(
         data: $data
@@ -42,7 +44,7 @@ export const createDepositMutation = useMutation(
             displayName
           }
           netValue
-          serialId
+          serialId @include(if: $canQueryFinanceData)
           username
           taxes
           timestamp
@@ -112,6 +114,7 @@ export const createDeposit = async (
     accountingPositionId: accounting.id,
     paymentMethodId: paymentMethod.id,
     data,
+    canQueryFinanceData: useAuth()[Permission.QueryFinanceData],
   });
 
   return promise;

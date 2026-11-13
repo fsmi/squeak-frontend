@@ -1,9 +1,11 @@
 import { graphql } from "@/model/generated";
+import { Permission } from "@/model/generated/graphql";
 import { useMutation } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { useMutationResult } from "@/utils/ResultWrapper";
 import { useI18n } from "vue-i18n";
 import { useAccounting } from "../accounting";
+import { useAuth } from "../auth";
 import { useOwnTransactions } from "../ownTransactions";
 import { useToasts } from "../toasts";
 
@@ -13,6 +15,7 @@ export const recordDonationMutation = useMutation(
       $donation: Money!
       $paymentMethodId: PaymentMethodId!
       $accountingPositionId: AccountingPositionId!
+      $canQueryFinanceData: Boolean!
     ) {
       recordDonation(
         amount: $donation
@@ -41,7 +44,7 @@ export const recordDonationMutation = useMutation(
             displayName
           }
           netValue
-          serialId
+          serialId @include(if: $canQueryFinanceData)
           username
           taxes
           timestamp
@@ -104,6 +107,7 @@ export const recordDonation = async (donation: number) => {
     accountingPositionId: accounting.id,
     paymentMethodId: paymentMethod.id,
     donation: donation,
+    canQueryFinanceData: useAuth()[Permission.QueryFinanceData],
   });
 
   return promise;
