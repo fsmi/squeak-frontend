@@ -3,6 +3,7 @@ import { useAuth } from "@/stores/auth";
 import { useToasts } from "@/stores/toasts";
 
 export const useViewDocument = async (document: string) => {
+  const $toast = useToasts();
   const token = (await useAuth().user()).token.value;
   if (token === undefined) {
     return Promise.reject();
@@ -14,6 +15,10 @@ export const useViewDocument = async (document: string) => {
     },
   });
   if (!response.ok) {
+    $toast.warning($t("documentSelection.documentTable.noPermisson"));
+    warn("useViewDocument", "could not view document", {
+      canDownloadDocumentByID: useAuth().QUERY_DOCUMENTS_BY_ID,
+    });
     return Promise.reject();
   }
 
@@ -23,6 +28,7 @@ export const useViewDocument = async (document: string) => {
 };
 
 export const getDocumentData = async (document: string) => {
+  const $toast = useToasts();
   const token = (await useAuth().user()).token.value;
   if (token === undefined) {
     return Promise.reject();
@@ -34,6 +40,10 @@ export const getDocumentData = async (document: string) => {
     },
   });
   if (!response.ok) {
+    $toast.warning($t("documentSelection.documentTable.noPermisson"));
+    warn("getDocumentData", "could not get document data", {
+      canDownloadDocumentByID: useAuth().QUERY_DOCUMENTS_BY_ID,
+    });
     return Promise.reject();
   }
 
@@ -52,6 +62,9 @@ export const downloadDocument = async (document: string, name: string) => {
   });
   if (!response.ok) {
     $toast.warning($t("documentSelection.documentTable.noPermisson"));
+    warn("DownloadDocument", "could not download document", {
+      canDownloadDocumentByID: useAuth().QUERY_DOCUMENTS_BY_ID,
+    });
     return Promise.reject();
   }
 
