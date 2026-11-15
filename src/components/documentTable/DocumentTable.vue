@@ -109,6 +109,7 @@
           @click="() => removeFromCart(value.id)"
         />
         <v-btn
+          v-if="$auth[Permission.UpdateData]"
           v-tooltip="$t('documentSelection.documentTable.editDocumentTooltip')"
           :icon="mdiPencil"
           variant="text"
