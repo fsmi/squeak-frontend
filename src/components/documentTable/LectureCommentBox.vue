@@ -155,7 +155,9 @@ const lectures = computed(() => {
     .flatMap((document) => document.lectures)
     .filter(
       (lecture) =>
-        lecture.comment !== undefined && lecture.comment!.trim() !== "",
+        lecture.comment !== undefined &&
+        lecture.comment !== null &&
+        lecture.comment!.trim() !== "",
     )
     .map((lecture) => [lecture.id, lecture]);
   // Construct an object to remove duplicates
