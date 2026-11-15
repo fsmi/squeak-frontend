@@ -167,11 +167,11 @@ const validateConfirmExaminer = async (examinerData: Examiner) => {
 
 const deleteConfirmExaminer = (examinerData: Examiner) => {
   $dialog.show({
-    message: $t("settings.lectures.deleteExaminerDialog.message", {
+    message: $t("settings.examiners.deleteExaminerDialog.message", {
       lectureName: examinerData.displayName,
     }),
-    abortLabel: $t("settings.lectures.deleteExaminerDialog.abort"),
-    confirmLabel: $t("settings.lectures.deleteExaminerDialog.confirm"),
+    abortLabel: $t("settings.examiners.deleteExaminerDialog.abort"),
+    confirmLabel: $t("settings.examiners.deleteExaminerDialog.confirm"),
     callbackFn: () => $examiners.delete(examinerData.id),
   });
 };
