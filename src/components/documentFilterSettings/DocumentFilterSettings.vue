@@ -1,6 +1,6 @@
 <template>
   <v-form>
-    <v-autocomplete
+    <v-combobox
       v-if="!loading"
       ref="TagFilter"
       v-model="selectedTags"
@@ -15,17 +15,10 @@
       closable-chips
       :hide-no-data="false"
       hide-selected
-      item-title="name"
-      item-value="id"
+      no-filter
       multiple
-      :filter-keys="[
-        'raw.value.name',
-        'raw.value.aliases',
-        'value.name',
-        'value.aliases',
-      ]"
       return-object
-      :items="tags"
+      :items="filteredTags"
       :autofocus="autofocus"
       :menu-props="{ closeOnContentClick: true }"
       @update:model-value="
@@ -56,8 +49,8 @@
         <v-list-item
           v-for="filterResult in metadataQuickFilter(search, {
             data: { metadata: metadatas },
-            prefix: ':',
-            separator: ':',
+            prefix: METADATA_QUICKFILTER_PREFIX,
+            separator: METADATA_QUICKFILTER_SEPARATOR,
           }) ?? []"
           v-else
           :key="filterResult.display.filter"
@@ -113,7 +106,7 @@
           {{ item.raw.str }}
         </v-chip>
       </template>
-    </v-autocomplete>
+    </v-combobox>
     <v-expansion-panels>
       <v-expansion-panel elevation="1">
         <v-expansion-panel-title
@@ -357,6 +350,21 @@ import { useMetadata } from "@/stores/metadata";
 import { Language, toAPILanguageCode, type LanguageKeys } from "@/utils/Locale";
 import { maxLectureChipLength } from "@/config/constants.js";
 
+// Use a worker to search.
+// We expect some time to pass for a single search (we have >1k tags at this point)
+// and as we also want to search for an alias (easily multiplying the tags of lectures)
+// we better use a worker to keep the main thread running.
+// Is a little bit more cumbersome (e.g. import the worker-url directly)
+// and we need to define the types of the worker ourselves (see src/types/fuse-worker.d.ts)
+// but in the end worthwile and desirable.
+// Especially on mobile.
+import { FuseWorker } from "fuse.js/worker";
+import workerUrl from "fuse.js/worker-script?url";
+import { computedAsync } from "@vueuse/core";
+
+const METADATA_QUICKFILTER_SEPARATOR = ":";
+const METADATA_QUICKFILTER_PREFIX = ":";
+
 const $auth = useAuth();
 
 const props = defineProps<{
@@ -494,6 +502,34 @@ const tags: ComputedRef<MetadataTagSearchOption[]> = computed(() =>
       })
     : [],
 );
+
+const fuzzyTagSearchData = computed(
+  () =>
+    new FuseWorker(
+      tags.value,
+      {
+        shouldSort: true,
+        isCaseSensitive: false,
+        useExtendedSearch: true,
+        threshold: 0.4,
+        ignoreDiacritics: true,
+        keys: ["value.name", "value.aliases"],
+      },
+      { workerUrl },
+    ),
+);
+
+const filteredTags = computedAsync(async () => {
+  if (search.value.startsWith(METADATA_QUICKFILTER_PREFIX)) {
+    return [];
+  }
+  const data = (await fuzzyTagSearchData.value.search(search.value)).map(
+    (result) => result.item,
+  );
+  console.log(data);
+  return data;
+}, tags.value);
+
 const selectedDocTypes = defineModel<DocumentType[]>("selectedDocTypes", {
   default: [],
 });
