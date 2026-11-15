@@ -30,6 +30,7 @@
     "@vueuse/core": "^10.7.0",
     "apollo-upload-client": "^18.0.1",
     "dompurify": "^3.4.8",
+    "fuse.js": "^7.5.0",
     "js-levenshtein": "^1.1.6",
     "luxon": "^3.4.4",
     "markdown-it": "^14.2.0",

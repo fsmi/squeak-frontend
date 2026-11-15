@@ -135,33 +135,38 @@ import { computed, ref } from "vue";
 import { Permission } from "@/model/generated/graphql";
 import { storeToRefs } from "pinia";
 import { useLectures, type LecturePart } from "@/stores/lectures";
-import { useFaculties } from "@/stores/faculties";
 import { useI18n } from "vue-i18n";
 import { useAuth } from "@/stores/auth";
 import { useDialog } from "@/stores/dialog";
 import CreateLectureDialog from "./CreateLectureDialog.vue";
 import LectureDetail from "./LectureDetail.vue";
+import Fuse from "fuse.js";
 
 const lectureFilter = ref<string>("");
 const $lectures = useLectures();
 const lectures = storeToRefs($lectures).data;
-const faculties = storeToRefs(useFaculties()).data;
 const $t = useI18n().t;
 const $auth = useAuth();
 const $dialog = useDialog();
 
-const filteredLectures = computed(() => {
-  return (
-    lectures.value.filter((le) =>
-      `${le.displayName}, ${le.comment}, ${le.aliases.join(", ")}, ${
-        faculties.value.find((fac) => fac.id == le.faculty.id)?.displayName ??
-        ""
-      }`
-        .toLowerCase()
-        .includes(lectureFilter.value.toLowerCase()),
-    ) || []
-  );
-});
+const fuzzySearchData = computed(
+  () =>
+    new Fuse(lectures.value, {
+      shouldSort: true,
+      isCaseSensitive: false,
+      threshold: 0.4,
+      ignoreDiacritics: true,
+      useTokenSearch: true,
+      tokenMatch: "all",
+      keys: ["displayName", "aliases"],
+    }),
+);
+
+const filteredLectures = computed(() =>
+  fuzzySearchData.value
+    .search(lectureFilter.value)
+    .map((result) => result.item),
+);
 
 const { t } = useI18n();
 

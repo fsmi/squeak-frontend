@@ -127,6 +127,7 @@ import { useDialog } from "@/stores/dialog";
 import CreateExaminerDialog from "./CreateExaminerDialog.vue";
 import ExaminerDetail from "./ExaminerDetail.vue";
 import { useExaminers } from "@/stores/examiners";
+import Fuse from "fuse.js";
 
 const examinerFilter = ref<string>("");
 const $examiners = useExaminers();
@@ -135,11 +136,22 @@ const $t = useI18n().t;
 const $auth = useAuth();
 const $dialog = useDialog();
 
-const filteredExaminers = computed(
+const fuzzySearchData = computed(
   () =>
-    examiners.value.filter((ex) =>
-      ex.displayName.toLowerCase().includes(examinerFilter.value.toLowerCase()),
-    ) || [],
+    new Fuse(examiners.value, {
+      shouldSort: true,
+      isCaseSensitive: false,
+      useExtendedSearch: true,
+      useTokenSearch: true,
+      ignoreDiacritics: true,
+      keys: ["displayName"],
+    }),
+);
+
+const filteredExaminers = computed(() =>
+  fuzzySearchData.value
+    .search(examinerFilter.value)
+    .map((result) => result.item),
 );
 
 const validateConfirmExaminer = async (examinerData: Examiner) => {
@@ -155,11 +167,11 @@ const validateConfirmExaminer = async (examinerData: Examiner) => {
 
 const deleteConfirmExaminer = (examinerData: Examiner) => {
   $dialog.show({
-    message: $t("settings.lectures.deleteLectureDialog.message", {
+    message: $t("settings.lectures.deleteExaminerDialog.message", {
       lectureName: examinerData.displayName,
     }),
-    abortLabel: $t("settings.lectures.deleteLectureDialog.abort"),
-    confirmLabel: $t("settings.lectures.deleteLectureDialog.confirm"),
+    abortLabel: $t("settings.lectures.deleteExaminerDialog.abort"),
+    confirmLabel: $t("settings.lectures.deleteExaminerDialog.confirm"),
     callbackFn: () => $examiners.delete(examinerData.id),
   });
 };

@@ -102,6 +102,16 @@ const deleteMutation = useMutation(
           id
           displayName
         }
+        ... on InvalidIdError {
+          errorCode
+          msg
+          dataKind
+          invalidId
+        }
+        ... on GeneralError {
+          errorCode
+          msg
+        }
         ... on Error {
           msg
           errorCode
