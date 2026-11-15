@@ -81,8 +81,8 @@
 <script setup lang="ts">
 import { useMetadata } from "@/stores/metadata";
 import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
-import type { Component, Ref } from "vue";
-import { defineAsyncComponent, onMounted, useTemplateRef } from "vue";
+import type { Component } from "vue";
+import { defineAsyncComponent } from "vue";
 import type { PerDocument } from "@/utils/DocumentType";
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
@@ -91,6 +91,13 @@ import { ref } from "vue";
 import { metadataGroupedOrder } from "@/config/constants";
 import type { VForm } from "vuetify/lib/components";
 import { getCurrentInstance } from "vue";
+import { watch } from "vue";
+import {
+  isValidMetadata,
+  metadataToInput,
+  type Metadata,
+  type WithValue,
+} from "@/utils/MetadataOperation.js";
 
 // Load all MetadataForm* components into modules
 const modules: Record<string, () => Promise<Component>> =
@@ -194,4 +201,17 @@ const missing = computed(() => {
 });
 
 const inputs = ref(new Map<string, MetadataInput>());
+watch(metadata, () => {
+  // The expected case is that this will never be called.
+  // HOWEVER: In some circumstances the fields could have their state saved,
+  //  e.g. navigating to a different page after uploading one protocol and then returning.
+  //  In such cases, the form validation will succeed, but the corresponding keys
+  //  will not be set in the inputs map above.
+  //  That's why explicitly setting the value iff there is a value is a good idea.
+  Object.entries(metadata.value).forEach(([key, data]) => {
+    if (isValidMetadata(data as WithValue<Metadata>)) {
+      inputs.value.set(key, metadataToInput(data as WithValue<Metadata>));
+    }
+  });
+});
 </script>
