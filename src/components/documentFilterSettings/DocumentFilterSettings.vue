@@ -364,8 +364,10 @@ import { maxLectureChipLength } from "@/config/constants.js";
 // and we need to define the types of the worker ourselves (see src/types/fuse-worker.d.ts)
 // but in the end worthwile and desirable.
 // Especially on mobile.
-import { FuseWorker } from "fuse.js/worker";
-import workerUrl from "fuse.js/worker-script?url";
+// TODO: enable as soon as nginx correctly configured.
+// import { FuseWorker } from "fuse.js/worker";
+// import workerUrl from "fuse.js/worker-script?url";
+import Fuse from "fuse.js";
 import { computedAsync } from "@vueuse/core";
 
 const METADATA_QUICKFILTER_SEPARATOR = ":";
@@ -511,7 +513,7 @@ const tags: ComputedRef<MetadataTagSearchOption[]> = computed(() =>
 
 const fuzzyTagSearchData = computed(
   () =>
-    new FuseWorker(
+    new Fuse(
       tags.value,
       {
         shouldSort: true,
@@ -521,7 +523,7 @@ const fuzzyTagSearchData = computed(
         ignoreDiacritics: true,
         keys: ["value.name", "value.aliases"],
       },
-      { workerUrl },
+      // { workerUrl },
     ),
 );
 
@@ -532,7 +534,6 @@ const filteredTags = computedAsync(async () => {
   const data = (await fuzzyTagSearchData.value.search(search.value)).map(
     (result) => result.item,
   );
-  console.log(data);
   return data;
 }, tags.value);
 
