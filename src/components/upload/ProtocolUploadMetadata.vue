@@ -84,7 +84,6 @@ import { DocumentType, type MetadataInput } from "@/model/generated/graphql";
 import type { Component } from "vue";
 import { defineAsyncComponent } from "vue";
 import type { PerDocument } from "@/utils/DocumentType";
-import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import OtherMetadataForm from "../metadataForm/OtherMetadataForm.vue";
 import { ref } from "vue";

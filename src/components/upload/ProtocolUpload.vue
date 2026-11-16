@@ -116,6 +116,7 @@
               </v-form>
             </v-stepper-window-item>
             <ProtocolUploadMetadata
+              :key="protocolUploadMetadataKey"
               :type="type"
               :manual-validity-listener="
                 (checker) => (manualValidityChecker = checker)
@@ -229,6 +230,17 @@ const semester = ref(currentSemester());
 const type = ref<DocumentType>(DocumentType.OralExam);
 const language = ref<Scalars["Language"]["input"]>(locale.value);
 const file = ref<File>();
+
+const protocolUploadMetadataKey = ref(0);
+const resetProtocolUploadForm = () => {
+  protocolUploadMetadataKey.value++;
+  date.value = DateTime.now();
+  semester.value = currentSemester();
+  examinerIds.value = [];
+  lectureIds.value = [];
+  file.value = undefined;
+  language.value = locale.value;
+};
 
 const metadataInputs = ref<Map<string, MetadataInput>>();
 
@@ -428,6 +440,8 @@ useMutationResult(uploadMutation, (data) => {
       `Successfully uploaded protocol for ${resultData.tag ?? resultData.id}`,
     ).then(() => debug(TAG, `Mutation result`, resultData));
     useToasts().success("success");
+    currentStep.value = "landingPage";
+    resetProtocolUploadForm();
   } else {
     error(TAG, `Failed to upload protocol for ${tag.value}`, resultData);
     useToasts().error(resultData.errorCode + " - " + resultData.msg);
