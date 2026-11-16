@@ -5,8 +5,8 @@ import {
   type InnerMetadata,
   type Metadata,
 } from "@/utils/MetadataOperation";
-import { computed, type ComputedRef, type Ref } from "vue";
 import { useQueryV } from "./Apollo";
+import { useQueryResult } from "./ResultWrapper";
 
 export type GroupedMetadata = { [key in Metadata["type"]]?: Metadata[] };
 
@@ -25,60 +25,60 @@ const metadataQuery = graphql(`
   }
 `);
 
-function fetchAndParseMetadata(documentType: DocumentType): {
-  loading: Ref<boolean>;
-  metadata: ComputedRef<Metadata[]>;
-} {
-  const { result, loading } = useQueryV(metadataQuery, { documentType });
-  const metadata = computed<Metadata[]>(() => {
-    const metadata = result.value?.config.documents.metadataDefinition ?? [];
-    const data: Metadata[] = metadata
-      .map((data) => {
-        return {
-          key: data.key,
-          optional: data.optional,
-          supportsComparison: data.supportsComparison,
-          parsed: parse(data.type),
-        };
-      })
-      .map((data) => {
-        if (data.parsed.state === "Error") {
-          console.log("Couldn't parse metadata", data);
-        }
-        return data;
-      })
-      .filter((data) => data.parsed.state === "Success")
-      .map(({ key, optional, parsed, supportsComparison }) => {
-        return {
-          key,
-          optional,
-          supportsComparison,
-          ...(parsed.result as InnerMetadata),
-        };
-      });
-    return data;
-  });
-  return {
-    loading,
-    metadata,
-  };
+async function fetchAndParseMetadata(documentType: DocumentType): Promise<{
+  metadata: Metadata[];
+}> {
+  const query = useQueryV(metadataQuery, { documentType });
+  return useQueryResult(
+    query,
+    (result) => {
+      const metadata = result?.config.documents.metadataDefinition ?? [];
+      const data: Metadata[] = metadata
+        .map((data) => {
+          return {
+            key: data.key,
+            optional: data.optional,
+            supportsComparison: data.supportsComparison,
+            parsed: parse(data.type),
+          };
+        })
+        .map((data) => {
+          if (data.parsed.state === "Error") {
+            console.log("Couldn't parse metadata", data);
+          }
+          return data;
+        })
+        .filter((data) => data.parsed.state === "Success")
+        .map(({ key, optional, parsed, supportsComparison }) => {
+          return {
+            key,
+            optional,
+            supportsComparison,
+            ...(parsed.result as InnerMetadata),
+          };
+        });
+      return { metadata: data };
+    },
+    true,
+  );
 }
 
-export function getDocumentMetadata(documentType: DocumentType) {
-  const { loading, metadata } = fetchAndParseMetadata(documentType);
-  const groupedMetadata = computed<GroupedMetadata>(() =>
-    metadata.value.reduce((acc: GroupedMetadata, data: Metadata) => {
+export async function getDocumentMetadata(documentType: DocumentType) {
+  const { metadata } = await fetchAndParseMetadata(documentType);
+  const groupedMetadata = metadata.reduce(
+    (acc: GroupedMetadata, data: Metadata) => {
       if (acc[data.type] === undefined) {
         acc[data.type] = [];
       }
       acc[data.type]?.push(data);
       return acc;
-    }, {}),
+    },
+    {},
   );
 
   return {
     metadata,
+    documentType,
     grouped: groupedMetadata,
-    loading,
   };
 }

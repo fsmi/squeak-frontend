@@ -177,9 +177,7 @@
         </v-col>
       </v-row>
     </v-container>
-    <v-container
-      v-if="$metadata.metadatas.value[model.document.type].length > 0"
-    >
+    <v-container v-if="hasMetadataDefined">
       <v-row>
         <v-col class="font-weight-bold text-h6" cols="12">{{
           $t("documentSelection.documentDetail.metadataTitle")
@@ -311,7 +309,6 @@ import {
   UploadState,
   type DocumentUpdateInput,
   DocumentType,
-  Rating,
   type User,
   Permission,
 } from "@/model/generated/graphql";
@@ -322,7 +319,7 @@ import DateForm from "@/components/form/DateForm.vue";
 import { DateTime } from "luxon";
 import SemesterForm from "@/components/form/SemesterForm.vue";
 import { isSemester } from "@/utils/Semester";
-import { downloadDocument, useViewDocument } from "@/utils/ViewDocument";
+import { useViewDocument } from "@/utils/ViewDocument";
 import { useLectures } from "@/stores/lectures";
 import { useExaminers } from "@/stores/examiners";
 import CommentForm from "@/components/form/CommentForm.vue";
@@ -348,11 +345,15 @@ import {
 } from "@/stores/uploads";
 import { useFilePreview } from "@/stores/filePreview";
 import ChangeDocumentTypeDialog from "../changeDocumentTypeDialog/ChangeDocumentTypeDialog.vue";
-import { metadataToInput, parseMetadataPair } from "@/utils/MetadataOperation";
-import { useQuery } from "@vue/apollo-composable";
+import {
+  metadataToInput,
+  parseMetadataPair,
+  type Metadata,
+  type WithValue,
+} from "@/utils/MetadataOperation";
+import { useLazyQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
 import { useMetadata } from "@/stores/metadata";
-import { storeToRefs } from "pinia";
 import type { GraphqlResponseType } from "@/utils/Apollo";
 import MetadataAdministration from "../metadataAdministration/MetadataAdministration.vue";
 
@@ -367,10 +368,16 @@ const $toast = useToasts();
 const { t } = useI18n();
 const $uploads = useUploads();
 const $file = useFilePreview();
-const $metadata = storeToRefs(useMetadata());
+const $metadata = useMetadata();
 const $examiners = useExaminers();
 const $lectures = useLectures();
 const $auth = useAuth();
+
+const hasMetadataDefined = computed(
+  () =>
+    ($metadata.definitions[model.value?.document.type as DocumentType] ?? [])
+      .length > 0,
+);
 
 const emits = defineEmits<{
   "update:stateChange": [];
@@ -398,7 +405,7 @@ const language = ref<LanguageCodes>(
   model.value?.document.language as LanguageCodes,
 );
 
-const metadataQuery = useQuery(
+const metadataQuery = useLazyQuery(
   graphql(`
     query getMetadataForUpload($documentId: DocumentId!) {
       documentsById(ids: [$documentId]) {
@@ -412,8 +419,6 @@ const metadataQuery = useQuery(
       }
     }
   `),
-  { documentId: model.value?.document.id ?? "" },
-  { enabled: false },
 );
 
 if (props.upload === undefined) {
@@ -426,14 +431,11 @@ if (props.upload === undefined) {
     examinerIds.value = getCombinedIds(model.value?.document.examiners);
     lectureIds.value = getCombinedIds(model.value?.document.lectures);
     language.value = model.value?.document.language as LanguageCodes;
-    metadataQuery.query.value?.setVariables({
-      documentId: model.value.document.id,
-    });
-    metadataQuery.restart();
+
+    metadataQuery.load(undefined, { documentId: data!.document.id });
   });
 } else {
   model.value = props.upload as UploadAdministrationDetailData;
-  metadataQuery.restart();
 }
 
 watch(props, () => {
@@ -544,17 +546,22 @@ useQueryResult(
   },
   false,
 );
-const metadata = computed(() => {
+const metadata = ref<WithValue<Metadata>[]>([]);
+watch([$metadata.definitions, metadataQueryResult, model], ([cur]) => {
   if (metadataQueryResult.value === undefined) {
     return [];
   }
   if (model.value === undefined) {
     return [];
   }
-  return metadataQueryResult.value!.map((result) =>
+  if (cur[model.value!.document.type] === undefined) {
+    return [];
+  }
+
+  metadata.value = metadataQueryResult.value!.map((result) =>
     parseMetadataPair(
       result,
-      $metadata.metadatas.value[model.value!.document.type],
+      $metadata.metadataByKey(model.value!.document.type, result.key)!,
     ),
   );
 });

@@ -32,9 +32,8 @@ const props = defineProps<{
 function update() {
   if (
     !!props.filtering &&
-    useMetadata().metadatas[props.filtering.type]?.find(
-      (m) => m.key === props.metadata.key,
-    ) !== undefined
+    useMetadata().metadataByKey(props.filtering.type, props.metadata.key) !==
+      undefined
   ) {
     if (props.metadata.value !== undefined) {
       useMetadataFilter().set(props.filtering.type, props.metadata.key, {

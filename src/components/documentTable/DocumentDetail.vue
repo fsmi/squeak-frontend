@@ -204,7 +204,7 @@
         </v-row>
       </v-container>
     </template>
-    <v-container v-if="$metadata.metadatas.value[model.type].length > 0">
+    <v-container v-if="($metadata.metadata(model.type) ?? []).length > 0">
       <v-row>
         <v-col class="font-weight-bold text-h6" cols="12">{{
           $t("documentSelection.documentDetail.metadataTitle")
@@ -271,7 +271,7 @@ import ChangeDocumentTypeDialog from "@/components/changeDocumentTypeDialog/Chan
 
 const TAG = "DocumentDetail";
 
-const $metadata = storeToRefs(useMetadata());
+const $metadata = useMetadata();
 const $examiners = useExaminers();
 const $lectures = useLectures();
 const $auth = useAuth();
@@ -375,7 +375,7 @@ useQueryResult(
 );
 const metadatas = computed(() =>
   model.value?.metadata.map((m) =>
-    parseMetadataPair(m, $metadata.metadatas.value[model.value!.type]),
+    parseMetadataPair(m, $metadata.metadataByKey(model.value!.type, m.key)!),
   ),
 );
 

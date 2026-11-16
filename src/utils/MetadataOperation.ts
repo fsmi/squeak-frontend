@@ -3,6 +3,7 @@ import type {
   MetadataInput,
   MetadataPair,
 } from "@/model/generated/graphql";
+import nanoclone from "nanoclone";
 import type { Result } from "./Result";
 
 /**
@@ -460,15 +461,14 @@ export function parse(metadata: string): Result<InnerMetadata, string> {
 
 export function parseMetadataPair(
   pair: MetadataPair,
-  metadatas: Metadata[],
+  metadata: Metadata,
 ): WithValue<Metadata> {
-  const metadata = metadatas.find(({ key }) => key === pair.key);
-  if (metadata === undefined) {
-    throw { error: "not a valid metadata pair", pair };
+  if (metadata?.key !== pair.key) {
+    throw { error: "not a valid metadata pair", pair, metadata };
   }
 
   return withSuppliedValue(
-    metadata,
+    nanoclone(metadata),
     JSON.parse(pair.value.json),
   ) as WithValue<Metadata>;
 }

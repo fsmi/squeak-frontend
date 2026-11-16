@@ -127,7 +127,7 @@ const emit = defineEmits<{
   "on:abort": [DocumentType];
 }>();
 
-const $metadata = storeToRefs(useMetadata());
+const $metadata = useMetadata();
 const model = ref<{ [key: string]: WithValue<Metadata> | Metadata }>({});
 const targetDocumentType = ref(props.toDocumentType);
 
@@ -135,9 +135,9 @@ watchEffect(() => {
   if (targetDocumentType.value === undefined) {
     return;
   }
-  const entries = $metadata.metadatas.value[targetDocumentType.value].map(
-    (m) => [m.key, m],
-  );
+  const entries = $metadata
+    .metadata(targetDocumentType.value)!
+    .map((m) => [m.key, m]);
 
   if (
     entries.length === 0 &&

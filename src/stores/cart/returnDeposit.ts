@@ -140,7 +140,6 @@ export const returnDeposit = async (
     $toast.error($t("accounting.noAccountingPositionSelectedMessage"));
     return false;
   }
-  console.log("debug returnDeposit", depositId, uploadId);
   const result = await mutateReturnDeposit({
     depositId,
     uploadId,

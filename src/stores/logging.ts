@@ -146,6 +146,9 @@ export const logger = {
         ...entry,
         timestamp: DateTime.fromISO(entry.timestamp as unknown as string),
       })),
+    onError: (error) => {
+      console.log("exception occured during log saving", error);
+    },
   }),
   open: ref(false),
   async addLogEntry(log: Omit<LogEntry, "timestamp">) {
@@ -168,7 +171,6 @@ export const logger = {
       if (this.logs.value.length > maxLogSize) {
         this.logs.value.splice(0, maxLogSize * 0.25);
       }
-      this.logs.value.push(entry);
       console[entry.level](
         `[${entry.level.toUpperCase()}]: ${entry.timestamp.toISO()}`,
         entry.message,

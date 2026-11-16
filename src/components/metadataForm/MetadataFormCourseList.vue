@@ -183,7 +183,7 @@ import type { CommonMetadataDiplay } from "@/utils/MetadataForm";
 import MetadataStringVue from "../metadata/MetadataString.vue";
 import MetadataNumberVue from "../metadata/MetadataNumber.vue";
 import GenericMetadataForm from "@/composable/GenericMetadataForm.vue";
-import { ref, watch } from "vue";
+import { ref, watch, watchEffect } from "vue";
 import LectureSelection from "../form/LectureSelection.vue";
 import ExaminerSelection from "../form/ExaminerSelection.vue";
 import { mdiClose } from "@mdi/js";
@@ -281,6 +281,17 @@ const courseList = ref<CourseList>(
         optional: false,
       },
 );
+watchEffect(() => {
+  courseList.value = props.metadata?.value
+    ? (props.metadata as CourseList)
+    : {
+        type: "List",
+        key: "course_list",
+        value: (props.value as CourseListValue[]) ?? [],
+        supportsComparison: false,
+        optional: false,
+      };
+});
 
 watch(
   newCourse,

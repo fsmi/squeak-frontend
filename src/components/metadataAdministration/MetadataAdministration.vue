@@ -91,7 +91,7 @@ import {
   type WithValue,
 } from "@/utils/MetadataOperation";
 import { computed, ref, watch } from "vue";
-const $metadatas = useMetadata();
+const $metadata = useMetadata();
 const isValid = ref(null);
 const props = defineProps<{
   type: DocumentType;
@@ -101,15 +101,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: "update", metadata: MetadataInputPair[]): void;
 }>();
-const metadataDefinition = computed(() => {
-  return $metadatas.metadatas[props.type].reduce(
-    (acc, cur) => {
-      acc[cur.key] = cur;
-      return acc;
-    },
-    {} as { [key: string]: Metadata },
-  );
-});
+const metadataDefinition = $metadata.allMetadataByKey(props.type) ?? {};
 const metadataByKey = computed(() => {
   return props.metadata.reduce(
     (acc, cur) => {

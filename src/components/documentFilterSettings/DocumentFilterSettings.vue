@@ -488,15 +488,7 @@ const metadatas: ComputedRef<Partial<PerDocument<Metadata[]>>> = computed(
     if (!$auth[Permission.AccessDocumentMetadata]) {
       return {};
     }
-    return Object.entries(useMetadata().metadatas).reduce(
-      (acc, [documentType, metadata]) => {
-        return {
-          ...acc,
-          [documentType]: metadata,
-        };
-      },
-      {},
-    );
+    return useMetadata().allMetadata();
   },
 );
 

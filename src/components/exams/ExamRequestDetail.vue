@@ -185,7 +185,9 @@
       </v-col>
     </v-row>
   </v-container>
-  <v-container v-if="$metadata.metadatas.value[model.document.type].length > 0">
+  <v-container
+    v-if="($metadata.metadata(model.document.type) ?? []).length > 0"
+  >
     <v-row>
       <v-col class="font-weight-bold text-h6">{{
         $t("documentSelection.documentDetail.metadataTitle")
@@ -343,7 +345,7 @@ const $examRequests = useExamRequests();
 const $examiners = useExaminers();
 const $lectures = useLectures();
 const $auth = useAuth();
-const $metadata = storeToRefs(useMetadata());
+const $metadata = useMetadata();
 
 const examinerIds = ref(getCombinedIds(model.value.document.examiners));
 const lectureIds = ref(getCombinedIds(model.value.document.lectures));
@@ -437,7 +439,7 @@ const metadata = computed(() => {
   return metadataQueryResult.value!.map((result) =>
     parseMetadataPair(
       result,
-      $metadata.metadatas.value[model.value.document.type],
+      $metadata.metadataByKey(model.value.document.type, result.key)!,
     ),
   );
 });

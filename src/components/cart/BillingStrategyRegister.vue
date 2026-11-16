@@ -37,10 +37,7 @@
               <MoneyInput
                 v-model="given"
                 :minimum="total"
-                @update:model-value="
-                  returned = (given ?? 0) - total;
-                  console.log(returned);
-                "
+                @update:model-value="returned = (given ?? 0) - total"
               />
             </v-col>
           </v-row>

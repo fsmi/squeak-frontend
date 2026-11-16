@@ -180,12 +180,8 @@ if (props.manualValidityListener) {
   });
 }
 
-const $metadata = storeToRefs(useMetadata());
-const metadata = computed(() =>
-  Object.fromEntries(
-    $metadata.metadatas.value[type.value].map((mdata) => [mdata.key, mdata]),
-  ),
-);
+const $metadata = useMetadata();
+const metadata = computed(() => $metadata.allMetadataByKey(type.value) ?? {});
 const missing = computed(() => {
   const values = Object.keys(metadata.value).filter(
     (key) => !implementedKeys[type.value]?.includes(key),

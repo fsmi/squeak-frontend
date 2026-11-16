@@ -48,13 +48,13 @@
                     :semester="semester"
                     hide-details
                     class="px-0 v-col"
-                    @update="semester = $event"
+                    @update:model-value="semester = $event"
                   />
                   <DateForm
                     :date="date"
                     pickable
                     class="v-col px-0"
-                    @update="date = $event"
+                    @update:model-value="date = $event ?? DateTime.now()"
                   />
                 </v-row>
                 <v-row class="ma-0" justify="space-between">
@@ -67,7 +67,6 @@
                         DocumentType.WrittenTranscript,
                       ]"
                       :rules="[(key: unknown) => key !== undefined]"
-                      @update="type = $event"
                     />
                   </v-col>
                   <v-col class="ma-0 pa-0" :cols="12" :sm="6" :md="2">
