@@ -71,6 +71,16 @@ export function registerLogger(app: App) {
     });
   });
   window.addEventListener("error", (err) => {
+    if (
+      err.message ===
+      "ResizeObserver loop completed with undelivered notifications."
+    ) {
+      // TODO: fix this
+      // as we currently cannot conceive where this issue occurs, we try to ignore it
+      // This could help mobile environments to recover as the error is not collected,
+      // thus no stackframes or anything else leading to memory issues.
+      return;
+    }
     error("", "Global JS Error", {
       error: err.error,
       message: err.message,

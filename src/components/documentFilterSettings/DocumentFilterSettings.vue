@@ -77,6 +77,10 @@
             </v-list-item-title>
           </v-list-item>
         </template>
+        <!-- TODO: 
+          Somehow this custom item implementation triggers a resize-observer loop...
+          Just removing anything does not work.
+        -->
         <template #item="{ props: _props, item }">
           <v-list-item
             v-if="item.raw.type === 'tag'"
