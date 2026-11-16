@@ -61,6 +61,7 @@
     >
       <template v-if="!single" #chip="{ props: chipProps, item }">
         <v-chip
+          v-if="item.raw.displayName"
           v-bind="chipProps"
           :color="
             getColorForTag({
