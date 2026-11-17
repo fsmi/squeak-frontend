@@ -406,7 +406,7 @@ const data = usePaginatedData(
     extractData: (data) => data.documents.results,
     extractTotal: (data) => data.documents.totalAvailable,
   },
-  10,
+  $preferences["documents.defaultItemsPerPage.value"].value,
   filters,
   { TAG: "DocumentTable" },
 );

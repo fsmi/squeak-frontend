@@ -130,9 +130,11 @@ import { useAuth } from "@/stores/auth";
 import CommentIcon from "../iconsWithTooltip/CommentIcon.vue";
 import PaginatedList from "@/composable/PaginatedList.vue";
 import { usePaginatedData } from "@/utils/PaginatedData.js";
+import { usePreferences } from "@/stores/preferences.js";
 
 const $auth = useAuth();
 const $cart = useCart();
+const $preferences = usePreferences();
 defineProps<{
   showLectureNotes?: boolean;
 }>();
@@ -190,7 +192,7 @@ const data = usePaginatedData(
     extractData: (data) => data.documents.results,
     extractTotal: (data) => data.documents.totalAvailable,
   },
-  10,
+  $preferences["documents.defaultItemsPerPage.value"],
   filterData,
   { TAG: "DocumentTableMobile" },
 );

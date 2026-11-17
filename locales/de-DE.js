@@ -872,6 +872,11 @@ export default {
     },
     documents: {
       _title: "Dokumententabelle",
+      defaultItemsPerPage: {
+        _description:
+          "Gibt an, wie viele Dokumente standarmäßig geladen werden sollen.",
+        _title: "Dokumente pro Seite",
+      },
       languageCodeInsteadOfFlags: {
         _description:
           "Zeigt anstelle der Unicode-Flaggen nur das Länderkürzel an. Falls die Farben stören :)",
@@ -920,6 +925,14 @@ export default {
             "Stacktraces helfen bei der Fehlersuche immens, vergrößern aber die Log-Speichergröße immens. Stacktraces werden nur bei Fehlern gespeichert.",
           _title: "Stacktraces",
         },
+      },
+    },
+    metadataAdministration: {
+      _title: "Metadaten-Administration",
+      automaticSubmit: {
+        _description:
+          "Update bei Änderungen an den Metadaten automatisch und selbstständig das Dokument.",
+        _title: "Automatisches Update",
       },
     },
     preorder: {

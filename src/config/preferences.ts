@@ -16,6 +16,7 @@ export const defaultPreferences = {
     searchAutofocus: false,
     separateChips: true,
     languageCodeInsteadOfFlags: false,
+    defaultItemsPerPage: 10 as 10 | 25 | 50 | 100,
   },
   cart: {
     billing: {
@@ -23,6 +24,9 @@ export const defaultPreferences = {
     },
     forceSelection: true,
     sticky: true,
+  },
+  metadataAdministration: {
+    automaticSubmit: false,
   },
   quickfilter: {
     enabled: true,
@@ -62,6 +66,7 @@ export const preferenceMetadata: PreferenceMetadata = {
     "cart",
     "preorder",
     "depositReturn",
+    "metadataAdministration",
     "quickfilter",
     "examRequest",
     "logging",

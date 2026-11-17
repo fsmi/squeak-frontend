@@ -65,6 +65,7 @@
                   } else {
                     metadataByKey[$event.key].value = $event.value;
                   }
+                  isDirty = true;
                 }
               "
             />
@@ -72,6 +73,18 @@
         </v-row>
       </v-container>
     </v-list>
+    <v-container>
+      <v-row v-if="!readonly">
+        <v-col>
+          <v-btn
+            variant="flat"
+            color="primary"
+            :text="$t('metadataAdministration.submitLabel')"
+            @click="submitUpdate"
+          />
+        </v-col>
+      </v-row>
+    </v-container>
   </v-form>
 </template>
 <script setup lang="ts">
@@ -84,6 +97,7 @@ import type {
   MetadataInputPair,
 } from "@/model/generated/graphql";
 import { useMetadata } from "@/stores/metadata";
+import { usePreferences } from "@/stores/preferences";
 import { metadataFormComponents } from "@/utils/MetadataFormComponents";
 import {
   metadataToInput,
@@ -93,6 +107,7 @@ import {
 import { computed, ref, watch } from "vue";
 const $metadata = useMetadata();
 const isValid = ref(null);
+const isDirty = ref(false);
 const props = defineProps<{
   type: DocumentType;
   metadata: WithValue<Metadata>[];
@@ -112,22 +127,31 @@ const metadataByKey = computed(() => {
   );
 });
 
-watch(
-  [isValid, metadataByKey],
-  () => {
-    if (props.readonly) {
-      return;
-    }
-    if (isValid.value === true) {
-      emit(
-        "update",
-        Object.values(metadataByKey.value).map((m) => ({
-          key: m.key,
-          value: metadataToInput(m),
-        })),
-      );
-    }
-  },
-  { deep: true },
-);
+const submitUpdate = () => {
+  if (props.readonly) {
+    return;
+  }
+  if (isValid.value === true) {
+    emit(
+      "update",
+      Object.values(metadataByKey.value).map((m) => ({
+        key: m.key,
+        value: metadataToInput(m),
+      })),
+    );
+  }
+};
+
+if (!usePreferences()["metadataAdministration.automaticSubmit.value"]) {
+  watch(
+    [isValid, metadataByKey],
+    () => {
+      if (isDirty.value) {
+        submitUpdate();
+        isDirty.value = false;
+      }
+    },
+    { deep: true },
+  );
+}
 </script>

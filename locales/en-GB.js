@@ -857,6 +857,10 @@ export default {
     },
     documents: {
       _title: "Documentstable",
+      defaultItemsPerPage: {
+        _description: "the default amount of documents per page loaded.",
+        _title: "Documents per page",
+      },
       languageCodeInsteadOfFlags: {
         _description:
           "Displays the country code instead of Unicode flags. In case you find the colors distracting :)",
@@ -904,6 +908,14 @@ export default {
             "Stack traces are immensely helpful for debugging, but significantly increase the log storage size. Stack traces are only stored in the event of errors.",
           _title: "Stack Traces",
         },
+      },
+    },
+    metadataAdministration: {
+      _title: "Metadata Administration",
+      automaticSubmit: {
+        _description:
+          "Update the document automatically on changes to the metadata.",
+        _title: "Update automatically",
       },
     },
     preorder: {
