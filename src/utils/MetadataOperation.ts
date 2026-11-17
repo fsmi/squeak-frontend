@@ -144,7 +144,7 @@ export function withSuppliedValue(
     return {
       ...m,
 
-      value: value === "true",
+      value: value as boolean,
     };
   } else if (m.type === "Float" || m.type === "Int") {
     return {

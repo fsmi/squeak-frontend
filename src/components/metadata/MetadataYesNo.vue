@@ -22,7 +22,7 @@
     :props="props"
   >
     <YesNoForm
-      v-model="model.value"
+      :model-value="model.value"
       :label="texts?.label"
       :tooltip="tooltip === 'description' ? texts?.desc : texts?.question"
       variant="outlined"

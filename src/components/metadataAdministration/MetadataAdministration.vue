@@ -112,18 +112,22 @@ const metadataByKey = computed(() => {
   );
 });
 
-watch(isValid, () => {
-  if (props.readonly) {
-    return;
-  }
-  if (isValid.value === true) {
-    emit(
-      "update",
-      Object.values(metadataByKey.value).map((m) => ({
-        key: m.key,
-        value: metadataToInput(m),
-      })),
-    );
-  }
-});
+watch(
+  [isValid, metadataByKey],
+  () => {
+    if (props.readonly) {
+      return;
+    }
+    if (isValid.value === true) {
+      emit(
+        "update",
+        Object.values(metadataByKey.value).map((m) => ({
+          key: m.key,
+          value: metadataToInput(m),
+        })),
+      );
+    }
+  },
+  { deep: true },
+);
 </script>

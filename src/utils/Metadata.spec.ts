@@ -455,7 +455,7 @@ const withValueMetadaResponse: MetadataPair[] = [
   {
     key: "recommendation_lecture",
     value: {
-      json: "false",
+      json: "true",
     },
     type: "Boolean",
     __typename: "MetadataPair",
@@ -495,7 +495,7 @@ const withValueMetadaResponse: MetadataPair[] = [
   {
     key: "recommendation_examiner",
     value: {
-      json: "false",
+      json: "true",
     },
     type: "Boolean",
     __typename: "MetadataPair",
@@ -590,7 +590,7 @@ const expectedParsedMetadataWithValue: WithValue<Metadata>[] = [
     optional: false,
     supportsComparison: false,
     type: "Boolean",
-    value: false,
+    value: true,
   },
   {
     key: "recommendation_reason",
@@ -625,7 +625,7 @@ const expectedParsedMetadataWithValue: WithValue<Metadata>[] = [
     optional: false,
     supportsComparison: false,
     type: "Boolean",
-    value: false,
+    value: true,
   },
   {
     key: "participation",

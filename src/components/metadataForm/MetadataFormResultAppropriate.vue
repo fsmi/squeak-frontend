@@ -7,7 +7,6 @@
     <template #default="{ update }">
       <MetadataYesNo
         v-model="metadata"
-        v-model:selection="selection"
         :label="metadata.key"
         :tooltip="tooltip"
         :rules="rules"
@@ -75,12 +74,10 @@ const metadata = ref<WithValue<MetadataBool> & MetadataInfo>(
     optional: false,
   },
 );
-const selection = ref(null);
 watch(props, () => {
   if (props.metadata) {
     metadata.value = props.metadata;
   } else {
-    selection.value = null;
     metadata.value.value = props.value as typeof metadata.value.value;
   }
 });

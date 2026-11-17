@@ -261,7 +261,10 @@ export const useUploads = defineStore("uploads", () => {
   const updateDocumentData =
     ref<GraphqlVariables<typeof updateDocumentDataMutation>>();
   watch(updateDocumentData, async () => {
-    if (updateDocumentData.value !== undefined) {
+    if (
+      updateDocumentData.value !== undefined &&
+      !updateDocumentDataMutation.loading.value
+    ) {
       await debug(
         TAG,
         `Attempting to create exam request`,

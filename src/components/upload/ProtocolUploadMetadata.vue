@@ -29,7 +29,7 @@
                 if (Array.isArray(data)) {
                   return data.length > 0;
                 } else {
-                  return !!data;
+                  return data !== undefined && data !== null;
                 }
               }
               return true;
