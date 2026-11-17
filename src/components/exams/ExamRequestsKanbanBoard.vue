@@ -65,7 +65,7 @@
                     <v-spacer />
                     <v-btn
                       :icon="mdiPencil"
-                      :to="`/settings/exams/edit/${request.id}`"
+                      :to="`/admin/exams/edit/${request.id}`"
                     />
                   </v-card-actions>
                 </v-card>
