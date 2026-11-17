@@ -1,5 +1,5 @@
 <template>
-  <v-row class="ma-0 pa-0">
+  <v-row class="ma-0 pa-0 mb-2">
     <v-col class="ma-0 pa-0" cols="12">
       <v-combobox
         ref="TagFilter"

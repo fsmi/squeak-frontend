@@ -99,6 +99,7 @@
           />
         </v-card-actions>
       </v-list-item>
+      <v-divider />
     </template>
   </paginated-list>
   <v-list density="compact"> </v-list>

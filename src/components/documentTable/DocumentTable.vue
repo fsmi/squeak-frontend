@@ -5,7 +5,13 @@
     v-model="data"
     v-model:selected-ids="selectedDocumentsIds"
     :row-props="
-      ({ item }: Record<'item', Document>) => ({
+      ({ item, index }: TableRowPropsArgs) => ({
+        onmouseover: () => {
+          hoveredRow = index;
+        },
+        onmouseleave: () => {
+          hoveredRow = undefined;
+        },
         class: {
           'bg-surface-container': !item.public,
           'bg-inverse-primary': $cart.hasDocument(item.id),
@@ -92,22 +98,29 @@
       </v-row>
     </template>
     <!-- eslint-disable-next-line vue/valid-v-slot -->
-    <template #item.buttons="{ value }">
+    <template #item.cart-buttons="{ value, index }">
       <div class="d-flex flex-row align-center ma-1 ga-1">
         <v-btn
           v-if="!$cart.hasDocument(value.id)"
           :icon="mdiCart"
-          variant="text"
           rounded="pill"
+          :color="index === hoveredRow ? 'inverse-primary' : undefined"
+          :variant="index === hoveredRow ? 'flat' : 'text'"
           @click="() => addToCart(value.id)"
         />
         <v-btn
           v-else
           :icon="mdiCartRemove"
-          variant="text"
           rounded="pill"
+          :color="index === hoveredRow ? 'inverse-primary' : undefined"
+          :variant="index === hoveredRow ? 'flat' : 'text'"
           @click="() => removeFromCart(value.id)"
         />
+      </div>
+    </template>
+    <!-- eslint-disable-next-line vue/valid-v-slot -->
+    <template #item.buttons="{ value }">
+      <div class="d-flex flex-row align-center ma-0 ga-1 pa-0">
         <v-btn
           v-if="$auth[Permission.UpdateData]"
           v-tooltip="$t('documentSelection.documentTable.editDocumentTooltip')"
@@ -208,16 +221,23 @@ const $cart = useCart();
 const $preferences = storeToRefs(usePreferences());
 const $auth = useAuth();
 type MutableArray<T> = T extends readonly (infer U)[] ? U[] : T;
+type TableRowPropsArgs = { item: Document; index: number };
 
 const useLanguageCode =
   $preferences["documents.languageCodeInsteadOfFlags.value"];
 const useFlagAsBackground =
   $preferences["_eastereggs.documentRowsFlagsBackground.value"];
 
+const hoveredRow = ref<number>();
 const headers = computed<VDataTable["$props"]["headers"]>(() => {
   const headers: MutableArray<
     Exclude<VDataTable["$props"]["headers"], undefined>
   > = [
+    {
+      title: "",
+      key: "data-table-select",
+      fixed: true,
+    },
     {
       title: $t("documentSelection.documentTable.enumerationColumnLabel"),
       key: "index",
@@ -266,6 +286,8 @@ const headers = computed<VDataTable["$props"]["headers"]>(() => {
     });
   }
   headers.push(
+    // ts does not believe me if I tell him that "end" is of type "end"
+    // @ts-ignore
     ...[
       {
         title: $t("documentSelection.documentTable.lecturesColumnLabel"),
@@ -295,11 +317,39 @@ const headers = computed<VDataTable["$props"]["headers"]>(() => {
         title: "",
         key: "buttons",
         sortable: false,
+        headerProps: {
+          class: "ma-0 pa-0",
+        },
+        cellProps: {
+          class: "ma-0 pa-0",
+        },
         value: (doc: DocumentQueryResults) => ({
           file: doc.file,
           downloadable: doc.downloadable,
           id: doc.id,
         }),
+      },
+      {
+        fixed: "end",
+        title: "",
+        key: "cart-buttons",
+        sortable: false,
+        headerProps: {
+          class: "mx-0 px-0",
+        },
+        cellProps: {
+          class: "mx-0 px-0",
+        },
+        value: (doc: DocumentQueryResults) => ({
+          file: doc.file,
+          downloadable: doc.downloadable,
+          id: doc.id,
+        }),
+      },
+      {
+        title: "",
+        key: "data-table-expand",
+        fixed: "end",
       },
     ],
   );
