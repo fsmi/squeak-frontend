@@ -29,9 +29,14 @@
         </template>
         <template v-if="edit" #default="{ update: _update }">
           <DegreeForm
-            variant="outlined"
+            :rules="rules"
+            :validate-on="validateOn"
             :density="density"
-            hide-details="auto"
+            :disabled="displayOnly || disabled"
+            :readonly="readonly"
+            :hide-details="hideDetails"
+            :clearable="clearable"
+            variant="outlined"
             create-unvalidated
             @update:degree="_update($event)"
           />
