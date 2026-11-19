@@ -696,6 +696,9 @@ export default {
       question: "Why did you consider the exam result to be appropriate?",
     },
   },
+  metadataAdministration: {
+    submitLabel: "Update metadata",
+  },
   metadataFilter: {
     advanced: {
       groupHeaders: {

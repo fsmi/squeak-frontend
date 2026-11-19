@@ -711,6 +711,9 @@ export default {
         "Wieso empfandes du das Ergebnis der Prüfung als angemessen/nicht angemessen?",
     },
   },
+  metadataAdministration: {
+    submitLabel: "Metadaten aktualisieren",
+  },
   metadataFilter: {
     advanced: {
       groupHeaders: {
