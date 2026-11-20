@@ -55,7 +55,7 @@
                 v-else
                 :key="request.id"
               >
-                <v-card class="ma-0 pa-0" variant="tonal">
+                <v-card class="ma-0 pa-0 cursor-grab" variant="tonal">
                   <v-card-title>
                     {{ getCombinedNameString(request.document.lectures) }}
                   </v-card-title>
