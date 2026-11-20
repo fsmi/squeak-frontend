@@ -223,7 +223,8 @@
           >
             {{ $t(RequestStateToLocalizationId[primaryOptionRequestState]) }}
           </v-btn>
-          <v-btn color="primary" variant="tonal" style="min-width: max-content">
+          <v-divider vertical color="on-primary" class="border-opacity-25" :thickness="1" style="z-index: 1"></v-divider>
+          <v-btn color="primary" variant="flat" style="min-width: max-content">
             <v-icon :icon="mdiChevronDown" />
 
             <v-menu activator="parent">
