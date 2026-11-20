@@ -354,6 +354,10 @@ export default {
       tooltip:
         "Kommentare in diesem Feld werden nur angemeldeten Benutzern angezeigt.",
     },
+    noExams: {
+      title: "Keine Klausuren verfügbar",
+      body: "Im aktuell ausgewählten Semester sind keine Klausuren verfügbar, ändere das ausgewählte Semester rechts an der Seite.",
+    },
     public: {
       disabled:
         "Um eine Klausur zu veröffentlichen, muss eine Datei hochgeladen sein und einer validierten Vorlesung und einer validierten Prüfendenen Person zugeordnet sein.",

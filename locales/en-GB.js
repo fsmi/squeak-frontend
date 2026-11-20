@@ -346,6 +346,10 @@ export default {
       label: "Internal Comment",
       tooltip: "Comments in this field are visible only to registered users.",
     },
+    noExams: {
+      title: "No exams available",
+      body: "There aren't any exams available in the selected semester, change the selected semester on the right side.",
+    },
     public: {
       disabled:
         "To publish an exam, a file must be uploaded and associated with a validated lecture and a validated examiner.",

@@ -1,6 +1,11 @@
 <template>
   <div class="overflow-x-scroll d-inline-block w-100">
-    <v-container class="d-flex flex-row ma-0 pa-0">
+    <v-container
+      v-if="
+        states.reduce((acc, state) => acc + examRequests[state].length, 0) > 0
+      "
+      class="d-flex flex-row ma-0 pa-0"
+    >
       <v-row
         v-for="state in states"
         :key="state"
@@ -75,6 +80,18 @@
         </v-col>
       </v-row>
     </v-container>
+    <v-container v-else class="d-flex flex-row ma-0 pa-0">
+      <v-alert variant="tonal" density="comfortable" class="ma-4">
+        <div class="d-flex mt-n1 justify-space-between align-center">
+          <div class="text-h6 font-weight-medium">
+            {{ $t("examAdministration.noExams.title") }}
+          </div>
+        </div>
+        <div class="mt-2">
+          {{ $t("examAdministration.noExams.body") }}
+        </div>
+      </v-alert>
+    </v-container>
   </div>
 </template>
 <script lang="ts" setup>
@@ -97,8 +114,11 @@ import { useExamRequests } from "@/stores/examRequests";
 import { mdiPencil } from "@mdi/js";
 import { currentSemester, type Semester } from "@/utils/Semester";
 import { useAuth } from "@/stores/auth";
+import { useDisplay } from "vuetify/lib/composables/display";
 
 const TAG = "ExamRequestKanbanBoard";
+
+const $mobile = useDisplay().mobile;
 
 const { semester = currentSemester(), faculty = undefined } = defineProps<{
   semester?: Semester;
