@@ -12,12 +12,16 @@
       :items="items"
       item-title="displayName"
       item-value="username"
-      :filter-keys="['displayName', 'username']"
       :variant="variant"
       :prepend-inner-icon="model ? mdiPencil : mdiPlus"
       return-object
       :clearable="clearable"
       v-bind="$attrs"
+      no-filter
+      auto-select-first
+      @update:search="(search: string) => {
+        query.refetch({filters: {displayName: search, username: search}}
+      )}"
       @update:model-value="emit('update:user', $event)"
       @click:clear="emit('clear')"
     >
@@ -34,7 +38,7 @@
 <script setup lang="ts">
 import { mdiPencil, mdiPlus } from "@mdi/js";
 import type { User } from "@/model/generated/graphql";
-import { ref, watchEffect } from "vue";
+import { ref, watch, watchEffect } from "vue";
 import { useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
 import { useQueryResult } from "@/utils/ResultWrapper";
@@ -75,7 +79,7 @@ useQueryResult(query, (result) => {
   } else {
     debug(TAG, `Failed to fetch assignable users`, result);
   }
-});
+}, false);
 
 watchEffect(() => {
   if (props.modelValue) {
