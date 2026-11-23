@@ -211,18 +211,33 @@ export const useCart = defineStore("cart", () => {
       lectures: Lecture["id"][];
       documents: Document["id"][];
     }[];
-    // sort entries such that documents with the most number of deposits are handled first
-    // This ensures that we do not have to check if we can expand a group to fit the deposit in
+    // For a minimal set of deposits, one may handle as follows:
+    //    sort entries such that documents with the most number of deposits are handled first.
+    //    Group then by checking that the deposits of the group is a subset of any currently constructed effective deposit group.
+    //    This ensures that we do not have to check if we can expand a group to fit the deposit in
+    // However, it is not desirable to get the absolute minimal number of deposits.
+    //    Consider the case where we have many lectureA, many lectureB and [lectureA, lectureB] documents.
+    //    This is historically often the case, e.g. a lecture was split into multiple separate lecture.
+    //    Using the above approach will lead to one single deposit group.
+    //    This is a fine consideration, but we want to ignore those single connecting exams.
+    //    Thus we go in ascending deposit-option order and insert in all groups already having one such possible deposit.
+    //    If we encounter none such group, we create a new with these lectures for the deposit.
     const sortedByPriority = Object.entries(depositsByDocument.value).sort(
-      ([, aLectures], [, bLectures]) =>
-        Object.keys(bLectures).length - Object.keys(aLectures).length,
+      ([, a], [, b]) => Object.keys(a).length - Object.keys(b).length,
     );
     sortedByPriority.forEach(([document, deposits]) => {
-      const index = depositGroups.findIndex(({ lectures }) =>
-        deposits.every((deposit) => lectures.includes(deposit)),
-      );
-      if (index >= 0) {
-        depositGroups[index].documents.push(document);
+      const matches = depositGroups
+        .map((group, index) => ({ group, index }))
+        .filter(
+          ({ group: { lectures } }) =>
+            deposits.find((deposit) => lectures.includes(deposit)) !==
+            undefined,
+        )
+        .map(({ index }) => index);
+      if (matches.length > 0) {
+        matches.forEach((index) =>
+          depositGroups[index].documents.push(document),
+        );
       } else {
         depositGroups.push({ lectures: deposits, documents: [document] });
       }
@@ -414,7 +429,14 @@ export const useCart = defineStore("cart", () => {
       cart.value.extraDeposits = [];
       deposits.forEach((dep) => addDeposit(dep));
     } else {
-      docs.forEach(({ id }) => delete cart.value.excludeDeposits[id]);
+      docs.forEach(({ id }) => {
+        cart.value.excludeDeposits[id] = cart.value.excludeDeposits[id]?.filter(
+          (lec) => !deposits.includes(lec),
+        );
+        if (cart.value.excludeDeposits[id]?.length === 0) {
+          delete cart.value.excludeDeposits[id];
+        }
+      });
       // TODO: Think of a more efficient algorithm to handle the deposits.
       // This has a worst-case quadratic runtime (even cubic due to the implicit filter in `addDeposit`)
       // which is ok as we expect really small groups at once.

@@ -75,6 +75,7 @@ export default {
     donationHighWarning: "Attention, the donation is pretty high ({donation}).",
     donationLabel: "Donation:",
     donationNegativeWarning: "Attention, the donation is negative.",
+    effectiveBilledDeposits: "Calculated deposits",
     empty: "Your cart is empty.",
     examLabel: "exams",
     loadingPricesLabel: "loading...",

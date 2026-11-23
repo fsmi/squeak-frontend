@@ -44,7 +44,7 @@ export default {
   },
   bcp47: "de-DE",
   cart: {
-    addDepositLabel: "Pfand hinzufügen",
+    addDepositLabel: "Zusätzliches Pfand",
     backToSelection: "Einkaufen!",
     billingLabel: "Abrechnung",
     billingStrategies: {
@@ -77,6 +77,7 @@ export default {
       "Achtung, du hast eine hohe Spende ({donation}) angegeben.",
     donationLabel: "Spende:",
     donationNegativeWarning: "Achtung, du hast eine negative Spende angegeben.",
+    effectiveBilledDeposits: "Resultierende Pfandeinträge",
     empty: "Dein Einkaufswagen ist leer.",
     examLabel: "Prüfungen",
     loadingPricesLabel: "lade...",

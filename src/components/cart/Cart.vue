@@ -186,6 +186,102 @@
       </v-expansion-panels>
     </v-card>
     <v-card
+      v-if="$auth[Permission.PrintDocuments]"
+      class="ma-2 mr-0 rounded-lg"
+      elevation="0"
+    >
+      <v-card-title
+        class="text-wrap font-weight-bold d-flex justify-space-between"
+      >
+        {{ $t("cart.addDepositLabel") }}
+      </v-card-title>
+      <LectureSelection
+        :model-value="$cart.cart.extraDeposits"
+        class="ml-5 mr-2"
+        variant="outlined"
+        :label="$t('cart.depositCheckbox')"
+        :prepend-inner-icon="undefined"
+        hide-details
+        @update:lectures="$cart.replaceDeposit($event!.map(({ id }) => id))"
+      />
+    </v-card>
+    <v-card
+      v-if="
+        $auth[Permission.PrintDocuments] && $cart.effectiveDeposits.length > 0
+      "
+      class="ma-2 mr-0 rounded-lg"
+      elevation="0"
+    >
+      <v-card-title
+        class="text-wrap font-weight-bold d-flex justify-space-between"
+      >
+        <span style="align-self: end">
+          {{ $t("cart.effectiveBilledDeposits") }}
+        </span>
+      </v-card-title>
+      <v-list>
+        <v-list-item
+          v-for="(item, index) in $cart.effectiveDeposits"
+          :key="index"
+        >
+          <template #prepend>
+            <span class="mr-4">
+              {{ 1 + index }}
+            </span>
+          </template>
+          <v-list-item-title class="text-wrap">
+            <v-skeleton-loader
+              type="heading"
+              :loading="!item.lectures.every((id) => $lectures.byId[id])"
+            >
+              <v-autocomplete
+                :label="$t('cart.depositCheckbox')"
+                :model-value="
+                  item.lectures
+                    .map((id) => $lectures.byId[id])
+                    .map((lec) => ({ title: lec.displayName, value: lec.id }))
+                "
+                :items="
+                  uniq(
+                    item.documents
+                      .flatMap(
+                        (id) =>
+                          $cart.cart.documents[id]?.lectures ??
+                          $lectures.byId[id],
+                      )
+                      .map((lec) => {
+                        return { title: lec.displayName, value: lec.id };
+                      }),
+                  )
+                "
+                class="mt-2"
+                variant="outlined"
+                hide-details
+                chips
+                closable-chips
+                clearable
+                multiple
+                return-object
+                @update:model-value="
+                  $cart.replaceDeposit(
+                    $event.map(({ value }) => value),
+                    item.documents.map((id) => ({
+                      ...$cart.cart.documents[id],
+                      lectures: item.lectures
+                        .filter(
+                          (id) => !$event.find(({ value }) => value === id),
+                        )
+                        .map((id) => ({ id })),
+                    })),
+                  )
+                "
+              />
+            </v-skeleton-loader>
+          </v-list-item-title>
+        </v-list-item>
+      </v-list>
+    </v-card>
+    <v-card
       v-if="$cartRef.cart.value.returnDeposits.length > 0"
       class="ma-2 mr-0 rounded-lg"
       elevation="0"
@@ -252,26 +348,6 @@
           </template>
         </v-list-item>
       </v-list>
-    </v-card>
-    <v-card
-      v-if="$auth[Permission.PrintDocuments]"
-      class="ma-2 rounded-lg"
-      elevation="0"
-    >
-      <v-card-title
-        class="text-wrap font-weight-bold d-flex justify-space-between"
-      >
-        {{ $t("cart.addDepositLabel") }}
-      </v-card-title>
-      <LectureSelection
-        :model-value="$cart.cart.extraDeposits"
-        class="mx-2"
-        variant="outlined"
-        :label="$t('cart.depositCheckbox')"
-        :prepend-inner-icon="undefined"
-        hide-details
-        @update:lectures="$cart.replaceDeposit($event!.map(({ id }) => id))"
-      />
     </v-card>
   </div>
 </template>
