@@ -797,7 +797,7 @@ export const useCart = defineStore("cart", () => {
       return "DepositReturn";
     } else if (
       hasNoDocuments.value &&
-      effectiveDeposits.value.length === 0 &&
+      effectiveDeposits.value.length !== 0 &&
       cart.value.donation === 0 &&
       cart.value.returnDeposits.length === 0 &&
       cart.value.extraDeposits.length !== 0

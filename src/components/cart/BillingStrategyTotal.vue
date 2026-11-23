@@ -1,11 +1,11 @@
 <template>
-  <v-container v-if="useCart().prices && total" fluid>
+  <v-container v-if="useCart().prices && total !== undefined" fluid>
     <v-row justify="space-around" class="ma-0 pa-0">
       <v-col class="px-0 mx-0 align-self-center" cols="4">
         {{ $t("cart.billingStrategies.total.totalWithDonationLabel") }}
       </v-col>
       <v-col class="px-0 mx-0" cols="8">
-        <v-container v-if="total" class="ma-0 pa-0" fluid>
+        <v-container class="ma-0 pa-0" fluid>
           <v-row justify="space-around" class="ma-0 pa-0">
             <v-col class="pa-0 ma-0" cols="12" xl="8">
               <v-btn-toggle

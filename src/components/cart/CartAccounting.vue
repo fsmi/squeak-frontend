@@ -70,7 +70,8 @@
               <v-btn
                 :disabled="
                   !$cart.checkoutProcessAllowed ||
-                  !useAccounting().accountingValid
+                  !useAccounting().accountingValid ||
+                  !cartPrintButtonEnabled
                 "
                 :loading="$cart.isPrinting"
                 :prepend-icon="mdiPrinter"
@@ -144,6 +145,27 @@ const actionButtonLabel = computed(() => {
   } else {
     return $t("cart.printButton");
   }
+});
+const cartPrintButtonEnabled = computed(() => {
+  if ($cart.checkoutProcess === "Donation" && $cart.cart.donation > 0) {
+    return true;
+  }
+  if (
+    $cart.checkoutProcess === "DepositReturn" ||
+    $cart.checkoutProcess === "PayoutReward"
+  ) {
+    return true;
+  }
+  if ($cart.checkoutProcess === "CreateDeposit") {
+    return tagString.value.trim() !== "";
+  }
+  if (
+    $cart.checkoutProcess === "MixedNoPrint" ||
+    $cart.checkoutProcess === "Print"
+  ) {
+    return !$cart.isEmpty && tagString.value.trim() === "";
+  }
+  return false;
 });
 const tagString = computed({
   get() {
