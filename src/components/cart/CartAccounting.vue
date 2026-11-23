@@ -163,7 +163,7 @@ const cartPrintButtonEnabled = computed(() => {
     $cart.checkoutProcess === "MixedNoPrint" ||
     $cart.checkoutProcess === "Print"
   ) {
-    return !$cart.isEmpty && tagString.value.trim() === "";
+    return !$cart.isEmpty && tagString.value.trim() !== "";
   }
   return false;
 });
