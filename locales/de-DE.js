@@ -80,6 +80,7 @@ export default {
     effectiveBilledDeposits: "Resultierende Pfandeinträge",
     empty: "Dein Einkaufswagen ist leer.",
     examLabel: "Prüfungen",
+    historyTooltip: "Stelle den vorherigen Warenkorb wiederher",
     loadingPricesLabel: "lade...",
     noEmptyTagToastMessage: "Die Bestellung hat keinen Bezeichner",
     payoutReturnDeposits: "Pfand auszahlen",
@@ -837,6 +838,11 @@ export default {
     cart: {
       _title: "Warenkorb",
       billing: {
+        clearAfterFinished: {
+          _description:
+            "Falls aktiviert, dann wird der Warenkorb immer nach erfolgreicher Zahlung vollständig geleert.",
+          _title: "Nach Zahlung leeren",
+        },
         strategy: {
           _title: "Abrechnungsprozess",
           strategies: {

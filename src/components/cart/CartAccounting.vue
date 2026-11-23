@@ -206,9 +206,16 @@ const printCart = async () => {
       .printCart(tagString.value, (error) => errors.value.push(error))
       .finally(() => {
         loading.value = false;
+        if ($preferences["cart.billing.clearAfterFinished.value"]) {
+          $cart.clear();
+        }
       });
   } else {
-    $cart.printCart(tagString.value);
+    $cart.printCart(tagString.value).then(() => {
+      if ($preferences["cart.billing.clearAfterFinished.value"]) {
+        $cart.clear();
+      }
+    });
   }
 };
 

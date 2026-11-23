@@ -14,6 +14,7 @@ import { getCombinedNameString } from "@/utils/DataParsingService";
 import type { DeepPick } from "@/utils/DeepPick";
 import { useQueryResult } from "@/utils/ResultWrapper";
 import { useLocalStorage } from "@vueuse/core";
+import { isEqual } from "lodash-es";
 import { defineStore } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -135,8 +136,14 @@ export const useCart = defineStore("cart", () => {
       return verifyAndCompleteCartInterior(storageValue);
     },
   });
-
-  const tag = ref<string>("");
+  const history = useLocalStorage<CartInterior>("cartHistory", def(), {
+    mergeDefaults(storageValue, _) {
+      return verifyAndCompleteCartInterior(storageValue);
+    },
+  });
+  const historyAvailable = computed(
+    () => !isEqual(history.value, CART_DEFAULT),
+  );
 
   /**
    * The deposits available for this cart.
@@ -339,7 +346,7 @@ export const useCart = defineStore("cart", () => {
     { immediate: true },
   );
 
-  const state = { cart, prices };
+  const state = { cart, prices, history };
 
   function setDonation(donationMoneyValue: number) {
     cart.value.donation = donationMoneyValue;
@@ -350,6 +357,7 @@ export const useCart = defineStore("cart", () => {
    */
   function clear() {
     // Use Object::assign to keep any refs alive.
+    Object.assign(history.value, cart.value);
     Object.assign(cart.value, def());
   }
 
@@ -705,6 +713,13 @@ export const useCart = defineStore("cart", () => {
     return $orders.createOrder(Object.keys(cart.value.documents), tag);
   }
 
+  function replaceByHistory() {
+    const temp = {};
+    Object.assign(temp, cart.value);
+    Object.assign(cart.value, history.value);
+    Object.assign(history.value, temp);
+  }
+
   const actions = {
     setDonation,
     clear,
@@ -720,9 +735,8 @@ export const useCart = defineStore("cart", () => {
     togglePayoutReward,
     addReturnDeposit,
     hasDocument,
+    replaceByHistory,
   };
-
-  const documentKeys = computed(() => Object.keys(cart.value.documents));
 
   /**
    * All documents and deposits inside the cart are grouped.
@@ -866,6 +880,7 @@ export const useCart = defineStore("cart", () => {
     isPrinting: isPrinting,
     isSaving,
     numPages,
+    historyAvailable,
   };
 
   return {

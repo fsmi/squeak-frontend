@@ -30,6 +30,15 @@
                 @click.stop="() => (sticky = !sticky)"
               />
               <v-spacer />
+              <v-btn
+                v-tooltip="$t('cart.historyTooltip')"
+                class="me-4"
+                :icon="mdiHistory"
+                :active="isHovering ?? false"
+                :disabled="!$cart.historyAvailable"
+                variant="flat"
+                @click.stop="() => $cart.replaceByHistory()"
+              />
               <v-btn class="me-4" color="primary" @click.stop="$cart.clear()">
                 <v-icon :icon="mdiCartRemove" />
               </v-btn>
@@ -46,7 +55,7 @@
 </template>
 <script setup lang="ts">
 import { useCart } from "@/stores/cart";
-import { mdiCartRemove, mdiPin, mdiPinOff } from "@mdi/js";
+import { mdiCartRemove, mdiHistory, mdiPin, mdiPinOff } from "@mdi/js";
 import Cart from "./Cart.vue";
 import CartAccounting from "./CartAccounting.vue";
 import { computed, ref, useTemplateRef } from "vue";

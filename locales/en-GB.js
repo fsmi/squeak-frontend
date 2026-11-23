@@ -78,6 +78,7 @@ export default {
     effectiveBilledDeposits: "Calculated deposits",
     empty: "Your cart is empty.",
     examLabel: "exams",
+    historyTooltip: "Restore the previous cart",
     loadingPricesLabel: "loading...",
     noEmptyTagToastMessage: "The order has no Tag",
     payoutReturnDeposits: "Payout deposit",
@@ -822,6 +823,11 @@ export default {
     cart: {
       _title: "Cart",
       billing: {
+        clearAfterFinished: {
+          _description:
+            "If enabled, the shopping cart will always be completely emptied after a successful payment.",
+          _title: "Clear after payment",
+        },
         strategy: {
           _title: "Billing Process",
           strategies: {

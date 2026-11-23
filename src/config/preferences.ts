@@ -21,6 +21,7 @@ export const defaultPreferences = {
   cart: {
     billing: {
       strategy: "classic",
+      clearAfterFinished: true,
     },
     forceSelection: true,
     sticky: true,
@@ -91,6 +92,9 @@ export const preferenceMetadata: PreferenceMetadata = {
   },
   examRequest: {
     permission: Permission.UpdateExamRequests,
+  },
+  metadataAdministration: {
+    permission: Permission.UpdateData,
   },
   logging: {
     __ordering: ["logLevel", "numberOfEntries", "stacktrace"],
