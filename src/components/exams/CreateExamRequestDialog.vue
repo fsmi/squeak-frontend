@@ -150,7 +150,7 @@
           <v-btn
             :text="$t('examAdministration.createExamRequestButton')"
             color="primary"
-            variant="tonal"
+            variant="flat"
             :disabled="!$auth[Permission.CreateExamRequests]"
             @click="
               async () => {
