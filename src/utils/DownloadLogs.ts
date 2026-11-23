@@ -16,7 +16,7 @@ export const downloadReport = (log?: LogEntry) => {
   window.URL.revokeObjectURL(URL.createObjectURL(blob));
   a.remove();
 
-  window.location.href = `mailto:squeak@fsmi.org?cc=webmaster@fsmi.org&subject=${encodeURIComponent(
+  window.location.href = `mailto:squeak@fsmi.org?subject=${encodeURIComponent(
     $t("errorReport.mail.title"),
   )}&body=${encodeURIComponent($t("errorReport.mail.body"))}`;
 };
