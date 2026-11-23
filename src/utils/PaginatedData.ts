@@ -190,6 +190,10 @@ export const usePaginatedData = <T, V, D, A = void>(
     return page.value * itemsPerPage.value + index;
   }
 
+  function updateAtIndex(index: number, item: T) {
+    data.value[index] = item;
+  }
+
   function updateAtPage(index: number, entry: T) {
     (data.value[actualIndex(index)] as T) = entry;
   }
@@ -231,6 +235,7 @@ export const usePaginatedData = <T, V, D, A = void>(
     previousPage,
     firstPage,
     actualIndex,
+    updateAtIndex,
     updateAtPage,
     push,
     deleteAtPageIndex,

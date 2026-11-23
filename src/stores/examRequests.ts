@@ -276,6 +276,8 @@ export const useExamRequests = defineStore("examRequests", () => {
   const onFetchListener = ref<(result: ExamRequestQueryResult) => void>(
     () => {},
   );
+  const onRequestUpdated = ref<(index: number) => void>(() => {})
+  const onRequestCreated = ref<(req: ExamRequestPart) => void>(() => {});
 
   useQueryResult(
     query,
@@ -349,6 +351,7 @@ export const useExamRequests = defineStore("examRequests", () => {
       });
       onResult(resultData);
       useToasts().success($t("examAdministration.requestCreatedToastMessage"));
+      onRequestCreated.value(resultData)
       return Promise.resolve(resultData);
     } else {
       onError();
@@ -409,6 +412,7 @@ export const useExamRequests = defineStore("examRequests", () => {
             { ...data.value[index].document },
           ),
         };
+        onRequestUpdated.value(index);
       }
 
       debug(
@@ -462,6 +466,7 @@ export const useExamRequests = defineStore("examRequests", () => {
       } else {
         data.value[index].document.file = resultData.file;
         data.value[index].document.originalFile = resultData.originalFile;
+        onRequestUpdated.value(index);
       }
 
       debug(
@@ -504,6 +509,7 @@ export const useExamRequests = defineStore("examRequests", () => {
         refetch();
       } else {
         data.value[index] = { ...data.value[index], state };
+        onRequestUpdated.value(index);
       }
 
       debug(TAG, `Successfully updated state of exam request ${requestId}`, {
@@ -548,6 +554,7 @@ export const useExamRequests = defineStore("examRequests", () => {
           ...data.value[index],
           assignedUser: resultData.assignedUser,
         };
+        onRequestUpdated.value(index)
       }
 
       debug(
@@ -714,6 +721,8 @@ export const useExamRequests = defineStore("examRequests", () => {
     uploadDocument,
     updateState: _updateState,
     assignUser,
+    onRequestUpdated,
+    onRequestCreated,
   };
 
   return { ...state, ...actions };

@@ -213,6 +213,14 @@ const data = usePaginatedData(
   { TAG: "ExamRequest" },
 );
 
+$requests.onRequestCreated = (req: ExamRequestPart) => {
+  data.push(req);
+};
+
+$requests.onRequestUpdated = (index: number) => {
+  data.updateAtIndex(index, $requests.data[index]);
+};
+
 const { t: $t } = useI18n();
 const headers = computed(() => {
   const fields = [
