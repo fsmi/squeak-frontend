@@ -70,7 +70,10 @@
                     <v-spacer />
                     <v-btn
                       :icon="mdiPencil"
-                      :to="`/admin/exams/edit/${request.id}`"
+                      :to="{
+                        path: `/admin/exams/edit/${request.id}`,
+                        query: { faculty, semester },
+                      }"
                     />
                   </v-card-actions>
                 </v-card>

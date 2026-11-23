@@ -1,5 +1,11 @@
 <template>
   <FilePreviewLayout>
+    <v-btn
+      variant="text"
+      :text="$t('examRequest.kanbanBoardLink')"
+      :prepend-icon="mdiChevronLeft"
+      :to="`/admin/exams/${faculty ? `${useFaculties().byId[faculty].displayName}/` : ''}overview${semester ? `/${trimSpaceSemester(semester)}` : ''}`"
+    />
     <ExamRequestDetail v-if="request" :request="request" />
   </FilePreviewLayout>
 </template>
@@ -15,8 +21,16 @@ import { useQueryResult } from "@/utils/ResultWrapper";
 import type { ExamRequestPart } from "@/stores/examRequests";
 import { useRoute } from "vue-router";
 import { useFilePreview } from "@/stores/filePreview";
-import { Permission } from "@/model/generated/graphql";
+import { Permission, type Faculty } from "@/model/generated/graphql";
 import { useAuth } from "@/stores/auth";
+import { mdiChevronLeft } from "@mdi/js";
+import { useFaculties } from "@/stores/faculties";
+import {
+  addSpaceToSemester,
+  isSemester,
+  trimSpaceSemester,
+  type Semester,
+} from "@/utils/Semester";
 
 const TAG = "ExactExamRequest";
 
@@ -25,9 +39,22 @@ const $file = useFilePreview();
 const $auth = useAuth();
 const request = ref<ExamRequestPart>();
 
+const faculty =
+  typeof $route.query.faculty === "string"
+    ? ($route.query.faculty as Faculty["id"])
+    : undefined;
+const semester =
+  typeof $route.query.semester === "string"
+    ? (addSpaceToSemester($route.query.semester) ??
+      (isSemester($route.query.semester)
+        ? ($route.query.semester as Semester)
+        : undefined))
+    : undefined;
+
 info(TAG, "attempt to query exam request by id").then(() =>
   debug(TAG, "attempted parameters", {
     routeParams: $route.params,
+    queryParams: { faculty, semester },
     attemptedId: ($route.params as { request: ExamRequestPart["id"] }).request,
   }),
 );
