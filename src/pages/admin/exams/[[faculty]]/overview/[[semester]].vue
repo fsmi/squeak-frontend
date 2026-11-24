@@ -50,6 +50,7 @@
         :title="sem"
         color="primary"
         :active="addSpaceToSemester(params.semester) === sem"
+        variant="flat"
       />
     </v-list>
   </v-navigation-drawer>
