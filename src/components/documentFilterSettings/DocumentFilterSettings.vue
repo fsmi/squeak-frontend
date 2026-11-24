@@ -517,6 +517,7 @@ const fuzzyTagSearchData = computed(
         useExtendedSearch: true,
         threshold: 0.4,
         ignoreDiacritics: true,
+        ignoreFieldNorm: true,
         keys: ["value.name", "value.aliases"],
       },
       // { workerUrl },
