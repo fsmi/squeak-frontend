@@ -4,7 +4,7 @@
       variant="text"
       :text="$t('examRequest.kanbanBoardLink')"
       :prepend-icon="mdiChevronLeft"
-      :to="`/admin/exams/${faculty ? `${useFaculties().byId[faculty].displayName}/` : ''}overview${semester ? `/${trimSpaceSemester(semester)}` : ''}`"
+      :to="`/admin/exams/${faculty ? `${faculty}/` : ''}overview${semester ? `/${trimSpaceSemester(semester)}` : ''}`"
     />
     <ExamRequestDetail v-if="request" :request="request" />
   </FilePreviewLayout>
@@ -24,7 +24,6 @@ import { useFilePreview } from "@/stores/filePreview";
 import { Permission, type Faculty } from "@/model/generated/graphql";
 import { useAuth } from "@/stores/auth";
 import { mdiChevronLeft } from "@mdi/js";
-import { useFaculties } from "@/stores/faculties";
 import {
   addSpaceToSemester,
   isSemester,
@@ -39,9 +38,11 @@ const $file = useFilePreview();
 const $auth = useAuth();
 const request = ref<ExamRequestPart>();
 
+// Optional context forwarded via query params, e.g. by the Kanban board's
+// edit link (`/admin/exams/edit/<id>?faculty=<displayName>&semester=`).
 const faculty =
   typeof $route.query.faculty === "string"
-    ? ($route.query.faculty as Faculty["id"])
+    ? ($route.query.faculty as Faculty["displayName"])
     : undefined;
 const semester =
   typeof $route.query.semester === "string"

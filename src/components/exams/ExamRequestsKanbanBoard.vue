@@ -72,7 +72,12 @@
                       :icon="mdiPencil"
                       :to="{
                         path: `/admin/exams/edit/${request.id}`,
-                        query: { faculty, semester },
+                        query: {
+                          faculty: faculty
+                            ? useFaculties().byId[faculty]?.displayName
+                            : undefined,
+                          semester,
+                        },
                       }"
                     />
                   </v-card-actions>
@@ -114,6 +119,7 @@ import { VueDraggableNext } from "vue-draggable-next";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import { isValidNextRequestState } from "@/utils/ExamRequest";
 import { useExamRequests } from "@/stores/examRequests";
+import { useFaculties } from "@/stores/faculties";
 import { mdiPencil } from "@mdi/js";
 import { currentSemester, type Semester } from "@/utils/Semester";
 import { useAuth } from "@/stores/auth";
