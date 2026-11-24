@@ -118,7 +118,7 @@ const mutation = useMutation(
         __typename
         ... on Transaction {
           id
-          serialId
+          serialId @include(if: $canQueryFinanceData)
           value
           netValue
           isUndone
