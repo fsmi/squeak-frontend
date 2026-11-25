@@ -152,6 +152,7 @@ export const logger = {
   }),
   open: ref(false),
   async addLogEntry(log: Omit<LogEntry, "timestamp">) {
+    console.log("arst", log, shouldLog(log.level));
     if (shouldLog(log.level)) {
       const entry = Object.assign(log, { timestamp: DateTime.now() });
       entry.version = {
@@ -171,6 +172,7 @@ export const logger = {
       if (this.logs.value.length > maxLogSize) {
         this.logs.value.splice(0, maxLogSize * 0.25);
       }
+      this.logs.value.push(entry);
       console[entry.level](
         `[${entry.level.toUpperCase()}]: ${entry.timestamp.toISO()}`,
         entry.message,
@@ -182,6 +184,7 @@ export const logger = {
     }
   },
   info(tag: string, message: string, trace: Trace | undefined, other?: object) {
+    console.log("inaorst");
     this.addLogEntry({
       level: "info",
       tag,
