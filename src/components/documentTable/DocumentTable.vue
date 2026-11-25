@@ -122,7 +122,7 @@
     <template #item.buttons="{ value }">
       <div class="d-flex flex-row align-center ma-0 ga-1 pa-0">
         <v-btn
-          v-if="$auth[Permission.UpdateData]"
+          v-if="$auth[Permission.QueryDocumentsById]"
           v-tooltip="$t('documentSelection.documentTable.editDocumentTooltip')"
           :icon="mdiPencil"
           variant="text"
