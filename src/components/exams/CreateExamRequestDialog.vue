@@ -155,45 +155,51 @@
             variant="flat"
             :disabled="!$auth[Permission.CreateExamRequests]"
             @click="
-              async () => {if (isValid) {
-                $requests
-                  .create(model.state, {
-                    date: model.date.toISODate()!,
-                    downloadable: model.downloadable,
-                    publicComment: model.publicComment ?? null,
-                    internalComment: model.internalComment ?? null,
-                    examinerIds: model.examinerIds,
-                    lectureIds: model.lectureIds,
-                    public: model.public,
-                    rating: model.rating,
-                    semester: model.semester,
-                    type: model.type,
-                    language: toAPILanguageCode(model.language as LanguageKeys),
-                    writtenExamData:
-                      model.type !== DocumentType.WrittenExam
-                        ? undefined
-                        : { solutionType: model.writtenExamData.solutionType },
-                  })
-                  .then(async ({ result }) => {
-                    const request = await result;
-                    if (!!request && !!model.file) {
-                      $requests.uploadDocument(request, model.file);
-                    }
-                    return request;
-                  })
-                  .then((request) => {
-                    if (!!request && !!model.assignedUser) {
-                      $requests.assignUser(
-                        request?.id,
-                        model.assignedUser.username,
-                      );
-                    }
-                  })
-                  .then(() => resetData());
-                isActive.value = false;
-              } else {
-                $form?.validate()
-              }}
+              async () => {
+                if (isValid) {
+                  $requests
+                    .create(model.state, {
+                      date: model.date.toISODate()!,
+                      downloadable: model.downloadable,
+                      publicComment: model.publicComment ?? null,
+                      internalComment: model.internalComment ?? null,
+                      examinerIds: model.examinerIds,
+                      lectureIds: model.lectureIds,
+                      public: model.public,
+                      rating: model.rating,
+                      semester: model.semester,
+                      type: model.type,
+                      language: toAPILanguageCode(
+                        model.language as LanguageKeys,
+                      ),
+                      writtenExamData:
+                        model.type !== DocumentType.WrittenExam
+                          ? undefined
+                          : {
+                              solutionType: model.writtenExamData.solutionType,
+                            },
+                    })
+                    .then(async ({ result }) => {
+                      const request = await result;
+                      if (!!request && !!model.file) {
+                        $requests.uploadDocument(request, model.file);
+                      }
+                      return request;
+                    })
+                    .then((request) => {
+                      if (!!request && !!model.assignedUser) {
+                        $requests.assignUser(
+                          request?.id,
+                          model.assignedUser.username,
+                        );
+                      }
+                    })
+                    .then(() => resetData());
+                  isActive.value = false;
+                } else {
+                  $form?.validate();
+                }
+              }
             "
           />
         </v-card-actions>

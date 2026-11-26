@@ -19,9 +19,13 @@
       v-bind="$attrs"
       no-filter
       auto-select-first
-      @update:search="(search: string) => {
-        query.refetch({filters: {displayName: search, username: search}}
-      )}"
+      @update:search="
+        (search: string) => {
+          query.refetch({
+            filters: [{ displayName: search, username: search }],
+          });
+        }
+      "
       @update:model-value="emit('update:user', $event)"
       @click:clear="emit('clear')"
     >
@@ -37,7 +41,7 @@
 </template>
 <script setup lang="ts">
 import { mdiPencil, mdiPlus } from "@mdi/js";
-import type { User } from "@/model/generated/graphql";
+import type { User, UserFilter } from "@/model/generated/graphql";
 import { ref, watch, watchEffect } from "vue";
 import { useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
@@ -68,18 +72,22 @@ const query = useQuery(
       }
     }
   `),
-  { filters: [] },
+  { filters: [] as UserFilter[] },
 );
-useQueryResult(query, (result) => {
-  if (result.users) {
-    debug(TAG, `Successfully fetched assignable users`, {
-      users: result.users,
-    });
-    items.value = result.users;
-  } else {
-    debug(TAG, `Failed to fetch assignable users`, result);
-  }
-}, false);
+useQueryResult(
+  query,
+  (result) => {
+    if (result.users) {
+      debug(TAG, `Successfully fetched assignable users`, {
+        users: result.users,
+      });
+      items.value = result.users;
+    } else {
+      debug(TAG, `Failed to fetch assignable users`, result);
+    }
+  },
+  false,
+);
 
 watchEffect(() => {
   if (props.modelValue) {

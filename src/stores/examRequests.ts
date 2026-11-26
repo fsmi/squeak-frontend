@@ -276,7 +276,7 @@ export const useExamRequests = defineStore("examRequests", () => {
   const onFetchListener = ref<(result: ExamRequestQueryResult) => void>(
     () => {},
   );
-  const onRequestUpdated = ref<(index: number) => void>(() => {})
+  const onRequestUpdated = ref<(index: number) => void>(() => {});
   const onRequestCreated = ref<(req: ExamRequestPart) => void>(() => {});
 
   useQueryResult(
@@ -351,7 +351,7 @@ export const useExamRequests = defineStore("examRequests", () => {
       });
       onResult(resultData);
       useToasts().success($t("examAdministration.requestCreatedToastMessage"));
-      onRequestCreated.value(resultData)
+      onRequestCreated.value(resultData);
       return Promise.resolve(resultData);
     } else {
       onError();
@@ -560,7 +560,7 @@ export const useExamRequests = defineStore("examRequests", () => {
           ...data.value[index],
           assignedUser: resultData.assignedUser,
         };
-        onRequestUpdated.value(index)
+        onRequestUpdated.value(index);
       }
 
       debug(
