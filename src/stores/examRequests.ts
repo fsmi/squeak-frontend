@@ -460,12 +460,18 @@ export const useExamRequests = defineStore("examRequests", () => {
       resultData.__typename === "WrittenExam" ||
       resultData.__typename === "OralExam"
     ) {
-      const index = data.value.findIndex((s) => s.id === resultData.id);
+      const index = data.value.findIndex((s) => s.id === request.id);
       if (index === -1) {
         refetch();
       } else {
-        data.value[index].document.file = resultData.file;
-        data.value[index].document.originalFile = resultData.originalFile;
+        data.value[index] = {
+          ...data.value[index],
+          document: {
+            ...data.value[index].document,
+            file: resultData.file,
+            originalFile: resultData.originalFile,
+          },
+        };
         onRequestUpdated.value(index);
       }
 
