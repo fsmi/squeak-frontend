@@ -219,7 +219,7 @@ import {
   Permission,
 } from "@/model/generated/graphql";
 import LectureSelection from "@/components/form/LectureSelection.vue";
-import { ref, watch } from "vue";
+import { ref } from "vue";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
 import { useLectures } from "@/stores/lectures";
 import { currentSemester, type Semester } from "@/utils/Semester";

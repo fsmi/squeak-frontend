@@ -108,7 +108,6 @@ import type { DocumentType } from "@/model/generated/graphql";
 import { useMetadata } from "@/stores/metadata";
 import { metadataFormComponents } from "@/utils/MetadataFormComponents";
 import type { Metadata, WithValue } from "@/utils/MetadataOperation";
-import { storeToRefs } from "pinia";
 import { ref, watchEffect } from "vue";
 
 const props = defineProps<{

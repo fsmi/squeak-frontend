@@ -233,7 +233,6 @@ import {
   type WrittenExam,
 } from "@/model/generated/graphql";
 import { metadataToInput, parseMetadataPair } from "@/utils/MetadataOperation";
-import { storeToRefs } from "pinia";
 import { useMetadata } from "@/stores/metadata";
 import { DateTime } from "luxon";
 import SemesterForm from "../form/SemesterForm.vue";

@@ -142,12 +142,17 @@ Object.values(DocumentType).forEach((type) => {
     ?.filter((value) => !Object.hasOwn(components, value))
     .forEach((key) => console.warn("Forgot to implement key", key));
 });
-const { data = {}, ...props } = defineProps<{
-  type: DocumentType;
-  data?: { [key: string]: { [key: string]: unknown } };
-  // We use this listener acceptor as prop to give the parent component the option to validate a specific stepper item form.
-  manualValidityListener?: (validChecker: (group: string) => void) => void;
-}>();
+const { data = {}, ...props } = withDefaults(
+  defineProps<{
+    type: DocumentType;
+    data?: { [key: string]: { [key: string]: unknown } };
+    // We use this listener acceptor as prop to give the parent component the option to validate a specific stepper item form.
+    manualValidityListener?: (validChecker: (group: string) => void) => void;
+  }>(),
+  {
+    manualValidityListener: () => undefined,
+  },
+);
 const emit = defineEmits<{
   (e: "update:model-value", v: Map<string, MetadataInput>): void;
   (e: "update:show-missing-section", show: boolean): void;

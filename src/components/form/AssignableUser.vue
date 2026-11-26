@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { mdiPencil, mdiPlus } from "@mdi/js";
 import type { User, UserFilter } from "@/model/generated/graphql";
-import { ref, watch, watchEffect } from "vue";
+import { ref, watchEffect } from "vue";
 import { useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";
 import { useQueryResult } from "@/utils/ResultWrapper";

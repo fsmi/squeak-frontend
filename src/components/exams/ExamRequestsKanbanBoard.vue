@@ -123,11 +123,8 @@ import { useFaculties } from "@/stores/faculties";
 import { mdiPencil } from "@mdi/js";
 import { currentSemester, type Semester } from "@/utils/Semester";
 import { useAuth } from "@/stores/auth";
-import { useDisplay } from "vuetify/lib/composables/display";
 
 const TAG = "ExamRequestKanbanBoard";
-
-const $mobile = useDisplay().mobile;
 
 const { semester = currentSemester(), faculty = undefined } = defineProps<{
   semester?: Semester;

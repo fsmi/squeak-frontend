@@ -66,7 +66,6 @@
 <script setup lang="ts" generic="T, V, D, A">
 import { useI18n } from "vue-i18n";
 import { type PaginatedData } from "@/utils/PaginatedData";
-import { ref } from "vue";
 
 const { t: $t } = useI18n();
 
