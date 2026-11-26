@@ -130,6 +130,7 @@
       <v-col cols="8">
         <FileUpload
           :tooltip="$t(`examAdministration.fileUpload.tooltip`)"
+          :label="model.document.file ? model.document.id : undefined"
           :download="
             !!model.document.file || model.document.originalFile
               ? () => useViewDocument(model.document.file!!)
@@ -317,7 +318,6 @@ import { useQueryResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";
 import { metadataToInput, parseMetadataPair } from "@/utils/MetadataOperation";
 import type { GraphqlResponseType } from "@/utils/Apollo";
-import { storeToRefs } from "pinia";
 import { useMetadata } from "@/stores/metadata";
 import ChangeDocumentTypeDialog from "../changeDocumentTypeDialog/ChangeDocumentTypeDialog.vue";
 import MetadataAdministration from "../metadataAdministration/MetadataAdministration.vue";
