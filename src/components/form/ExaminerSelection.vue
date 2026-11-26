@@ -37,6 +37,7 @@
             } else {
               model = value.raw.id;
             }
+            search = undefined;
           }
         }
       "
