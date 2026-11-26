@@ -6,7 +6,7 @@
     <template #default="{ isActive }">
       <v-card :title="$t('examAdministration.createExamRequestTitle')">
         <v-card-text>
-          <v-form>
+          <v-form ref="$form" v-model="isValid">
             <v-container>
               <v-row>
                 <v-col sm="6" cols="12">
@@ -52,6 +52,7 @@
                     v-model="model.lectureIds"
                     variant="outlined"
                     hide-details
+                    :rules="[(value: string) => value.length !== 0]"
                   />
                 </v-col>
                 <v-col cols="12">
@@ -59,6 +60,7 @@
                     v-model="model.examinerIds"
                     variant="outlined"
                     hide-details
+                    :rules="[(value: string) => value.length !== 0]"
                   />
                 </v-col>
                 <v-col cols="12">
@@ -153,7 +155,7 @@
             variant="flat"
             :disabled="!$auth[Permission.CreateExamRequests]"
             @click="
-              async () => {
+              async () => {if (isValid) {
                 $requests
                   .create(model.state, {
                     date: model.date.toISODate()!,
@@ -189,7 +191,9 @@
                   })
                   .then(() => resetData());
                 isActive.value = false;
-              }
+              } else {
+                $form?.validate()
+              }}
             "
           />
         </v-card-actions>
@@ -209,7 +213,7 @@ import {
   Permission,
 } from "@/model/generated/graphql";
 import LectureSelection from "@/components/form/LectureSelection.vue";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import ExaminerSelection from "@/components/form/ExaminerSelection.vue";
 import { useLectures } from "@/stores/lectures";
 import { currentSemester, type Semester } from "@/utils/Semester";
@@ -230,6 +234,7 @@ import { useI18n } from "vue-i18n";
 import LanguageForm from "../form/LanguageForm.vue";
 import { toAPILanguageCode, type LanguageKeys } from "@/utils/Locale";
 import { useAuth } from "@/stores/auth";
+import type { VForm } from "vuetify/lib/components";
 
 const $auth = useAuth();
 const props = defineProps<Partial<DocumentInput>>();
@@ -263,6 +268,9 @@ const docPublicDisabled = computed(
     !$examiners.allValidated(model.value.examinerIds) ||
     !$lectures.allValidated(model.value.lectureIds),
 );
+
+const isValid = ref<boolean>(false);
+const $form = ref<InstanceType<typeof VForm> | null>(null);
 
 const resetData = () => {
   model.value.date = props.date ? DateTime.fromISO(props.date) : DateTime.now();
