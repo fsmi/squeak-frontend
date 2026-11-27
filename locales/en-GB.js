@@ -347,8 +347,8 @@ export default {
       tooltip: "Comments in this field are visible only to registered users.",
     },
     noExams: {
-      title: "No exams available",
       body: "There aren't any exams available in the selected semester, change the selected semester on the right side.",
+      title: "No exams available",
     },
     public: {
       disabled:

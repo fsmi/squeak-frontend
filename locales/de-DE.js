@@ -355,8 +355,8 @@ export default {
         "Kommentare in diesem Feld werden nur angemeldeten Benutzern angezeigt.",
     },
     noExams: {
-      title: "Keine Klausuren verfügbar",
       body: "Im aktuell ausgewählten Semester sind keine Klausuren verfügbar, ändere das ausgewählte Semester rechts an der Seite.",
+      title: "Keine Klausuren verfügbar",
     },
     public: {
       disabled:
