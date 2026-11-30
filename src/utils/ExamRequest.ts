@@ -1,20 +1,48 @@
 import { RequestState } from "@/model/generated/graphql";
 
-export const validOtherOptionRequestState = (
+export const validOtherOptionNextRequestState = (
   current: RequestState,
   next: RequestState,
 ) => {
   switch (current) {
+    // Next states: Requested (primary)
+    case RequestState.New:
+      return false;
+    // Next states: Todo (primary), Rejected
+    case RequestState.Requested:
+      return [RequestState.Rejected].includes(next);
+    // Next states: Done (primary), Rejected
+    case RequestState.Todo:
+      return [RequestState.Rejected].includes(next);
+    // Next states: -
+    case RequestState.Rejected:
+      return false;
+    // Next states: -
+    case RequestState.Done:
+      return false;
+  }
+};
+
+export const validPreviousRequestState = (
+  current: RequestState,
+  next: RequestState,
+) => {
+  switch (current) {
+    // Prev state: -
     case RequestState.New:
       return true;
+    // Prev state: New
     case RequestState.Requested:
-      return [RequestState.Rejected, RequestState.Done].includes(next);
+      return [RequestState.New].includes(next);
+    // Prev state: New, Requested
     case RequestState.Todo:
-      return [RequestState.Requested, RequestState.Rejected].includes(next);
+      return [RequestState.Requested];
+    // Prev state: New, Requested, Todo
     case RequestState.Rejected:
-      return [RequestState.Requested].includes(next);
+      return [RequestState.Requested];
+    // Prev state: New, Requested, Todo
     case RequestState.Done:
-      return [RequestState.Requested].includes(next);
+      return [RequestState.Requested];
   }
 };
 

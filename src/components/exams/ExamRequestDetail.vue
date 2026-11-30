@@ -248,8 +248,9 @@
                   )"
                   :key="state"
                 >
+                  <!-- todo add forward icon -->
                   <v-list-item
-                    v-if="validOtherOptionRequestState(model.state, state)"
+                    v-if="validOtherOptionNextRequestState(model.state, state)"
                     @click="
                       () => {
                         updateRequestState(state);
@@ -263,11 +264,27 @@
                   >
                     {{
                       $t("requestState.action", {
-                        action: $t(
-                          RequestStateToLocalizationId[
-                            state
-                          ],
-                        ),
+                        action: $t(RequestStateToLocalizationId[state]),
+                      })
+                    }}
+                  </v-list-item>
+                  <!-- todo add back arrow / other back icon and popup -->
+                  <v-list-item
+                    v-if="validPreviousRequestState(model.state, state)"
+                    @click="
+                      () => {
+                        updateRequestState(state);
+                        if (state !== RequestState.Done && docPublic) {
+                          updateDocumentData({ public: false });
+                          docPublic = false;
+                          model.state = state;
+                        }
+                      }
+                    "
+                  >
+                    {{
+                      $t("requestState.action", {
+                        action: $t(RequestStateToLocalizationId[state]),
                       })
                     }}
                   </v-list-item>
@@ -325,7 +342,13 @@ import { RequestStateToLocalizationId } from "@/utils/RequestState";
 import { getCombinedIds } from "@/utils/DataParsingService";
 import AssignableUser from "../form/AssignableUser.vue";
 import { useAuth } from "@/stores/auth";
-import { validOtherOptionRequestState } from "@/utils/ExamRequest";
+import {
+  isValidNextRequestState,
+  validNextRequestState,
+  validOtherOptionNextRequestState,
+  validOtherOptionRequestState,
+  validPreviousRequestState,
+} from "@/utils/ExamRequest";
 import LanguageForm from "../form/LanguageForm.vue";
 import {
   fromAPILanguageCodes,
