@@ -1028,11 +1028,12 @@ export default {
     },
   },
   requestState: {
+    action: "Mark as '{action}'",
     done: "Done",
     new: "New",
     rejected: "Rejected",
     requested: "Requested",
-    todo: "In progress",
+    todo: "Needs Processing",
   },
   settings: {
     examinerPageLink: "Examiners",

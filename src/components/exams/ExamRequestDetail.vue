@@ -222,7 +222,13 @@
               }
             "
           >
-            {{ $t(RequestStateToLocalizationId[primaryOptionRequestState]) }}
+            {{
+              $t("requestState.action", {
+                action: $t(
+                  RequestStateToLocalizationId[primaryOptionRequestState],
+                ),
+              })
+            }}
           </v-btn>
           <v-divider
             vertical
@@ -255,7 +261,15 @@
                       }
                     "
                   >
-                    {{ $t(RequestStateToLocalizationId[state]) }}
+                    {{
+                      $t("requestState.action", {
+                        action: $t(
+                          RequestStateToLocalizationId[
+                            state
+                          ],
+                        ),
+                      })
+                    }}
                   </v-list-item>
                 </template>
               </v-list>
@@ -357,30 +371,34 @@ const $metadata = useMetadata();
 const examinerIds = ref(getCombinedIds(model.value.document.examiners));
 const lectureIds = ref(getCombinedIds(model.value.document.lectures));
 
-const primaryOptionRequestState = ref(props.request.state);
+const calcPrimaryOptionFromState = (state: RequestState) => {
+  switch (state) {
+    case RequestState.New:
+      return RequestState.Requested;
+    case RequestState.Requested:
+      return RequestState.Todo;
+    case RequestState.Todo:
+      return RequestState.Done;
+    case RequestState.Rejected:
+      return RequestState.Todo;
+    default:
+      return RequestState.Todo;
+  }
+};
+
+const primaryOptionRequestState = ref(
+  calcPrimaryOptionFromState(props.request.state),
+);
 const primaryOptionRequestTextId = computed(
-  () => RequestStateToLocalizationId[primaryOptionRequestState.value],
+  () => `${RequestStateToLocalizationId[primaryOptionRequestState.value]}`,
 );
 
 // react to external changes of props
 watch(props, () => {
   model.value = props.request;
-  switch (model.value.state) {
-    case RequestState.New:
-      primaryOptionRequestState.value = RequestState.Requested;
-      break;
-    case RequestState.Requested:
-      primaryOptionRequestState.value = RequestState.Todo;
-      break;
-    case RequestState.Todo:
-      primaryOptionRequestState.value = RequestState.Done;
-      break;
-    case RequestState.Rejected:
-      primaryOptionRequestState.value = RequestState.Todo;
-      break;
-    default:
-      primaryOptionRequestState.value = RequestState.Todo;
-  }
+  primaryOptionRequestState.value = calcPrimaryOptionFromState(
+    model.value.state,
+  );
 });
 
 const updateDocumentData = (documentData: DocumentUpdateInput) => {

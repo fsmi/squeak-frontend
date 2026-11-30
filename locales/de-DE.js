@@ -1045,11 +1045,12 @@ export default {
     },
   },
   requestState: {
+    action: "Als '{action}' markieren",
     done: "Erledigt",
     new: "Neu",
     rejected: "Abgelehnt",
     requested: "Angefragt",
-    todo: "In Bearbeitung",
+    todo: "Umzubrechen",
   },
   settings: {
     examinerPageLink: "Prüfer",
