@@ -28,21 +28,21 @@ export const validPreviousRequestState = (
   next: RequestState,
 ) => {
   switch (current) {
-    // Prev state: -
+    // Prev states: -
     case RequestState.New:
-      return true;
-    // Prev state: New
+      return false;
+    // Prev states: New
     case RequestState.Requested:
       return [RequestState.New].includes(next);
-    // Prev state: New, Requested
+    // Prev states: Requested
     case RequestState.Todo:
-      return [RequestState.Requested];
-    // Prev state: New, Requested, Todo
+      return [RequestState.Requested].includes(next);
+    // Prev states: Requested, Todo
     case RequestState.Rejected:
-      return [RequestState.Requested];
-    // Prev state: New, Requested, Todo
+      return [RequestState.Requested, RequestState.Todo].includes(next);
+    // Prev states: Todo
     case RequestState.Done:
-      return [RequestState.Requested];
+      return [RequestState.Todo].includes(next);
   }
 };
 

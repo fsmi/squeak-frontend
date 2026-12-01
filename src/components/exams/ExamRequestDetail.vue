@@ -210,6 +210,9 @@
             style="min-width: max-content"
             color="primary"
             :text="$t(primaryOptionRequestTextId)"
+            :disabled="
+              [RequestState.Done, RequestState.Rejected].includes(model.state)
+            "
             @click="
               () => {
                 const state = primaryOptionRequestState;
@@ -237,20 +240,23 @@
             :thickness="1"
             style="z-index: 1"
           ></v-divider>
-          <v-btn color="primary" variant="flat" style="min-width: max-content">
+          <v-btn
+            color="primary"
+            variant="flat"
+            style="min-width: max-content"
+            :disabled="model.state == RequestState.New"
+          >
             <v-icon :icon="mdiChevronDown" />
 
             <v-menu activator="parent">
               <v-list>
                 <template
-                  v-for="state in Object.values(RequestState).filter(
-                    (s) => s !== RequestState.New,
-                  )"
+                  v-for="state in Object.values(RequestState)"
                   :key="state"
                 >
-                  <!-- todo add forward icon -->
+                  <!-- todo add back arrow / other back icon and popup -->
                   <v-list-item
-                    v-if="validOtherOptionNextRequestState(model.state, state)"
+                    v-if="validPreviousRequestState(model.state, state)"
                     @click="
                       () => {
                         updateRequestState(state);
@@ -262,15 +268,16 @@
                       }
                     "
                   >
+                    Prev:
                     {{
                       $t("requestState.action", {
                         action: $t(RequestStateToLocalizationId[state]),
                       })
                     }}
                   </v-list-item>
-                  <!-- todo add back arrow / other back icon and popup -->
+                  <!-- todo add forward icon -->
                   <v-list-item
-                    v-if="validPreviousRequestState(model.state, state)"
+                    v-if="validOtherOptionNextRequestState(model.state, state)"
                     @click="
                       () => {
                         updateRequestState(state);
@@ -343,10 +350,7 @@ import { getCombinedIds } from "@/utils/DataParsingService";
 import AssignableUser from "../form/AssignableUser.vue";
 import { useAuth } from "@/stores/auth";
 import {
-  isValidNextRequestState,
-  validNextRequestState,
   validOtherOptionNextRequestState,
-  validOtherOptionRequestState,
   validPreviousRequestState,
 } from "@/utils/ExamRequest";
 import LanguageForm from "../form/LanguageForm.vue";
@@ -403,9 +407,9 @@ const calcPrimaryOptionFromState = (state: RequestState) => {
     case RequestState.Todo:
       return RequestState.Done;
     case RequestState.Rejected:
-      return RequestState.Todo;
+      return RequestState.Rejected;
     default:
-      return RequestState.Todo;
+      return RequestState.Done;
   }
 };
 
