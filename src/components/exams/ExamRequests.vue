@@ -232,14 +232,14 @@ const headers = computed(() => {
     {
       title: $t("examAdministration._headings.lectures"),
       key: "lecture",
-      sortable: false,
+      sortable: true,
       value: (item: ExamRequestPart) =>
         getCombinedNameString(item.document.lectures),
     },
     {
       title: $t("examAdministration._headings.examiners"),
       key: "examiner",
-      sortable: false,
+      sortable: true,
       value: (item: ExamRequestPart) =>
         getCombinedNameString(item.document.examiners),
     },
@@ -252,7 +252,7 @@ const headers = computed(() => {
     {
       title: $t("examAdministration._headings.state"),
       key: "state",
-      sortable: false,
+      sortable: true,
       value: (item: ExamRequestPart) =>
         $t(RequestStateToLocalizationId[item.state]),
     },
@@ -262,7 +262,7 @@ const headers = computed(() => {
     fields.push({
       title: $t("examAdministration._headings.assignedUser"),
       key: "assignedUser",
-      sortable: false,
+      sortable: true,
       value: (item: ExamRequestPart) => item.assignedUser?.displayName ?? " — ",
     });
   }
