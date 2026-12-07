@@ -249,33 +249,49 @@
             <v-icon :icon="mdiChevronDown" />
 
             <v-menu activator="parent">
-              <v-list>
+              <v-list prepend-gap="8px">
                 <template
                   v-for="state in Object.values(RequestState)"
                   :key="state"
                 >
-                  <!-- todo add back arrow / other back icon and popup -->
                   <v-list-item
                     v-if="validPreviousRequestState(model.state, state)"
                     @click="
                       () => {
-                        updateRequestState(state);
-                        if (state !== RequestState.Done && docPublic) {
-                          updateDocumentData({ public: false });
-                          docPublic = false;
-                          model.state = state;
-                        }
+                        useDialog().show({
+                          message: $t(
+                            'examAdministration.revertExamState.message',
+                            {
+                              state: $t(RequestStateToLocalizationId[state]),
+                            },
+                          ),
+                          abortLabel: $t(
+                            'examAdministration.revertExamState.abort',
+                          ),
+                          confirmLabel: $t('requestState.action', {
+                            action: $t(RequestStateToLocalizationId[state]),
+                          }),
+                          callbackFn: () => {
+                            updateRequestState(state);
+                            if (state !== RequestState.Done && docPublic) {
+                              updateDocumentData({ public: false });
+                              docPublic = false;
+                              model.state = state;
+                            }
+                          },
+                        });
                       }
                     "
                   >
-                    Prev:
+                    <template #prepend>
+                      <v-icon :icon="mdiUndo" size="20" />
+                    </template>
                     {{
                       $t("requestState.action", {
                         action: $t(RequestStateToLocalizationId[state]),
                       })
                     }}
                   </v-list-item>
-                  <!-- todo add forward icon -->
                   <v-list-item
                     v-if="validOtherOptionNextRequestState(model.state, state)"
                     @click="
@@ -289,6 +305,9 @@
                       }
                     "
                   >
+                    <template #prepend>
+                      <v-icon :icon="mdiRedo" size="20" />
+                    </template>
                     {{
                       $t("requestState.action", {
                         action: $t(RequestStateToLocalizationId[state]),
@@ -319,7 +338,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { type ExamRequestPart, useExamRequests } from "@/stores/examRequests";
-import { mdiChevronDown } from "@mdi/js";
+import { mdiChevronDown, mdiRedo, mdiUndo } from "@mdi/js";
 import {
   RequestState,
   type DocumentUpdateInput,
@@ -368,6 +387,7 @@ import type { GraphqlResponseType } from "@/utils/Apollo";
 import { useMetadata } from "@/stores/metadata";
 import ChangeDocumentTypeDialog from "../changeDocumentTypeDialog/ChangeDocumentTypeDialog.vue";
 import MetadataAdministration from "../metadataAdministration/MetadataAdministration.vue";
+import { useDialog } from "@/stores/dialog";
 
 const props = defineProps<{
   request: ExamRequestPart;
