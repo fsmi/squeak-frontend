@@ -377,8 +377,7 @@ export default {
     requestUploadedDocumentToastMessage: "Exam successfully uploaded.",
     revertExamState: {
       abort: "Abort",
-      message:
-        "Do you really want to revert the requests state to '{state}'?",
+      message: "Do you really want to revert the requests state to '{state}'?",
     },
   },
   examRequest: {
