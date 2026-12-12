@@ -246,18 +246,18 @@ export default {
         "Warning: You have to be connected to the KIT network or be logged in to download documents.",
       pageCountColumnLabel: "Pages",
       rewardsAvailableBoxDesc:
-        "Für diese Prüfung gibt es Protokollbelohnungen.",
+        "Exam rewards are given for this exam.",
       rewardsAvailableBoxFurtherInfo: {
-        cardTitle: "Protokollbelohnungen",
-        desc: "Die Fachschaft zahlt für Erstprotokolle eine Belohnung in Höhe von {reward} aus. Erstprotokolle sind:",
-        label: "Weitere Informationen",
+        cardTitle: "Protocol rewards",
+        desc: "The Fachschaft pays a reward of {reward} for first protocols First protocols are:",
+        label: "More Information",
         payoutNotice:
-          "Diese Belohnung wird zustätzlich zu eventuellen Pfandeinträgen ausgezahlt.",
-        requirements1: "Die ersten fünf Protokolle zu einer Prüfung.",
+          "This reward is payed out in addition to possible deposits.",
+        requirements1: "The first five protocols for an exam.",
         requirements2:
-          "Protokolle, die bis 14 Tage nach den ersten fünf Protokollen hochgeladen werden.",
+          "Protocols uploaded within the 14 days after the first five protocols.",
         requirements3:
-          "Dabei wird zwischen Englisch und Deutsch unterschieden.",
+          "English and German protocols are distinguished in this.",
       },
       rewardsAvailableBoxTitle: "Protokollbelohnungen",
       selectAllTooltip:
@@ -815,10 +815,11 @@ export default {
           dark: "Dark",
           "dark-high-contrast": "Dark (High Contrast)",
           "dark-medium-contrast": "Dark (Medium Contrast)",
+          "dark-grayscale": "Dark (Grayscale)",
           light: "Light",
           "light-high-contrast": "Light (High Contrast)",
           "light-medium-contrast": "Light (Medium Contrast)",
-          "light-monochrome": "Monochrome",
+          "light-grayscale": "Light (Grayscale)",
           system: "System",
         },
         _title: "Colors",
