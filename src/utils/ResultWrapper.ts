@@ -9,6 +9,7 @@ import type {
   UseMutationReturn,
   UseQueryOnResultContext,
   UseQueryReturn,
+  UseSubscriptionReturn,
 } from "@vue/apollo-composable/compat";
 // import type { UseMutationReturn, UseQueryReturn } from "@vue/apollo-composable/compat";
 import type { GraphQLError } from "graphql";
@@ -63,7 +64,7 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
   });
 };
 
-export const useMutationResult = <T, V extends OperationVariables>(
+export const useMutationResult = <T, V extends OperationVariables, E = never>(
   mutation: UseMutationReturn<T, V>,
   onResult: (data: T, context: UseQueryOnResultContext) => void,
   off: boolean = false,
@@ -89,6 +90,44 @@ export const useMutationResult = <T, V extends OperationVariables>(
     if (off) {
       onErrorListener.off();
     }
+  });
+};
+
+export const useSubscriptionResult = <
+  T,
+  V extends OperationVariables,
+  R = void,
+>(
+  subscription: UseSubscriptionReturn<T, V>,
+  onResult: (data: T, context: UseQueryOnResultContext) => R,
+  stop: boolean = false,
+) => {
+  return new Promise<R>((resolve, reject) => {
+    const { off: queryOff } = subscription.onResult((param, context) => {
+      const $toast = useToasts();
+
+      if (param.error) {
+        apolloErrorHandler(param.error, $toast.error);
+        reject();
+      } else {
+        if (param.data) {
+          if (stop) {
+            queryOff();
+          }
+          resolve(onResult(param.data, context));
+        }
+      }
+    });
+    const { off: errorOff } = subscription.onError((err) => {
+      const $toast = useToasts();
+      $toast.error("Error: API request failed");
+      error("SubscriptionResultWrapper", "API request failed", { error: err });
+      console.error(error);
+      if (stop) {
+        errorOff();
+      }
+      reject();
+    });
   });
 };
 

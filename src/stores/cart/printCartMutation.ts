@@ -168,8 +168,30 @@ const printCartMutationAsync = useMutation(
           errorCode
           correctPrice
         }
-        ... on PrintJobSuccess {
+        ... on PrintJob {
           id
+          state
+          created
+          username
+          numPages
+          documents {
+            lectures {
+              displayName
+            }
+            examiners {
+              displayName
+            }
+          }
+          transactions {
+            value
+            associatedTag
+            transactionType
+            timestamp
+            accountingPosition {
+              id
+              name
+            }
+          }
         }
         ... on TransactionAbortedError {
           reason {

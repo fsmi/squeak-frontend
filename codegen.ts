@@ -2,7 +2,7 @@ import type { CodegenConfig } from "@graphql-codegen/cli";
 
 const config: CodegenConfig = {
   overwrite: true,
-  schema: process.env.BACKEND_URL ?? "http://localhost:8000",
+  schema: process.env.BACKEND_URL ?? "https://api.exams.fsmi.org",
   documents: "src/**/*.(vue|ts)",
   generates: {
     "src/model/generated/": {
