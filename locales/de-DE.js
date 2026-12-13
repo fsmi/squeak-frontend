@@ -42,6 +42,19 @@ export default {
       printerLabel: "Drucker",
     },
   },
+  auth: {
+    providers: {
+      fsmi: {
+        title: "Login für Fachschafter",
+        text: "Melde dich mit deinem FSMI-Account als Fachschafter an.",
+      },
+      kit: {
+        title: "Login für Studierende",
+        text: "Nutze deinen KIT-Account und melde dich als Student*in an.",
+      },
+    },
+    selectProviderHeading: "Wähle bitte aus, wie du dich anmelden möchtest:",
+  },
   bcp47: "de-DE",
   cart: {
     addDepositLabel: "Zusätzliches Pfand",

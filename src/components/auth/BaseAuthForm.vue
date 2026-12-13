@@ -1,5 +1,5 @@
 <template>
-  <v-container v-if="showMask" fluid class="h-100 ma-0 pa-2 fluid">
+  <v-container v-if="showMask" fluid class="h-100 ma-0 mt-10 pa-2 fluid">
     <v-row>
       <v-col cols="12" class="d-flex justify-center">
         <v-badge color="error" max="34" :icon="mdiLock">
@@ -80,8 +80,9 @@ const next = useRoute().query.next as string;
 withDefaults(
   defineProps<{
     showMask?: boolean;
+    img?: string;
   }>(),
-  { showMask: true },
+  { showMask: true, img: undefined },
 );
 const emit = defineEmits<{
   (

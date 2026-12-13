@@ -2,6 +2,7 @@ import { DocumentType } from "@/model/generated/graphql";
 import { toMoneyValue } from "@/utils/DataParsingService";
 import type { PerDocument } from "@/utils/DocumentType";
 import type { Semester } from "@/utils/Semester";
+import type { InternalThemeDefinition } from "vuetify/lib/composables/theme";
 
 export const secondsInADay = 86400;
 export const highDonationLimit = toMoneyValue(5)[0];
@@ -157,3 +158,18 @@ export const degreePrograms = [
   "Computer Science",
   "Computational and Data Science",
 ];
+
+type AuthProviderThemeConfig = (theme: InternalThemeDefinition) => {
+  img: string;
+  color: string;
+};
+export const authProviderConfig: { [key: string]: AuthProviderThemeConfig } = {
+  kit: () => ({
+    img: "/img/uni-login.svg",
+    color: "#00876c",
+  }),
+  fsmi: () => ({
+    img: "/img/logo-no-text-black.svg",
+    color: "primary-lighten-2",
+  }),
+};

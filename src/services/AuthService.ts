@@ -2,30 +2,40 @@ import { apolloClient } from "@/apollo";
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import type {
+  BasicUser,
   Credentials,
   GeneralError,
   MutationLoginArgs,
+  User,
 } from "@/model/generated/graphql";
 import { useToasts } from "@/stores/toasts";
 import { useMutation } from "@/utils/Apollo";
-import type { DeepPick } from "@/utils/DeepPick";
 import type { Result } from "@/utils/Result";
 import { provideApolloClient, useApolloClient } from "@vue/apollo-composable";
 
 const loginMutation = useMutation(
   graphql(`
-    mutation login($username: String!, $password: String!) {
-      login(username: $username, password: $password) {
+    mutation login(
+      $username: String!
+      $password: String!
+      $provider: AuthProviderId!
+    ) {
+      login(username: $username, password: $password, provider: $provider) {
         __typename
         ... on Credentials {
           token
           permissions
           user {
-            displayName
-            username
-            userSpecificData {
-              key
-              value
+            __typename
+            identifier
+            role
+            ... on User {
+              displayName
+              username
+              userSpecificData {
+                key
+                value
+              }
             }
           }
         }
@@ -43,11 +53,15 @@ const currentActorQuery = graphql(`
     __typename
     me {
       user {
-        displayName
-        username
-        userSpecificData {
-          key
-          value
+        identifier
+        role
+        ... on User {
+          displayName
+          username
+          userSpecificData {
+            key
+            value
+          }
         }
       }
       permissions
@@ -64,16 +78,9 @@ export const fetchCurrentActor = async () =>
     })
   ).data.me;
 
-export type LoginInformation = DeepPick<
-  Credentials,
-  | "permissions"
-  | "token"
-  | "user.username"
-  | "user.displayName"
-  | "user.userSpecificData"
-  | "user.userSpecificData.key"
-  | "user.userSpecificData.value"
->;
+export type LoginInformation = Pick<Credentials, "permissions" | "token"> & {
+  user: User | BasicUser;
+};
 export const login: (
   data: MutationLoginArgs,
 ) => Promise<Result<LoginInformation, GeneralError | string>> = (
@@ -98,7 +105,7 @@ export const login: (
           user: {
             ...data.user,
           },
-        },
+        } as LoginInformation,
       });
     } else {
       $toast.error(data.errorCode + " - " + data.msg);
