@@ -12,7 +12,8 @@ import {
 import { useQueryV } from "@/utils/Apollo";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import type { DeepPick } from "@/utils/DeepPick";
-import { useQueryResult } from "@/utils/ResultWrapper";
+import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
+import { useMutation } from "@vue/apollo-composable";
 import { useLocalStorage } from "@vueuse/core";
 import { isEqual } from "lodash-es";
 import { defineStore } from "pinia";
@@ -144,6 +145,7 @@ export const useCart = defineStore("cart", () => {
   const historyAvailable = computed(
     () => !isEqual(history.value, CART_DEFAULT),
   );
+  const preparedDocuments = ref({} as { [key: string]: string });
 
   /**
    * The deposits available for this cart.
@@ -379,6 +381,7 @@ export const useCart = defineStore("cart", () => {
     documents.forEach((document) => {
       cart.value.documents[document.id] = document;
     });
+    prepareDocument(...documents.map(({ id }) => id));
   }
 
   /**
@@ -386,7 +389,10 @@ export const useCart = defineStore("cart", () => {
    * @param ids the documents to be deleted.
    */
   function removeDocument(...ids: string[]) {
-    ids.forEach((id) => delete cart.value.documents[id]);
+    ids.forEach((id) => {
+      delete cart.value.documents[id];
+      delete preparedDocuments.value[id];
+    });
   }
 
   /**
@@ -719,6 +725,49 @@ export const useCart = defineStore("cart", () => {
     Object.assign(cart.value, history.value);
     Object.assign(history.value, temp);
   }
+  const prepareDocumentMutation = useMutation(
+    graphql(`
+      mutation PrepareDocumentsForPrinting($documentIds: [DocumentId!]!) {
+        prepareDocumentsForPrinting(documentIds: $documentIds) {
+          ... on InvalidIdError {
+            errorCode
+            msg
+            dataKind
+            invalidId
+          }
+          ... on GeneralError {
+            errorCode
+            msg
+          }
+          ... on DocumentIdList {
+            documentIds
+          }
+        }
+      }
+    `),
+  );
+  prepareDocumentMutation.mutate({ documentIds: [] });
+  useMutationResult(prepareDocumentMutation, (result) => {
+    const data = result.prepareDocumentsForPrinting;
+
+    if (data.__typename === "DocumentIdList") {
+      data.documentIds.forEach((id) => (preparedDocuments.value[id] = id));
+    } else if (data.__typename === "InvalidIdError") {
+      const document = useCart().cart.documents[data.invalidId];
+      const name =
+        document !== undefined
+          ? `${getCombinedNameString(document.lectures)} - ${document.semester}`
+          : `[id = ${data.invalidId}]`;
+      useToasts().error($t("cart.invalidIdError", { name }));
+    } else if (data.__typename === "GeneralError") {
+      useToasts().error(`${data.errorCode} - ${data.msg}`);
+    }
+  });
+  const prepareDocument = (...ids: Document["id"][]) => {
+    if ($auth["PRINT_DOCUMENTS"]) {
+      prepareDocumentMutation.mutate({ documentIds: ids });
+    }
+  };
 
   const actions = {
     setDonation,
@@ -736,6 +785,7 @@ export const useCart = defineStore("cart", () => {
     addReturnDeposit,
     hasDocument,
     replaceByHistory,
+    prepareDocument,
   };
 
   /**
@@ -881,7 +931,11 @@ export const useCart = defineStore("cart", () => {
     isSaving,
     numPages,
     historyAvailable,
+    preparedDocuments,
+    isPreparingDocuments: prepareDocumentMutation.loading,
   };
+
+  prepareDocument(...Object.keys(cart.value.documents));
 
   return {
     ...state,

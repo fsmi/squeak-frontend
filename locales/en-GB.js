@@ -72,6 +72,17 @@ export default {
     createdOrderToastMessage: "Created order {tag} ({price})",
     depositCheckbox: "Deposit",
     depositLabel: "Deposit:",
+    documentGroupIsBeingPrepared:
+      "At least one document in this group is currently being prepared",
+    documentGroupIsNotPrepared:
+      "At least one document in this group could not be prepared. Expect a longer wait before printing starts.",
+    documentGroupIsPrepared:
+      "All documents in this group are prepared. Printing should be able to start shortly.",
+    documentIsBeingPrepared: "Document is currently being prepared.",
+    documentIsNotPrepared:
+      "Document could not be prepared. Expect a slightly longer wait before the printer starts.",
+    documentIsPrepared:
+      "Document is prepared. Printing should be able to start shortly.",
     donationHighWarning: "Attention, the donation is pretty high ({donation}).",
     donationLabel: "Donation:",
     donationNegativeWarning: "Attention, the donation is negative.",

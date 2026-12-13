@@ -19,7 +19,7 @@
         style: !useFlagAsBackground
           ? ''
           : `
-          background-image: url('/img/flags/${fromAPILanguageCode(item.language as LanguageCodes)}.webp');
+          background-image: url('/img/flags/${fromAPILanguageCode(item.languages[0] as LanguageCodes)}.webp');
           background-size: contain;
           background-repeat: initial;
         `,
@@ -31,11 +31,13 @@
     <template #item.icons="{ value }">
       <v-row class="align-center ma-1 ga-1">
         <DocumentTypeIcon :document-type="value.type" />
-        <LanguageIcon
-          v-if="fromAPILanguageCode(value.language) in Language"
-          :language="Language[fromAPILanguageCode(value.language)]"
-          :code="useLanguageCode"
-        />
+        <template v-for="language in value.languages" :key="language">
+          <LanguageIcon
+            v-if="fromAPILanguageCode(language) in Language"
+            :language="Language[fromAPILanguageCode(language)]"
+            :code="useLanguageCode"
+          />
+        </template>
         <RatingIcon
           v-if="value.rating !== Rating.Neutral"
           :rating="value.rating"
@@ -255,7 +257,7 @@ const headers = computed<VDataTable["$props"]["headers"]>(() => {
           value: (doc: DocumentQueryResults) => ({
             rating: doc.rating,
             type: doc.type,
-            language: doc.language,
+            languages: doc.languages,
           }),
         },
         {
@@ -278,7 +280,7 @@ const headers = computed<VDataTable["$props"]["headers"]>(() => {
       value: (doc: DocumentQueryResults) => ({
         rating: doc.rating,
         type: doc.type,
-        language: doc.language,
+        languages: doc.languages,
         solution: (doc as WrittenExam)?.solution,
         publicComment: doc.publicComment,
         internalComment: doc.internalComment,
@@ -435,7 +437,7 @@ const data = usePaginatedData(
             }
             internalComment @include(if: $hasInternalDataPermission)
             publicComment
-            language
+            languages
             numPages
             semester
             rating

@@ -73,6 +73,17 @@ export default {
     createdOrderToastMessage: "Bestellung {tag} gespeichert ({price}) ",
     depositCheckbox: "Pfand",
     depositLabel: "Pfand:",
+    documentGroupIsBeingPrepared:
+      "Mindestens ein Dokument dieser Gruppe wird gerade vorbereitet",
+    documentGroupIsNotPrepared:
+      "Mindestens ein Dokument dieser Gruppe konnte nicht vorbereitet werden. Rechne mit einer längeren Wartezeit bis der Druck startet.",
+    documentGroupIsPrepared:
+      "Alle Dokumente dieser Gruppe sind vorbereitet. Der Druck sollte schnell starten können.",
+    documentIsBeingPrepared: "Dokument wird gerade vorbereitet.",
+    documentIsNotPrepared:
+      "Dokument konnte nicht vorbereitet werden. Rechne mit einer etwas längeren Zeit bis der Drucker startet.",
+    documentIsPrepared:
+      "Dokument ist vorbereitet. Der Druck sollte schnell starten können.",
     donationHighWarning:
       "Achtung, du hast eine hohe Spende ({donation}) angegeben.",
     donationLabel: "Spende:",

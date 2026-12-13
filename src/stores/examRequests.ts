@@ -77,7 +77,7 @@ const queryRequests = graphql(`
           public
           publicComment
           rating
-          language
+          languages
           internalComment @include(if: $hasInternalDataPermission)
           ... on WrittenExam {
             solution
@@ -124,7 +124,7 @@ const createMutation = useMutation(
             public
             publicComment
             rating
-            language
+            languages
             internalComment @include(if: $hasInternalDataPermission)
             ... on WrittenExam {
               solution
@@ -192,7 +192,7 @@ const updateStateMutation = useMutation(
             public
             publicComment
             rating
-            language
+            languages
             internalComment @include(if: $hasInternalDataPermission)
           }
         }

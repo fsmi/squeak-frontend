@@ -71,7 +71,7 @@
                   </v-col>
                   <v-col class="ma-0 pa-0" :cols="12" :sm="6" :md="2">
                     <LanguageForm
-                      v-model:language="language as LanguageKeys"
+                      v-model:language="languages as LanguageKeys[]"
                       :rules="[(key: unknown) => key !== undefined]"
                     />
                   </v-col>
@@ -209,7 +209,7 @@ import { watch } from "vue";
 import FilePreview from "../FilePreview.vue";
 import ProtocolUploadLanding from "./ProtocolUploadLanding.vue";
 import LanguageForm from "../form/LanguageForm.vue";
-import { toAPILanguageCode, type LanguageKeys } from "@/utils/Locale";
+import { toAPILanguageCodes, type LanguageKeys } from "@/utils/Locale";
 
 const TAG = "ProtocolUpload";
 
@@ -228,7 +228,7 @@ const examinerIds = ref([]);
 const lectureIds = ref([]);
 const semester = ref(currentSemester());
 const type = ref<DocumentType>(DocumentType.OralExam);
-const language = ref<Scalars["Language"]["input"]>(locale.value);
+const languages = ref<Scalars["Language"]["input"][]>([locale.value]);
 const file = ref<File>();
 
 const protocolUploadMetadataKey = ref(0);
@@ -239,7 +239,7 @@ const resetProtocolUploadForm = () => {
   examinerIds.value = [];
   lectureIds.value = [];
   file.value = undefined;
-  language.value = locale.value;
+  languages.value = [locale.value];
 };
 
 const metadataInputs = ref<Map<string, MetadataInput>>();
@@ -459,7 +459,7 @@ const submit = () => {
       lectureIds: lectureIds.value,
       semester: semester.value,
       type: type.value,
-      language: toAPILanguageCode(language.value as LanguageKeys),
+      languages: toAPILanguageCodes(languages.value as LanguageKeys[]),
       metadata: Array.from(metadataInputs.value?.entries() ?? []).map(
         ([key, value]) => ({ key, value }),
       ),
@@ -525,7 +525,7 @@ watch(currentStep, async () => {
         lectureIds: lectureIds.value,
         semester: semester.value,
         type: type.value,
-        language: toAPILanguageCode(language.value as LanguageKeys),
+        languages: toAPILanguageCodes(languages.value as LanguageKeys[]),
         metadata: Array.from(metadataInputs.value?.entries() ?? []).map(
           ([key, value]) => ({ key, value }),
         ),

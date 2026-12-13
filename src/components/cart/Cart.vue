@@ -72,6 +72,28 @@
                     )}
                   `
                 }}
+                <v-icon
+                  v-if="
+                    group.documents.filter(
+                      ({ id }) => !(id in $cart.preparedDocuments),
+                    ) !== undefined
+                  "
+                  v-tooltip="$t('cart.documentGroupIsPrepared')"
+                  color="success"
+                  :icon="mdiCheckboxMarkedCircle"
+                />
+                <v-progress-circular
+                  v-else-if="$cart.isPreparingDocuments"
+                  v-tooltip="$t('cart.documentGroupIsBeingPrepared')"
+                  indeterminate
+                  size="15"
+                />
+                <v-icon
+                  v-else
+                  v-tooltip="$t('cart.documentGroupNotPrepared')"
+                  color="error"
+                  :icon="mdiCloseCircle"
+                />
               </p>
             </span>
           </v-expansion-panel-title>
@@ -108,6 +130,24 @@
                           "documentSelection.documentTable.pageCountColumnLabel",
                         )}`
                       }}
+                      <v-icon
+                        v-if="document.id in $cart.preparedDocuments"
+                        v-tooltip="$t('cart.documentIsPrepared')"
+                        color="success"
+                        :icon="mdiCheckboxMarkedCircle"
+                      />
+                      <v-progress-circular
+                        v-else-if="$cart.isPreparingDocuments"
+                        v-tooltip="$t('cart.documentIsBeingPrepared')"
+                        size="15"
+                        indeterminate
+                      />
+                      <v-icon
+                        v-else
+                        v-tooltip="$t('cart.documentNotPrepared')"
+                        color="error"
+                        :icon="mdiCloseCircle"
+                      />
                     </v-list-item-subtitle>
                   </v-list-item>
                   <template #actions="{ expanded }">
@@ -359,7 +399,9 @@ import {
   mdiCartRemove,
   mdiCash,
   mdiCashPlus,
+  mdiCheckboxMarkedCircle,
   mdiChevronDown,
+  mdiCloseCircle,
   mdiDelete,
   mdiFileHidden,
   mdiFileOutline,

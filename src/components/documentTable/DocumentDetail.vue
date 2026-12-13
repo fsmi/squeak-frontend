@@ -121,9 +121,11 @@
           </v-col>
           <v-col cols="4">
             <LanguageForm
-              :language="fromAPILanguageCode(model.language as LanguageCodes)"
+              :languages="
+                fromAPILanguageCodes(model.languages as LanguageCodes[])
+              "
               @update:model-value="
-                updateDocumentData({ language: toAPILanguageCode($event) })
+                updateDocumentData({ languages: toAPILanguageCodes($event) })
               "
             />
           </v-col>
@@ -262,8 +264,10 @@ import { useFilePreview } from "@/stores/filePreview";
 import LanguageForm from "@/components/form/LanguageForm.vue";
 import {
   fromAPILanguageCode,
+  fromAPILanguageCodes,
   type LanguageCodes,
   toAPILanguageCode,
+  toAPILanguageCodes,
 } from "@/utils/Locale";
 import MetadataAdministration from "@/components/metadataAdministration/MetadataAdministration.vue";
 import ChangeDocumentTypeDialog from "@/components/changeDocumentTypeDialog/ChangeDocumentTypeDialog.vue";
@@ -318,7 +322,7 @@ const documentDetails = graphql(`
         id
       }
       public
-      language
+      languages
       rating
       metadata @include(if: $hasMetadataPermission) {
         key

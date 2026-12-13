@@ -172,7 +172,7 @@ const data = usePaginatedData(
             }
             internalComment @include(if: $hasInternalDataPermission)
             publicComment
-            language
+            languages
             numPages
             semester
             rating

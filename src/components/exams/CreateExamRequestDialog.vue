@@ -42,7 +42,7 @@
                 </v-col>
                 <v-col sm="12" md="6" cols="12">
                   <LanguageForm
-                    v-model:language="model.language as LanguageKeys"
+                    v-model:languages="model.languages as LanguageKeys[]"
                     variant="outlined"
                     hide-details
                   />
@@ -169,8 +169,8 @@
                       rating: model.rating,
                       semester: model.semester,
                       type: model.type,
-                      language: toAPILanguageCode(
-                        model.language as LanguageKeys,
+                      languages: toAPILanguageCodes(
+                        model.languages as LanguageKeys[],
                       ),
                       writtenExamData:
                         model.type !== DocumentType.WrittenExam
@@ -238,7 +238,7 @@ import DocumentRatingSelect from "@/components/form/DocumentRatingSelect.vue";
 import AssignableUser from "@/components/form/AssignableUser.vue";
 import { useI18n } from "vue-i18n";
 import LanguageForm from "../form/LanguageForm.vue";
-import { toAPILanguageCode, type LanguageKeys } from "@/utils/Locale";
+import { toAPILanguageCodes, type LanguageKeys } from "@/utils/Locale";
 import { useAuth } from "@/stores/auth";
 import type { VForm } from "vuetify/lib/components";
 
@@ -256,7 +256,7 @@ const model = ref({
   rating: props.rating ?? Rating.Neutral,
   semester: (props.semester as Semester) ?? currentSemester(),
   type: props.type ?? DocumentType.WrittenExam,
-  language: props.language ?? useI18n().locale.value,
+  languages: props.languages ?? [useI18n().locale.value],
   writtenExamData: {
     solutionType: props.writtenExamData?.solutionType ?? SolutionType.None,
   },
@@ -290,7 +290,7 @@ const resetData = () => {
   model.value.rating = props.rating ?? Rating.Neutral;
   model.value.semester = (props.semester as Semester) ?? currentSemester();
   model.value.type = props.type ?? DocumentType.WrittenExam;
-  model.value.language = props.language ?? useI18n().locale.value;
+  model.value.languages = props.languages ?? [useI18n().locale.value];
   model.value.writtenExamData = {
     solutionType: props.writtenExamData?.solutionType ?? SolutionType.None,
   };

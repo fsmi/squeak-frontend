@@ -13,6 +13,8 @@
       variant="outlined"
       :density="undefined"
       item-value="lang"
+      multiple
+      chips
       :items="
         Object.entries(Language).map(([lang, { icon, translation }]) => ({
           lang,
@@ -22,10 +24,10 @@
       "
       v-bind="$attrs"
       @update:model-value="
-        emit('update:lang', $event as LanguageKeys);
+        emit('update:lang', $event as LanguageKeys[]);
         emit(
           'update:lang-code-only',
-          toAPILanguageCode($event as LanguageKeys),
+          toAPILanguageCodes($event as LanguageKeys[]),
         );
       "
     >
@@ -35,37 +37,39 @@
           :title="`${item.raw.icon} ${item.raw.translation}`"
         />
       </template>
-      <template #selection="{ item }">
-        <template v-if="item.raw.icon !== undefined">
-          {{ `${item.raw.icon} ${item.raw.translation}` }}
-        </template>
+      <template #chip="{ item }">
+        <v-chip :text="item.raw.translation">
+          <template #prepend>
+            {{ item.raw.icon }}
+          </template>
+        </v-chip>
       </template>
     </v-select>
   </div>
 </template>
 <script setup lang="ts">
 import {
-  fromAPILanguageCode,
+  fromAPILanguageCodes,
   Language,
-  toAPILanguageCode,
+  toAPILanguageCodes,
   type LanguageCodes,
   type LanguageKeys,
 } from "@/utils/Locale";
 import { ref } from "vue";
 
 const props = defineProps<{
-  language?: LanguageKeys;
-  langcode?: LanguageCodes;
+  languages?: LanguageKeys[];
+  langcodes?: LanguageCodes[];
   label?: string;
   tooltip?: string;
   hideDetails?: boolean | "auto";
 }>();
 
-const model = ref<LanguageKeys>(
-  props.language ?? fromAPILanguageCode(props.langcode!),
+const model = ref<LanguageKeys[]>(
+  props.languages ?? fromAPILanguageCodes(props.langcodes!),
 );
 const emit = defineEmits<{
-  (e: "update:lang", v: LanguageKeys): void;
-  (e: "update:lang-code-only", v: LanguageCodes): void;
+  (e: "update:lang", v: LanguageKeys[]): void;
+  (e: "update:lang-code-only", v: LanguageCodes[]): void;
 }>();
 </script>

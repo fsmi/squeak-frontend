@@ -190,7 +190,7 @@ const headers = computed(() => {
       value: (upload: UploadAdministrationOverviewData) => ({
         rating: upload.document.rating,
         type: upload.document.type,
-        language: upload.document.language,
+        language: upload.document.languages,
       }),
     },
     {

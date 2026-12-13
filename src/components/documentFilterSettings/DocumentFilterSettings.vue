@@ -442,7 +442,7 @@ const emitFilterValues = () => {
   }
   if (selectedLanguage.value.length !== 0) {
     result.push({
-      language: selectedLanguage.value.map((l) =>
+      languages: selectedLanguage.value.map((l) =>
         toAPILanguageCode(l as LanguageKeys),
       ),
     });

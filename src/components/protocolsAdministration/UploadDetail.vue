@@ -100,10 +100,10 @@
         </v-col>
         <v-col cols="4">
           <LanguageForm
-            :language="fromAPILanguageCode(language)"
+            :language="fromAPILanguageCodes(languages)"
             variant="outlined"
             hide-details
-            @update:lang-code-only="updateDocumentData({ language: $event })"
+            @update:lang-code-only="updateDocumentData({ languages: $event })"
           />
         </v-col>
         <v-col cols="4">
@@ -338,7 +338,7 @@ import {
   updateDocumentFileMutation,
 } from "@/utils/DocumentData";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
-import { fromAPILanguageCode, type LanguageCodes } from "@/utils/Locale";
+import { fromAPILanguageCodes, type LanguageCodes } from "@/utils/Locale";
 import {
   useUploads,
   type UploadAdministrationDetailData,
@@ -401,8 +401,8 @@ const examinerIds = ref<string[]>(
 const lectureIds = ref<string[]>(
   getCombinedIds(model.value?.document.lectures),
 );
-const language = ref<LanguageCodes>(
-  model.value?.document.language as LanguageCodes,
+const languages = ref<LanguageCodes[]>(
+  model.value?.document.languages as LanguageCodes[],
 );
 
 const metadataQuery = useLazyQuery(
@@ -430,7 +430,7 @@ if (props.upload === undefined) {
     docType.value = model.value.document.type;
     examinerIds.value = getCombinedIds(model.value?.document.examiners);
     lectureIds.value = getCombinedIds(model.value?.document.lectures);
-    language.value = model.value?.document.language as LanguageCodes;
+    languages.value = model.value?.document.languages as LanguageCodes[];
 
     metadataQuery.load(undefined, { documentId: data!.document.id });
   });

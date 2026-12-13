@@ -95,7 +95,7 @@ const query = useQuery(
           file
           originalFile
           public
-          language
+          languages
           rating
           publicComment
           internalComment @include(if: $hasInternalDocumentPermission)

@@ -102,12 +102,12 @@
       <v-col cols="4">
         <LanguageForm
           :language="
-            fromAPILanguageCode(model.document.language as LanguageCodes)
+            fromAPILanguageCodes(model.document.languages as LanguageCodes[])
           "
           variant="outlined"
           hide-details
           @update:model-value="
-            updateDocumentData({ language: toAPILanguageCode($event) })
+            updateDocumentData({ languages: toAPILanguageCodes($event) })
           "
         />
       </v-col>
@@ -314,9 +314,9 @@ import { useAuth } from "@/stores/auth";
 import { validOtherOptionRequestState } from "@/utils/ExamRequest";
 import LanguageForm from "../form/LanguageForm.vue";
 import {
-  fromAPILanguageCode,
+  fromAPILanguageCodes,
   type LanguageCodes,
-  toAPILanguageCode,
+  toAPILanguageCodes,
 } from "@/utils/Locale";
 import { useQuery } from "@vue/apollo-composable";
 import { graphql } from "@/model/generated";

@@ -100,7 +100,7 @@ const headers = computed(() => [
       rating: doc.rating,
       type: doc.type,
       solution: (doc as WrittenExam)?.solution,
-      language: doc.language,
+      language: doc.languages,
     }),
   },
   {
@@ -145,7 +145,7 @@ const data = usePaginatedData(
               displayName
             }
             semester
-            language
+            languages
             rating
             ... on WrittenExam {
               solution

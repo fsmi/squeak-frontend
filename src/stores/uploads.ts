@@ -58,7 +58,7 @@ const queryUploadOverview = graphql(`
           downloadable
           semester
           rating
-          language
+          languages
           lectures {
             displayName
             validated
@@ -115,7 +115,7 @@ const queryCompleteData = graphql(`
         semester
         file
         originalFile
-        language
+        languages
         downloadable
         examiners {
           displayName

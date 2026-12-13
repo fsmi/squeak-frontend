@@ -25,10 +25,17 @@ export const Language: { [Key in LanguageKeys]: LanguageData } = {
 export const toAPILanguageCode: (code: LanguageKeys) => LanguageCodes = (
   code,
 ) => code.substring(0, 2) as LanguageCodes;
+export const toAPILanguageCodes: (code: LanguageKeys[]) => LanguageCodes[] = (
+  codes,
+) => codes.map((code) => toAPILanguageCode(code));
 export const fromAPILanguageCode: (code: LanguageCodes) => LanguageKeys = (
   code,
 ) =>
   Object.keys(Language).find((lang) => lang.startsWith(code))! as LanguageKeys;
+
+export const fromAPILanguageCodes: (
+  codes: LanguageCodes[],
+) => LanguageKeys[] = (codes) => codes.map((code) => fromAPILanguageCode(code));
 
 /**
  * Returns the given Date formatted using toLocaleDateString()
