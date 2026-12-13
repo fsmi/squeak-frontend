@@ -40,13 +40,13 @@
                 }}
               </td>
             </tr>
-            <tr v-if="isAuthenticated">
+            <tr v-if="isUser">
               <td class="pr-2">{{ $t("cart.protocolPayoutLabel") }}</td>
               <td class="text-right">
                 {{ moneyValueToString(protocolPayouts) }}
               </td>
             </tr>
-            <tr v-if="isAuthenticated">
+            <tr v-if="isUser">
               <td class="pr-2">{{ $t("cart.protocolRewardPayoutLabel") }}</td>
               <td class="text-right">
                 {{ moneyValueToString(reward) }}
@@ -83,7 +83,7 @@ import { storeToRefs } from "pinia";
 
 const $cart = useCart();
 const $preferences = usePreferences();
-const isAuthenticated = storeToRefs(useAuth()).isAuthenticated;
+const { isUser } = storeToRefs(useAuth());
 const strategies = [
   { title: "classic", value: BillingStrategyClassic },
   { title: "register", value: BillingStrategyRegister },

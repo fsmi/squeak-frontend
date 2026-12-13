@@ -23,7 +23,7 @@
         </template>
       </theme-selector>
       <v-list-item
-        v-if="$auth.isAuthenticated"
+        v-if="$auth.isUser"
         :title="$t('navbar.quickSettings.preferences')"
         to="/preferences"
       />
