@@ -20,7 +20,7 @@
           </v-card-title>
           <v-row class="justify-center ma-md-10 align-self-center">
             <v-col
-              v-for="provider in $auth.providers"
+              v-for="provider in $providers"
               :key="provider.id"
               cols="10"
               md="10"
@@ -65,25 +65,50 @@
       </v-col>
     </v-row>
   </v-container>
-  <v-card class="justify-center ma-auto" max-width="80vw"> </v-card>
 </template>
 
 <script setup lang="ts">
 import { authProviderConfig } from "@/config/constants";
 import { useAuth } from "@/stores/auth";
+import { usePreferences } from "@/stores/preferences";
 import { mdiLock } from "@mdi/js";
-import { computed } from "vue";
+import { storeToRefs } from "pinia";
+import { computed, watchEffect } from "vue";
+import { useRouter } from "vue-router/auto";
 import { useTheme } from "vuetify/lib/composables/theme";
 
-const $auth = useAuth();
+const $providers = storeToRefs(useAuth()).providers;
 const $theme = useTheme();
+const $defaultAuthProvider =
+  storeToRefs(usePreferences())["auth.defaultAuthProvider.value"];
 
-const selectedProvider = import.meta.env.VITE_AUTH_PROVIDER;
-const useNativeAuth = selectedProvider == "native";
+const $router = useRouter();
+
+watchEffect(() => {
+  if ($providers.value.length == 1) {
+    const provider = $providers.value[0];
+    $router.push({
+      replace: true,
+      force: true,
+      path: `/login/${provider.id.toLowerCase()}/${provider.flowType.toLowerCase()}`,
+    });
+  } else if ($defaultAuthProvider.value !== undefined) {
+    const provider = $providers.value.find(
+      ({ id }) => $defaultAuthProvider.value === id,
+    );
+    if (provider !== undefined) {
+      $router.push({
+        replace: true,
+        force: true,
+        path: `/login/${provider.id.toLowerCase()}/${provider.flowType.toLowerCase()}`,
+      });
+    }
+  }
+});
 
 const config = computed(() => {
   return Object.fromEntries(
-    $auth.providers
+    $providers.value
       .filter((provider) => provider.id in authProviderConfig)
       .map((provider) => [
         provider.id,

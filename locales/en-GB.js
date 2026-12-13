@@ -853,6 +853,18 @@ export default {
         _title: "Colors",
       },
     },
+    auth: {
+      _title: "Authentication",
+      defaultAuthProvider: {
+        _title: "Default Authentication Provider",
+        _description: `
+          If set and the selected authentication provider is available,
+          clicking Sign In will automatically start the authentication process
+          using the selected authentication provider.
+        `,
+        selectLabel: "Selected Authentication Provider",
+      },
+    },
     cart: {
       _title: "Cart",
       billing: {

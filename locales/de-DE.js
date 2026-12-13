@@ -868,6 +868,17 @@ export default {
         _title: "Farben",
       },
     },
+    auth: {
+      _title: "Anmeldung",
+      defaultAuthProvider: {
+        _title: "Standard-Anmeldedienst",
+        _description: `
+          Wenn gesetzt und der ausgewählte Anmeldedienst zur Verfügung steht, 
+          dann führt ein Klick auf Anmelden automatisch den Anmeldeprozess des ausgewählten Anmeldedienst aus.
+        `,
+        selectLabel: "Ausgewählter Anmeldedienst",
+      },
+    },
     cart: {
       _title: "Warenkorb",
       billing: {
