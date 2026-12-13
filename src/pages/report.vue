@@ -37,8 +37,15 @@ import { logger } from "@/stores/logging";
 import { downloadReport } from "@/utils/DownloadLogs";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute } from "vuetify/lib/composables/router";
+import { useRoute } from "vue-router";
 const $t = useI18n().t;
 const $route = useRoute();
-const index = computed(() => $route.value?.query?.index as number | undefined);
+const index = computed(() => {
+  const index = $route.query?.index;
+  if (Array.isArray(index)) {
+    return Number(index[0]) as number | undefined;
+  } else {
+    return Number(index) as number;
+  }
+});
 </script>

@@ -23,7 +23,7 @@ import Footer from "@/components/Footer.vue";
 import { useTitle } from "@vueuse/core";
 import { usePreferences } from "./stores/preferences";
 import { storeToRefs } from "pinia";
-import { useTheme } from "vuetify/lib/composables/theme";
+import { useTheme } from "vuetify";
 import { useI18n } from "vue-i18n";
 import { watch } from "vue";
 import InformationBanner from "@/components/informationBanner/InformationBanner.vue";

@@ -3,8 +3,7 @@ import { computedAsync } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 
-export const useFilePreview = defineStore({
-  id: "filePreview",
+export const useFilePreview = defineStore("filePreview", {
   state: () => ({
     file: ref(undefined as string | undefined | null),
   }),

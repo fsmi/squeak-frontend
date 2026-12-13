@@ -316,7 +316,7 @@ import {
   mdiOfficeBuilding,
   mdiSeal,
 } from "@mdi/js";
-import { useQuery } from "@vue/apollo-composable";
+import { useQuery } from "@vue/apollo-composable/compat";
 import { computed, ref, type Ref } from "vue";
 import { graphql } from "@/model/generated";
 import {

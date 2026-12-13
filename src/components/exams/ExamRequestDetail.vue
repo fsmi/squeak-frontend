@@ -378,7 +378,7 @@ import {
   type LanguageCodes,
   toAPILanguageCodes,
 } from "@/utils/Locale";
-import { useQuery } from "@vue/apollo-composable";
+import { useQuery } from "@vue/apollo-composable/compat";
 import { graphql } from "@/model/generated";
 import { useQueryResult } from "@/utils/ResultWrapper";
 import { useToasts } from "@/stores/toasts";

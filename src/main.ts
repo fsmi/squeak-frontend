@@ -1,5 +1,4 @@
 import { createApp, h, onBeforeMount, provide } from "vue";
-import App from "./App.vue";
 import router from "./router";
 
 // i18n
@@ -65,10 +64,11 @@ import { createPinia } from "pinia";
 
 // Apollo
 import { DefaultApolloClient } from "@vue/apollo-composable";
-import { apolloClient, apolloProvider } from "./apollo";
+import { apolloClient } from "./apollo";
 
 import { useAuth } from "@/stores/auth";
 import { VBtn } from "vuetify/lib/components/index.js";
+import App from "./App.vue";
 import { registerLogger } from "./plugins/logging";
 import { themes } from "./theme.js";
 const app = createApp({
@@ -83,7 +83,6 @@ const app = createApp({
 app.use(createPinia());
 app.use(router);
 app.use(vuetify);
-app.use(apolloProvider);
 app.use($i18n);
 registerLogger(app);
 

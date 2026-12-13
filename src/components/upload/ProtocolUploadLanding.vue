@@ -78,5 +78,5 @@
 </template>
 <script setup lang="ts">
 import { protocolTemplatesHref } from "@/config/constants";
-import { useTheme } from "vuetify/lib/composables/theme";
+import { useTheme } from "vuetify";
 </script>

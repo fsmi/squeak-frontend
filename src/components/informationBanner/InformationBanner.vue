@@ -45,10 +45,10 @@ import {
   type LanguageKeys,
 } from "@/utils/Locale";
 import { useQueryResult } from "@/utils/ResultWrapper";
-import { useQuery } from "@vue/apollo-composable";
+import { useQuery } from "@vue/apollo-composable/compat";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { useDisplay } from "vuetify/lib/composables/display";
+import { useDisplay } from "vuetify";
 
 const TAG = "InformationBanners";
 const { locale, t: $t } = useI18n();

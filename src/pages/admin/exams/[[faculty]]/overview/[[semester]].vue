@@ -67,7 +67,7 @@ import {
   validSemesters,
 } from "@/utils/Semester";
 import { computed, ref } from "vue";
-import { useDisplay } from "vuetify/lib/composables/display";
+import { useDisplay } from "vuetify";
 import RouteProvideFaculty from "@/composable/RouteProvideFaculty.vue";
 import RouteProvideSemester from "@/composable/RouteProvideSemester.vue";
 import { mdiChevronLeft } from "@mdi/js";

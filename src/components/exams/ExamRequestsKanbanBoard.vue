@@ -113,7 +113,7 @@ import {
 import type { GraphqlResponseType } from "@/utils/Apollo";
 import { RequestStateToLocalizationId } from "@/utils/RequestState";
 import { useQueryResult } from "@/utils/ResultWrapper";
-import { useQuery } from "@vue/apollo-composable";
+import { useQuery } from "@vue/apollo-composable/compat";
 import { ref, watchEffect } from "vue";
 import { VueDraggableNext } from "vue-draggable-next";
 import { getCombinedNameString } from "@/utils/DataParsingService";

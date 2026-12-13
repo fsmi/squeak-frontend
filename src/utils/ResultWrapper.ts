@@ -1,31 +1,46 @@
 import { useToasts } from "@/stores/toasts";
-import type {
-  ApolloError,
-  FetchResult,
-  OperationVariables,
-  QueryResult,
+import {
+  CombinedGraphQLErrors,
+  type ApolloLink,
+  type ErrorLike,
+  type OperationVariables,
 } from "@apollo/client";
-import type { UseMutationReturn, UseQueryReturn } from "@vue/apollo-composable";
-import type { OnResultContext } from "@vue/apollo-composable/dist/useQuery";
+import type {
+  UseMutationReturn,
+  UseQueryOnResultContext,
+  UseQueryReturn,
+} from "@vue/apollo-composable/compat";
+// import type { UseMutationReturn, UseQueryReturn } from "@vue/apollo-composable/compat";
 import type { GraphQLError } from "graphql";
+
+const apolloErrorHandler = (e: ErrorLike, toast: (text: string) => void) => {
+  if (CombinedGraphQLErrors.is(e)) {
+    e.errors.forEach((e) => {
+      error("QueryResultWrapper", "GraphQL Query returned error", {
+        errors: e,
+      });
+      toast(e.message);
+    });
+  } else {
+    error("QueryResultWrapper", "GraphQL Query returned error", {
+      errors: e,
+    });
+    toast(e.name + ": " + e.message);
+  }
+};
 
 export const useQueryResult = <T, V extends OperationVariables, R = void>(
   query: UseQueryReturn<T, V>,
-  onResult: (data: T, context: OnResultContext) => R,
+  onResult: (data: T, context: UseQueryOnResultContext) => R,
   stop: boolean = true,
 ) => {
   return new Promise<R>((resolve, reject) => {
     const { off: queryOff } = query.onResult((param, context) => {
       const $toast = useToasts();
 
-      if (param.errors) {
-        param.errors.forEach((e) => {
-          error("QueryResultWrapper", "GraphQL Query returned error", {
-            errors: param.errors,
-          });
-          $toast.error(e.name + ": " + e.message);
-          reject();
-        });
+      if (param.error) {
+        apolloErrorHandler(param.error, $toast.error);
+        reject();
       } else {
         if (param.data) {
           if (stop) {
@@ -50,19 +65,14 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
 
 export const useMutationResult = <T, V extends OperationVariables>(
   mutation: UseMutationReturn<T, V>,
-  onResult: (data: T, context: OnResultContext) => void,
+  onResult: (data: T, context: UseQueryOnResultContext) => void,
   off: boolean = false,
 ) => {
   const onDoneListener = mutation.onDone((param, context) => {
     const $toast = useToasts();
 
-    if (param.errors) {
-      error("QueryResultWrapper", "GraphQL Mutation returned error", {
-        errors: param.errors,
-      });
-      param.errors.forEach((e) => {
-        $toast.error(e.name + ": " + e.message);
-      });
+    if (param.error) {
+      apolloErrorHandler(param.error, $toast.error);
     } else {
       if (param.data) {
         onResult(param.data, context);
@@ -83,39 +93,26 @@ export const useMutationResult = <T, V extends OperationVariables>(
 };
 
 export const useCatchErrorResult = <T, V>(
-  result: FetchResult<T> | null,
+  result: ApolloLink.Result<T> | null,
   callback: (
-    data: NonNullable<FetchResult<T>["data"]>,
+    data: NonNullable<ApolloLink.Result<T>["data"]>,
   ) => Promise<V> | undefined,
 ) => {
   handleError(result);
 
-  if (result?.data) {
-    return callback(result.data);
-  }
-};
-
-export const useCatchError = <T>(
-  result: FetchResult<T> | QueryResult<T> | null,
-  callback: (data: NonNullable<FetchResult<T>["data"]>) => void,
-) => {
-  handleError(result);
-
-  if (result?.data) {
-    callback(result.data);
-  }
+  if (result?.data) return callback(result.data);
 };
 
 export const handleError = <T>(
-  result: FetchResult<T> | ApolloError | null,
-  handler?: (error: GraphQLError | ApolloError) => void,
+  result: ApolloLink.Result<T> | GraphQLError | ErrorLike | null,
+  handler?: (error: GraphQLError | ErrorLike) => void,
 ) => {
   if (!result) return;
   if ("errors" in result) {
     if (handler === undefined) {
       const $toast = useToasts();
       result.errors!.forEach((e) => {
-        $toast.error(e.name + ": " + e.message);
+        $toast.error((e as GraphQLError).name + ": " + e.message);
       });
     } else {
       result.errors!.forEach((e) => handleError(e));
@@ -123,7 +120,7 @@ export const handleError = <T>(
   } else if ("data" in result) {
     return result.data;
   } else {
-    const error = result as ApolloError;
+    const error = result as GraphQLError;
     if (handler === undefined) {
       const $toast = useToasts();
       $toast.error(error.name + ": " + error.message);

@@ -166,7 +166,7 @@ import {
 import TextForm from "../form/TextForm.vue";
 import { graphql } from "@/model/generated/gql.js";
 import { useMutationResult } from "@/utils/ResultWrapper.js";
-import { useMutation } from "@vue/apollo-composable";
+import { useMutation } from "@vue/apollo-composable/compat";
 import { useToasts } from "@/stores/toasts.js";
 import { useI18n } from "vue-i18n";
 import { mdiDelete } from "@mdi/js";

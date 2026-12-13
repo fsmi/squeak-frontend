@@ -40,7 +40,7 @@
 
 <script setup lang="ts">
 import { mdiArrowRightBoldBox } from "@mdi/js";
-import { useQuery } from "@vue/apollo-composable";
+import { useQuery } from "@vue/apollo-composable/compat";
 import { ref, watch } from "vue";
 import { graphql } from "@/model/generated";
 import { getCombinedNameString } from "@/utils/DataParsingService";

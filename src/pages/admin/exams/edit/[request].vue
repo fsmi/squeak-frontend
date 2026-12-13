@@ -14,7 +14,7 @@
 import { definePage } from "vue-router/auto";
 import FilePreviewLayout from "@/layouts/FilePreviewLayout.vue";
 import ExamRequestDetail from "@/components/exams/ExamRequestDetail.vue";
-import { useQuery } from "@vue/apollo-composable";
+import { useQuery } from "@vue/apollo-composable/compat";
 import { graphql } from "@/model/generated";
 import { ref } from "vue";
 import { useQueryResult } from "@/utils/ResultWrapper";

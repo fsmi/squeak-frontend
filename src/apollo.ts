@@ -1,29 +1,40 @@
 import { useAuth } from "@/stores/auth";
-import { ApolloClient, InMemoryCache } from "@apollo/client/core";
-import { setContext } from "@apollo/client/link/context";
-import { createApolloProvider } from "@vue/apollo-option";
-import createUploadLink from "apollo-upload-client/createUploadLink.mjs";
+import {
+  ApolloClient,
+  ApolloLink,
+  HttpLink,
+  InMemoryCache,
+} from "@apollo/client/core";
+import { SetContextLink } from "@apollo/client/link/context";
+import UploadHttpLink from "apollo-upload-client/UploadHttpLink.mjs";
+import { OperationTypeNode } from "graphql";
+
+const uri = () =>
+  import.meta.env.VITE_BACKEND_URL ?? "https://api.squeak.fsmi.org";
 const cache = new InMemoryCache();
-const httpLink = createUploadLink({
-  uri: () => import.meta.env.VITE_BACKEND_URL ?? "https://api.squeak.fsmi.org",
+const uploadLink = new UploadHttpLink({
+  uri,
+  credentials: "include",
 });
-const authLink = setContext((_, { headers }) => {
+const httpLink = new HttpLink({ uri, credentials: "include" });
+const authLink = new SetContextLink((prevContext) => {
   const token = useAuth().token;
   return {
     headers: {
-      ...headers,
+      ...prevContext.headers,
       authorization: token ? `Bearer ${token}` : "",
     },
   };
 });
 
+const link = ApolloLink.split(
+  (operation) => operation.operationType === OperationTypeNode.SUBSCRIPTION,
+  httpLink,
+  uploadLink,
+);
+
 export const apolloClient = new ApolloClient({
   cache,
   // @ts-ignore httpLink does not implement the same ApolloLink interface (versions need to be adjusted to be compatible)
-  link: authLink.concat(httpLink),
-  credentials: "include",
-});
-
-export const apolloProvider = createApolloProvider({
-  defaultClient: apolloClient,
+  link: authLink.concat(link),
 });

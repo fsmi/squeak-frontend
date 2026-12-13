@@ -75,7 +75,7 @@ import { mdiLock } from "@mdi/js";
 import { storeToRefs } from "pinia";
 import { computed, watchEffect } from "vue";
 import { useRouter } from "vue-router/auto";
-import { useTheme } from "vuetify/lib/composables/theme";
+import { useTheme } from "vuetify";
 
 const $providers = storeToRefs(useAuth()).providers;
 const $theme = useTheme();

@@ -87,8 +87,7 @@ export type AccountingPrinterPosition = {
   >;
 };
 
-export const useAccounting = defineStore({
-  id: "accounting",
+export const useAccounting = defineStore("accounting", {
   state: () => {
     const selected = useLocalStorage<Partial<AccountingPrinterPosition>>(
       "accounting",

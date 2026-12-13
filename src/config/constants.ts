@@ -2,7 +2,7 @@ import { DocumentType } from "@/model/generated/graphql";
 import { toMoneyValue } from "@/utils/DataParsingService";
 import type { PerDocument } from "@/utils/DocumentType";
 import type { Semester } from "@/utils/Semester";
-import type { InternalThemeDefinition } from "vuetify/lib/composables/theme";
+import type { InternalThemeDefinition } from "vuetify/lib/composables/theme.mjs";
 
 export const secondsInADay = 86400;
 export const highDonationLimit = toMoneyValue(5)[0];

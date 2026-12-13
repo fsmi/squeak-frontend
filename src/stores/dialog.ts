@@ -31,8 +31,7 @@ type DialogVars =
       "abortCallback" | "handleDismissAsAbort"
     >);
 
-export const useDialog = defineStore({
-  id: "dialog",
+export const useDialog = defineStore("dialog", {
   state: () => ({
     dialog: { open: false } as DialogVars,
   }),

@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import LicenseOutput from "@/../licenses/frontend.json";
 import { useI18n } from "vue-i18n";
-import { useDisplay } from "vuetify/lib/composables/display";
+import { useDisplay } from "vuetify";
 
 type LicenseData = {
   [key in

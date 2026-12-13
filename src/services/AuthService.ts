@@ -1,16 +1,16 @@
-import { apolloClient } from "@/apollo";
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import type {
+  Actor,
   Credentials,
   GeneralError,
   MutationLoginArgs,
   User,
 } from "@/model/generated/graphql";
 import { useToasts } from "@/stores/toasts";
-import { useMutation } from "@/utils/Apollo";
+import { useMutation, useQuery } from "@/utils/Apollo";
 import type { Result } from "@/utils/Result";
-import { provideApolloClient, useApolloClient } from "@vue/apollo-composable";
+import { useQueryResult } from "@/utils/ResultWrapper";
 
 const loginMutation = useMutation(
   graphql(`
@@ -66,14 +66,17 @@ const currentActorQuery = graphql(`
   }
 `);
 
-export const fetchCurrentActor = async () =>
-  (
-    await provideApolloClient(apolloClient)(() =>
-      useApolloClient().resolveClient(),
-    ).query({
-      query: currentActorQuery,
-    })
-  ).data.me;
+export const fetchCurrentActor = () => {
+  return new Promise<Actor>((resolve, reject) => {
+    const query = useQuery(currentActorQuery);
+    query.onError(() => reject());
+    useQueryResult(query, (result) => {
+      if (result.__typename === "Query") {
+        resolve(result.me);
+      }
+    });
+  });
+};
 
 export type LoginInformation = Pick<Credentials, "permissions" | "token"> & {
   user: User;

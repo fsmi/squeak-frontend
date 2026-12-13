@@ -1,20 +1,15 @@
 import { apolloClient } from "@/apollo";
-import type {
-  OperationVariables,
-  TypedDocumentNode,
-} from "@apollo/client/core/index.js";
+import type { OperationVariables, TypedDocumentNode } from "@apollo/client";
 import {
   provideApolloClient,
   useMutation as uM,
   useQuery as uQ,
+  type OptionsParameter,
   type UseMutationOptions,
   type UseMutationReturn,
   type UseQueryReturn,
-} from "@vue/apollo-composable";
-import type {
-  OptionsParameter,
-  VariablesParameter,
-} from "@vue/apollo-composable/dist/useQuery";
+  type VariablesParameter,
+} from "@vue/apollo-composable/compat";
 
 export const useMutation: <
   TResult,

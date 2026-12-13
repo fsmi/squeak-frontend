@@ -14,7 +14,7 @@ import {
 } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { handleError, useQueryResult } from "@/utils/ResultWrapper";
-import type { UseQueryReturn } from "@vue/apollo-composable";
+import type { UseQueryReturn } from "@vue/apollo-composable/compat";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useAuth } from "./auth";

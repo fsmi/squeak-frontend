@@ -181,7 +181,7 @@ import {
   type Scalars,
 } from "@/model/generated/graphql";
 import { currentSemester } from "@/utils/Semester";
-import { useMutation } from "@vue/apollo-composable";
+import { useMutation } from "@vue/apollo-composable/compat";
 import { DateTime } from "luxon";
 import { computed, ref, type Ref } from "vue";
 import SemesterForm from "@/components/form/SemesterForm.vue";

@@ -12,7 +12,6 @@ const commitHash = childProcess
   .execSync("git rev-parse --short HEAD")
   .toString()
   .trim();
-console.log(process.env.npm_package_version);
 
 export default defineConfig({
   plugins: [
@@ -26,6 +25,9 @@ export default defineConfig({
     }),
     vuetify({ autoImport: { labs: true }, styles: "sass" }),
   ],
+  ssr: {
+    noExternal: ["@vue/apollo-composable"],
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

@@ -225,7 +225,7 @@
 </template>
 
 <script setup lang="ts">
-import { useQuery } from "@vue/apollo-composable";
+import { useQuery } from "@vue/apollo-composable/compat";
 import { graphql } from "@/model/generated";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import {

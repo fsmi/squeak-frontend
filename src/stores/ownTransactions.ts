@@ -16,7 +16,10 @@ import {
 } from "@/utils/Apollo";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
-import type { UseMutationReturn, UseQueryReturn } from "@vue/apollo-composable";
+import type {
+  UseMutationReturn,
+  UseQueryReturn,
+} from "@vue/apollo-composable/compat";
 import { defineStore } from "pinia";
 import { ref, watch } from "vue";
 import { useAuth } from "./auth";

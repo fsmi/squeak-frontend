@@ -18,8 +18,7 @@ interface ToastVars extends Omit<ToastProps, "timer"> {
   reset: (toast: ToastVars) => void;
 }
 
-export const useToasts = defineStore({
-  id: "toast",
+export const useToasts = defineStore("toast", {
   state: () => ({ toasts: [] as ToastVars[] }),
   actions: {
     show(data: ToastProps) {

@@ -9,7 +9,7 @@ import {
 import { useMutation } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import { handleError } from "@/utils/ResultWrapper";
-import type { ApolloError } from "@apollo/client";
+import type { ErrorLike } from "@apollo/client";
 import type { GraphQLError } from "graphql";
 import { useAccounting } from "../accounting";
 import { useAuth } from "../auth";
@@ -79,6 +79,145 @@ const printCartMutation = useMutation(
             value
           }
         }
+        ... on TransactionAbortedError {
+          reason {
+            errorCode
+            msg
+          }
+          paymentMethodId
+          printJobId
+          undoPaymentMethodId
+          abortedTransactions {
+            accountingPosition {
+              id
+              name
+              billingPoints {
+                id
+                timestamp
+              }
+            }
+            associatedTag
+            id
+            isUndone
+            isStorno
+            lectures {
+              displayName
+            }
+            netValue
+            serialId @include(if: $canQueryFinanceData)
+            username
+            taxes
+            timestamp
+            transactionType
+            value
+          }
+          undoTransactions {
+            accountingPosition {
+              id
+              name
+              billingPoints {
+                id
+                timestamp
+              }
+            }
+            id
+            username
+            transactionType
+            value
+          }
+        }
+      }
+    }
+  `),
+);
+
+const printCartMutationAsync = useMutation(
+  graphql(`
+    mutation submitDocumentsPrintJob(
+      $paymentMethodId: PaymentMethodId!
+      $accountingPositionId: AccountingPositionId!
+      $deposits: [[LectureId!]!]!
+      $documentIds: [DocumentId!]!
+      $printerId: PrinterId!
+      $tag: String!
+      $donation: Money!
+      $totalPrice: Money!
+      $forceDepositsAndRewards: Boolean!
+      $returnedDeposits: [ReturnDepositInput!]!
+      $canQueryFinanceData: Boolean!
+    ) {
+      submitPrintDocumentsJob(
+        paymentMethodId: $paymentMethodId
+        accountingPositionId: $accountingPositionId
+        deposits: $deposits
+        donation: $donation
+        documentIds: $documentIds
+        printerId: $printerId
+        tag: $tag
+        totalPrice: $totalPrice
+        forceDepositsAndRewards: $forceDepositsAndRewards
+        returnedDeposits: $returnedDeposits
+      ) {
+        __typename
+        ... on Error {
+          msg
+          errorCode
+        }
+        ... on PriceError {
+          msg
+          errorCode
+          correctPrice
+        }
+        ... on PrintJobSuccess {
+          id
+        }
+        ... on TransactionAbortedError {
+          reason {
+            errorCode
+            msg
+          }
+          paymentMethodId
+          printJobId
+          undoPaymentMethodId
+          abortedTransactions {
+            accountingPosition {
+              id
+              name
+              billingPoints {
+                id
+                timestamp
+              }
+            }
+            associatedTag
+            id
+            isUndone
+            isStorno
+            lectures {
+              displayName
+            }
+            netValue
+            serialId @include(if: $canQueryFinanceData)
+            username
+            taxes
+            timestamp
+            transactionType
+            value
+          }
+          undoTransactions {
+            accountingPosition {
+              id
+              name
+              billingPoints {
+                id
+                timestamp
+              }
+            }
+            id
+            username
+            transactionType
+            value
+          }
+        }
       }
     }
   `),
@@ -87,7 +226,7 @@ const printCartMutation = useMutation(
 export const isPrinting = printCartMutation.loading;
 
 export type PrintDocumentsMutationErrors =
-  | ApolloError
+  | ErrorLike
   | GraphQLError
   | Extract<
       PrintDocumentsMutation["printDocuments"],
@@ -102,6 +241,7 @@ export const printCartWithTag = async (
   forceDepositsAndRewards: boolean,
   returnedDeposits: ReturnDepositInput[],
   errorListener?: (error: PrintDocumentsMutationErrors) => void,
+  job?: boolean,
 ) => {
   const $toast = useToasts();
   const $auth = useAuth();

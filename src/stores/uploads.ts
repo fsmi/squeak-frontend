@@ -20,7 +20,10 @@ import {
 } from "@/utils/DocumentData";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import type { TypedDocumentNode } from "@apollo/client";
-import type { UseMutationReturn, UseQueryReturn } from "@vue/apollo-composable";
+import type {
+  UseMutationReturn,
+  UseQueryReturn,
+} from "@vue/apollo-composable/compat";
 import { defineStore } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useAuth } from "./auth";

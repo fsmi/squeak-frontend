@@ -81,7 +81,7 @@ const selectedIds = defineModel<(string | number)[] | undefined>(
 );
 const expandedIds = defineModel<string[]>("expandedIds", {
   required: false,
-  default: [],
+  default: [] as string[],
 });
 const { id: id, idKey = "id" } = defineProps<{
   id: string;

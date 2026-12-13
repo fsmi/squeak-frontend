@@ -75,7 +75,7 @@
   </v-form>
 </template>
 <script setup lang="ts">
-import { useMutation } from "@vue/apollo-composable";
+import { useMutation } from "@vue/apollo-composable/compat";
 import { graphql } from "@/model/generated/gql";
 import CommentForm from "../form/CommentForm.vue";
 import { ref } from "vue";

@@ -240,7 +240,7 @@ import { useI18n } from "vue-i18n";
 import LanguageForm from "../form/LanguageForm.vue";
 import { toAPILanguageCodes, type LanguageKeys } from "@/utils/Locale";
 import { useAuth } from "@/stores/auth";
-import type { VForm } from "vuetify/lib/components";
+import type { VForm } from "vuetify/components";
 
 const $auth = useAuth();
 const props = defineProps<Partial<DocumentInput>>();

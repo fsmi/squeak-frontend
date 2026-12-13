@@ -15,8 +15,7 @@ export type DocumentMetadataFilter = {
   [key in DocumentType]: { [key: string]: FilterValue<Metadata> };
 };
 
-export const useMetadataFilter = defineStore({
-  id: "metadataFilter",
+export const useMetadataFilter = defineStore("metadataFilter", {
   state: () => ({ filters: EmptyDocumentMetadataFilter }),
   actions: {
     set(document: DocumentType, key: string, filter: FilterValue<Metadata>) {

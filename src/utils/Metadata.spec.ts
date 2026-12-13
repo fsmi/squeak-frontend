@@ -1,6 +1,8 @@
 import { DocumentType, type MetadataPair } from "@/model/generated/graphql";
-import { useQuery } from "@vue/apollo-composable";
-import type { OnResultContext } from "@vue/apollo-composable/dist/useQuery";
+import {
+  useQuery,
+  type UseQueryOnResultContext,
+} from "@vue/apollo-composable/compat";
 import { ref } from "vue";
 import { getDocumentMetadata, type GroupedMetadata } from "./Metadata";
 import {
@@ -335,7 +337,7 @@ describe("Parsing each Metadatum", () => {
   });
 });
 
-vi.mock("@vue/apollo-composable", async (importOriginal) => {
+vi.mock("@vue/apollo-composable/compat", async (importOriginal) => {
   const actual = (await importOriginal()) as object;
   return {
     ...actual,
@@ -370,7 +372,7 @@ describe("getDocumentMetadata", () => {
       Promise.resolve(
         onResult(
           mockOralMetadataResponse.data,
-          undefined as unknown as OnResultContext,
+          undefined as unknown as UseQueryOnResultContext,
         ),
       ),
     );

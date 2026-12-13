@@ -194,7 +194,7 @@ import { useAuth } from "@/stores/auth";
 import type { Banner } from "./InformationBannerAdministration.vue";
 import TextForm from "../form/TextForm.vue";
 import { graphql } from "@/model/generated/gql.js";
-import { useMutation } from "@vue/apollo-composable";
+import { useMutation } from "@vue/apollo-composable/compat";
 import { useMutationResult } from "@/utils/ResultWrapper.js";
 import { useToasts } from "@/stores/toasts.js";
 import { useI18n } from "vue-i18n";

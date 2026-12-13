@@ -2,6 +2,7 @@
   "extends": "@vue/tsconfig/tsconfig.dom.json",
   "include": [
     "env.d.ts",
+    "src/**/*.d.ts",
     "src/**/*",
     "src/**/*.vue",
     "locales/*.json",
@@ -15,7 +16,7 @@
     "lib": ["ES2022", "DOM"],
     "target": "ESNext",
     "module": "ESNext",
-    "moduleResolution": "Node",
+    "moduleResolution": "Bundler",
     "composite": true,
     "types": ["vite/client", "vitest/globals"],
     "strict": true,

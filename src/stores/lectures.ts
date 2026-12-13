@@ -8,7 +8,7 @@ import {
 import { getTagsFromData } from "@/services/tagService";
 import { useMutation, useQuery } from "@/utils/Apollo";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
-import type { UseMutationReturn } from "@vue/apollo-composable";
+import type { UseMutationReturn } from "@vue/apollo-composable/compat";
 import { defineStore } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useAuth } from "./auth";

@@ -13,7 +13,7 @@ type MinimalDocumentInfo = DeepPick<
 >;
 type EffectiveDeposits = ReturnType<typeof useCart>["effectiveDeposits"];
 
-vi.mock("@vue/apollo-composable", async (importOriginal) => {
+vi.mock("@vue/apollo-composable/compat", async (importOriginal) => {
   const actual = (await importOriginal()) as object;
   return {
     ...actual,

@@ -33,7 +33,7 @@ import { mdiLaptop, mdiWeatherNight, mdiWeatherSunny } from "@mdi/js";
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { useTheme } from "vuetify/lib/composables/theme";
+import { useTheme } from "vuetify";
 const $preferences = usePreferences();
 const $theme = useTheme();
 const { t: $t } = useI18n();

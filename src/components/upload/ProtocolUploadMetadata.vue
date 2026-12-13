@@ -88,7 +88,7 @@ import { computed } from "vue";
 import OtherMetadataForm from "../metadataForm/OtherMetadataForm.vue";
 import { ref } from "vue";
 import { metadataGroupedOrder } from "@/config/constants";
-import type { VForm } from "vuetify/lib/components";
+import type { VForm } from "vuetify/components";
 import { getCurrentInstance } from "vue";
 import { watch } from "vue";
 import {
@@ -142,17 +142,16 @@ Object.values(DocumentType).forEach((type) => {
     ?.filter((value) => !Object.hasOwn(components, value))
     .forEach((key) => console.warn("Forgot to implement key", key));
 });
-const { data = {}, ...props } = withDefaults(
-  defineProps<{
-    type: DocumentType;
-    data?: { [key: string]: { [key: string]: unknown } };
-    // We use this listener acceptor as prop to give the parent component the option to validate a specific stepper item form.
-    manualValidityListener?: (validChecker: (group: string) => void) => void;
-  }>(),
-  {
-    manualValidityListener: () => undefined,
-  },
-);
+const {
+  data = {},
+  manualValidityListener = () => undefined,
+  ...props
+} = defineProps<{
+  type: DocumentType;
+  data?: { [key: string]: { [key: string]: unknown } };
+  // We use this listener acceptor as prop to give the parent component the option to validate a specific stepper item form.
+  manualValidityListener?: (validChecker: (group: string) => void) => void;
+}>();
 const emit = defineEmits<{
   (e: "update:model-value", v: Map<string, MetadataInput>): void;
   (e: "update:show-missing-section", show: boolean): void;
@@ -175,8 +174,8 @@ const formRefs = computed(() =>
       {} as { [group: string]: VForm },
     ),
 );
-if (props.manualValidityListener) {
-  props.manualValidityListener((group) => {
+if (manualValidityListener) {
+  manualValidityListener((group) => {
     const ref = formRefs.value[group];
     if (ref) {
       ref.validate();

@@ -351,7 +351,7 @@ import {
   type Metadata,
   type WithValue,
 } from "@/utils/MetadataOperation";
-import { useLazyQuery } from "@vue/apollo-composable";
+import { useLazyQuery } from "@vue/apollo-composable/compat";
 import { graphql } from "@/model/generated";
 import { useMetadata } from "@/stores/metadata";
 import type { GraphqlResponseType } from "@/utils/Apollo";
