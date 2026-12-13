@@ -44,12 +44,12 @@ export default {
   auth: {
     providers: {
       fsmi: {
-        title: "Login for Department Student Council Members",
         text: "Sign in with your FSMI account as a department student council member.",
+        title: "Login for Department Student Council Members",
       },
       kit: {
-        title: "Login for Students",
         text: "Use your KIT account to sign in as a student.",
+        title: "Login for Students",
       },
     },
     selectProviderHeading: "Please choose how you would like to sign in:",
@@ -269,8 +269,7 @@ export default {
       noPermisson:
         "Warning: You have to be connected to the KIT network or be logged in to download documents.",
       pageCountColumnLabel: "Pages",
-      rewardsAvailableBoxDesc:
-        "Exam rewards are given for this exam.",
+      rewardsAvailableBoxDesc: "Exam rewards are given for this exam.",
       rewardsAvailableBoxFurtherInfo: {
         cardTitle: "Protocol rewards",
         desc: "The Fachschaft pays a reward of {reward} for first protocols First protocols are:",
@@ -841,13 +840,13 @@ export default {
           "The color palette used. \n If 'System' is selected, the interface adapts to the device settings.",
         _entries: {
           dark: "Dark",
+          "dark-grayscale": "Dark (Grayscale)",
           "dark-high-contrast": "Dark (High Contrast)",
           "dark-medium-contrast": "Dark (Medium Contrast)",
-          "dark-grayscale": "Dark (Grayscale)",
           light: "Light",
+          "light-grayscale": "Light (Grayscale)",
           "light-high-contrast": "Light (High Contrast)",
           "light-medium-contrast": "Light (Medium Contrast)",
-          "light-grayscale": "Light (Grayscale)",
           system: "System",
         },
         _title: "Colors",
@@ -856,12 +855,12 @@ export default {
     auth: {
       _title: "Authentication",
       defaultAuthProvider: {
-        _title: "Default Authentication Provider",
         _description: `
           If set and the selected authentication provider is available,
           clicking Sign In will automatically start the authentication process
           using the selected authentication provider.
         `,
+        _title: "Default Authentication Provider",
         selectLabel: "Selected Authentication Provider",
       },
     },

@@ -45,12 +45,12 @@ export default {
   auth: {
     providers: {
       fsmi: {
-        title: "Login für Fachschafter",
         text: "Melde dich mit deinem FSMI-Account als Fachschafter an.",
+        title: "Login für Fachschafter",
       },
       kit: {
-        title: "Login für Studierende",
         text: "Nutze deinen KIT-Account und melde dich als Student*in an.",
+        title: "Login für Studierende",
       },
     },
     selectProviderHeading: "Wähle bitte aus, wie du dich anmelden möchtest:",
@@ -856,13 +856,13 @@ export default {
           "Die benutzte Farbpalette. \n Bei 'System' passt sich die Oberfläche an die Vorschriften des Gerätes an.",
         _entries: {
           dark: "Dunkel",
+          "dark-grayscale": "Dunkel (Graustufen)",
           "dark-high-contrast": "Dunkel (Hoher Kontrast)",
           "dark-medium-contrast": "Dunkel (Mittlerer Kontrast)",
-          "dark-grayscale": "Dunkel (Graustufen)",
           light: "Hell",
+          "light-grayscale": "Hell (Graustufen)",
           "light-high-contrast": "Hell (Hoher Kontrast)",
           "light-medium-contrast": "Hell (Mittlerer Kontrast)",
-          "light-grayscale": "Hell (Graustufen)",
           system: "System",
         },
         _title: "Farben",
@@ -871,11 +871,11 @@ export default {
     auth: {
       _title: "Anmeldung",
       defaultAuthProvider: {
-        _title: "Standard-Anmeldedienst",
         _description: `
           Wenn gesetzt und der ausgewählte Anmeldedienst zur Verfügung steht, 
           dann führt ein Klick auf Anmelden automatisch den Anmeldeprozess des ausgewählten Anmeldedienst aus.
         `,
+        _title: "Standard-Anmeldedienst",
         selectLabel: "Ausgewählter Anmeldedienst",
       },
     },

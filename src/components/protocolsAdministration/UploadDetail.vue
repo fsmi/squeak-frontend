@@ -287,14 +287,14 @@
         </v-col>
         <v-col v-if="$auth[Permission.AccessUserData]">
           <AssignableUser
-            :model-value="model!.assignedUser?.username"
+            :model-value="model!.assignedUser?.identifier"
             hide-details="auto"
             variant="outlined"
             :disabled="
               !$auth[Permission.AssignUsers] ||
               model!.state !== UploadState.Pending
             "
-            @update:user="updateAssignedUser($event.username)"
+            @update:user="updateAssignedUser($event.identifier)"
             @clear="updateAssignedUser(undefined)"
           />
         </v-col>
@@ -515,7 +515,7 @@ useMutationResult(uploadFileMutation, (data) => {
   }
 });
 
-const updateAssignedUser = (user: User["username"] | undefined) => {
+const updateAssignedUser = (user: User["identifier"] | undefined) => {
   $uploads.assignUser(model.value!.id, user);
 };
 

@@ -11,7 +11,7 @@
       :label="label ?? $t('form.assignableUser')"
       :items="items"
       item-title="displayName"
-      item-value="username"
+      item-value="identifier"
       :variant="variant"
       :prepend-inner-icon="model ? mdiPencil : mdiPlus"
       return-object
@@ -22,7 +22,7 @@
       @update:search="
         (search: string) => {
           query.refetch({
-            filters: [{ displayName: search, username: search }],
+            filters: [{ displayName: search, identifier: search }],
           });
         }
       "
@@ -32,8 +32,8 @@
       <template #item="{ item, props: _props }">
         <v-list-item
           v-bind="_props"
-          :title="item.raw.displayName"
-          :subtitle="item.raw.username"
+          :title="item.raw.displayName ?? '-'"
+          :subtitle="item.raw.identifier"
         />
       </template>
     </v-autocomplete>
@@ -49,25 +49,25 @@ import { useQueryResult } from "@/utils/ResultWrapper";
 
 const TAG = "AssignableUser";
 
-const model = ref<Pick<User, "displayName" | "username"> | undefined>();
+const model = ref<Pick<User, "displayName" | "identifier"> | undefined>();
 const props = defineProps<{
-  modelValue?: User["username"];
+  modelValue?: User["identifier"];
   tooltip?: string;
   label?: string;
   clearable?: boolean;
   variant?: "outlined" | "filled" | "solo" | "plain";
 }>();
 const emit = defineEmits<{
-  (e: "update:user", user: Pick<User, "username" | "displayName">): void;
+  (e: "update:user", user: Pick<User, "identifier" | "displayName">): void;
   (e: "clear"): void;
 }>();
 
-const items = ref<Pick<User, "displayName" | "username">[]>([]);
+const items = ref<Pick<User, "displayName" | "identifier">[]>([]);
 const query = useQuery(
   graphql(`
     query getAssignableUser($filters: [UserFilter!]!) {
       users(filters: $filters) {
-        username
+        identifier
         displayName
       }
     }
@@ -92,7 +92,7 @@ useQueryResult(
 watchEffect(() => {
   if (props.modelValue) {
     model.value = items.value.find(
-      (user) => user.username === props.modelValue,
+      (user) => user.identifier === props.modelValue,
     );
   }
 });

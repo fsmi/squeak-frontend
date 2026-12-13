@@ -2,7 +2,6 @@ import { apolloClient } from "@/apollo";
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
 import type {
-  BasicUser,
   Credentials,
   GeneralError,
   MutationLoginArgs,
@@ -27,15 +26,14 @@ const loginMutation = useMutation(
           permissions
           user {
             __typename
+            id
             identifier
             role
-            ... on User {
-              displayName
-              username
-              userSpecificData {
-                key
-                value
-              }
+            displayName
+            identifier
+            userSpecificData {
+              key
+              value
             }
           }
         }
@@ -53,15 +51,14 @@ const currentActorQuery = graphql(`
     __typename
     me {
       user {
+        id
         identifier
         role
-        ... on User {
-          displayName
-          username
-          userSpecificData {
-            key
-            value
-          }
+        displayName
+        identifier
+        userSpecificData {
+          key
+          value
         }
       }
       permissions
@@ -79,7 +76,7 @@ export const fetchCurrentActor = async () =>
   ).data.me;
 
 export type LoginInformation = Pick<Credentials, "permissions" | "token"> & {
-  user: User | BasicUser;
+  user: User;
 };
 export const login: (
   data: MutationLoginArgs,

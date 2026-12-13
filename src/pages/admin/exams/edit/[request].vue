@@ -68,7 +68,7 @@ const query = useQuery(
     ) {
       examRequestsById(ids: [$request]) {
         assignedUser @include(if: $hasAccessUserData) {
-          username
+          identifier
           displayName
         }
         id

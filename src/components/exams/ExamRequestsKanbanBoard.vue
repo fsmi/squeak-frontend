@@ -187,7 +187,7 @@ const query = useQuery(
           id
           created
           assignedUser {
-            username
+            identifier
             displayName
           }
           state

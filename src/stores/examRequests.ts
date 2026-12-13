@@ -48,7 +48,7 @@ const queryRequests = graphql(`
       totalAvailable
       results {
         assignedUser @include(if: $canAssignUsers) {
-          username
+          identifier
           displayName
         }
         id
@@ -228,11 +228,11 @@ const assignUserMutation = useMutation(
       $username: String
       $hasAccessUserData: Boolean!
     ) {
-      assignUserToExamRequest(requestId: $requestId, username: $username) {
+      assignUserToExamRequest(requestId: $requestId, identifier: $username) {
         __typename
         ... on ExamRequest {
           assignedUser @include(if: $hasAccessUserData) {
-            username
+            identifier
             displayName
           }
         }
@@ -703,7 +703,9 @@ export const useExamRequests = defineStore("examRequests", () => {
 
   async function assignUser(
     id: ExamRequest["id"],
-    username: NonNullable<ExamRequest["assignedUser"]>["username"] | undefined,
+    username:
+      | NonNullable<ExamRequest["assignedUser"]>["identifier"]
+      | undefined,
   ) {
     if (!$auth.hasPermission(Permission.AssignUsers)) {
       error(TAG, `Could not assign user as permission is missing`);

@@ -49,7 +49,7 @@ const queryUploadOverview = graphql(`
         tag
         depositAvailable
         assignedUser @include(if: $hasAccessUserData) {
-          username
+          identifier
           displayName
         }
         document {
@@ -97,7 +97,7 @@ const queryCompleteData = graphql(`
       depositAvailable
       rewardAvailable
       assignedUser @include(if: $hasAccessUserData) {
-        username
+        identifier
         displayName
       }
       deposit {
@@ -162,11 +162,11 @@ const assignUserMutation = useMutation(
       $username: String
       $hasAccessUserData: Boolean!
     ) {
-      assignUserToUpload(uploadId: $uploadId, username: $username) {
+      assignUserToUpload(uploadId: $uploadId, identifier: $username) {
         __typename
         ... on DocumentUpload {
           assignedUser @include(if: $hasAccessUserData) {
-            username
+            identifier
             displayName
           }
         }
@@ -547,7 +547,7 @@ export const useUploads = defineStore("uploads", () => {
   async function assignUser(
     id: DocumentUpload["id"],
     username:
-      | NonNullable<DocumentUpload["assignedUser"]>["username"]
+      | NonNullable<DocumentUpload["assignedUser"]>["identifier"]
       | undefined,
   ) {
     if (!$auth.hasPermission(Permission.AssignUsers)) {

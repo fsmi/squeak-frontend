@@ -4,7 +4,6 @@ import {
   Permission,
   UserRoles,
   type AuthProviderInfo,
-  type BasicUser,
   type Credentials,
   type MutationLoginArgs,
   type User,
@@ -27,7 +26,7 @@ export const useAuth = defineStore("auth", () => {
       "auth",
       undefined as Credentials["token"] | undefined,
     ),
-    actor: ref(undefined as BasicUser | User | undefined),
+    actor: ref(undefined as User | undefined),
     permissions: ref([] as Credentials["permissions"]),
   };
 
@@ -153,7 +152,7 @@ export const useAuth = defineStore("auth", () => {
   const token = computed(() => state.token.value);
   const permissions = computed(() => state.permissions.value);
   const isAuthenticated = computed(() => state.token.value !== undefined);
-  const isUser = computed(() => state.actor.value?.role === UserRoles.User);
+  const isUser = computed(() => state.actor.value?.role === UserRoles.Clerk);
   const isCustomer = computed(
     () => state.actor.value?.role === UserRoles.Customer,
   );
@@ -189,11 +188,11 @@ export const useAuth = defineStore("auth", () => {
         .trim()
         ?.indexOf(" ");
       if (firstWhitespace > 0) {
-        return actor.value?.displayName.substring(0, firstWhitespace);
+        return actor.value?.displayName?.substring(0, firstWhitespace);
       }
       return actor.value?.displayName;
     } else {
-      return actor.value?.username;
+      return actor.value?.identifier;
     }
   });
 
