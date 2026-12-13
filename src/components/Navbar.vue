@@ -192,7 +192,7 @@
       />
       <v-list-item
         v-else
-        :subtitle="$auth.displayName"
+        :subtitle="$auth.displayName ?? undefined"
         :title="$t('navbar.logoutBtn')"
         variant="flat"
         :prepend-icon="mdiLogout"

@@ -190,7 +190,7 @@
                       if (!!request && !!model.assignedUser) {
                         $requests.assignUser(
                           request?.id,
-                          model.assignedUser.username,
+                          model.assignedUser.identifier,
                         );
                       }
                     })
