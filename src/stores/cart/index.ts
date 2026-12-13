@@ -9,11 +9,10 @@ import {
   type Prices,
   type Scalars,
 } from "@/model/generated/graphql";
-import { useQueryV } from "@/utils/Apollo";
+import { useMutation, useQueryV } from "@/utils/Apollo";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import type { DeepPick } from "@/utils/DeepPick";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
-import { useMutation } from "@vue/apollo-composable";
 import { useLocalStorage } from "@vueuse/core";
 import { isEqual } from "lodash-es";
 import { defineStore } from "pinia";
