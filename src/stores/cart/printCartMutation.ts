@@ -5,6 +5,7 @@ import {
   type PrintDocumentsMutation,
   type PrintDocumentsMutationVariables,
   type ReturnDepositInput,
+  type SubmitDocumentsPrintJobMutation,
 } from "@/model/generated/graphql";
 import { useMutation } from "@/utils/Apollo";
 import { moneyValueToString } from "@/utils/DataParsingService";
@@ -14,6 +15,7 @@ import type { GraphQLError } from "graphql";
 import { useAccounting } from "../accounting";
 import { useAuth } from "../auth";
 import { useOwnTransactions } from "../ownTransactions";
+import { usePrintJobs } from "../printJob";
 import { useToasts } from "../toasts";
 
 const printCartMutation = useMutation(
@@ -251,7 +253,8 @@ export type PrintDocumentsMutationErrors =
   | ErrorLike
   | GraphQLError
   | Extract<
-      PrintDocumentsMutation["printDocuments"],
+      | PrintDocumentsMutation["printDocuments"]
+      | SubmitDocumentsPrintJobMutation["submitPrintDocumentsJob"],
       { __typename: `${string}Error` }
     >;
 export const printCartWithTag = async (
@@ -281,8 +284,9 @@ export const printCartWithTag = async (
     $toast.userError($t("accounting.noPaymentMethodSelectedMessage"));
     return false;
   }
-  printCartMutation.onError((error) => handleError(error, errorListener));
-  const result = await printCartMutation.mutate({
+  const mutation = job ? printCartMutationAsync : printCartMutation;
+  mutation.onError((error) => handleError(error, errorListener));
+  const result = await mutation.mutate({
     paymentMethodId: paymentMethod.id,
     accountingPositionId: accounting.id,
     printerId: printer.id,
@@ -296,33 +300,52 @@ export const printCartWithTag = async (
     canQueryFinanceData: $auth[Permission.QueryFinanceData],
   });
 
-  const data = handleError(result, errorListener);
+  const data = handleError<
+    PrintDocumentsMutation | SubmitDocumentsPrintJobMutation
+  >(result, errorListener);
 
   if (!data) return false;
-  if (data.printDocuments.__typename !== "TransactionList") {
-    if (data.printDocuments.errorCode === "EMPTY_TAG") {
+  if (job) {
+    return handleAsyncPrintJob(
+      tag,
+      (data as SubmitDocumentsPrintJobMutation).submitPrintDocumentsJob,
+      errorListener,
+    );
+  } else {
+    return handleSyncPrintJob(
+      tag,
+      (data as PrintDocumentsMutation).printDocuments,
+      errorListener,
+    );
+  }
+};
+
+const handleSyncPrintJob = (
+  tag: string,
+  data: PrintDocumentsMutation["printDocuments"],
+  errorListener?: (error: PrintDocumentsMutationErrors) => void,
+) => {
+  const $toast = useToasts();
+  if (data.__typename !== "TransactionList") {
+    if (data.errorCode === "EMPTY_TAG") {
       if (errorListener === undefined) {
-        $toast.userError(
-          `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
-        );
+        $toast.userError(`${data.errorCode} - ${data.msg}`);
       } else {
-        errorListener(data.printDocuments);
+        errorListener(data);
       }
-    } else if (data.printDocuments.__typename === "PriceError") {
+    } else if (data.__typename === "PriceError") {
       if (errorListener === undefined) {
         $toast.userError(
-          `${data.printDocuments.errorCode} - ${data.printDocuments.msg} \n ${data.printDocuments.correctPrice}`,
+          `${data.errorCode} - ${data.msg} \n ${data.correctPrice}`,
         );
       } else {
-        errorListener(data.printDocuments);
+        errorListener(data);
       }
     } else {
       if (errorListener === undefined) {
-        $toast.error(
-          `${data.printDocuments.errorCode} - ${data.printDocuments.msg}`,
-        );
+        $toast.error(`${data.errorCode} - ${data.msg}`);
       } else {
-        errorListener(data.printDocuments);
+        errorListener(data);
       }
     }
     return false;
@@ -330,12 +353,60 @@ export const printCartWithTag = async (
 
   const $transactions = useOwnTransactions();
 
-  $transactions.add(...data.printDocuments.transactions);
+  $transactions.add(...data.transactions);
   $toast.success(
     $t("cart.printedOrderToastMessage", {
       tag,
       price: moneyValueToString(
-        data.printDocuments.transactions.reduce<number>((sum, current) => {
+        data.transactions.reduce<number>((sum, current) => {
+          return sum + current.value;
+        }, 0),
+      ),
+    }),
+  );
+  return true;
+};
+
+const handleAsyncPrintJob = (
+  tag: string,
+  data: SubmitDocumentsPrintJobMutation["submitPrintDocumentsJob"],
+  errorListener?: (error: PrintDocumentsMutationErrors) => void,
+) => {
+  const $toast = useToasts();
+  if (data.__typename !== "PrintJob") {
+    if (data.errorCode === "EMPTY_TAG") {
+      if (errorListener === undefined) {
+        $toast.userError(`${data.errorCode} - ${data.msg}`);
+      } else {
+        errorListener(data);
+      }
+    } else if (data.__typename === "PriceError") {
+      if (errorListener === undefined) {
+        $toast.userError(
+          `${data.errorCode} - ${data.msg} \n ${data.correctPrice}`,
+        );
+      } else {
+        errorListener(data);
+      }
+    } else {
+      if (errorListener === undefined) {
+        $toast.error(`${data.errorCode} - ${data.msg}`);
+      } else {
+        errorListener(data);
+      }
+    }
+    return false;
+  }
+
+  const $printjobs = usePrintJobs();
+
+  $printjobs.add(data);
+
+  $toast.success(
+    $t("cart.printedOrderToastMessage", {
+      tag,
+      price: moneyValueToString(
+        data.transactions.reduce<number>((sum, current) => {
           return sum + current.value;
         }, 0),
       ),

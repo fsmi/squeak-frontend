@@ -542,6 +542,7 @@ export const useCart = defineStore("cart", () => {
   async function printCart(
     tag: string,
     errorListener?: (error: PrintDocumentsMutationErrors) => void,
+    job?: boolean,
   ) {
     return new Promise<void>((resolve, reject) => {
       if (checkoutProcess.value !== "Print") {
@@ -653,6 +654,7 @@ export const useCart = defineStore("cart", () => {
             uploadId: deposit.upload?.id,
           })),
           errorListener,
+          job,
         );
 
         if (result) {

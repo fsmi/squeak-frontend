@@ -1,10 +1,6 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import {
-  Permission,
-  PrintJobState,
-  type TransactionList,
-} from "@/model/generated/graphql";
+import { Permission, PrintJobState } from "@/model/generated/graphql";
 import {
   useMutation,
   useQueryVOptions,
@@ -372,14 +368,40 @@ export const usePrintJobs = defineStore("printJobs", () => {
   });
 
   // ------- actions -----------
-  function cancel(id: string) {}
+  function cancel(id: string) {
+    if (!$auth.hasPermission(Permission.PrintDocuments)) {
+      error(TAG, "tried to cancel print job without permission");
+      return undefined;
+    }
+    cancelPrintJob.value = {
+      printJobId: id,
+    };
+    return mutateCancelPrintJob.loading;
+  }
 
-  function markFinished(id: string) {}
+  function markFinished(id: string) {
+    if (!$auth.hasPermission(Permission.PrintDocuments)) {
+      error(TAG, "tried to mark print job as finished without permission");
+      return undefined;
+    }
+    markFinishedPrintJob.value = {
+      printJobId: id,
+    };
+    return mutateMarkPrintJobFinished.loading;
+  }
 
   async function finalize(id: string) {
-    const result = new Promise<TransactionList | FinalizePrintJobErrors>(
-      (resolve, reject) => {},
-    );
+    const result = new Promise<StoredTransaction[]>((resolve, reject) => {
+      if (!$auth.hasPermission(Permission.PrintDocuments)) {
+        error(TAG, "tried to finalize print job without permission");
+        return reject();
+      }
+      finalizePrintJob.value = {
+        printJobId: id,
+        onResult: (transactions) => resolve(transactions),
+        onError: (error) => reject(error),
+      };
+    });
     return { loading: mutateFinalizePrintJobFinished.loading, result: result };
   }
 
@@ -410,7 +432,7 @@ export const usePrintJobs = defineStore("printJobs", () => {
     return subscription;
   }
 
-  const actions = { cancel, markFinished, finalize };
+  const actions = { cancel, markFinished, finalize, add };
 
   return { ...actions, data, progressData };
 });
