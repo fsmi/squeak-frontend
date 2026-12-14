@@ -59,6 +59,19 @@
                       {{ jobData[job.id].pagesPrinted }} / {{ job.numPages }}
                     </span>
                   </v-col>
+                  <v-col
+                    v-if="
+                      jobData[job.id].indeterminate &&
+                      (jobData[job.id].reason || jobData[job.id].message)
+                    "
+                  >
+                    <span>
+                      {{ jobData[job.id].reason ?? "" }}
+                    </span>
+                    <span>
+                      {{ jobData[job.id].message ?? "" }}
+                    </span>
+                  </v-col>
                   <v-col>
                     <span>
                       {{ jobData[job.id].lectures }}
