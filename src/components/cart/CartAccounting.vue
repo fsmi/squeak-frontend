@@ -115,7 +115,7 @@ import { usePreferences } from "@/stores/preferences.js";
 import { computed, defineAsyncComponent, ref, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAccounting } from "@/stores/accounting.js";
-import { Permission } from "@/model/generated/graphql.js";
+import { Permission, type PaymentMethod } from "@/model/generated/graphql.js";
 import { moneyValueToString } from "@/utils/DataParsingService.js";
 import { highDonationLimit } from "@/config/constants.js";
 import Accounting from "../accounting/Accounting.vue";
@@ -179,6 +179,41 @@ const donation: Ref<number> = ref(0);
 
 const prices = computedAsync(() => $cart.prices);
 
+const printJobErrorHandlerProducer = (
+  other?: (error: PrintDocumentsMutationErrors) => void,
+) => {
+  return (error: PrintDocumentsMutationErrors) => {
+    if (
+      "__typename" in error &&
+      error.__typename === "TransactionAbortedError"
+    ) {
+      const closeDialogAction = ref(() => {});
+      const paymentMethodSupplier = ref<() => PaymentMethod["id"]>();
+      closeDialogAction.value = useDialog().show({
+        title: $t("cart.print.paymentProcessing.title"),
+        callbackFn: () => {},
+        confirmLabel: $t("cart.print.paymentProcessing.confirmLabel"),
+        confirmEnabled: () => !!paymentMethodSupplier.value!(),
+        forceUsage: true,
+        content: {
+          component: defineAsyncComponent(
+            () => import("@/components/cart/PrintAbortedDialog.vue"),
+          ),
+          props: {
+            paymentMethodSupplier: (paymentMethod: () => PaymentMethod["id"]) =>
+              (paymentMethodSupplier.value = paymentMethod),
+          },
+        },
+      });
+      // do something
+    } else if (other) {
+      other(error);
+    }
+  };
+};
+
+const job = ref(true);
+
 const printCart = async () => {
   if (useAccounting().selected.paymentMethod?.failureProne) {
     const loading = ref(true);
@@ -201,9 +236,12 @@ const printCart = async () => {
         },
       },
     });
-
     $cart
-      .printCart(tagString.value, (error) => errors.value.push(error))
+      .printCart(
+        tagString.value,
+        printJobErrorHandlerProducer((error) => errors.value.push(error)),
+        job.value,
+      )
       .finally(() => {
         loading.value = false;
         if ($preferences["cart.billing.clearAfterFinished.value"]) {
@@ -211,11 +249,13 @@ const printCart = async () => {
         }
       });
   } else {
-    $cart.printCart(tagString.value).then(() => {
-      if ($preferences["cart.billing.clearAfterFinished.value"]) {
-        $cart.clear();
-      }
-    });
+    $cart
+      .printCart(tagString.value, printJobErrorHandlerProducer(), job.value)
+      .then(() => {
+        if ($preferences["cart.billing.clearAfterFinished.value"]) {
+          $cart.clear();
+        }
+      });
   }
 };
 

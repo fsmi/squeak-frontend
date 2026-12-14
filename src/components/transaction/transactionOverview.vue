@@ -27,7 +27,7 @@
             <template #item="{ item: transaction }">
               <v-list-item
                 :key="transaction.id"
-                :prepend-icon="transactionToIcon[transaction.transactionType]"
+                :prepend-icon="TransactionToIcon[transaction.transactionType]"
                 :disabled="transaction.isUndone"
               >
                 <template #title>
@@ -83,17 +83,12 @@
 </template>
 
 <script setup lang="ts">
+import { mdiRestore } from "@mdi/js";
+import { Permission } from "@/model/generated/graphql";
 import {
-  mdiAccountCash,
-  mdiCashPlus,
-  mdiCashRefund,
-  mdiPiggyBank,
-  mdiPrinter,
-  mdiPrinterPosWrench,
-  mdiRestore,
-} from "@mdi/js";
-import { Permission, TransactionType } from "@/model/generated/graphql";
-import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
+  TransactionToIcon,
+  TransactionTypeToLocalizationId,
+} from "@/utils/TransactionType";
 import { moneyValueToString } from "@/utils/DataParsingService";
 import {
   initialAmount,
@@ -135,14 +130,5 @@ const data = usePaginatedData(
 // always reset the paginated list ff there is a new local entry added
 $transactions.onNewLocalTransaction = () => {
   data.reloadData();
-};
-
-const transactionToIcon: { [key in TransactionType]: string } = {
-  [TransactionType.AccountingCorrection]: mdiPrinterPosWrench,
-  [TransactionType.DepositReturned]: mdiCashRefund,
-  [TransactionType.DepositTaken]: mdiAccountCash,
-  [TransactionType.Donation]: mdiPiggyBank,
-  [TransactionType.ExamPrinted]: mdiPrinter,
-  [TransactionType.Reward]: mdiCashPlus,
 };
 </script>
