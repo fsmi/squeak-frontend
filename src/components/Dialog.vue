@@ -37,12 +37,28 @@
       </v-card-text>
       <v-card-actions>
         <v-btn
+          v-if="secondaryLabel"
+          variant="elevated"
+          color="inverse-primary"
+          :disabled="!secondaryEnabled()"
+          @click="
+            dialogProps.secondaryAction!();
+            if (dialogProps.closeManually) {
+              dialogProps = { open: false };
+            }
+          "
+        >
+          {{ secondaryLabel }}
+        </v-btn>
+        <v-btn
           variant="elevated"
           color="primary"
           :disabled="!confirmEnabled()"
           @click="
             dialogProps.callbackFn();
-            dialogProps = { open: false };
+            if (dialogProps.closeManually) {
+              dialogProps = { open: false };
+            }
           "
         >
           {{ dialogProps.confirmLabel }}
@@ -78,6 +94,21 @@ const confirmEnabled = computed(() => {
       return true;
     }
   };
+});
+const secondaryEnabled = computed(() => {
+  return () => {
+    if ((dialogProps.value as DialogProps).secondaryEnabled) {
+      return (dialogProps.value as DialogProps).secondaryEnabled!();
+    } else {
+      return true;
+    }
+  };
+});
+const secondaryLabel = computed(() => {
+  if ((dialogProps.value as DialogProps).secondaryLabel) {
+    return (dialogProps.value as DialogProps).secondaryLabel!();
+  }
+  return undefined;
 });
 useDialog().$subscribe(() => (dialogProps.value = useDialog().dialog));
 </script>

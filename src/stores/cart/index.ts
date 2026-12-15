@@ -380,7 +380,6 @@ export const useCart = defineStore("cart", () => {
     documents.forEach((document) => {
       cart.value.documents[document.id] = document;
     });
-    prepareDocument(...documents.map(({ id }) => id));
   }
 
   /**

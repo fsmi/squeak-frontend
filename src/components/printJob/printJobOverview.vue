@@ -28,6 +28,8 @@
                 <div class="d-flex align-center justify-space-between">
                   <span>
                     {{
+                      jobData[job.id].tag +
+                      ` &centerdot; ` +
                       jobData[job.id].time +
                       `&centerdot; ${jobData[job.id].price}`
                     }}
@@ -46,9 +48,10 @@
               <v-list-item-subtitle class="mt-2">
                 <v-row>
                   <v-col v-if="jobData[job.id].progressBar" cols="12">
+                    <!-- :indeterminate="jobData[job.id].indeterminate" -->
+                    <!-- :model-value="jobData[job.id].pagesPrinted" -->
                     <v-progress-linear
-                      :indeterminate="jobData[job.id].indeterminate"
-                      :model-value="jobData[job.id].pagesPrinted"
+                      indeterminate
                       :color="printJobStateColor[job.state]"
                       :max="job.numPages"
                       height="5"
@@ -59,7 +62,8 @@
                       {{ jobData[job.id].pagesPrinted }} / {{ job.numPages }}
                     </span>
                   </v-col>
-                  <v-col
+                  <!-- print queue management is currently not supported by cups implementation -->
+                  <!-- <v-col
                     v-if="
                       jobData[job.id].indeterminate &&
                       (jobData[job.id].reason || jobData[job.id].message)
@@ -71,40 +75,40 @@
                     <span>
                       {{ jobData[job.id].message ?? "" }}
                     </span>
-                  </v-col>
+                  </v-col> -->
                   <v-col>
                     <span>
                       {{ jobData[job.id].lectures }}
                     </span>
                   </v-col>
-                  <v-col v-if="jobData[job.id].finished">
-                    <v-btn
+                  <v-col>
+                    <!-- print queue management is currently not supported by cups implementation -->
+                    <!-- <v-btn
                       icon="mdi-close-circle-outline"
                       color="error"
                       variant="text"
                       size="small"
-                    />
+                    /> -->
                     <v-btn
-                      icon="mdi-check-circle-outline"
-                      color="success"
+                      :prepend-icon="mdiCheckCircleOutline"
                       variant="text"
+                      :text="$t('printJobs.MarkPrintJobButtonAsFinished')"
                       size="small"
+                      @click="$printJobs.markFinished(job.id)"
                     />
                   </v-col>
-                  <v-col v-else>
+                  <v-col>
                     <v-btn
-                      icon="mdi-check-circle-outline"
                       color="success"
                       variant="text"
-                      size="small"
                       :text="$t('printJobs.finalizePrintJobButton')"
+                      @click="$printJobs.finalize(job.id)"
                     />
                   </v-col>
                 </v-row>
               </v-list-item-subtitle>
             </v-list-item>
           </v-list>
-          <AccountingCorrection />
         </v-expansion-panel-text>
       </v-expansion-panel>
     </v-expansion-panels>
@@ -118,7 +122,6 @@ import {
   moneyValueToString,
 } from "@/utils/DataParsingService";
 
-import AccountingCorrection from "@/components/accounting/AccountingCorrection.vue";
 import { storeToRefs } from "pinia";
 import {
   usePrintJobs,
@@ -127,6 +130,7 @@ import {
 } from "@/stores/printJob";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { mdiCheckCircleOutline } from "@mdi/js";
 
 const { d: $d } = useI18n();
 const $printJobs = usePrintJobs();
@@ -147,7 +151,7 @@ const jobData = computed<{ [job: PrintJob["id"]]: PrintJobStateData }>(() => {
     (acc, job) => ({
       ...acc,
       [job.id]: {
-        tag: job.transactions.find((t) => t.associatedTag) ?? "",
+        tag: job.transactions.find((t) => t.associatedTag)?.associatedTag ?? "",
         price: moneyValueToString(
           job.transactions.reduce((acc, cur) => acc + cur.value, 0),
         ),

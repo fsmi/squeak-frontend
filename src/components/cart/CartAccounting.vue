@@ -212,7 +212,8 @@ const printJobErrorHandlerProducer = (
   };
 };
 
-const job = ref(true);
+// TODO: fix async job, then activate
+const job = ref(false);
 
 const printCart = async () => {
   if (useAccounting().selected.paymentMethod?.failureProne) {

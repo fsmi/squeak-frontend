@@ -5,6 +5,7 @@ import {
   type AccountingPosition,
   type Lecture,
   type Maybe,
+  type PaymentMethod,
   type Transaction,
   type TransactionFilter,
 } from "@/model/generated/graphql";
@@ -16,12 +17,14 @@ import {
 } from "@/utils/Apollo";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { TransactionTypeToLocalizationId } from "@/utils/TransactionType";
+import type { ErrorLike } from "@apollo/client";
 import type {
   UseMutationReturn,
   UseQueryReturn,
 } from "@vue/apollo-composable/compat";
+import type { GraphQLError } from "graphql";
 import { defineStore } from "pinia";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useAuth } from "./auth";
 import { useToasts } from "./toasts";
 
@@ -69,8 +72,16 @@ const queryTransactions = graphql(`
 
 const undoMutation = useMutation(
   graphql(`
-    mutation undoTransaction($transactionId: TransactionId!) {
-      undoTransaction(transactionId: $transactionId) {
+    mutation undoTransaction(
+      $transactionId: TransactionId!
+      $paymentMethodId: PaymentMethodId
+      $force: Boolean
+    ) {
+      undoTransaction(
+        transactionId: $transactionId
+        paymentMethodId: $paymentMethodId
+        force: $force
+      ) {
         __typename
         ... on Transaction {
           id
@@ -91,6 +102,19 @@ const undoMutation = useMutation(
             name
           }
         }
+        ... on RevertInvoicePrintJobError {
+          errorCode
+          msg
+          printJobId
+        }
+        ... on PaymentMethodNegativePriceError {
+          errorCode
+          msg
+        }
+        ... on GeneralError {
+          errorCode
+          msg
+        }
         ... on Error {
           errorCode
           msg
@@ -106,6 +130,14 @@ export type OwnTransactionQueryResult = GraphqlResponseType<
     GraphqlVariables<typeof queryTransactions>
   >
 >;
+
+export type UndoTransactionErrors =
+  | ErrorLike
+  | GraphQLError
+  | Extract<
+      GraphqlResponseType<typeof undoMutation>["undoTransaction"],
+      { __typename?: `${string}Error` | `${string}Revert` }
+    >;
 
 export const initialFilter = ref<TransactionFilter[]>([]);
 export const initialAmount = ref(10);
@@ -155,12 +187,14 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
 
   // --------------- mutation setup --------------------
   // undo mutation
-  const undoTransaction =
-    ref<
-      typeof undoMutation extends UseMutationReturn<infer _T, infer V>
-        ? V
-        : never
-    >();
+  const undoTransaction = ref<
+    (typeof undoMutation extends UseMutationReturn<infer _T, infer V>
+      ? V
+      : never) & {
+      onResult: (transaction: StoredTransaction) => void;
+      onError: (error: UndoTransactionErrors) => void;
+    }
+  >();
   watch(undoTransaction, async () => {
     if (undoTransaction.value !== undefined) {
       await debug(
@@ -173,7 +207,7 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
   });
   useMutationResult(undoMutation, (result) => {
     const resultData = result.undoTransaction;
-    const { transactionId } = undoTransaction.value!;
+    const { transactionId, onError, onResult } = undoTransaction.value!;
 
     if (resultData.__typename === "Transaction") {
       const index = data.value.findIndex((trans) => trans.id === transactionId);
@@ -192,22 +226,37 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
           ),
         }),
       );
+      onResult(resultData);
     } else {
       error(TAG, `could not undo transaction ${transactionId}`, resultData);
       useToasts().error(resultData.errorCode + " - " + resultData.msg);
+      onError(resultData);
     }
   });
 
   // ------- actions -----------
-  async function undo(transactionId: Transaction["id"]) {
-    if (!$auth.hasPermission(Permission.UndoTransactions)) {
-      error(TAG, "tried to undo transaction without permission", {
+  async function undo(
+    transactionId: Transaction["id"],
+    paymentMethodId?: PaymentMethod["id"],
+    force?: boolean,
+  ) {
+    const promise = new Promise((resolve, reject) => {
+      if (!$auth.hasPermission(Permission.UndoTransactions)) {
+        error(TAG, "tried to undo transaction without permission", {
+          transactionId,
+        });
+        reject();
+        return null;
+      }
+      undoTransaction.value = {
         transactionId,
-      });
-      return null;
-    }
-    undoTransaction.value = { transactionId };
-    return undoTransaction.value;
+        paymentMethodId,
+        force,
+        onResult: (transaction) => resolve(transaction),
+        onError: (error) => reject(error),
+      };
+    });
+    return promise;
   }
 
   function add(...transaction: Omit<StoredTransaction, "undone">[]) {
@@ -253,11 +302,16 @@ export const useOwnTransactions = defineStore("ownTransactions", () => {
 
   const actions = { undo, add, clear, refetch };
 
+  const byId = computed<{ [id: StoredTransaction["id"]]: StoredTransaction }>(
+    () => data.value.reduce((acc, cur) => ({ ...acc, [cur.id]: cur }), {}),
+  );
+
   return {
     ...state,
     ...actions,
     isQuerying: query.loading,
     onFetchListener,
     onNewLocalTransaction,
+    byId,
   };
 });

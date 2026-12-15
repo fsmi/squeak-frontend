@@ -68,7 +68,7 @@
                         !$auth[Permission.UndoTransactions] ||
                         transaction.isUndone
                       "
-                      @click="$transactions.undo(transaction.id)"
+                      @click="() => handleTransactionUndo(transaction.id)"
                     />
                   </v-list-item-action>
                 </template>
@@ -84,7 +84,11 @@
 
 <script setup lang="ts">
 import { mdiRestore } from "@mdi/js";
-import { Permission } from "@/model/generated/graphql";
+import {
+  Permission,
+  type PaymentMethod,
+  type Transaction,
+} from "@/model/generated/graphql";
 import {
   TransactionToIcon,
   TransactionTypeToLocalizationId,
@@ -95,14 +99,21 @@ import {
   initialFilter,
   useOwnTransactions,
   type OwnTransactionQueryResult,
+  type UndoTransactionErrors,
 } from "@/stores/ownTransactions";
 import AccountingCorrection from "@/components/accounting/AccountingCorrection.vue";
 import { useAuth } from "@/stores/auth";
 import { storeToRefs } from "pinia";
 import { usePaginatedData } from "@/utils/PaginatedData";
 import PaginatedList from "@/composable/PaginatedList.vue";
+import { useDialog } from "@/stores/dialog.js";
+import { useI18n } from "vue-i18n";
+import { computed, defineAsyncComponent, ref } from "vue";
+import { useAccounting } from "@/stores/accounting";
 
+const { t: $t } = useI18n();
 const $auth = useAuth();
+const $accounting = useAccounting();
 const $transactions = useOwnTransactions();
 
 const data = usePaginatedData(
@@ -131,4 +142,81 @@ const data = usePaginatedData(
 $transactions.onNewLocalTransaction = () => {
   data.reloadData();
 };
+
+function handleTransactionUndo(id: Transaction["id"]) {
+  $transactions.undo(id).catch((error: UndoTransactionErrors) => {
+    // nothing we can do on general or network errors; toast is already shown
+    if (!("__typename" in error) || error.__typename === "GeneralError") {
+      return;
+    }
+    const paymentMethodSupplier = ref<() => PaymentMethod["id"]>();
+    const primaryAction = ref(() => {});
+    const secondaryAction = ref(() => {});
+    const closeAction = ref(() => {});
+
+    const primaryLabel = computed(() => {
+      if (error.__typename === "PaymentMethodNegativePriceError") {
+        return $t(
+          "transactions.undoTransactionDialog.payoutOtherPaymentMethod",
+        );
+      } else {
+        return $t(
+          "transactions.undoTransactionDialog.revertOrUndoUsingPaymentMethod",
+        );
+      }
+    });
+
+    closeAction.value = useDialog().show({
+      title: $t("transactions.undoTransactionDialog.title"),
+      width: { max: "800px" },
+      callbackFn: () => primaryAction.value(),
+      confirmLabel: primaryLabel.value,
+      confirmEnabled: () => {
+        if (!paymentMethodSupplier.value) {
+          return false;
+        }
+        const paymentMethodId = paymentMethodSupplier.value!();
+        if (!paymentMethodId) {
+          return false;
+        }
+        return $accounting.paymentObjectByID[paymentMethodId].canPayout;
+      },
+      secondaryLabel: () => {
+        if (error.__typename === "RevertInvoicePrintJobError") {
+          return $t("transactions.undoTransactionDialog.forceUndoLabel");
+        } else {
+          return undefined;
+        }
+      },
+      secondaryEnabled: () => {
+        if (!paymentMethodSupplier.value) {
+          return false;
+        }
+        const paymentMethodId = paymentMethodSupplier.value!();
+        if (!paymentMethodId) {
+          return false;
+        }
+        return $accounting.paymentObjectByID[paymentMethodId].canPayout;
+      },
+      secondaryAction: () => secondaryAction.value(),
+      content: {
+        component: defineAsyncComponent(
+          () =>
+            import("@/components/transaction/UndoTransactionErrorDialog.vue"),
+        ),
+        props: {
+          error: error,
+          transactionId: id,
+          paymentMethodSupplier: (paymentMethod: () => PaymentMethod["id"]) =>
+            (paymentMethodSupplier.value = paymentMethod),
+          onPrimaryAction: (action: () => void) =>
+            (primaryAction.value = action),
+          onSecondaryAction: (action: () => void) =>
+            (secondaryAction.value = action),
+          onFinish: () => closeAction.value(),
+        },
+      },
+    });
+  });
+}
 </script>

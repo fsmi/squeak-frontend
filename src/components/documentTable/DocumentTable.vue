@@ -387,8 +387,10 @@ function addToCart(documentId: string): void {
     for (const selectedDocId of selectedDocumentsIds.value) {
       addOne(selectedDocId);
     }
+    $cart.prepareDocument(...selectedDocumentsIds.value);
   } else {
     addOne(documentId);
+    $cart.prepareDocument(documentId);
   }
 }
 

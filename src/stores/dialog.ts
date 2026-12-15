@@ -6,12 +6,16 @@ export type DialogProps = {
   subtitle?: string;
   confirmLabel: string;
   abortLabel?: string;
+  secondaryLabel?: () => string | undefined;
   callbackFn: () => void;
   abortCallback?: () => void;
+  secondaryAction?: () => void;
   handleDismissAsAbort?: boolean;
   message?: string;
   forceUsage?: boolean;
   confirmEnabled?: () => boolean;
+  secondaryEnabled?: () => boolean;
+  closeManually?: boolean;
   content?: {
     component: Component;
     props?: Record<string | number | symbol, unknown>;

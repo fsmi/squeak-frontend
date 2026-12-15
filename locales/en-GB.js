@@ -1162,6 +1162,35 @@ export default {
       Reward: "Reward",
     },
     undoTooltip: "Undo this transaction",
+    undoTransactionDialog: {
+      actionErrorDescription:
+        "The transaction still could not be reversed. Please contact the Finance department and report the issue.",
+      actionErrorTitle: "Error: {error}",
+      errorTitle: "Error: {error}",
+      forceUndoLabel: "Reverse transaction",
+      paymentNegativePriceDesc: `
+        The transaction was carried out using a payment method that does not support negative amounts (e.g. card payments).
+        To reverse this transaction, you must therefore use a payment method that supports refunds. Please select one now.
+        `,
+      paymentNegativePriceTitle:
+        "Refunds not possible with this payment method",
+      payoutOtherPaymentMethod: "Reverse & refund",
+      revertInvoicePrintJobDesc: `
+        The transaction is part of an invoice that can still be reversed.
+        Reversing the invoice will cancel the original transaction.
+        Please ensure that the finances are adjusted accordingly for the payment method used if money is handled manually (e.g. refunding cash).
+
+        Please note that for payment methods such as card payments, the transaction will be reversed automatically and the money will be returned to the account once the bank has processed the refund.
+
+        As it is not guaranteed that an invoice can be reversed, please select an alternative refund method.
+        Alternatively, you can reverse just this transaction using the selected payment method.
+        `,
+      revertInvoicePrintJobTitle: "Invoice can be reversed",
+      revertOrUndoUsingPaymentMethod: "Reverse invoice",
+      title: "Failed to reverse transaction",
+      willCloseInText:
+        "This dialog will close automatically in {seconds} seconds...",
+    },
   },
   uploadPage: {
     fileUploadArea: {

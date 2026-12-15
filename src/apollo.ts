@@ -14,9 +14,8 @@ const uri = () =>
 const cache = new InMemoryCache();
 const uploadLink = new UploadHttpLink({
   uri,
-  credentials: "include",
 });
-const httpLink = new HttpLink({ uri, credentials: "include" });
+const httpLink = new HttpLink({ uri });
 const authLink = new SetContextLink((prevContext) => {
   const token = useAuth().token;
   return {

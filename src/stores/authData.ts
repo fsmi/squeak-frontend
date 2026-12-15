@@ -4,7 +4,7 @@ import { defineStore } from "pinia";
 
 type AuthData = {
   [nonce: string]: {
-    expiresOn: DateTime;
+    expiresOn: string;
     data?: string;
   };
 };
@@ -18,7 +18,7 @@ export const useAuthData = defineStore("authData", () => {
       mergeDefaults(storageValue) {
         const now = DateTime.now();
         for (const key in storageValue) {
-          if (storageValue[key].expiresOn < now) {
+          if (DateTime.fromISO(storageValue[key].expiresOn) < now) {
             delete storageValue[key];
           }
         }
@@ -27,29 +27,32 @@ export const useAuthData = defineStore("authData", () => {
     },
   );
 
-  function generateNonce(length: number = 4) {
+  function generateNonce(length: number = 16) {
     const bytes = crypto.getRandomValues(new Uint8Array(length));
     return btoa(String.fromCharCode(...bytes))
       .replace(/\+/g, "-")
       .replace(/\//g, "_")
-      .replace(/=/g, "=");
+      .replace(/=/g, "");
   }
 
   function isNonceStored(nonce: string): boolean {
     const entry = nonceData.value[nonce];
-    return !!entry && entry.expiresOn >= DateTime.now();
+    return !!entry && DateTime.fromISO(entry.expiresOn) >= DateTime.now();
   }
 
   function storeNonceData(nonce: string, data?: string) {
     nonceData.value[nonce] = {
-      expiresOn: DateTime.now().plus(NONCE_EXPIRY),
+      expiresOn: DateTime.now().plus(NONCE_EXPIRY).toISO(),
       data,
     };
   }
 
   function getNonceData(nonce: string): string | undefined {
     const entry = nonceData.value[nonce];
-    if (entry === undefined || entry.expiresOn < DateTime.now()) {
+    if (
+      entry === undefined ||
+      DateTime.fromISO(entry.expiresOn) < DateTime.now()
+    ) {
       return undefined;
     }
     return entry.data;

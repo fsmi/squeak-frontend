@@ -1,5 +1,5 @@
 <template>
-  <component :is="comp" v-if="comp" :provier="$route.params.provider" />
+  <component :is="comp" v-if="comp" :provider="$route.params.provider" />
 </template>
 <script setup lang="ts">
 import { computed, defineAsyncComponent, type Component } from "vue";

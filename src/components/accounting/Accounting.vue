@@ -1,6 +1,6 @@
 <template>
   <v-select
-    v-if="hideAccountingSelection === true"
+    v-if="hideAccountingSelection !== true"
     v-model="selectedAccountingPosition"
     :items="$accounting.accounting"
     :label="$t('accounting.selection.accountingLabel')"

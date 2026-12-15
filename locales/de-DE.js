@@ -1179,6 +1179,32 @@ export default {
       Reward: "Erstprotokollentlohnung",
     },
     undoTooltip: "Mach diese Transaktion rückgängig",
+    undoTransactionDialog: {
+      actionErrorDescription:
+        "Die Transaktion konnte trotzdem nicht rückgängig gemacht werden. Bitte wende dich an Finanzen und mache eine Fehlermeldung.",
+      actionErrorTitle: "Fehler: {error}",
+      errorTitle: "Fehler: {error}",
+      forceUndoLabel: "Transaktion rückgängig machen",
+      paymentNegativePriceDesc: `
+        Die Transaktion wurde mit einem Zahlungsmittel durchgeführt, das keine negative Beträge buchen kann (z.B. Kartenzahlung).
+        Um diese Transaktion also rückgängig zu machen, muss entsprechend ein Zahlungsmittel genutzt werden, welches auch Beträge auszahlen kann. Wähle das nun bitte aus.
+        `,
+      paymentNegativePriceTitle: "Keine Auszahlung mit diesem Zahlungsmittel",
+      payoutOtherPaymentMethod: "Rückgängig machen & auszahlen",
+      revertInvoicePrintJobDesc: `
+        Die Transaktion ist Teil einer Rechnung, die noch rückgängig gemacht werden kann.
+        Wird die Rechnung rückgängig gemacht, dann wird die ursprüngliche Buchung storniert.
+        Achte beim genutzten Zahlungsmittel auf die entsprechende Korrektur der Finanzen, falls händisch Geld bewegt wird (also z.B. Bargeld rückgeben).
+        Beachte dass bei Zahlungsmitteln wie z.B. Kartenzahlung die Transaktion automatisch rückabgewickelt wird und (nach Bearbeitungszeit der Bank) das Geld zurück auf dem Konto landet.
+
+        Da es nicht garantiert ist, dass eine Rechnung rückgängig gemacht werden kann, wähle bitte ein alternatives Auzahlungsmittel aus.
+        Alternativ kannst du auch nur diese Transaktion mit dem gewählten Zahlungsmittel rückgängig machen.
+        `,
+      revertInvoicePrintJobTitle: "Rechnung kann rückgängig gemacht werden",
+      revertOrUndoUsingPaymentMethod: "Rechnung rückgängig machen",
+      title: "Transaktion rückgängig machen fehlgeschlagen",
+      willCloseInText: "Dialog schließt automatisch in {seconds} Sekunden...",
+    },
   },
   uploadPage: {
     fileUploadArea: {
