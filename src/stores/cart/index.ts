@@ -748,7 +748,6 @@ export const useCart = defineStore("cart", () => {
       }
     `),
   );
-  prepareDocumentMutation.mutate({ documentIds: [] });
   useMutationResult(prepareDocumentMutation, (result) => {
     const data = result.prepareDocumentsForPrinting;
 
