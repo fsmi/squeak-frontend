@@ -192,6 +192,14 @@ function handleTransactionUndo(id: Transaction["id"]) {
         if (!paymentMethodSupplier.value) {
           return false;
         }
+        // TODO: Remove this as soon as arlene correctly refunds card
+        if (
+          $transactions.byId[id].paymentMethod.name
+            .toLowerCase()
+            .includes("card")
+        ) {
+          return false;
+        }
         const paymentMethodId = paymentMethodSupplier.value!();
         if (!paymentMethodId) {
           return false;

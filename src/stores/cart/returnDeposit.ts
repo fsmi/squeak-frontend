@@ -32,6 +32,10 @@ const { mutate: mutateReturnDeposit } = useMutation(
             id
             name
           }
+          paymentMethod {
+            id
+            name
+          }
           associatedTag
           id
           isUndone
@@ -71,6 +75,10 @@ const { mutate: mutatePayoutReward } = useMutation(
         __typename
         ... on Transaction {
           accountingPosition {
+            id
+            name
+          }
+          paymentMethod {
             id
             name
           }

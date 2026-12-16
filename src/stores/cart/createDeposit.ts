@@ -31,10 +31,10 @@ export const createDepositMutation = useMutation(
           accountingPosition {
             id
             name
-            billingPoints {
-              id
-              timestamp
-            }
+          }
+          paymentMethod {
+            id
+            name
           }
           associatedTag
           id

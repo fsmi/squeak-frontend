@@ -60,10 +60,10 @@ const printCartMutation = useMutation(
             accountingPosition {
               id
               name
-              billingPoints {
-                id
-                timestamp
-              }
+            }
+            paymentMethod {
+              id
+              name
             }
             associatedTag
             id
@@ -93,10 +93,10 @@ const printCartMutation = useMutation(
             accountingPosition {
               id
               name
-              billingPoints {
-                id
-                timestamp
-              }
+            }
+            paymentMethod {
+              id
+              name
             }
             associatedTag
             id
@@ -179,6 +179,10 @@ const printCartMutationAsync = useMutation(
               id
               name
             }
+            paymentMethod {
+              id
+              name
+            }
           }
         }
         ... on TransactionAbortedError {
@@ -193,10 +197,10 @@ const printCartMutationAsync = useMutation(
             accountingPosition {
               id
               name
-              billingPoints {
-                id
-                timestamp
-              }
+            }
+            paymentMethod {
+              id
+              name
             }
             associatedTag
             id

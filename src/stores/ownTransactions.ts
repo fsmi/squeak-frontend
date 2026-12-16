@@ -32,10 +32,11 @@ const TAG = "OwnTransactionsStore";
 
 export type StoredTransaction = Omit<
   Transaction,
-  "lectures" | "accountingPosition" | "serialId"
+  "lectures" | "accountingPosition" | "serialId" | "paymentMethod"
 > & {
   lectures?: Maybe<Pick<Lecture, "displayName">[]>;
   accountingPosition: Pick<AccountingPosition, "id" | "name">;
+  paymentMethod: Pick<AccountingPosition, "id" | "name">;
 };
 
 const queryTransactions = graphql(`
@@ -60,6 +61,10 @@ const queryTransactions = graphql(`
           displayName
         }
         accountingPosition {
+          id
+          name
+        }
+        paymentMethod {
           id
           name
         }
@@ -98,6 +103,10 @@ const undoMutation = useMutation(
             displayName
           }
           accountingPosition {
+            id
+            name
+          }
+          paymentMethod {
             id
             name
           }

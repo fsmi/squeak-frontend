@@ -204,9 +204,26 @@ const loading = ref(false);
 const actionError = ref<ErrorLike | GeneralError>({} as ErrorLike);
 const isReverted = ref(false);
 
+// TODO:remove last part as soon as arlene refunds card correctly
+if (
+  $accounting.paymentByID[props.error.paymentMethodId]
+    .toLowerCase()
+    .includes("card")
+) {
+  props.dialogConfirmLabel(
+    $t("cart.print.abortedErrorDialog.closeDialogLabel"),
+  );
+}
+
 props.paymentMethodSupplier(() => selectedPaymentMethod.value);
 props.onPrimaryAction(() => {
-  if (actionError.value) {
+  // TODO:remove last part as soon as arlene refunds card correctly
+  if (
+    actionError.value ||
+    $accounting.paymentByID[props.error.paymentMethodId]
+      .toLowerCase()
+      .includes("card")
+  ) {
     props.onFinish();
   } else if (
     selectedPaymentMethod.value &&

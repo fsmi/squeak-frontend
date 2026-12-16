@@ -31,10 +31,6 @@ export const recordDonationMutation = useMutation(
           accountingPosition {
             id
             name
-            billingPoints {
-              id
-              timestamp
-            }
           }
           associatedTag
           id
@@ -42,6 +38,10 @@ export const recordDonationMutation = useMutation(
           isStorno
           lectures {
             displayName
+          }
+          paymentMethod {
+            id
+            name
           }
           netValue
           serialId @include(if: $canQueryFinanceData)

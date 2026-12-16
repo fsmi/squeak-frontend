@@ -132,6 +132,10 @@ const mutation = useMutation(
             id
             name
           }
+          paymentMethod {
+            id
+            name
+          }
         }
         ... on Error {
           errorCode

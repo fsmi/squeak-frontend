@@ -118,6 +118,10 @@ const mutateFinalizePrintJobFinished = useMutation(
               id
               name
             }
+            paymentMethod {
+              id
+              name
+            }
           }
         }
         ... on InvalidIdError {
@@ -198,6 +202,10 @@ const revertMutation = useMutation(
               displayName
             }
             accountingPosition {
+              id
+              name
+            }
+            paymentMethod {
               id
               name
             }

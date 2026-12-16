@@ -10,7 +10,7 @@ import UploadHttpLink from "apollo-upload-client/UploadHttpLink.mjs";
 import { OperationTypeNode } from "graphql";
 
 const uri = () =>
-  import.meta.env.VITE_BACKEND_URL ?? "https://api.squeak.fsmi.org";
+  import.meta.env.VITE_BACKEND_URL ?? "https://api.exams.fsmi.org";
 const cache = new InMemoryCache();
 const uploadLink = new UploadHttpLink({
   uri,
