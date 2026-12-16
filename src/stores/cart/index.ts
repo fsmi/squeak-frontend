@@ -766,7 +766,7 @@ export const useCart = defineStore("cart", () => {
     }
   });
   const prepareDocument = (...ids: Document["id"][]) => {
-    if ($auth["PRINT_DOCUMENTS"]) {
+    if ($auth[Permission.PrintDocuments]) {
       prepareDocumentMutation.mutate({ documentIds: ids });
     }
   };

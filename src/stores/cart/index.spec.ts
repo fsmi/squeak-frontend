@@ -5,6 +5,7 @@ import {
 } from "@/model/generated/graphql";
 import type { DeepPick } from "@/utils/DeepPick";
 import { createPinia, setActivePinia } from "pinia";
+import { ref } from "vue";
 import { useCart, type PartialDocument } from ".";
 
 type MinimalDocumentInfo = DeepPick<
@@ -18,6 +19,10 @@ vi.mock("@vue/apollo-composable/compat", async (importOriginal) => {
   return {
     ...actual,
     useQuery: vi.fn(),
+    useMutation: vi.fn(() => ({
+      loading: ref(false),
+      mutate: vi.fn(),
+    })),
   };
 });
 vi.mock("@/stores/auth", () => ({
