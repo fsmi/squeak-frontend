@@ -84,7 +84,7 @@
       </v-col>
       <v-col v-else-if="isReverted === false">
         <v-alert
-          type="success"
+          type="warning"
           :title="
             $t('transactions.undoTransactionDialog.invoiceNotRevertedTitle')
           "

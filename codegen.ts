@@ -30,7 +30,6 @@ const config: CodegenConfig = {
           OrderHistoryId: "string",
           OrderId: "string",
           PaymentMethodId: "string",
-          PreparedUndoTransactionId: "string",
           PrinterId: "string",
           PrintJobId: "string",
           RequestId: "string",

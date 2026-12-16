@@ -153,19 +153,6 @@ const mutateFinalizePrintJobFinished = useMutation(
               name
             }
           }
-          undoTransactions {
-            id
-            value
-            transactionType
-            username
-            paymentMethodId
-            accountingPositionId
-            transactionSerialId
-            paymentMethod {
-              id
-              name
-            }
-          }
           paymentMethodId
           undoPaymentMethodId
           printJobId
