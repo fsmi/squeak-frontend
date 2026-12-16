@@ -74,9 +74,9 @@
                 }}
                 <v-icon
                   v-if="
-                    group.documents.filter(
-                      ({ id }) => !(id in $cart.preparedDocuments),
-                    ) !== undefined
+                    $cart.groupedDocumentsByExamTypePrepared[
+                      documentType as DocumentType
+                    ][i]
                   "
                   v-tooltip="$t('cart.documentGroupIsPrepared')"
                   color="success"

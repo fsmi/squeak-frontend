@@ -12,6 +12,7 @@ import {
 import { useMutation, useQueryV } from "@/utils/Apollo";
 import { getCombinedNameString } from "@/utils/DataParsingService";
 import type { DeepPick } from "@/utils/DeepPick";
+import type { PerDocument } from "@/utils/DocumentType";
 import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper";
 import { useLocalStorage } from "@vueuse/core";
 import { isEqual } from "lodash-es";
@@ -818,6 +819,23 @@ export const useCart = defineStore("cart", () => {
     );
   });
 
+  const groupedDocumentsByExamTypePrepared = computed<PerDocument<boolean[]>>(
+    () => {
+      const entries = Object.entries(groupedDocumentsByExamType.value).map(
+        ([type, groups]) => {
+          const prepared = groups.map((group) => {
+            return group.documents.reduce(
+              (acc, doc) => acc && doc.id in preparedDocuments.value,
+              true,
+            );
+          });
+          return [type, prepared];
+        },
+      );
+      return Object.fromEntries(entries);
+    },
+  );
+
   const isEmpty = computed(
     () =>
       Object.keys(deposits.value).length === 0 &&
@@ -934,6 +952,7 @@ export const useCart = defineStore("cart", () => {
     historyAvailable,
     preparedDocuments,
     isPreparingDocuments: prepareDocumentMutation.loading,
+    groupedDocumentsByExamTypePrepared,
   };
 
   prepareDocument(...Object.keys(cart.value.documents));

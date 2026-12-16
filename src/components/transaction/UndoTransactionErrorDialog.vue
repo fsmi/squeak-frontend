@@ -227,8 +227,6 @@ const accountingPositionId = computed(
 );
 const selectedPaymentMethod = ref<PaymentMethod["id"]>();
 props.paymentMethodSupplier(() => selectedPaymentMethod.value);
-
-startCountdown();
 </script>
 <style scoped>
 :deep(.v-progress-linear__determinate) {
