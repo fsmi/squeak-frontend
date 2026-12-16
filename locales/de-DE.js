@@ -109,6 +109,26 @@ export default {
     noEmptyTagToastMessage: "Die Bestellung hat keinen Bezeichner",
     payoutReturnDeposits: "Pfand auszahlen",
     print: {
+      abortedErrorDialog: {
+        actionErrorDescription:
+          "Die Transaktion konnte trotzdem nicht rückgängig gemacht werden. Bitte wende dich an Finanzen und mache eine Fehlermeldung.",
+        actionErrorTitle: "Fehler: {error}",
+        closeDialogLabel: "Dialog schließen",
+        confirmLabel: "Korrigieren",
+        description: `
+          Während dem Druckvorgang, aber nach der Buchung, ist ein Fehler aufgetreten, weshalb der Druck abgebrochen wurde.
+          Entsprechend muss die Buchhaltung nun korrigiert werden.
+        `,
+        errorTitle: "Fehler: {error}",
+        invoiceNotRevertedTitle:
+          "Neue Storno-Rechnung wurde erfolgreich erstellt",
+        invoiceRevertedTitle: "Rechnung erfolgreich rückgängig gemacht",
+        title: "Druck abgebrochen",
+        transactionsMadeTitle: "Gebuchte Transaktionen",
+        undoPaymentMethodLabel: "Empfohle Korrekturzahlungsmethode",
+        usedPaymentMethodLabel: "Verwendete Zahlungsmethode",
+        willCloseInText: "Dialog schließt automatisch in {seconds} Sekunden...",
+      },
       paymentProcessing: {
         confirmLabel: "Schließen",
         failedText:
@@ -1183,8 +1203,12 @@ export default {
       actionErrorDescription:
         "Die Transaktion konnte trotzdem nicht rückgängig gemacht werden. Bitte wende dich an Finanzen und mache eine Fehlermeldung.",
       actionErrorTitle: "Fehler: {error}",
+      closeDialogLabel: "Dialog schließen",
       errorTitle: "Fehler: {error}",
       forceUndoLabel: "Transaktion rückgängig machen",
+      invoiceNotRevertedTitle:
+        "Neue Storno-Rechnung wurde erfolgreich erstellt",
+      invoiceRevertedTitle: "Rechnung erfolgreich rückgängig gemacht",
       paymentNegativePriceDesc: `
         Die Transaktion wurde mit einem Zahlungsmittel durchgeführt, das keine negative Beträge buchen kann (z.B. Kartenzahlung).
         Um diese Transaktion also rückgängig zu machen, muss entsprechend ein Zahlungsmittel genutzt werden, welches auch Beträge auszahlen kann. Wähle das nun bitte aus.

@@ -113,20 +113,6 @@ const printCartMutation = useMutation(
             transactionType
             value
           }
-          undoTransactions {
-            accountingPosition {
-              id
-              name
-              billingPoints {
-                id
-                timestamp
-              }
-            }
-            id
-            username
-            transactionType
-            value
-          }
         }
       }
     }
@@ -224,20 +210,6 @@ const printCartMutationAsync = useMutation(
             username
             taxes
             timestamp
-            transactionType
-            value
-          }
-          undoTransactions {
-            accountingPosition {
-              id
-              name
-              billingPoints {
-                id
-                timestamp
-              }
-            }
-            id
-            username
             transactionType
             value
           }

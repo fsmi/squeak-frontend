@@ -188,12 +188,20 @@ const printJobErrorHandlerProducer = (
       error.__typename === "TransactionAbortedError"
     ) {
       const closeDialogAction = ref(() => {});
+      const primaryAction = ref(() => {});
       const paymentMethodSupplier = ref<() => PaymentMethod["id"]>();
       closeDialogAction.value = useDialog().show({
-        title: $t("cart.print.paymentProcessing.title"),
+        title: $t("cart.print.abortedErrorDialog.title"),
+        width: { max: "800px" },
         callbackFn: () => {},
-        confirmLabel: $t("cart.print.paymentProcessing.confirmLabel"),
-        confirmEnabled: () => !!paymentMethodSupplier.value!(),
+        confirmLabel: $t("cart.print.abortedErrorDialog.confirmLabel"),
+        confirmEnabled: () => {
+          if (paymentMethodSupplier.value) {
+            return !!paymentMethodSupplier.value();
+          } else {
+            return false;
+          }
+        },
         forceUsage: true,
         content: {
           component: defineAsyncComponent(
@@ -202,6 +210,9 @@ const printJobErrorHandlerProducer = (
           props: {
             paymentMethodSupplier: (paymentMethod: () => PaymentMethod["id"]) =>
               (paymentMethodSupplier.value = paymentMethod),
+            onFinish: () => closeDialogAction.value,
+            onPrimaryAction: (action: () => void) =>
+              (primaryAction.value = action),
           },
         },
       });

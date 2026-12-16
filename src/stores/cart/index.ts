@@ -724,6 +724,7 @@ export const useCart = defineStore("cart", () => {
     Object.assign(temp, cart.value);
     Object.assign(cart.value, history.value);
     Object.assign(history.value, temp);
+    prepareDocument(...Object.keys(cart.value.documents));
   }
   const prepareDocumentMutation = useMutation(
     graphql(`

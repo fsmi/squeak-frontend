@@ -203,6 +203,7 @@ function toggleCartItem(item: PartialDocument) {
     $cart.removeDocument(item.id);
   } else {
     $cart.addDocument(item);
+    $cart.prepareDocument(item.id);
   }
 }
 </script>

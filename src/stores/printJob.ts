@@ -1,6 +1,10 @@
 import { $t } from "@/i18n";
 import { graphql } from "@/model/generated";
-import { Permission, PrintJobState } from "@/model/generated/graphql";
+import {
+  Permission,
+  PrintJobState,
+  type GeneralError,
+} from "@/model/generated/graphql";
 import {
   useMutation,
   useQueryVOptions,
@@ -186,6 +190,51 @@ const subscribeJobState = graphql(`
   }
 `);
 
+const revertMutation = useMutation(
+  graphql(`
+    mutation RevertPrintJob($printJobId: PrintJobId!) {
+      revertPrintJob(printJobId: $printJobId) {
+        ... on FinalizePrintJobTransactions {
+          invoiceReverted
+          transactions {
+            id
+            value
+            netValue
+            taxes
+            associatedTag
+            transactionType
+            timestamp
+            username
+            isUndone
+            isStorno
+            lectures {
+              displayName
+            }
+            accountingPosition {
+              id
+              name
+            }
+          }
+        }
+        ... on InvalidIdError {
+          errorCode
+          msg
+          dataKind
+          invalidId
+        }
+        ... on PaymentMethodNegativePriceError {
+          errorCode
+          msg
+        }
+        ... on GeneralError {
+          errorCode
+          msg
+        }
+      }
+    }
+  `),
+);
+
 export type PrintJob = GraphqlResponseType<
   typeof openPrintJobQuery
 >["ownOpenPrintJobs"][0];
@@ -213,6 +262,12 @@ export const finalPrintJobStates = [
   PrintJobState.Cancelled,
   PrintJobState.Finished,
 ];
+
+export type RevertPrintJobCallbackData = {
+  inoviceReverted: boolean;
+  transactions: StoredTransaction[];
+};
+
 const $auth = useAuth();
 export const usePrintJobs = defineStore("printJobs", () => {
   // ------------ state -----------------
@@ -367,6 +422,42 @@ export const usePrintJobs = defineStore("printJobs", () => {
     }
   });
 
+  // revert mutation
+  const revertPrintJob = ref<
+    (typeof revertMutation extends UseMutationReturn<infer _T, infer V>
+      ? V
+      : never) & {
+      onResult: (data: RevertPrintJobCallbackData) => void;
+      onError: (error: GeneralError | ErrorLike) => void;
+    }
+  >();
+  watch(revertPrintJob, async () => {
+    if (revertPrintJob.value !== undefined) {
+      await debug(TAG, `Attempting to revert print job`, revertPrintJob.value);
+      await revertMutation.mutate(revertPrintJob.value);
+      revertPrintJob.value = undefined;
+    }
+  });
+  useMutationResult(revertMutation, (result) => {
+    const resultData = result.revertPrintJob;
+    const { printJobId, onResult, onError } = revertPrintJob.value!;
+
+    if (resultData.__typename === "FinalizePrintJobTransactions") {
+      info("RevertTransaction", `reverted print job ${printJobId}`);
+      useToasts().success($t("transactions.invoiceRevertedToastMessage"));
+      onResult({
+        inoviceReverted: resultData.invoiceReverted,
+        transactions: resultData.transactions,
+      });
+    } else {
+      const err = resultData as GeneralError;
+      error("RevertTransaction", `could not revert print job ${printJobId}`);
+      debug("RevertTransaction", `result`, { result });
+      useToasts().error(err.errorCode + " - " + err.msg);
+      onError(err);
+    }
+  });
+
   // ------- actions -----------
   function cancel(id: string) {
     if (!$auth.hasPermission(Permission.PrintDocuments)) {
@@ -405,6 +496,23 @@ export const usePrintJobs = defineStore("printJobs", () => {
     return { loading: mutateFinalizePrintJobFinished.loading, result: result };
   }
 
+  function revert(id: PrintJob["id"]) {
+    const result = new Promise<RevertPrintJobCallbackData>(
+      (resolve, reject) => {
+        if (!$auth.hasPermission(Permission.PrintDocuments)) {
+          error(TAG, "tried to revert print job without permission");
+          return reject();
+        }
+        revertPrintJob.value = {
+          printJobId: id,
+          onResult: (transactions) => resolve(transactions),
+          onError: (error) => reject(error),
+        };
+      },
+    );
+    return { loading: revertMutation.loading, result: result };
+  }
+
   function add(printJob: PrintJob) {
     data.value.push(printJob);
 
@@ -432,7 +540,7 @@ export const usePrintJobs = defineStore("printJobs", () => {
     return subscription;
   }
 
-  const actions = { cancel, markFinished, finalize, add };
+  const actions = { cancel, markFinished, finalize, add, revert };
 
   return { ...actions, data, progressData };
 });

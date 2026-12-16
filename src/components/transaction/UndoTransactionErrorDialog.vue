@@ -48,10 +48,7 @@
           "
         />
       </v-col>
-      <v-col
-        v-if="loading || revertMutation.loading.value"
-        class="align-self-center"
-      >
+      <v-col v-if="loading" class="align-self-center">
         <v-progress-circular indeterminate />
       </v-col>
     </v-row>
@@ -79,15 +76,25 @@
         </v-alert>
         {{ $t("transactions.undoTransactionDialog.actionErrorDescription") }}
       </v-col>
+      <v-col v-else-if="isReverted === true">
+        <v-alert
+          type="success"
+          :title="$t('transactions.undoTransactionDialog.invoiceRevertedTitle')"
+        />
+      </v-col>
+      <v-col v-else-if="isReverted === false">
+        <v-alert
+          type="success"
+          :title="
+            $t('transactions.undoTransactionDialog.invoiceNotRevertedTitle')
+          "
+        />
+      </v-col>
     </v-row>
   </v-container>
 </template>
 <script lang="ts" setup>
-import type {
-  GeneralError,
-  PaymentMethod,
-  PreparedUndoTransaction,
-} from "@/model/generated/graphql";
+import type { GeneralError, PaymentMethod } from "@/model/generated/graphql";
 import { useAccounting } from "@/stores/accounting";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -97,17 +104,14 @@ import {
   type StoredTransaction,
   type UndoTransactionErrors,
 } from "@/stores/ownTransactions.js";
-import { useMutation, useQuery } from "@vue/apollo-composable/compat";
-import { graphql } from "@/model/generated/gql.js";
-import { useMutationResult, useQueryResult } from "@/utils/ResultWrapper.js";
 import type { ErrorLike } from "@apollo/client";
 import { nextTick } from "vue";
-import { useToasts } from "@/stores/toasts.js";
-import { TransactionTypeToLocalizationId } from "@/utils/TransactionType.js";
+import { usePrintJobs } from "@/stores/printJob.js";
 
 const { t: $t } = useI18n();
 const $accounting = useAccounting();
 const $transaction = useOwnTransactions();
+const $printJobs = usePrintJobs();
 
 const duration = 5000;
 const interval = 250;
@@ -143,9 +147,12 @@ const props = defineProps<{
     paymentMethod: () => PaymentMethod["id"] | undefined,
   ) => void;
   onFinish: () => void;
+  // dialog slot prop
+  dialogConfirmLabel: (label: string) => void;
 }>();
 
 const actionError = ref<ErrorLike | GeneralError>();
+const isReverted = ref();
 
 props.onPrimaryAction(() => {
   if (
@@ -156,14 +163,39 @@ props.onPrimaryAction(() => {
     loading.value = true;
     $transaction
       .undo(props.transactionId, selectedPaymentMethod.value)
-      .then(() => props.onFinish())
-      .catch((error: GeneralError) => (actionError.value = error))
+      .then(() => {
+        props.onFinish();
+        startCountdown();
+      })
+      .catch((error: GeneralError) => {
+        actionError.value = error;
+        props.dialogConfirmLabel(
+          $t("transactions.undoTransactionDialog.closeDialogLabel"),
+        );
+      })
       .finally(() => {
         loading.value = false;
-        startCountdown();
       });
   } else if (props.error.__typename === "RevertInvoicePrintJobError") {
-    revertMutation.mutate({ printJobId: props.error.printJobId });
+    loading.value = true;
+    // prettier-ignore
+    $printJobs
+      .revert(props.error.printJobId).result
+      .then(({ inoviceReverted, transactions }) => {
+        isReverted.value = inoviceReverted;
+        $transaction.add(...transactions);
+        props.onFinish();
+        startCountdown();
+      })
+      .catch((error: GeneralError) => {
+        actionError.value = error
+        props.dialogConfirmLabel(
+          $t("transactions.undoTransactionDialog.closeDialogLabel"),
+        );
+      })
+      .finally(() => {
+        loading.value = false;
+      });
   }
 });
 props.onSecondaryAction(() => {
@@ -176,7 +208,12 @@ props.onSecondaryAction(() => {
     $transaction
       .undo(props.transactionId, selectedPaymentMethod.value, true)
       .then(() => props.onFinish())
-      .catch((error: GeneralError) => (actionError.value = error))
+      .catch((error: GeneralError) => {
+        actionError.value = error;
+        props.dialogConfirmLabel(
+          $t("transactions.undoTransactionDialog.closeDialogLabel"),
+        );
+      })
       .finally(() => {
         loading.value = false;
         startCountdown();
@@ -191,106 +228,7 @@ const accountingPositionId = computed(
 const selectedPaymentMethod = ref<PaymentMethod["id"]>();
 props.paymentMethodSupplier(() => selectedPaymentMethod.value);
 
-const puts = ref<
-  Pick<
-    PreparedUndoTransaction,
-    | "id"
-    | "value"
-    | "transactionType"
-    | "paymentMethodId"
-    | "accountingPositionId"
-  >[]
->([]);
-
-const revertMutation = useMutation(
-  graphql(`
-    mutation RevertPrintJob($printJobId: PrintJobId!) {
-      revertPrintJob(printJobId: $printJobId) {
-        ... on FinalizePrintJobTransactions {
-          invoiceReverted
-          transactions {
-            id
-            value
-            netValue
-            taxes
-            associatedTag
-            transactionType
-            timestamp
-            username
-            isUndone
-            isStorno
-            lectures {
-              displayName
-            }
-            accountingPosition {
-              id
-              name
-            }
-          }
-        }
-        ... on InvalidIdError {
-          errorCode
-          msg
-          dataKind
-          invalidId
-        }
-        ... on PaymentMethodNegativePriceError {
-          errorCode
-          msg
-        }
-        ... on GeneralError {
-          errorCode
-          msg
-        }
-      }
-    }
-  `),
-);
-
-useMutationResult(revertMutation, (result) => {
-  const resultData = result.revertPrintJob;
-  if (props.error.__typename !== "RevertInvoicePrintJobError") {
-    // should never happen
-    return;
-  }
-
-  if (resultData.__typename === "FinalizePrintJobTransactions") {
-    info(
-      "RevertTransaction",
-      `reverted print job ${props.error.printJobId} (cause of transaction ${props.transactionId})`,
-    );
-    useToasts().success($t("transactions.invoiceRevertedToastMessage"));
-    startCountdown();
-  } else {
-    const err = resultData as GeneralError;
-    error(
-      "RevertTransaction",
-      `could not revert print job ${props.error.printJobId} (cause of transaction ${props.transactionId})`,
-    );
-    debug("RevertTransaction", `result`, { result });
-    useToasts().error(err.errorCode + " - " + err.msg);
-  }
-});
-
-if (props.error.__typename === "RevertInvoicePrintJobError") {
-  const queryPrintJobPUTs = useQuery(
-    graphql(`
-      query PreparedUndoTransactionsOfPrintJob($printJobId: PrintJobId!) {
-        preparedUndoTransactionsOfPrintJob(printJobId: $printJobId) {
-          id
-          value
-          transactionType
-          paymentMethodId
-          accountingPositionId
-        }
-      }
-    `),
-    { printJobId: props.error.printJobId },
-  );
-  useQueryResult(queryPrintJobPUTs, (data) => {
-    puts.value = [...data.preparedUndoTransactionsOfPrintJob];
-  });
-}
+startCountdown();
 </script>
 <style scoped>
 :deep(.v-progress-linear__determinate) {

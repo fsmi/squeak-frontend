@@ -107,6 +107,27 @@ export default {
     noEmptyTagToastMessage: "The order has no Tag",
     payoutReturnDeposits: "Payout deposit",
     print: {
+      abortedErrorDialog: {
+        actionErrorDescription:
+          "The transaction could still not be reversed. Please contact the Finance team and raise a bug report.",
+        actionErrorTitle: "Error: {error}",
+        closeDialogLabel: "Close dialog",
+        confirmLabel: "Correct",
+        description: `
+          An error occurred during the printing process, after the transaction had been recorded, causing the printing process to be aborted.
+          The accounts must therefore be corrected.
+        `,
+        errorTitle: "Error: {error}",
+        invoiceNotRevertedTitle:
+          "New cancellation invoice successfully created",
+        invoiceRevertedTitle: "Invoice successfully reversed",
+        title: "Printing aborted",
+        transactionsMadeTitle: "Recorded transactions",
+        undoPaymentMethodLabel: "Recommended correction payment method",
+        usedPaymentMethodLabel: "Payment method used",
+        willCloseInText:
+          "Dialog will close automatically in {seconds} seconds...",
+      },
       paymentProcessing: {
         confirmLabel: "Close",
         failedText:
@@ -1164,32 +1185,33 @@ export default {
     undoTooltip: "Undo this transaction",
     undoTransactionDialog: {
       actionErrorDescription:
-        "The transaction still could not be reversed. Please contact the Finance department and report the issue.",
+        "The transaction could still not be reversed. Please contact the Finance team and raise a bug report.",
       actionErrorTitle: "Error: {error}",
+      closeDialogLabel: "Close dialog",
       errorTitle: "Error: {error}",
       forceUndoLabel: "Reverse transaction",
+      invoiceNotRevertedTitle: "New cancellation invoice successfully created",
+      invoiceRevertedTitle: "Invoice successfully reversed",
       paymentNegativePriceDesc: `
-        The transaction was carried out using a payment method that does not support negative amounts (e.g. card payments).
-        To reverse this transaction, you must therefore use a payment method that supports refunds. Please select one now.
-        `,
-      paymentNegativePriceTitle:
-        "Refunds not possible with this payment method",
-      payoutOtherPaymentMethod: "Reverse & refund",
+    The transaction was processed using a payment method that does not support negative amounts (e.g. card payments).
+    To reverse this transaction, you must therefore use a payment method that also supports payouts. Please select one now.
+  `,
+      paymentNegativePriceTitle: "Payouts not supported by this payment method",
+      payoutOtherPaymentMethod: "Reverse and pay out",
       revertInvoicePrintJobDesc: `
-        The transaction is part of an invoice that can still be reversed.
-        Reversing the invoice will cancel the original transaction.
-        Please ensure that the finances are adjusted accordingly for the payment method used if money is handled manually (e.g. refunding cash).
+    This transaction is part of an invoice that can still be reversed.
+    Reversing the invoice will cancel the original transaction.
+    When using the selected payment method, ensure that the accounts are adjusted accordingly if money is moved manually (e.g. refunding cash).
+    Please note that with payment methods such as card payments, the transaction is reversed automatically and the money will be returned to the account once the bank has processed the refund.
 
-        Please note that for payment methods such as card payments, the transaction will be reversed automatically and the money will be returned to the account once the bank has processed the refund.
-
-        As it is not guaranteed that an invoice can be reversed, please select an alternative refund method.
-        Alternatively, you can reverse just this transaction using the selected payment method.
-        `,
+    As it cannot be guaranteed that the invoice can be reversed, please select an alternative payout method.
+    Alternatively, you can reverse just this transaction using the selected payment method.
+  `,
       revertInvoicePrintJobTitle: "Invoice can be reversed",
       revertOrUndoUsingPaymentMethod: "Reverse invoice",
       title: "Failed to reverse transaction",
       willCloseInText:
-        "This dialog will close automatically in {seconds} seconds...",
+        "Dialog will close automatically in {seconds} seconds...",
     },
   },
   uploadPage: {

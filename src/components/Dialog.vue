@@ -31,8 +31,12 @@
         </template>
         <component
           :is="dialogProps.content.component"
-          v-bind="dialogProps.content.props ?? {}"
           v-else-if="dialogProps.content"
+          :dialog-confirm-label="
+            (label: string) =>
+              ((dialogProps as DialogProps).confirmLabel = label)
+          "
+          v-bind="dialogProps.content.props ?? {}"
         />
       </v-card-text>
       <v-card-actions>
