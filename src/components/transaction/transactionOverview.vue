@@ -40,6 +40,9 @@
                     `&centerdot; ${$d(new Date(transaction.timestamp), "long")}` +
                     `&centerdot; ${moneyValueToString(transaction.value)}`
                   }}
+                  <v-chip density="compact" size="small">
+                    {{ transaction.paymentMethod.name }}
+                  </v-chip>
                 </template>
                 <template #subtitle>
                   <span v-if="transaction.associatedTag">

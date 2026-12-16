@@ -50,6 +50,26 @@ const printCartMutation = useMutation(
           msg
           errorCode
         }
+        ... on Error {
+          msg
+          errorCode
+        }
+        ... on StringTooLargeError {
+          errorCode
+          msg
+        }
+        ... on InvalidIdError {
+          errorCode
+          msg
+        }
+        ... on PaymentMethodNegativePriceError {
+          errorCode
+          msg
+        }
+        ... on GeneralError {
+          errorCode
+          msg
+        }
         ... on PriceError {
           msg
           errorCode
@@ -150,6 +170,26 @@ const printCartMutationAsync = useMutation(
         ... on Error {
           msg
           errorCode
+        }
+        ... on Error {
+          msg
+          errorCode
+        }
+        ... on StringTooLargeError {
+          errorCode
+          msg
+        }
+        ... on InvalidIdError {
+          errorCode
+          msg
+        }
+        ... on PaymentMethodNegativePriceError {
+          errorCode
+          msg
+        }
+        ... on GeneralError {
+          errorCode
+          msg
         }
         ... on PriceError {
           msg
