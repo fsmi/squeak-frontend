@@ -1,7 +1,7 @@
 import { graphql } from "@/model/generated";
 import type { Faculty } from "@/model/generated/graphql";
 import { useQueryResult } from "@/utils/ResultWrapper";
-import { useQuery } from "@vue/apollo-composable/compat";
+import { useQuery } from "@/utils/Apollo";
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 
