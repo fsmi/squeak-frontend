@@ -398,6 +398,12 @@ export const useExamRequests = defineStore("examRequests", () => {
       );
       if (index === -1) {
         refetch();
+
+        debug(
+          TAG,
+          `Successfully refetched documents.`,
+          { data, documentData },
+        );
       } else {
         data.value[index] = {
           ...data.value[index],
@@ -416,13 +422,13 @@ export const useExamRequests = defineStore("examRequests", () => {
           ),
         };
         onRequestUpdated.value(index);
-      }
 
-      debug(
-        TAG,
-        `Successfully updated document ${documentId} of exam request ${data.value[index].id}`,
-        { data, documentData },
-      );
+        debug(
+          TAG,
+          `Successfully updated document ${documentId} of exam request ${data.value[index].id}`,
+          { data, documentData },
+        );
+      }
       useToasts().success($t("examAdministration.requestUpdatedToastMessage"));
     } else {
       error(TAG, `Update document ${documentId} of exam request failed`, {

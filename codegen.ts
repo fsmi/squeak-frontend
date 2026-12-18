@@ -43,6 +43,13 @@ const config: CodegenConfig = {
         },
       },
     },
+    "src/model/generated/possibleTypes.ts": {
+      plugins: ["fragment-matcher"],
+      config: {
+        apolloClientVersion: 3,
+        deterministic: true
+      }
+    }
   },
 };
 
