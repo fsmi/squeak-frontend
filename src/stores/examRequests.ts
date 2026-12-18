@@ -412,7 +412,10 @@ export const useExamRequests = defineStore("examRequests", () => {
               if (!!k && !!v) {
                 return {
                   ...acc,
-                  [k]: v,
+                  [k]:
+                    typeof v === "object" && "value" in v
+                      ? v.value
+                      : v,
                 };
               } else {
                 return acc;
