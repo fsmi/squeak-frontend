@@ -47,9 +47,9 @@ const config: CodegenConfig = {
       plugins: ["fragment-matcher"],
       config: {
         apolloClientVersion: 3,
-        deterministic: true
-      }
-    }
+        deterministic: true,
+      },
+    },
   },
 };
 

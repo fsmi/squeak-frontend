@@ -1,5 +1,5 @@
+import possibleTypes from "@/model/generated/possibleTypes";
 import { useAuth } from "@/stores/auth";
-import possibleTypes from "@/model/generated/possibleTypes"
 import {
   ApolloClient,
   ApolloLink,
@@ -13,7 +13,7 @@ import { OperationTypeNode } from "graphql";
 const uri = () =>
   import.meta.env.VITE_BACKEND_URL ?? "https://api.exams.fsmi.org";
 const cache = new InMemoryCache({
-  possibleTypes: possibleTypes.possibleTypes
+  possibleTypes: possibleTypes.possibleTypes,
 });
 const uploadLink = new UploadHttpLink({
   uri,

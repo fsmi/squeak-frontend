@@ -263,10 +263,8 @@ import { useAuth } from "@/stores/auth";
 import { useFilePreview } from "@/stores/filePreview";
 import LanguageForm from "@/components/form/LanguageForm.vue";
 import {
-  fromAPILanguageCode,
   fromAPILanguageCodes,
   type LanguageCodes,
-  toAPILanguageCode,
   toAPILanguageCodes,
 } from "@/utils/Locale";
 import MetadataAdministration from "@/components/metadataAdministration/MetadataAdministration.vue";

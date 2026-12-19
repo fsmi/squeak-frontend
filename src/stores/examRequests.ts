@@ -399,11 +399,7 @@ export const useExamRequests = defineStore("examRequests", () => {
       if (index === -1) {
         refetch();
 
-        debug(
-          TAG,
-          `Successfully refetched documents.`,
-          { data, documentData },
-        );
+        debug(TAG, `Successfully refetched documents.`, { data, documentData });
       } else {
         data.value[index] = {
           ...data.value[index],
@@ -412,10 +408,7 @@ export const useExamRequests = defineStore("examRequests", () => {
               if (!!k && !!v) {
                 return {
                   ...acc,
-                  [k]:
-                    typeof v === "object" && "value" in v
-                      ? v.value
-                      : v,
+                  [k]: typeof v === "object" && "value" in v ? v.value : v,
                 };
               } else {
                 return acc;

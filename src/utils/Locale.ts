@@ -35,7 +35,8 @@ export const fromAPILanguageCode: (code: LanguageCodes) => LanguageKeys = (
 
 export const fromAPILanguageCodes: (
   codes: LanguageCodes[],
-) => LanguageKeys[] = (codes) => codes ? codes.map((code) => fromAPILanguageCode(code)) : [];
+) => LanguageKeys[] = (codes) =>
+  codes ? codes.map((code) => fromAPILanguageCode(code)) : [];
 
 /**
  * Returns the given Date formatted using toLocaleDateString()

@@ -64,7 +64,7 @@ export const useQueryResult = <T, V extends OperationVariables, R = void>(
   });
 };
 
-export const useMutationResult = <T, V extends OperationVariables, E = never>(
+export const useMutationResult = <T, V extends OperationVariables, _E = never>(
   mutation: UseMutationReturn<T, V>,
   onResult: (data: T, context: UseQueryOnResultContext) => void,
   off: boolean = false,
