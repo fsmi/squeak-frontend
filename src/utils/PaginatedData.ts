@@ -39,6 +39,7 @@ export const usePaginatedData = <T, V, D, A = void>(
   const totalAvailable = ref(0);
   const cursor = ref<unknown>();
   const isLoadingNextPage = ref(false);
+  const page = ref(0);
 
   let refetch: (filters: V, cursor: unknown) => void = () => {};
   let loading: Ref<boolean>;
@@ -123,7 +124,6 @@ export const usePaginatedData = <T, V, D, A = void>(
     refetch(filters.value, cursor.value);
   }
 
-  const page = ref(0);
   const pageOneIndexed = computed({
     get() {
       return page.value + 1;
